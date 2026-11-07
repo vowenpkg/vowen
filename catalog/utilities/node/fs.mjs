@@ -22,13 +22,12 @@ import __keelBuiltin0 from 'node:fs'
 import { IS_NODE } from '../constants/runtime.mjs'
 
 // Captured at module load behind the runtime IS_NODE guard (false in browsers,
-// so the require never runs there). The `/*@__PURE__*/` must sit directly on
-// the call because a wrapping cast would detach it. Cast on use, not inline.
+// so the require never runs there). Cast on use, not inline.
 // Bare specifier, not node:, so webpack resolve.fallback / the browser field
 // can stub this builtin in browser bundles; a node: prefix throws
 // UnhandledSchemeError there.
 // oxlint-disable-next-line unicorn/prefer-node-protocol -- browser stub
-const nodeFs = IS_NODE ? /*@__PURE__*/ __keelBuiltin0 : undefined
+const nodeFs = IS_NODE ? __keelBuiltin0 : undefined
 
 // `getNodeFs()` returns the captured MODULE object; methods are looked up LATE
 // off it (`getNodeFs().existsSync(...)`). That is deliberate: the object

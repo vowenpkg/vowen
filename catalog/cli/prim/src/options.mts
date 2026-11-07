@@ -1,15 +1,10 @@
-import constructs from '../optique/dist/constructs.cjs'
-import primitives from '../optique/dist/primitives.cjs'
-import modifiers from '../optique/dist/modifiers.cjs'
-import values from '../optique/dist/valueparser.cjs'
-import facade from '../optique/dist/facade.cjs'
-import messages from '../optique/dist/message.cjs'
+import { object, or } from '@optique/core/constructs'
+import { command, constant, flag, option } from '@optique/core/primitives'
+import { multiple, optional, withDefault } from '@optique/core/modifiers'
+import { string } from '@optique/core/valueparser'
+import { message } from '@optique/core/message'
+import { runParserSync } from '@optique/core'
 
-const { object, or } = constructs
-const { command, constant, flag, option } = primitives
-const { multiple, optional, withDefault } = modifiers
-const { string } = values
-const { message } = messages
 export const HELP_REQUESTED = Symbol('help-requested')
 
 const common = () => ({
@@ -67,7 +62,7 @@ export const parser = or(
 )
 
 export function parseArgs({ args }) {
-  return facade.runParserSync(parser, 'prim', args, {
+  return runParserSync(parser, 'prim', args, {
     help: { option: { names: ['-h', '--help'] }, onShow: () => HELP_REQUESTED },
     onError: () => {
       throw new Error('Invalid primordial command or options')

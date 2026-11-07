@@ -78,7 +78,14 @@ for (const [description, scenario, mode] of cases) {
     const tool = path.join(root, 'scripts/vowen/cli/prim')
     // The active recipe excludes these files; exact originals are copied only
     // into this temporary archived-reference fixture with its complete helpers.
-    for (const file of ['disambiguate.mts', 'ai-disambiguate-pass.mts']) {
+    for (const file of [
+      'disambiguate.mts',
+      'ai-disambiguate-pass.mts',
+      'runtime.mts',
+      'ambiguous-methods.mts',
+      'globals.mts',
+      'source-text.mts',
+    ]) {
       copyFileSync(
         fileURLToPath(
           new URL('../../catalog/cli/prim/src/' + file, import.meta.url),

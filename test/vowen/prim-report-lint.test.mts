@@ -203,7 +203,7 @@ test('diff previews produce an applicable patch while leaving source bytes uncha
   const patchStart = preview.stdout.indexOf('Index: entry.mjs')
   assert.ok(patchStart >= 0)
   const require = createRequire(import.meta.url)
-  const { applyPatch } = require('../../catalog/cli/prim/vendor/diff/index.js')
+  const { applyPatch } = require('diff')
   assert.equal(
     applyPatch(source, preview.stdout.slice(patchStart)),
     replacement,

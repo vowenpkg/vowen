@@ -10,6 +10,7 @@
   "scripts": {
     "coverage:core": "node scripts/quality/merge-coverage.mjs --authored --check",
     "coverage:utilities": "node scripts/quality/merge-coverage.mjs --check",
+    "build:prim": "node scripts/catalog/build-prim.mjs && node scripts/catalog/index-cli.mjs",
     "lint": "node scripts/quality/dogfood.mjs --lint-only",
     "mcp": "node bin/vowen-mcp.mjs",
     "quality:inventory": "node scripts/quality/coverage.mjs",
@@ -22,11 +23,16 @@
     "test:utilities": "node scripts/quality/run-utilities.mjs --strict",
     "test:utility-audit": "node scripts/audit/run-utilities.mjs --strict",
     "test:utility-contracts": "node scripts/quality/run-utility-contracts.mjs --strict",
-    "vowen": "node bin/vowen.mjs"
+    "vowen": "node bin/vowen.mjs",
+    "prepare": "node scripts/catalog/build-prim.mjs && node scripts/catalog/index-cli.mjs"
   },
   "devDependencies": {
+    "@optique/core": "1.3.6",
+    "@ultrathink/acorn.rs.wasm": "0.2.0",
+    "diff": "9.0.0",
     "oxfmt": "0.66.0",
-    "oxlint": "1.81.0"
+    "oxlint": "1.81.0",
+    "rolldown": "1.3.0"
   },
   "engines": {
     "node": ">=26"

@@ -136,7 +136,7 @@ export const MANIFEST = buildCliManifest({
           description: 'Write file changes instead of dry-running',
         },
         {
-          name: '../vendor/diff/index.js',
+          name: 'diff',
           type: 'boolean',
           default: false,
           description: 'Render a unified diff per planned rewrite',

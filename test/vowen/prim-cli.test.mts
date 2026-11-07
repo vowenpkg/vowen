@@ -22,7 +22,7 @@ test('copied primordial lint reports constructor aliases with useful locations',
   const file = path.join(scanDir, 'example.mts')
   writeFileSync(file, 'const { Array, Set: SetCtor } = primordials\n')
   const { lintSource } = await import(
-    pathToFileURL(path.join(root, 'scripts/vowen/cli/prim/src/index.mts')).href
+    pathToFileURL(path.join(root, 'scripts/vowen/cli/prim/src/index.mjs')).href
   )
   const findings = lintSource({ targetRoot: root, scanDir })
   assert.equal(findings.length, 1)
@@ -50,7 +50,7 @@ test('copied primordial CLI previews, applies and preserves observable results',
     const result = spawnSync(
       process.execPath,
       [
-        path.join(root, 'scripts/vowen/cli/prim/bin/prim.mts'),
+        path.join(root, 'scripts/vowen/cli/prim/bin/prim.mjs'),
         'mod',
         '--target',
         root,
@@ -72,7 +72,7 @@ test('copied primordial CLI previews, applies and preserves observable results',
   const unsupported = spawnSync(
     process.execPath,
     [
-      path.join(root, 'scripts/vowen/cli/prim/bin/prim.mts'),
+      path.join(root, 'scripts/vowen/cli/prim/bin/prim.mjs'),
       'mod',
       '--target',
       root,
@@ -100,7 +100,7 @@ test('primordial migration preserves shadowed and optional custom calls', async 
   const result = spawnSync(
     process.execPath,
     [
-      path.join(root, 'scripts/vowen/cli/prim/bin/prim.mts'),
+      path.join(root, 'scripts/vowen/cli/prim/bin/prim.mjs'),
       'mod',
       '--target',
       root,

@@ -20,5 +20,5 @@ export function getNodeUrl() {
   // field can stub this builtin in browser bundles; a node: prefix throws
   // UnhandledSchemeError there.
   // oxlint-disable-next-line unicorn/prefer-node-protocol -- browser stub
-  return (cachedUrl ??= /*@__PURE__*/ __keelBuiltin0)
+  return (cachedUrl ??= __keelBuiltin0)
 }

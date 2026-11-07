@@ -133,6 +133,7 @@
 /docs/audit/
 /upstream/
 **/node_modules/
+/catalog/cli/prim/build/
 **/coverage/
 **/htmlcov/
 **/lcov-report/

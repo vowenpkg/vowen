@@ -174,7 +174,7 @@ test(
     const copied = path.join(root, 'scripts/vowen/cli/prim')
     const surface = path.join(root, 'scripts/vowen/lib/primordials')
     const { primordialTransform: copiedAdapter } = await import(
-      pathToFileURL(path.join(copied, 'src/transform.mts')).href
+      pathToFileURL(path.join(copied, 'src/index.mjs')).href
     )
     const entry = path.join(root, 'entry.mjs')
     writeFileSync(

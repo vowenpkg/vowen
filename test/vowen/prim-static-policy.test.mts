@@ -243,7 +243,7 @@ test('actual emitted tools omit archived implementation and run audit, mod, and 
     const result = spawnSync(
       process.execPath,
       [
-        path.join(tool, 'bin/prim.mts'),
+        path.join(tool, 'bin/prim.mjs'),
         command,
         '--target',
         root,
@@ -309,7 +309,7 @@ test('actual emitted tools omit archived implementation and run audit, mod, and 
   assert.equal(alternate[0].expected, 'SetCtor')
   assert.equal(existsSync(path.join(root, '.prim-cache')), false)
   const copied = await import(
-    pathToFileURL(path.join(tool, 'src/index.mts')).href
+    pathToFileURL(path.join(tool, 'src/index.mjs')).href
   )
   await assert.rejects(
     copied.auditDirectory({

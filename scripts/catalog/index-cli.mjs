@@ -37,13 +37,38 @@ for (const file of archivedFiles) {
     throw new Error('Archived primordial reference is missing: ' + file)
   }
 }
-for (const file of sourceFiles.filter(
-  candidate =>
-    !candidate.startsWith('cli/prim/test/') &&
-    !candidate.endsWith('.d.ts.map') &&
-    !archivedFiles.has(candidate),
+for (const file of [
+  'cli/prim/README.md',
+  'cli/prim/LICENSE',
+  'cli/prim/archive.json',
+]) {
+  files[file] = 'scripts/vowen/cli/prim/' + path.posix.basename(file)
+}
+const bundleFiles = [
+  ['bin/prim.mjs', 'scripts/vowen/cli/prim/bin/prim.mjs'],
+  ['src/index.mjs', 'scripts/vowen/cli/prim/src/index.mjs'],
+  ['acorn-wasm.cjs', 'scripts/vowen/cli/prim/acorn-wasm.cjs'],
+  ['acorn.wasm.base64', 'scripts/vowen/cli/prim/acorn.wasm.base64'],
+  ['dependencies.json', 'scripts/vowen/cli/prim/dependencies.json'],
+  ['licenses/diff.LICENSE', 'scripts/vowen/cli/prim/licenses/diff.LICENSE'],
+  [
+    'licenses/optique.LICENSE',
+    'scripts/vowen/cli/prim/licenses/optique.LICENSE',
+  ],
+]
+for (const [built, target] of bundleFiles) {
+  const source = 'cli/prim/build/' + built
+  if (!sourceFiles.includes(source)) {
+    throw new Error(
+      `Prim bundle output is missing: ${source}; run pnpm build:prim`,
+    )
+  }
+  files[source] = target
+}
+for (const file of sourceFiles.filter(candidate =>
+  candidate.startsWith('cli/prim/build/chunks/'),
 )) {
-  files[file] = 'scripts/vowen/' + file
+  files[file] = 'scripts/vowen/cli/prim/' + file.split('/build/')[1]
 }
 for (const entry of select([
   'utility/paths/normalize',

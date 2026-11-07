@@ -23,7 +23,7 @@ function fixture(t) {
   const root = mkdtempSync(path.join(os.tmpdir(), 'vowen-prim-controls-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   apply(plan(root, ['cli/prim']))
-  const bin = path.join(root, 'scripts/vowen/cli/prim/bin/prim.mts')
+  const bin = path.join(root, 'scripts/vowen/cli/prim/bin/prim.mjs')
   function run(...args) {
     return spawnSync(process.execPath, [bin, ...args], {
       cwd: root,

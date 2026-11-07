@@ -13,7 +13,7 @@ import { writeError } from '../lib/stdio/stderr.mjs'
 import { write } from '../lib/stdio/stdout.mjs'
 
 import { getDefaultLogger } from './runtime.mts'
-import { createPatch } from '../vendor/diff/index.js'
+import { createPatch } from 'diff'
 
 import { formatHuman, formatJson } from './format.mts'
 import { formatLintFindings } from './lint.mts'

@@ -17,7 +17,7 @@ import { IS_NODE } from '../constants/runtime.mjs'
 // can stub this builtin in browser bundles; a node: prefix throws
 // UnhandledSchemeError there.
 // oxlint-disable-next-line unicorn/prefer-node-protocol -- browser stub
-const nodeOs = IS_NODE ? /*@__PURE__*/ __keelBuiltin0 : undefined
+const nodeOs = IS_NODE ? __keelBuiltin0 : undefined
 
 export function getNodeOs() {
   return nodeOs
