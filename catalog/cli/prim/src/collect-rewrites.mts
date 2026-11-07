@@ -1,0 +1,332 @@
+/**
+ * @file Sync AST-walk classification for the codemod. Walks a parsed program
+ *   depth-first and, for each `new Foo(...)`, `Foo.bar(...)` static call, and
+ *   `obj.method(...)` prototype call, decides whether a primordial rewrite
+ *   applies and records the span. Ambiguous sites without a static receiver
+ *   classification are skipped. Split out from `codemod.mts` so the per-node
+ *   classification logic and its globals tables live in one domain.
+ */
+
+import type { Rewrite } from './source-text.mts'
+import { assertStaticDisambiguation } from './runtime.mts'
+import { isAmbiguousMethod } from './ambiguous-methods.mts'
+import {
+  ctorPrimordialName,
+  guessReceiverType,
+  INTENTIONAL_NON_PRIMORDIAL_STATICS,
+  NODE_MODULE_STATIC_METHODS,
+  prototypePrimordialName,
+  staticPrimordialName,
+  TRACKED_GLOBALS,
+  TYPE_NARROWING_STATIC_CALLS,
+  UNAMBIGUOUS_PROTOTYPE_METHODS,
+} from './globals.mts'
+import type { AstNode, AstNodeRecord } from './source-text.mts'
+import { findClosingParen, findOpenParen, walkAst } from './source-text.mts'
+
+/**
+ * Walk `ast` and append every applicable primordial rewrite to `rewrites`,
+ * recording introduced primordials in `usedPrimordials`. Ambiguous methods
+ * without a static receiver classification stay unchanged.
+ *
+ * Returns the number of sites skipped (guessed receiver without
+ * `--include-guessed`, or unresolved ambiguous receiver) so the caller can
+ * fold the count into its total.
+ */
+export function collectRewrites(options: {
+  ast: unknown
+  src: string
+  exported: Set<string>
+  includeGuessed: boolean
+  aiDisambiguate?: boolean
+  isTsFile: boolean
+  nullable: Set<string> | undefined
+  toChar: (off: number) => number
+  localName: (name: string) => string
+  rewrites: Rewrite[]
+  usedPrimordials: Set<string>
+}): { skipped: number } {
+  assertStaticDisambiguation(options.aiDisambiguate)
+  const {
+    ast,
+    exported,
+    includeGuessed,
+    isTsFile,
+    localName,
+    nullable,
+    rewrites,
+    src,
+    toChar,
+    usedPrimordials,
+  } = { __proto__: null, ...options } as typeof options
+  let skipped = 0
+  const bound = new Set<string>()
+  function bind(pattern: unknown): void {
+    if (!pattern || typeof pattern !== 'object') {
+      return
+    }
+    const binding = pattern as AstNodeRecord
+    if (binding.type === 'Identifier' && typeof binding.name === 'string') {
+      bound.add(binding.name)
+      return
+    }
+    if (binding.type === 'Property') {
+      bind(binding.value)
+      return
+    }
+    if (binding.type === 'AssignmentPattern') {
+      bind(binding.left)
+      return
+    }
+    if (binding.type === 'RestElement') {
+      bind(binding.argument)
+      return
+    }
+    for (const value of Object.values(binding)) {
+      if (Array.isArray(value)) {
+        value.forEach(bind)
+      }
+    }
+  }
+  walkAst(ast, node => {
+    const binding = node as AstNode & {
+      params?: unknown[]
+      param?: unknown
+      local?: unknown
+    }
+    if (node.type === 'VariableDeclarator') {
+      bind(node.id)
+    }
+    if (
+      node.type === 'FunctionDeclaration' ||
+      node.type === 'FunctionExpression' ||
+      node.type === 'ArrowFunctionExpression'
+    ) {
+      bind(node.id)
+      ;(binding.params || []).forEach(bind)
+    }
+    if (node.type === 'ClassDeclaration' || node.type === 'ClassExpression') {
+      bind(node.id)
+    }
+    if (node.type === 'CatchClause') {
+      bind(binding.param)
+    }
+    if (
+      node.type === 'ImportSpecifier' ||
+      node.type === 'ImportDefaultSpecifier' ||
+      node.type === 'ImportNamespaceSpecifier'
+    ) {
+      bind(binding.local)
+    }
+  })
+
+  function collectConstructorRewrite(node: AstNode): void {
+    const callee = node.callee
+    if (
+      callee?.type !== 'Identifier' ||
+      bound.has(callee.name) ||
+      !TRACKED_GLOBALS.has(callee.name)
+    ) {
+      return
+    }
+    const ctor = ctorPrimordialName(callee.name)
+    if (!exported.has(ctor)) {
+      return
+    }
+    // Replace the `Foo` identifier with `Ctor` or its aliased form.
+    // Add `!` for nullable ctors in TS sources — see static-call site
+    // for rationale.
+    const ctorNeedsBang = isTsFile && nullable && nullable.has(ctor)
+    rewrites.push({
+      start: toChar(callee.start),
+      end: toChar(callee.end),
+      replacement: localName(ctor) + (ctorNeedsBang ? '!' : ''),
+    })
+    usedPrimordials.add(ctor)
+    return
+  }
+  function collectStaticRewrite(
+    node: AstNode,
+    object: AstNode,
+    property: AstNode,
+  ): void {
+    // Skip data-property / accessor statics that aren't callable
+    // primordials (e.g. Error.prepareStackTrace — V8 setter). Same
+    // suppression as audit.mts so audit/codemod stay in lock-step.
+    if (
+      INTENTIONAL_NON_PRIMORDIAL_STATICS.has(`${object.name}.${property.name}`)
+    ) {
+      return
+    }
+    // Skip statics whose return type narrows on the literal call site
+    // (e.g. Symbol.for returns `unique symbol`). Rewriting through a
+    // primordial alias collapses to plain `symbol` and breaks
+    // computed-key class members downstream.
+    if (TYPE_NARROWING_STATIC_CALLS.has(`${object.name}.${property.name}`)) {
+      return
+    }
+    const expected = staticPrimordialName(object.name, property.name)
+    if (!exported.has(expected)) {
+      return
+    }
+    // Replace `Foo.bar` (the whole MemberExpression callee) with the
+    // primordial name or its aliased form. Args list stays intact.
+    // For nullable primordials (e.g. Buffer.* in cross-env builds where
+    // BufferCtor may be `undefined`), add a `!` non-null assertion
+    // when emitting into a TypeScript source — the call site's
+    // existence proves the runtime is Node, but the type still says
+    // `T | undefined`. Plain JS sources don't get the assertion.
+    const needsBang = isTsFile && nullable && nullable.has(expected)
+    rewrites.push({
+      start: toChar(node.callee!.start),
+      end: toChar(node.callee!.end),
+      replacement: localName(expected) + (needsBang ? '!' : ''),
+    })
+    usedPrimordials.add(expected)
+    return
+  }
+  function resolvePrototypeReceiver(
+    object: AstNode,
+    property: AstNode,
+  ): string | undefined {
+    // Prototype: receiver disambiguation.
+    let receiverType = UNAMBIGUOUS_PROTOTYPE_METHODS.get(property.name)
+    if (!receiverType) {
+      // Skip when the property name is a known Node built-in module
+      // static method (path.isAbsolute, fs.readFile, etc.). Same
+      // suppression as audit.mts to keep audit/codemod in lock-step.
+      if (NODE_MODULE_STATIC_METHODS.has(property.name)) {
+        return
+      }
+      // Hard cases (.test, .then, .exec, .catch, .finally): widely
+      // duck-typed by user libraries. Only an explicitly enabled static
+      // receiver guess can classify them; unresolved receivers are skipped.
+      if (isAmbiguousMethod(property.name)) {
+        const guess = guessReceiverType(object.name)
+        if (guess) {
+          // Static signal won — drop into the same path as a
+          // non-ambiguous guessed receiver below.
+          if (!includeGuessed) {
+            skipped += 1
+            return
+          }
+          receiverType = guess
+        } else {
+          skipped += 1
+          return
+        }
+      } else {
+        const guess = guessReceiverType(object.name)
+        if (!guess) {
+          return
+        }
+        if (!includeGuessed) {
+          skipped += 1
+          return
+        }
+        receiverType = guess
+      }
+    }
+    return receiverType
+  }
+  function emitPrototypeRewrite(
+    node: AstNode,
+    object: AstNode,
+    property: AstNode,
+    receiverType: string,
+  ): void {
+    const expected = prototypePrimordialName(receiverType, property.name)
+    if (!expected || !exported.has(expected)) {
+      return
+    }
+    // Rewrite `obj.method(args)` → `Primordial(obj, args)`.
+    // Need to span from start of `node.callee` through the closing `)`.
+    // node.end is unreliable on bundles (acorn-wasm parser bug — see
+    // repairEndPositions above), so we don't trust it for the outermost
+    // span. Instead: take the start of the call (= node.callee!.start)
+    // and scan forward from after the last argument's end to find the
+    // matching `)`. Whitespace, line comments, and trailing commas
+    // between the last arg and `)` are tolerated.
+    const objSrc = src.slice(toChar(object.start), toChar(object.end))
+    const argsSrc =
+      node.arguments.length > 0
+        ? src.slice(
+            toChar(node.arguments[0]!.start),
+            toChar(node.arguments.at(-1)!.end),
+          )
+        : ''
+    const callStart = toChar(node.callee!.start)
+    // With no arguments there is no last argument to scan from, and the paren
+    // scan refuses to start on the call's own `(`. Handing it the position just
+    // past that paren is what lets a no-argument call be rewritten.
+    const lastArgEnd =
+      node.arguments.length > 0
+        ? toChar(node.arguments.at(-1)!.end)
+        : findOpenParen(src, toChar(node.callee!.end))
+    const callEnd = findClosingParen(src, lastArgEnd)
+    if (callEnd < 0) {
+      // Couldn't find `)` — bail on this rewrite rather than corrupt.
+      return
+    }
+    const needsBang = isTsFile && nullable && nullable.has(expected)
+    const fnName = localName(expected) + (needsBang ? '!' : '')
+    const replacement = argsSrc
+      ? `${fnName}(${objSrc}, ${argsSrc})`
+      : `${fnName}(${objSrc})`
+    rewrites.push({
+      start: callStart,
+      end: callEnd,
+      replacement,
+    })
+    usedPrimordials.add(expected)
+  }
+
+  function eligibleMemberCall(node: AstNode): boolean {
+    return (
+      node.type === 'CallExpression' &&
+      !node.optional &&
+      !node.callee?.optional &&
+      !node.callee?.computed &&
+      node.callee?.type === 'MemberExpression'
+    )
+  }
+
+  walkAst(ast, node => {
+    if (node.type === 'NewExpression') {
+      collectConstructorRewrite(node)
+      return
+    }
+    if (!eligibleMemberCall(node) || !node.callee) {
+      return
+    }
+    const { object, property } = node.callee
+    if (
+      !object ||
+      !property ||
+      property.type !== 'Identifier' ||
+      object.type !== 'Identifier'
+    ) {
+      return
+    }
+
+    if (bound.has(object.name) && TRACKED_GLOBALS.has(object.name)) {
+      skipped++
+      return
+    }
+    if (TRACKED_GLOBALS.has(object.name)) {
+      collectStaticRewrite(node, object, property)
+      return
+    }
+    if (!includeGuessed) {
+      skipped++
+      return
+    }
+    const receiverType = resolvePrototypeReceiver(object, property)
+    if (receiverType === undefined) {
+      return
+    }
+    emitPrototypeRewrite(node, object, property, receiverType)
+  })
+
+  return { skipped }
+}

@@ -1,0 +1,41 @@
+{
+  "//incremental": "Type checks read current declarations on every run. Build-info reuse can return a successful result after an ambient declaration changes.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "declarationMap": false,
+    "incremental": false,
+    "lib": ["DOM", "ES2024"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "sourceMap": false,
+    "types": ["node", "vitest"]
+  },
+  "//include": "The keel authors .mts, so these globs were .mts-only. `.opencode/plugins/` is the one dir where the extension is not ours to pick: OpenCode discovers ONLY .ts/.js there \u2014 measured, an identical .mts is never even attempted \u2014 and a TUI plugin rendering JSX must be .tsx. So NO .mts glob here; that extension is unusable in this dir and listing it would invite someone to add a file nothing loads. Entries are spelled out one per extension because tsconfig include does NOT support brace globs: `**/*.{ts,tsx}` matches ZERO files (verified), unlike oxlint, which does support them. Both failure modes are silent \u2014 a missed glob means the file is absent from the program and `pnpm run type` reports 0 errors for code it never read. The .tsx glob is deliberately absent: a TUI plugin imports `@opencode-ai/plugin/tui` and `solid-js`, which the HOST provides and this repo does not install, so including them reports missing modules for code that resolves fine where it runs.",
+  "include": [
+    "../../scripts/**/*.mts",
+    "../../.claude/hooks/repo/**/*.mts",
+    "../../.claude/hooks/vowen/**/*.mts",
+    "../../.config/vowen/markdownlint-rules/**/*.mts",
+    "../../.config/vowen/oxlint-plugin/**/*.mts",
+    "../../.config/vowen/rolldown/**/*.mts",
+    "../../.opencode/plugins/**/*.ts",
+    "../../src/**/*.d.ts",
+    "../../src/**/*.d.mts",
+    "../../test/**/*.mts"
+  ],
+  "exclude": [
+    "../../.cache",
+    "../../build",
+    "../../coverage",
+    "../../dist",
+    "../../node_modules",
+    "../../scripts/vowen",
+    "../../template",
+    "../../test/repo/motherload",
+    "**/_shared/**",
+    "**/node_modules"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-workflow/jouet/runtime",
+  "version": "0.0.3",
+  "source": {
+    "repository": "https://github.com/jdx/jouet",
+    "release": "https://github.com/jdx/jouet/releases/tag/v0.0.3",
+    "checksumFile": "https://github.com/jdx/jouet/releases/download/v0.0.3/SHA256SUMS",
+    "signatureBundle": "https://github.com/jdx/jouet/releases/download/v0.0.3/packslip.sigstore.json",
+    "verificationPolicy": {
+      "format": "packslip",
+      "expectedProject": "github.com/jdx/jouet",
+      "expectedVersion": "0.0.3",
+      "expectedSourceRepo": "https://github.com/jdx/jouet",
+      "expectedSourceTag": "v0.0.3",
+      "expectedSourceCommit": "9ade870f20022db06a8a1768144833515430aa42",
+      "expectedIssuer": "https://token.actions.githubusercontent.com",
+      "expectedCertificateIdentity": "https://github.com/jdx/jouet/.github/workflows/release.yml@refs/heads/main",
+      "expectedPredicateType": "https://packslip.dev/release/v1",
+      "requireEveryArchiveAsSignedSubject": true,
+      "requireSignedSubjectDigestToMatchArchiveSha256": true
+    },
+    "license": "MIT",
+    "licenseNotice": "https://github.com/jdx/jouet/blob/v0.0.3/LICENSE"
+  },
+  "artifacts": {
+    "aarch64-apple-darwin": {
+      "url": "https://github.com/jdx/jouet/releases/download/v0.0.3/jouet-aarch64-apple-darwin.tar.gz",
+      "sha256": "e7bfed7a94e10201ea30180d12ba2222b115fb7f42dd7c7166d43730dc583654",
+      "format": "tar.gz",
+      "binaries": ["jouet", "joue"]
+    },
+    "aarch64-pc-windows-msvc": {
+      "url": "https://github.com/jdx/jouet/releases/download/v0.0.3/jouet-aarch64-pc-windows-msvc.zip",
+      "sha256": "51a337319e8014f65bbfdce6fc744620cdf9c5e0adb5cdce33f754933ef5922f",
+      "format": "zip",
+      "binaries": ["jouet.exe", "joue.exe"]
+    },
+    "aarch64-unknown-linux-gnu": {
+      "url": "https://github.com/jdx/jouet/releases/download/v0.0.3/jouet-aarch64-unknown-linux-gnu.tar.gz",
+      "sha256": "69fe777cd8605258facadf52d5d08620864625a6e28190367e03c98da876195d",
+      "format": "tar.gz",
+      "binaries": ["jouet", "joue"]
+    },
+    "aarch64-unknown-linux-musl": {
+      "url": "https://github.com/jdx/jouet/releases/download/v0.0.3/jouet-aarch64-unknown-linux-musl.tar.gz",
+      "sha256": "856f79980b87b4eaab14536b32a2b5fbdeefd21cdc8b8f231e9e9f6a0d69bce5",
+      "format": "tar.gz",
+      "binaries": ["jouet", "joue"]
+    },
+    "x86_64-pc-windows-msvc": {
+      "url": "https://github.com/jdx/jouet/releases/download/v0.0.3/jouet-x86_64-pc-windows-msvc.zip",
+      "sha256": "0e129924c62ab10780a516054efbe851c45d4e3e4f5a9ba2a94fd595cd2a726c",
+      "format": "zip",
+      "binaries": ["jouet.exe", "joue.exe"]
+    },
+    "x86_64-unknown-linux-gnu": {
+      "url": "https://github.com/jdx/jouet/releases/download/v0.0.3/jouet-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "e151fa48b7ab963012faa450041be33d7416c9bbea24a11bbf31a9ac3fc1e890",
+      "format": "tar.gz",
+      "binaries": ["jouet", "joue"]
+    },
+    "x86_64-unknown-linux-musl": {
+      "url": "https://github.com/jdx/jouet/releases/download/v0.0.3/jouet-x86_64-unknown-linux-musl.tar.gz",
+      "sha256": "97210a5001f649c8a70e019394c662567af97ef99607db7656b25bf5b3d01a9d",
+      "format": "tar.gz",
+      "binaries": ["jouet", "joue"]
+    }
+  },
+  "runtimeRequirements": {
+    "aarch64-apple-darwin": { "libraries": [] },
+    "aarch64-pc-windows-msvc": { "libraries": ["msvcp140.dll", "vcruntime140.dll"] },
+    "aarch64-unknown-linux-gnu": { "glibcMin": "2.39", "libraries": ["libstdc++.so.6"] },
+    "aarch64-unknown-linux-musl": { "libraries": [] },
+    "x86_64-pc-windows-msvc": { "libraries": ["msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll"] },
+    "x86_64-unknown-linux-gnu": { "glibcMin": "2.39", "libraries": ["libstdc++.so.6"] },
+    "x86_64-unknown-linux-musl": { "libraries": [] }
+  },
+  "unsupportedTargets": ["x86_64-apple-darwin"]
+}

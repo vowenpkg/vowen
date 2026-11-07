@@ -1,0 +1,13 @@
+{
+  "name": "socket-keel-local",
+  "description": "Keel keel statusline for Claude Code.",
+  "owner": {
+    "name": "Keel keel"
+  },
+  "plugins": [
+    {
+      "name": "keel-statusline",
+      "source": "./plugin"
+    }
+  ]
+}

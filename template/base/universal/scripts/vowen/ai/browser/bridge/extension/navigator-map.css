@@ -1,0 +1,472 @@
+:root {
+  --map-paper: var(--surface);
+  --map-ink: var(--text);
+  --map-warm: var(--root-warm);
+  --map-green: var(--root-green);
+  --map-paper-dark: var(--surface);
+  --map-backdrop: var(--canvas);
+  --map-muted: color-mix(in oklab, var(--map-ink) 58%, var(--root-gray));
+  --map-pending: color-mix(in oklab, var(--map-ink) 62%, var(--root-gray));
+  --map-panel-edge: color-mix(in oklab, var(--map-warm) 62%, var(--map-paper));
+  --map-gold: color-mix(in oklab, var(--map-warm) 68%, var(--surface));
+}
+
+body {
+  background: var(--canvas);
+}
+
+.route-map {
+  margin-bottom: 14px;
+}
+
+.route-frame {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 12px 6px;
+}
+
+.waypoints {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.waypoint {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.waypoint::before {
+  position: absolute;
+  top: 28px;
+  bottom: -6px;
+  left: 11.5px;
+  border-left: 2px dotted var(--trail-future);
+  content: '';
+}
+
+.waypoint:last-child::before {
+  content: none;
+}
+
+.waypoint.done::before {
+  border-left-color: var(--done);
+}
+
+.waypoint.current::before,
+.waypoint.done:has(+ .waypoint.current)::before {
+  border-left-color: var(--current);
+}
+
+.waypoint .marker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding-bottom: 2px;
+  border: 2px solid var(--future);
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.waypoint.done .marker {
+  border-color: var(--done);
+  background: var(--done);
+  color: var(--marker-text);
+}
+
+.waypoint.current .marker {
+  border-color: var(--current);
+  background: var(--current);
+  color: var(--marker-text);
+}
+
+.waypoint.future .marker,
+.waypoint.halted .marker {
+  border-style: dashed;
+}
+
+.waypoint-label {
+  padding-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.waypoint.current .waypoint-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.waypoint.done .waypoint-label {
+  color: color-mix(in oklab, var(--text) 58%, var(--root-gray));
+}
+
+.waypoint.halted .waypoint-label {
+  color: var(--future);
+}
+
+.route-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--gold-label);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.route-progress .track {
+  flex: 1 1 auto;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.route-progress .fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--done) 0 var(--done-stop, 0%),
+    var(--current) var(--done-stop, 0%)
+  );
+  transition: width 0.35s ease;
+}
+
+.route-progress .count {
+  color: color-mix(in oklab, var(--root-warm) 72%, var(--text));
+  font-weight: 700;
+}
+
+.route-progress .count.full {
+  color: var(--map-green);
+}
+
+.map {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  max-width: none;
+  min-height: 100vh;
+  padding: clamp(14px, 4vw, 60px) clamp(12px, 4vw, 60px) clamp(12px, 3vw, 50px);
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--map-gold);
+  border-radius: 6px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--map-paper) 62%, transparent),
+    color-mix(in srgb, var(--map-paper) 62%, transparent)
+  );
+  background-color: var(--map-paper-dark);
+  box-shadow: 0 20px 50px rgb(41 32 46 / 60%);
+  color: var(--map-ink);
+}
+
+.map .panel-head {
+  z-index: 2;
+  margin-bottom: clamp(14px, 2.5vw, 28px);
+}
+
+.map .route-picker {
+  color: var(--map-ink);
+}
+
+.map .route-picker h1 {
+  color: var(--map-ink);
+  font-size: clamp(14px, 3vw, 20px);
+  letter-spacing: clamp(0.6px, 0.3vw, 2px);
+  text-transform: uppercase;
+}
+
+.map .route-picker::before {
+  position: absolute;
+  inset: -34px -10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, #fdfbf8 78%, transparent) 0 60%,
+    transparent 100%
+  );
+  content: '';
+}
+
+.map .panel-menu-toggle {
+  color: var(--map-muted);
+}
+
+.map .panel-menu,
+.map #history {
+  border-color: var(--map-panel-edge);
+  background: color-mix(in srgb, var(--map-paper) 92%, transparent);
+  box-shadow: 0 8px 24px rgb(41 32 46 / 18%);
+}
+
+.map .panel-menu-item {
+  color: var(--map-ink);
+}
+
+.map .panel-menu-item:hover,
+.map .panel-menu-item:focus-visible {
+  background: color-mix(in oklab, var(--map-warm) 12%, transparent);
+}
+
+.map .route-map {
+  position: relative;
+  z-index: 1;
+}
+
+.map .route-frame {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--map-panel-edge);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--map-paper) 84%, transparent);
+}
+
+.map .route {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(10px, 2vw, 20px) clamp(8px, 1.6vw, 16px) 10px;
+  overflow-y: auto;
+  scrollbar-color: color-mix(in oklab, var(--map-warm) 45%, transparent)
+    transparent;
+  scrollbar-gutter: stable;
+}
+
+.map .waypoint {
+  gap: 18px;
+  margin-bottom: 4px;
+  padding: 14px 12px;
+  border-radius: 4px;
+}
+
+.map .waypoint::before {
+  left: 26.5px;
+  top: 30px;
+  bottom: -34px;
+  border-left: 3px dotted var(--map-gold);
+}
+
+.map .waypoint.done::before {
+  border-left-color: var(--map-green);
+}
+
+.map .waypoint.current::before,
+.map .waypoint.done:has(+ .waypoint.current)::before {
+  border-left-color: var(--current);
+}
+
+.map .waypoint:hover {
+  background: color-mix(in oklab, var(--map-warm) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--map-warm);
+}
+
+.map .waypoint .marker {
+  width: 32px;
+  height: 32px;
+  border-color: var(--map-ink);
+  background: var(--map-paper);
+  color: var(--map-ink);
+  font-size: 13px;
+}
+
+.map .waypoint.done .marker {
+  border-color: var(--map-green);
+  background: var(--map-green);
+  color: var(--root-paper);
+}
+
+.map .waypoint.done .marker::after {
+  border-color: var(--map-paper);
+  background-color: var(--map-green);
+}
+
+.map .waypoint.current .marker {
+  border-color: var(--current);
+  background: var(--current);
+  color: var(--marker-current-text);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--current) 24%, transparent);
+}
+
+.map :is(.waypoint.future, .waypoint.halted) .marker {
+  border-color: var(--map-pending);
+  color: var(--map-pending);
+}
+
+.map .waypoint-label {
+  padding-top: 4px;
+  color: var(--map-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.map .waypoint.current .waypoint-label {
+  color: var(--map-ink);
+}
+
+.map .waypoint.done .waypoint-label {
+  color: var(--map-muted);
+}
+
+.map :is(.waypoint.future, .waypoint.halted) .waypoint-label {
+  color: var(--map-pending);
+}
+
+.map .route-progress {
+  gap: 10px;
+  margin-top: 8px;
+  color: color-mix(in oklab, var(--map-warm) 84%, var(--map-ink));
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.map .route-progress .track {
+  width: 110px;
+  flex: 0 0 110px;
+  height: 5px;
+  background: rgb(41 32 46 / 14%);
+  box-shadow: inset 0 1px 2px rgb(41 32 46 / 18%);
+}
+
+.map .route-progress .fill {
+  background: linear-gradient(
+    90deg,
+    var(--map-green) 0 var(--done-stop, 0%),
+    var(--current) var(--done-stop, 0%)
+  );
+}
+
+.map .stage,
+.map .guidance,
+.map #route-details,
+.map .controls {
+  position: relative;
+  z-index: 1;
+}
+
+.map .stage {
+  border-color: var(--map-panel-edge);
+  background: color-mix(in srgb, var(--map-paper) 82%, transparent);
+  color: color-mix(in oklab, var(--map-warm) 84%, var(--map-ink));
+}
+
+.map .guidance,
+.map #route-details,
+.map #history {
+  color: var(--map-muted);
+}
+
+.map #route-details,
+.map .route-progress,
+.map .controls {
+  padding: 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--map-paper) 92%, transparent);
+}
+
+.map #history-list li {
+  border-color: var(--map-panel-edge);
+  background: color-mix(in srgb, var(--map-paper) 70%, transparent);
+}
+
+@media (min-width: 760px) {
+  body {
+    align-items: center;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .map {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .map .route-frame {
+    flex: 0 1 auto;
+    max-height: 340px;
+  }
+
+  .map
+    > :is(
+      .panel-head,
+      .route-map,
+      .stage,
+      .guidance,
+      #route-details,
+      .controls
+    ) {
+    align-self: center;
+    width: 100%;
+    max-width: 760px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .map {
+    color: var(--text);
+    --map-muted: var(--muted);
+    --map-pending: var(--muted);
+  }
+
+  .map .route-picker,
+  .map .route-picker h1,
+  .map .panel-menu-item,
+  .map .waypoint.current .waypoint-label,
+  .map .route-progress,
+  .map .stage {
+    color: var(--text);
+  }
+
+  .map :is(.waypoint.future, .waypoint.halted) .marker {
+    background: var(--canvas);
+  }
+
+  .map .route-picker::before {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--canvas) 82%, transparent) 0 60%,
+      transparent 100%
+    );
+  }
+
+  .map .route-frame,
+  .map .stage,
+  .map #route-details,
+  .map .route-progress,
+  .map .controls,
+  .map #history-list li {
+    background: color-mix(in srgb, var(--canvas) 86%, transparent);
+  }
+
+  .map .panel-menu,
+  .map #history {
+    background: color-mix(in srgb, var(--canvas) 92%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map .waypoint .marker,
+  .map .route-progress .fill {
+    transition: none;
+  }
+}

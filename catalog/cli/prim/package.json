@@ -1,0 +1,16 @@
+{
+  "name": "vowen-prim",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test checks/*.test.mts"
+  },
+  "bin": {
+    "vowen-prim": "bin/prim.mts"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "mcpServers": {
+    "keel": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/vowen/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "keel-1password": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/1password/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "keel-chrome-session": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/chrome/session/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "keel-chrome-devtools": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/chrome/devtools/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "keel-fallow": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/fallow/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "keel-fff": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/fff/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "keel-grafana": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/grafana/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "keel-linear": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp"
+    },
+    "keel-notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp"
+    },
+    "keel-playwright": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/playwright/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "keel-readme": {
+      "type": "http",
+      "url": "https://docs.readme.com/mcp"
+    },
+    "keel-refero": {
+      "type": "http",
+      "url": "https://api.refero.design/mcp"
+    },
+    "keel-sanity": {
+      "type": "http",
+      "url": "https://mcp.sanity.io"
+    },
+    "keel-slack": {
+      "args": [
+        ".config/vowen/mcp/launch-node.sh",
+        "scripts/vowen/mcp/slack/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "KEEL_MCP_CLIENT": "claude"
+      }
+    },
+    "feet-slack": {
+      "oauth": {
+        "clientId": "1601185624273.8899143856786",
+        "callbackPort": 3118
+      },
+      "type": "http",
+      "url": "https://mcp.slack.com/mcp"
+    }
+  }
+}

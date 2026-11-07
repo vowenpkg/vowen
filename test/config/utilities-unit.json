@@ -1,0 +1,3288 @@
+{
+  "selected": [
+    {
+      "file": "test/utilities/unit/ai/agent/context.test.mts",
+      "modules": [
+        "ai/agent/context.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/agent/detect.test.mts",
+      "modules": [
+        "ai/agent/detect.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/agent/paths.test.mts",
+      "modules": [
+        "ai/agent/paths.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/builtin.test.mts",
+      "modules": [
+        "ai/builtin.mjs",
+        "node/module.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/cli-flags.test.mts",
+      "modules": [
+        "ai/cli-flags.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/cost.test.mts",
+      "modules": [
+        "ai/cost.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/failures.test.mts",
+      "modules": [
+        "ai/failures.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/json.test.mts",
+      "modules": [
+        "ai/json.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/majority.test.mts",
+      "modules": [
+        "ai/majority.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/profiles.test.mts",
+      "modules": [
+        "ai/profiles.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/reliability.test.mts",
+      "modules": [
+        "ai/reliability.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/routing.test.mts",
+      "modules": [
+        "ai/routing.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/simulator.test.mts",
+      "modules": [
+        "ai/simulator.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/subagent-status.test.mts",
+      "modules": [
+        "ai/subagent-status.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ai/tier.test.mts",
+      "modules": [
+        "ai/tier.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/archives/detect.test.mts",
+      "modules": [
+        "archives/detect.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/attestations/statement.test.mts",
+      "modules": [
+        "attestations/_internal/statement.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/chunk.test.mts",
+      "modules": [
+        "arrays/chunk.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/constants/package-default-socket-categories.test.mts",
+      "modules": [
+        "constants/package-default-socket-categories.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/constants/sentinels.test.mts",
+      "modules": [
+        "constants/sentinels.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/constants/typescript.test.mts",
+      "modules": [
+        "constants/typescript.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/constants/units.test.mts",
+      "modules": [
+        "constants/units.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/cover/formatters.test.mts",
+      "modules": [
+        "cover/formatters.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/dlx/shared.test.mts",
+      "modules": [
+        "dlx/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/cargo/lockfile-format.test.mts",
+      "modules": [
+        "eco/cargo/lockfile-format.mjs",
+        "eco/cargo/manifest-format.mjs",
+        "eco/manifest/detect-format.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/cargo/parse-lockfile.test.mts",
+      "modules": [
+        "eco/cargo/parse-lockfile.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/manifest/detect-format.test.mts",
+      "modules": [
+        "eco/manifest/detect-format.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/manifest/manifest-error.test.mts",
+      "modules": [
+        "eco/manifest/manifest-error.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/bun/exec.test.mts",
+      "modules": [
+        "eco/npm/bun/exec.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/bun/lockfile/parse.test.mts",
+      "modules": [
+        "eco/npm/bun/lockfile/parse.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/constants/lifecycle-script-names.test.mts",
+      "modules": [
+        "eco/npm/constants/lifecycle-script-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/flags.test.mts",
+      "modules": [
+        "eco/npm/npm-cli/flags.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/npm-cli/extract-package-name-from-path.test.mts",
+      "modules": [
+        "eco/npm/npm-cli/extract-package-name-from-path.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/npm-cli/parse-git-url.test.mts",
+      "modules": [
+        "eco/npm/npm-cli/parse-git-url.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/pnpm/lockfile/detect-version.test.mts",
+      "modules": [
+        "eco/npm/pnpm/lockfile/detect-version.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/pnpm/lockfile/package-id-v5.test.mts",
+      "modules": [
+        "eco/npm/pnpm/lockfile/package-id-v5.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/pnpm/lockfile/package-id-v6-v9.test.mts",
+      "modules": [
+        "eco/npm/pnpm/lockfile/package-id-v6-v9.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/pnpm/lockfile/parse.test.mts",
+      "modules": [
+        "eco/npm/pnpm/lockfile/parse.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/registry/stage.test.mts",
+      "modules": [
+        "eco/npm/registry/stage.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/registry/tarball/shared.test.mts",
+      "modules": [
+        "eco/npm/registry/tarball/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/vlt/exec.test.mts",
+      "modules": [
+        "eco/npm/vlt/exec.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/vlt/lockfile/parse.test.mts",
+      "modules": [
+        "eco/npm/vlt/lockfile/parse.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/yarn/lockfile/descriptor.test.mts",
+      "modules": [
+        "eco/npm/yarn/lockfile/descriptor.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/npm/yarn/lockfile/parse.test.mts",
+      "modules": [
+        "eco/npm/yarn/lockfile/parse.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/eco/purl.test.mts",
+      "modules": [
+        "eco/purl.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env-proxy.test.mts",
+      "modules": [
+        "env/proxy.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/boolean.test.mts",
+      "modules": [
+        "env/boolean.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/case-insensitive.test.mts",
+      "modules": [
+        "env/case-insensitive.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/ci.test.mts",
+      "modules": [
+        "env/ci.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/debug.test.mts",
+      "modules": [
+        "env/debug.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/github.test.mts",
+      "modules": [
+        "env/github.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/home.test.mts",
+      "modules": [
+        "env/home.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/locale.test.mts",
+      "modules": [
+        "env/locale.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/node-auth-token.test.mts",
+      "modules": [
+        "env/node-auth-token.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/node-env.test.mts",
+      "modules": [
+        "env/node-env.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/node-version-managers.test.mts",
+      "modules": [
+        "env/node-version-managers.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/npm.test.mts",
+      "modules": [
+        "env/npm.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/number.test.mts",
+      "modules": [
+        "env/number.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/package-manager.test.mts",
+      "modules": [
+        "env/package-manager.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/path.test.mts",
+      "modules": [
+        "env/path.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/pre-commit.test.mts",
+      "modules": [
+        "env/pre-commit.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/rewire-with-env.test.mts",
+      "modules": [
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/rewire.test.mts",
+      "modules": [
+        "env/ci.mjs",
+        "env/home.mjs",
+        "env/rewire.mjs",
+        "env/socket.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/shell.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/shell.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/socket-cli.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/socket-cli.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/socket-server.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/socket.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/socket.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/socket.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/string.test.mts",
+      "modules": [
+        "env/string.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/temp-dir.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/temp-dir.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/term.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/term.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/test.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/test.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/env/xdg.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/xdg.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/escape.test.mts",
+      "modules": [
+        "regexps/escape.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/events/exit/handler.test.mts",
+      "modules": [
+        "events/exit/handler.mjs",
+        "events/exit/lifecycle.mjs",
+        "events/exit/signals.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/events/exit/lifecycle.test.mts",
+      "modules": [
+        "events/exit/handler.mjs",
+        "events/exit/lifecycle.mjs",
+        "events/exit/signals.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/events/exit/signals.test.mts",
+      "modules": [
+        "events/exit/lifecycle.mjs",
+        "events/exit/signals.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/argv/flag-predicates.test.mts",
+      "modules": [
+        "exe/argv/flag-predicates.mjs",
+        "exe/argv/flag-types.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/argv/flag-types.test.mts",
+      "modules": [
+        "exe/argv/flag-types.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/argv/meta.test.mts",
+      "modules": [
+        "exe/argv/meta.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/path/resolve-shims.test.mts",
+      "modules": [
+        "exe/path/bin-kinds.mjs",
+        "exe/path/resolve-shims.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/sea/detect.test.mts",
+      "modules": [
+        "exe/sea/detect.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/shadow/detect.test.mts",
+      "modules": [
+        "exe/shadow/detect.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/shadow/skip.test.mts",
+      "modules": [
+        "exe/shadow/skip.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/smol/detect.test.mts",
+      "modules": [
+        "exe/smol/detect.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/smol/http.test.mts",
+      "modules": [
+        "exe/smol/http.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/smol/manifest.test.mts",
+      "modules": [
+        "exe/smol/manifest.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/smol/purl.test.mts",
+      "modules": [
+        "exe/smol/purl.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/exe/smol/versions.test.mts",
+      "modules": [
+        "exe/smol/versions.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/bazel/asset-names.test.mts",
+      "modules": [
+        "external-tools/bazel/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/bazel/resolve-asset-url.test.mts",
+      "modules": [
+        "external-tools/bazel/resolve-asset-url.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/cdxgen/asset-names.test.mts",
+      "modules": [
+        "external-tools/cdxgen/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/cdxgen/from-vfs.test.mts",
+      "modules": [
+        "external-tools/cdxgen/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/janus/asset-names.test.mts",
+      "modules": [
+        "external-tools/janus/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/janus/from-vfs.test.mts",
+      "modules": [
+        "external-tools/janus/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/jre/asset-names.test.mts",
+      "modules": [
+        "external-tools/jre/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/jre/detect-platform-arch.test.mts",
+      "modules": [
+        "external-tools/jre/detect-platform-arch.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/jre/from-vfs.test.mts",
+      "modules": [
+        "external-tools/jre/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/opengrep/asset-names.test.mts",
+      "modules": [
+        "external-tools/opengrep/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/opengrep/from-vfs.test.mts",
+      "modules": [
+        "external-tools/opengrep/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/python/asset-names.test.mts",
+      "modules": [
+        "external-tools/python/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/sbt/from-vfs.test.mts",
+      "modules": [
+        "external-tools/sbt/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/skillspector/from-vfs.test.mts",
+      "modules": [
+        "external-tools/skillspector/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/socket-keychain/asset-names.test.mts",
+      "modules": [
+        "external-tools/socket-keychain/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/synp/asset-names.test.mts",
+      "modules": [
+        "external-tools/synp/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/synp/from-vfs.test.mts",
+      "modules": [
+        "external-tools/synp/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/trivy/asset-names.test.mts",
+      "modules": [
+        "external-tools/trivy/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/trivy/from-vfs.test.mts",
+      "modules": [
+        "external-tools/trivy/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/trufflehog/asset-names.test.mts",
+      "modules": [
+        "external-tools/trufflehog/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/trufflehog/from-vfs.test.mts",
+      "modules": [
+        "external-tools/trufflehog/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/uv/asset-names.test.mts",
+      "modules": [
+        "external-tools/uv/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/external-tools/uv/from-vfs.test.mts",
+      "modules": [
+        "external-tools/uv/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/fs/encoding.test.mts",
+      "modules": [
+        "fs/encoding.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/fs/shared.test.mts",
+      "modules": [
+        "fs/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/git/commit-sha.test.mts",
+      "modules": [
+        "git/commit-sha.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/github/error-classification.test.mts",
+      "modules": [
+        "github/error-classification.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/github/errors.test.mts",
+      "modules": [
+        "github/errors.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/github/graphql-blobs.test.mts",
+      "modules": [
+        "github/graphql-blobs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/github/packages.test.mts",
+      "modules": [
+        "github/packages.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/github/rate-limit-wait.test.mts",
+      "modules": [
+        "github/rate-limit-wait.mjs",
+        "github/rate-limit.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/globs/defaults.test.mts",
+      "modules": [
+        "globs/defaults.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/hash.test.mts",
+      "modules": [
+        "crypto/hash.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/hooks/dispatch-failure.test.mts",
+      "modules": [
+        "hooks/dispatch-failure.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/http-request/errors.test.mts",
+      "modules": [
+        "http-request/errors.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/http-request/headers.test.mts",
+      "modules": [
+        "http-request/headers.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/http-request/response-types.test.mts",
+      "modules": [
+        "http-request/response-types.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/integrity.test.mts",
+      "modules": [
+        "crypto/integrity.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/ipc/paths.test.mts",
+      "modules": [
+        "ipc/paths.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/join.test.mts",
+      "modules": [
+        "arrays/join.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/json/format.test.mts",
+      "modules": [
+        "json/format.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/logger/browser.test.mts",
+      "modules": [
+        "logger/browser.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/memo/shared.test.mts",
+      "modules": [
+        "memo/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/native-messaging/rate-limit.test.mts",
+      "modules": [
+        "native-messaging/rate-limit.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/async-hooks.test.mts",
+      "modules": [
+        "node/async-hooks.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/crypto.test.mts",
+      "modules": [
+        "node/crypto.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/events.test.mts",
+      "modules": [
+        "node/events.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/fs.test.mts",
+      "modules": [
+        "node/fs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/http.test.mts",
+      "modules": [
+        "node/http.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/module.non-node.test.mts",
+      "modules": [
+        "constants/runtime.mjs",
+        "node/module.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/module.test.mts",
+      "modules": [
+        "node/module.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/os.test.mts",
+      "modules": [
+        "node/os.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/path.test.mts",
+      "modules": [
+        "node/path.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/timers/promises.test.mts",
+      "modules": [
+        "node/timers/promises.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/node/util.test.mts",
+      "modules": [
+        "node/util.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/normalize.test.mts",
+      "modules": [
+        "paths/normalize.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/objects/inspect.test.mts",
+      "modules": [
+        "objects/inspect.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/objects/options.test.mts",
+      "modules": [
+        "objects/options.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/objects/predicates.test.mts",
+      "modules": [
+        "objects/predicates.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/packages/advisory.test.mts",
+      "modules": [
+        "packages/advisory.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/packages/exports.test.mts",
+      "modules": [
+        "packages/exports.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/packages/lockfile-redundancy.test.mts",
+      "modules": [
+        "packages/lockfile-redundancy.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/packages/sbom-anomalies.test.mts",
+      "modules": [
+        "packages/sbom-anomalies.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/parse-git-dep.test.mts",
+      "modules": [
+        "eco/npm/parse-git-dep.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/paths/exts.test.mts",
+      "modules": [
+        "paths/exts.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/paths/filenames.test.mts",
+      "modules": [
+        "paths/filenames.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/paths/globs.test.mts",
+      "modules": [
+        "paths/globs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/paths/packages.test.mts",
+      "modules": [
+        "paths/packages.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/paths/predicates.test.mts",
+      "modules": [
+        "paths/predicates.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/paths/resolve.test.mts",
+      "modules": [
+        "paths/resolve.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/paths/rewire.test.mts",
+      "modules": [
+        "paths/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/polyfills/array.test.mts",
+      "modules": [
+        "polyfills/array.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/polyfills/group-by.test.mts",
+      "modules": [
+        "polyfills/group-by.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/polyfills/iterator/shared.test.mts",
+      "modules": [
+        "polyfills/iterator/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/polyfills/promise.test.mts",
+      "modules": [
+        "polyfills/promise.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/polyfills/set-no-native.test.mts",
+      "modules": [
+        "polyfills/set.mjs",
+        "primordials/map-set.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/polyfills/set.test.mts",
+      "modules": [
+        "polyfills/set.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/power/browser.test.mts",
+      "modules": [
+        "power/browser.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/predicates.test.mts",
+      "modules": [
+        "arrays/predicates.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/array.test.mts",
+      "modules": [
+        "primordials/array.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/buffer.test.mts",
+      "modules": [
+        "primordials/buffer.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/date.test.mts",
+      "modules": [
+        "primordials/date.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/error.test.mts",
+      "modules": [
+        "primordials/error.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/function.test.mts",
+      "modules": [
+        "primordials/function.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/globals.test.mts",
+      "modules": [
+        "primordials/array.mjs",
+        "primordials/date.mjs",
+        "primordials/error.mjs",
+        "primordials/globals.mjs",
+        "primordials/json.mjs",
+        "primordials/map-set.mjs",
+        "primordials/number.mjs",
+        "primordials/object.mjs",
+        "primordials/promise.mjs",
+        "primordials/regexp.mjs",
+        "primordials/string.mjs",
+        "primordials/symbol.mjs",
+        "primordials/url.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/map-set.test.mts",
+      "modules": [
+        "primordials/map-set.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/number.test.mts",
+      "modules": [
+        "primordials/number.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/object.test.mts",
+      "modules": [
+        "primordials/object.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/process.test.mts",
+      "modules": [
+        "primordials/process.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/promise.test.mts",
+      "modules": [
+        "primordials/promise.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/reflect.test.mts",
+      "modules": [
+        "primordials/object.mjs",
+        "primordials/reflect.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/regexp.test.mts",
+      "modules": [
+        "primordials/regexp.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/string.test.mts",
+      "modules": [
+        "primordials/string.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/symbol.test.mts",
+      "modules": [
+        "primordials/symbol.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/uncurry.test.mts",
+      "modules": [
+        "primordials/array.mjs",
+        "primordials/json.mjs",
+        "primordials/object.mjs",
+        "primordials/string.mjs",
+        "primordials/uncurry.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/primordials/url.test.mts",
+      "modules": [
+        "primordials/url.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/process/transient.test.mts",
+      "modules": [
+        "process/transient.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/promise-queue.test.mts",
+      "modules": [
+        "promises/queue.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/promises-options.test.mts",
+      "modules": [
+        "promises/options.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/promises-resolvers.test.mts",
+      "modules": [
+        "promises/resolvers.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/promises/backoff.test.mts",
+      "modules": [
+        "promises/backoff.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/promises/debounce.test.mts",
+      "modules": [
+        "promises/debounce.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/promises/timers.test.mts",
+      "modules": [
+        "promises/timers.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/regexps/hex.test.mts",
+      "modules": [
+        "regexps/hex.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/regexps/spec.test.mts",
+      "modules": [
+        "regexps/spec.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/releases/vowen-runtime-binary-naming.test.mts",
+      "modules": [
+        "releases/vowen-runtime-binary-naming.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/retry.test.mts",
+      "modules": [
+        "promises/retry.mjs",
+        "promises/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/secrets/compare.test.mts",
+      "modules": [
+        "secrets/compare.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/secrets/oauth-pkce.test.mts",
+      "modules": [
+        "secrets/oauth-pkce.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/secrets/patterns.test.mts",
+      "modules": [
+        "secrets/patterns.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/secrets/redact.test.mts",
+      "modules": [
+        "secrets/redact.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/secrets/shared.test.mts",
+      "modules": [
+        "secrets/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/shell/command-args.test.mts",
+      "modules": [
+        "shell/command-args.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/sorts/strings.test.mts",
+      "modules": [
+        "sorts/strings.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/stdio/clear-cursor.test.mts",
+      "modules": [
+        "stdio/clear.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/stdio/clear.test.mts",
+      "modules": [
+        "stdio/clear.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/strings/format.test.mts",
+      "modules": [
+        "strings/format.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/strings/lines.test.mts",
+      "modules": [
+        "strings/lines.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/strings/predicates.test.mts",
+      "modules": [
+        "strings/predicates.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/strings/search.test.mts",
+      "modules": [
+        "strings/search.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/strings/transform.test.mts",
+      "modules": [
+        "strings/transform.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/temporal/instant.test.mts",
+      "modules": [
+        "temporal/instant.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/temporal/namespace.test.mts",
+      "modules": [
+        "temporal/namespace.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/term/ansi/constants.test.mts",
+      "modules": [
+        "term/ansi/constants.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/term/colors/violet.test.mts",
+      "modules": [
+        "term/colors/palette/violet.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/term/effects/pulse-frames.test.mts",
+      "modules": [
+        "term/effects/pulse-frames.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/term/effects/shimmer-keyframes.test.mts",
+      "modules": [
+        "term/effects/shimmer-keyframes.mjs",
+        "term/effects/shimmer.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/term/effects/shimmer-sweeps.test.mts",
+      "modules": [
+        "term/effects/shimmer.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/tree.test.mts",
+      "modules": [
+        "node/child-process.mjs",
+        "process/tree.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/unique.test.mts",
+      "modules": [
+        "arrays/unique.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/url-assert-safe.test.mts",
+      "modules": [
+        "url/assert-safe.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/url-search-params.test.mts",
+      "modules": [
+        "url/search-params.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/url/parse.test.mts",
+      "modules": [
+        "url/parse.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/url/predicates.test.mts",
+      "modules": [
+        "url/predicates.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/words/article.test.mts",
+      "modules": [
+        "words/article.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/words/capitalize.test.mts",
+      "modules": [
+        "words/capitalize.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/unit/words/pluralize.test.mts",
+      "modules": [
+        "words/pluralize.mjs"
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "file": "vowen/test/unit/ai/advisor.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/assist.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/backends-detect.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/backends.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/billing-context.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/credentials.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/discover.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/enforce.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/exec.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/http.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/role.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/route-heuristic.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/route.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/spawn-local.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/spawn-orchestrator.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/spawn-tier-fallback.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/spawn.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/worktree-fanout.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ai/worktree-runone.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ai/worktree-trygit.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/all-keyed.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/archives/shared.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/archives/zip.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/attestations/sigstore-verify.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/attestations/verify.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/browser.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/cacache/clear.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/cacache/read.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/cacache/shared.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/cacache/tmp.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/cacache/write.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/child.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/cli/check-primordials-render.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/cli/check-primordials.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/cli/check.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/cli/is-main-module.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/cli/main.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/cli/vowen.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/compression/brotli.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/compression/gzip.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/config/layers.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/config/repo.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/constants/encoding.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/constants/github.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/constants/licenses.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/constants/maintained-node-versions.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/constants/node-flags.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/constants/node.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/constants/packages.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/constants/platform.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/constants/socket.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/constants/testing.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/constants/time.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/cover/code.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/cover/type.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/create.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/debug/namespace.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/debug/output.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/arborist.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-cache.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-clean.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-download-cached-verify.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-download-orchestrator.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-download-win.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-errors.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-hash.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-list.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-pure.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-redownload.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-resolution-win.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary-resolution.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/binary.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/detect-cache.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/detect-helpers.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/dlx/detect.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/dlx/firewall.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/lockfile-orchestrator.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/lockfile.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/main.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/manifest-class.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/manifest-errors.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/manifest.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/package-orchestrator.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/package-pure.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/package/download-force/package.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/package/ensure-errors/package.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/dlx/package/ensure.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/dlx/package/package.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/dlx/packages-errors.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/packages.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/dlx/paths.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/dlx/spec.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/manifest/analyze-lockfile.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/manifest/find-packages.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/manifest/get-package.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/manifest/parse-lockfile.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/manifest/parse-manifest.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/manifest/parse.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/manifest/sniff/parse-lockfile.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/constants/package-default-node-range.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/constants/package-managers.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/exec.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta-cache/browser.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta-cache/node-stale.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta-cache/node.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta-slice.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta/browser.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta/node-batch.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta/node-safe.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta/node-status.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta/node-versions.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/meta/types.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/npm-cli/lockfile/parse.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/package-extensions/data.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/parse-package-json.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/pnpm-flags.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/access.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/auth.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/cache.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/client.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/index-provenance.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/index.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/live.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/publish.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/search.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/stage-actions-auth.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/stage-tarball.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/tarball/browser.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/tarball/node.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/tokens-auth.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/tokens.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/trust-auth.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/eco/npm/registry/trust.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/env/github-status.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/env/windows.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/errors/message.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/errors/predicates.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/errors/stack.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/exe/argv/parse-args-string.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/exe/argv/parse-helpers.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/exe/argv/parse.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/exe/exec.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/exe/path/find.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/exe/path/resolve-formats.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/exe/path/resolve-portable.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/exe/path/resolve-volta.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/exe/path/resolve-windows-volta.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/exe/path/resolve.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/exe/path/sanitize.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/exe/path/which.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/exe/smol/https.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/exe/smol/path.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/exe/smol/primordial.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/exe/smol/vfs.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/bazel/from-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/bazel/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/bazel/read-bazel-version-file.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/bazel/resolve-bazel-version.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/bazel/resolve-doresolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/bazel/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/cdxgen/from-download.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/cdxgen/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/cdxgen/resolve-resolution.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/cdxgen/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/from-download.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/from-pip-venv.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/janus/from-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/janus/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/janus/resolve-resolution.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/janus/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/jre/from-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/jre/from-java-home.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/jre/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/jre/resolve-cachekey.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/jre/resolve-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/jre/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/manifest-flavored.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/manifest.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/opengrep/from-download.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/opengrep/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/opengrep/resolve-resolution.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/opengrep/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/python/dlx.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/python/from-download.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/python/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/python/pin.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/python/pip-install.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/python/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/python/uv-install.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/sbt/from-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/sbt/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/sbt/resolve-doresolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/sbt/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/skillspector/from-dlx.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/skillspector/from-uv.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/skillspector/resolve-resolution.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/skillspector/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/skillspector/which.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/socket-keychain/from-download.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/synp/from-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/synp/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/synp/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/trivy/from-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/trivy/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/trivy/resolve-resolution.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/trivy/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/trufflehog/from-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/trufflehog/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/trufflehog/resolve-resolution.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/trufflehog/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/uv/from-download.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/uv/from-path.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/uv/resolve-resolution.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/external-tools/uv/resolve.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/fs/access.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/fs/additional-dir-delete.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/additional.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/atomic.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/fs/copy-clone.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/fs/copy.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/find.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/force.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/inspect.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/read-dir.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/read-file.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/read-json-cache.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/fs/read-json.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/resolve-module.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/fs/safe-allowed-dirs.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/fs/safe.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/scratch.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/fs/strict.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/fs/sync.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/fs/unique.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/validate.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/fs/write-json.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/git.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/exec.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/extended-real-ops.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/extended.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/ignored.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/isolated-index.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/origin/remote.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/parsing/remote.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/git/repo.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/git/shared-cache.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/git/status.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/tracked.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/tree.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/git/worktree.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/github-commit.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/github-ghsa.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/github-request.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/github/cli.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/github/ghsa-graphql-edges.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/github/pull/merge.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/github/pull/reviews.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/github/rate-limit.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/github/refs-graphql-edges.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/github/refs-write.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/github/refs.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/github/request.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/github/token.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/github/workflow-runs.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/globs-stream.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/globs/match.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/globs/matcher.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/http-request/browser-options.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/http-request/browser-retry.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/http-request/browser.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/http-request/checksum-file.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/http-request/download.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/http-request/node.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/http-request/request-attempt.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/http-request/request.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/http-request/response-reader.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/http-request/user-agent.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ipc/cli/get.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/ipc/directory.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/ipc/write.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/iterate.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/json/edit-save.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/json/edit.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/json/parse-errors.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/json/parse-is-json-primitive.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/json/parse-prototype-pollution-reviver.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/json/parse.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/json/safe-parse.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/kill-tree-parent-map.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/kill-tree.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/links/create-src.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/links/github.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/logger/colors.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/logger/default.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/logger/node-advanced.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/logger/node-uncovered.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/logger/node.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/logger/presets.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/logger/symbols.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/memo-async-weak-once.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/memo/async.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/memo/memoize-eviction.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/memo/memoize.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/memo/weak-async.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/memo/weak.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/memoize.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/native-messaging/host.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/native-messaging/install-unsupported.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/native-messaging/install-windows.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/native-messaging/install.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/node.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/node/child-process.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/node/fs/promises.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/node/https.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/node/url.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/objects-getters.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/objects-mutate-sort.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/oci/blob.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/oci/manifest.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/oci/registry-token.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/oci/registry.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/packages/edit-convert.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/edit-instance.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/edit-save.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/edit.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/fetch-offline.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/fetch.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/find.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/packages/isolation-errors.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/isolation-registry.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/isolation.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/licenses.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/manifest.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/metadata-extensions.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/normalize-src.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/packages.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/packages/provenance-trust-status.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/provenance.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/read.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/specs-naming.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/specs-release-tag.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/specs.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/tarball-errors.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/packages/tarball.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/packages/validation.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/paths/dirnames.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/paths/normalize-golden.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/paths/normalize-predicates.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/paths/normalize.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/paths/socket.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/paths/walk.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/perf-report.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/perf/metrics.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/perf/timer.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/policy.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/polyfills/iterator.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/polyfills/iterator/eager.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/polyfills/iterator/index-no-native.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/polyfills/iterator/lazy.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/polyfills/iterator/statics.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/power/node.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/prim/disambiguate.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/primordials/checks/primordials.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/primordials/math.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/process/abort.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/process/lock-errors.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/process/lock.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/process/open-url.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/process/windows-shell.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/promises-iterate.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/promises/abort.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/prompts.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/read-json-cache.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-archives.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-asset-url-graphql.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-asset-url.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-auth.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-downloads-extras.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-downloads.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-listing-fallback.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-listing-parse-body.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-listing.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/releases/github-retry-config.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/releases/graphql/github-listing.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/request.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/schema/parse.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/schema/validate.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/secrets.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/secrets/addon.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/secrets/broker.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/secrets/find.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/secrets/keychain-delete.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/secrets/keychain-detect.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/secrets/keychain-read.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/secrets/keychain-write.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/secrets/linux.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/secrets/login.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/secrets/macos.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/secrets/one-password.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/secrets/rc.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/secrets/socket-api-token.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/secrets/socket-oauth.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/secrets/windows-sync.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/secrets/windows.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/shell/parse.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/shell/quote.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/snapshot-safety.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/socket-api-token.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/socket.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/sorts/natural.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/spawn/child-kill-tree-on-timeout.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/child-sync.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/child.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/errors.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/pty-run.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/pty.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/run.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/shared-sanitized-resolution.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/stdio.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spawn/timeout.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/spinner/create-lifecycle.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/spinner/create.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/spinner/default.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/spinner/extras.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/spinner/with.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/spinner/workflows.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/state/db.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/stdio/divider.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/stdio/footer-summary.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/stdio/footer.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/stdio/header.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/stdio/progress.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/stdio/prompts-types.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/stdio/prompts-wrap.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/stdio/prompts.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/stdio/stderr-terminal.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/stdio/stderr.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/stdio/stdout-cursor.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/stdio/stdout.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/streams/parallel.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/streams/transform.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/strings/width.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/term/ansi/strip.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/term/colors/convert.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/term/colors/support.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/term/effects/shimmer-terminal.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/term/effects/shimmer.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/term/tables/bordered.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/term/tables/simple.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/term/themes/context.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/term/themes/resolve.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/tree-kill-timer.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ttl-cache/browser-storage.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/ttl-cache/browser.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ttl-cache/errors.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ttl-cache/getall.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ttl-cache/index.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/ttl-cache/lru.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/ttl-cache/timing.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/versions/compare.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/versions/modify.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/versions/parse.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/versions/range.test.mts",
+      "reason": "source not in converted catalog"
+    },
+    {
+      "file": "vowen/test/unit/warnings/suppress.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/which.test.mts",
+      "reason": "non-source helper or external dependency"
+    },
+    {
+      "file": "vowen/test/unit/with-retry.test.mts",
+      "reason": "requires side-effect isolation review"
+    },
+    {
+      "file": "vowen/test/unit/yaml/edit.test.mts",
+      "reason": "requires side-effect isolation review"
+    }
+  ]
+}

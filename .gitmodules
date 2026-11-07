@@ -1,0 +1,532 @@
+[submodule "blakeembrey--array-flatten"]
+	path = upstream/blakeembrey--array-flatten
+	url = https://github.com/blakeembrey/array-flatten.git
+	shallow = true
+[submodule "browserify--commonjs-assert"]
+	path = upstream/browserify--commonjs-assert
+	url = https://github.com/browserify/commonjs-assert.git
+	shallow = true
+[submodule "chalker--safer-buffer"]
+	path = upstream/chalker--safer-buffer
+	url = https://github.com/ChALkeR/safer-buffer.git
+	shallow = true
+[submodule "es-shims--aggregateerror"]
+	path = upstream/es-shims--aggregateerror
+	url = https://github.com/es-shims/AggregateError.git
+	shallow = true
+[submodule "es-shims--array-includes"]
+	path = upstream/es-shims--array-includes
+	url = https://github.com/es-shims/array-includes.git
+	shallow = true
+[submodule "es-shims--array.prototype.at"]
+	path = upstream/es-shims--array.prototype.at
+	url = https://github.com/es-shims/Array.prototype.at.git
+	shallow = true
+[submodule "es-shims--array.prototype.every"]
+	path = upstream/es-shims--array.prototype.every
+	url = https://github.com/es-shims/Array.prototype.every.git
+	shallow = true
+[submodule "es-shims--array.prototype.filter"]
+	path = upstream/es-shims--array.prototype.filter
+	url = https://github.com/es-shims/Array.prototype.filter.git
+	shallow = true
+[submodule "es-shims--array.prototype.findlast"]
+	path = upstream/es-shims--array.prototype.findlast
+	url = https://github.com/es-shims/Array.prototype.findLast.git
+	shallow = true
+[submodule "es-shims--array.prototype.findlastindex"]
+	path = upstream/es-shims--array.prototype.findlastindex
+	url = https://github.com/es-shims/Array.prototype.findLastIndex.git
+	shallow = true
+[submodule "es-shims--array.prototype.flat"]
+	path = upstream/es-shims--array.prototype.flat
+	url = https://github.com/es-shims/Array.prototype.flat.git
+	shallow = true
+[submodule "es-shims--array.prototype.flatmap"]
+	path = upstream/es-shims--array.prototype.flatmap
+	url = https://github.com/es-shims/Array.prototype.flatMap.git
+	shallow = true
+[submodule "es-shims--array.prototype.foreach"]
+	path = upstream/es-shims--array.prototype.foreach
+	url = https://github.com/es-shims/Array.prototype.forEach.git
+	shallow = true
+[submodule "es-shims--array.prototype.map"]
+	path = upstream/es-shims--array.prototype.map
+	url = https://github.com/es-shims/Array.prototype.map.git
+	shallow = true
+[submodule "es-shims--array.prototype.reduce"]
+	path = upstream/es-shims--array.prototype.reduce
+	url = https://github.com/es-shims/Array.prototype.reduce.git
+	shallow = true
+[submodule "es-shims--array.prototype.toreversed"]
+	path = upstream/es-shims--array.prototype.toreversed
+	url = https://github.com/es-shims/Array.prototype.toReversed.git
+	shallow = true
+[submodule "es-shims--array.prototype.tosorted"]
+	path = upstream/es-shims--array.prototype.tosorted
+	url = https://github.com/es-shims/Array.prototype.toSorted.git
+	shallow = true
+[submodule "es-shims--arraybuffer.prototype.slice"]
+	path = upstream/es-shims--arraybuffer.prototype.slice
+	url = https://github.com/es-shims/ArrayBuffer.prototype.slice.git
+	shallow = true
+[submodule "es-shims--date"]
+	path = upstream/es-shims--date
+	url = https://github.com/es-shims/Date.git
+	shallow = true
+[submodule "es-shims--es-set-tostringtag"]
+	path = upstream/es-shims--es-set-tostringtag
+	url = https://github.com/es-shims/es-set-tostringtag.git
+	shallow = true
+[submodule "es-shims--function.prototype.name"]
+	path = upstream/es-shims--function.prototype.name
+	url = https://github.com/es-shims/Function.prototype.name.git
+	shallow = true
+[submodule "es-shims--is-nan"]
+	path = upstream/es-shims--is-nan
+	url = https://github.com/es-shims/is-nan.git
+	shallow = true
+[submodule "es-shims--iterator-helpers"]
+	path = upstream/es-shims--iterator-helpers
+	url = https://github.com/es-shims/iterator-helpers.git
+	shallow = true
+[submodule "es-shims--object-is"]
+	path = upstream/es-shims--object-is
+	url = https://github.com/es-shims/object-is.git
+	shallow = true
+[submodule "es-shims--object.entries"]
+	path = upstream/es-shims--object.entries
+	url = https://github.com/es-shims/Object.entries.git
+	shallow = true
+[submodule "es-shims--object.fromentries"]
+	path = upstream/es-shims--object.fromentries
+	url = https://github.com/es-shims/Object.fromEntries.git
+	shallow = true
+[submodule "es-shims--object.getownpropertydescriptors"]
+	path = upstream/es-shims--object.getownpropertydescriptors
+	url = https://github.com/es-shims/object.getownpropertydescriptors.git
+	shallow = true
+[submodule "es-shims--object.getprototypeof"]
+	path = upstream/es-shims--object.getprototypeof
+	url = https://github.com/es-shims/Object.getPrototypeOf.git
+	shallow = true
+[submodule "es-shims--object.groupby"]
+	path = upstream/es-shims--object.groupby
+	url = https://github.com/es-shims/Object.groupBy.git
+	shallow = true
+[submodule "es-shims--object.hasown"]
+	path = upstream/es-shims--object.hasown
+	url = https://github.com/es-shims/Object.hasOwn.git
+	shallow = true
+[submodule "es-shims--object.values"]
+	path = upstream/es-shims--object.values
+	url = https://github.com/es-shims/Object.values.git
+	shallow = true
+[submodule "es-shims--promise.allsettled"]
+	path = upstream/es-shims--promise.allsettled
+	url = https://github.com/es-shims/Promise.allSettled.git
+	shallow = true
+[submodule "es-shims--promise.any"]
+	path = upstream/es-shims--promise.any
+	url = https://github.com/es-shims/Promise.any.git
+	shallow = true
+[submodule "es-shims--reflect.getprototypeof"]
+	path = upstream/es-shims--reflect.getprototypeof
+	url = https://github.com/es-shims/Reflect.getPrototypeOf.git
+	shallow = true
+[submodule "es-shims--reflect.ownkeys"]
+	path = upstream/es-shims--reflect.ownkeys
+	url = https://github.com/es-shims/Reflect.ownKeys.git
+	shallow = true
+[submodule "es-shims--regexp.prototype.flags"]
+	path = upstream/es-shims--regexp.prototype.flags
+	url = https://github.com/es-shims/RegExp.prototype.flags.git
+	shallow = true
+[submodule "es-shims--string.prototype.at"]
+	path = upstream/es-shims--string.prototype.at
+	url = https://github.com/es-shims/String.prototype.at.git
+	shallow = true
+[submodule "es-shims--string.prototype.matchall"]
+	path = upstream/es-shims--string.prototype.matchall
+	url = https://github.com/es-shims/String.prototype.matchAll.git
+	shallow = true
+[submodule "es-shims--string.prototype.padend"]
+	path = upstream/es-shims--string.prototype.padend
+	url = https://github.com/es-shims/String.prototype.padEnd.git
+	shallow = true
+[submodule "es-shims--string.prototype.padstart"]
+	path = upstream/es-shims--string.prototype.padstart
+	url = https://github.com/es-shims/String.prototype.padStart.git
+	shallow = true
+[submodule "es-shims--string.prototype.replaceall"]
+	path = upstream/es-shims--string.prototype.replaceall
+	url = https://github.com/es-shims/String.prototype.replaceAll.git
+	shallow = true
+[submodule "es-shims--string.prototype.split"]
+	path = upstream/es-shims--string.prototype.split
+	url = https://github.com/es-shims/String.prototype.split.git
+	shallow = true
+[submodule "es-shims--string.prototype.trim"]
+	path = upstream/es-shims--string.prototype.trim
+	url = https://github.com/es-shims/String.prototype.trim.git
+	shallow = true
+[submodule "es-shims--string.prototype.trimend"]
+	path = upstream/es-shims--string.prototype.trimend
+	url = https://github.com/es-shims/String.prototype.trimEnd.git
+	shallow = true
+[submodule "es-shims--string.prototype.trimleft"]
+	path = upstream/es-shims--string.prototype.trimleft
+	url = https://github.com/es-shims/String.prototype.trimLeft.git
+	shallow = true
+[submodule "es-shims--string.prototype.trimright"]
+	path = upstream/es-shims--string.prototype.trimright
+	url = https://github.com/es-shims/String.prototype.trimRight.git
+	shallow = true
+[submodule "es-shims--string.prototype.trimstart"]
+	path = upstream/es-shims--string.prototype.trimstart
+	url = https://github.com/es-shims/String.prototype.trimStart.git
+	shallow = true
+[submodule "es-shims--typedarray"]
+	path = upstream/es-shims--typedarray
+	url = https://github.com/es-shims/typedarray.git
+	shallow = true
+[submodule "es-shims--typedarray.prototype.slice"]
+	path = upstream/es-shims--typedarray.prototype.slice
+	url = https://github.com/es-shims/TypedArray.prototype.slice.git
+	shallow = true
+[submodule "feross--safe-buffer"]
+	path = upstream/feross--safe-buffer
+	url = https://github.com/feross/safe-buffer.git
+	shallow = true
+[submodule "hyrious--bun.lockb"]
+	path = upstream/hyrious--bun.lockb
+	url = https://github.com/hyrious/bun.lockb.git
+	shallow = true
+[submodule "inspect-js--array-buffer-byte-length"]
+	path = upstream/inspect-js--array-buffer-byte-length
+	url = https://github.com/inspect-js/array-buffer-byte-length.git
+	shallow = true
+[submodule "inspect-js--available-typed-arrays"]
+	path = upstream/inspect-js--available-typed-arrays
+	url = https://github.com/inspect-js/available-typed-arrays.git
+	shallow = true
+[submodule "inspect-js--functions-have-names"]
+	path = upstream/inspect-js--functions-have-names
+	url = https://github.com/inspect-js/functions-have-names.git
+	shallow = true
+[submodule "inspect-js--get-symbol-description"]
+	path = upstream/inspect-js--get-symbol-description
+	url = https://github.com/inspect-js/get-symbol-description.git
+	shallow = true
+[submodule "inspect-js--has-property-descriptors"]
+	path = upstream/inspect-js--has-property-descriptors
+	url = https://github.com/inspect-js/has-property-descriptors.git
+	shallow = true
+[submodule "inspect-js--has-proto"]
+	path = upstream/inspect-js--has-proto
+	url = https://github.com/inspect-js/has-proto.git
+	shallow = true
+[submodule "inspect-js--has-symbols"]
+	path = upstream/inspect-js--has-symbols
+	url = https://github.com/inspect-js/has-symbols.git
+	shallow = true
+[submodule "inspect-js--has-tostringtag"]
+	path = upstream/inspect-js--has-tostringtag
+	url = https://github.com/inspect-js/has-tostringtag.git
+	shallow = true
+[submodule "inspect-js--hasown"]
+	path = upstream/inspect-js--hasown
+	url = https://github.com/inspect-js/hasOwn.git
+	shallow = true
+[submodule "inspect-js--is-arguments"]
+	path = upstream/inspect-js--is-arguments
+	url = https://github.com/inspect-js/is-arguments.git
+	shallow = true
+[submodule "inspect-js--is-array-buffer"]
+	path = upstream/inspect-js--is-array-buffer
+	url = https://github.com/inspect-js/is-array-buffer.git
+	shallow = true
+[submodule "inspect-js--is-bigint"]
+	path = upstream/inspect-js--is-bigint
+	url = https://github.com/inspect-js/is-bigint.git
+	shallow = true
+[submodule "inspect-js--is-boolean-object"]
+	path = upstream/inspect-js--is-boolean-object
+	url = https://github.com/inspect-js/is-boolean-object.git
+	shallow = true
+[submodule "inspect-js--is-core-module"]
+	path = upstream/inspect-js--is-core-module
+	url = https://github.com/inspect-js/is-core-module.git
+	shallow = true
+[submodule "inspect-js--is-date-object"]
+	path = upstream/inspect-js--is-date-object
+	url = https://github.com/inspect-js/is-date-object.git
+	shallow = true
+[submodule "inspect-js--is-generator-function"]
+	path = upstream/inspect-js--is-generator-function
+	url = https://github.com/inspect-js/is-generator-function.git
+	shallow = true
+[submodule "inspect-js--is-map"]
+	path = upstream/inspect-js--is-map
+	url = https://github.com/inspect-js/is-map.git
+	shallow = true
+[submodule "inspect-js--is-negative-zero"]
+	path = upstream/inspect-js--is-negative-zero
+	url = https://github.com/inspect-js/is-negative-zero.git
+	shallow = true
+[submodule "inspect-js--is-number-object"]
+	path = upstream/inspect-js--is-number-object
+	url = https://github.com/inspect-js/is-number-object.git
+	shallow = true
+[submodule "inspect-js--is-regex"]
+	path = upstream/inspect-js--is-regex
+	url = https://github.com/inspect-js/is-regex.git
+	shallow = true
+[submodule "inspect-js--is-set"]
+	path = upstream/inspect-js--is-set
+	url = https://github.com/inspect-js/is-set.git
+	shallow = true
+[submodule "inspect-js--is-shared-array-buffer"]
+	path = upstream/inspect-js--is-shared-array-buffer
+	url = https://github.com/inspect-js/is-shared-array-buffer.git
+	shallow = true
+[submodule "inspect-js--is-string"]
+	path = upstream/inspect-js--is-string
+	url = https://github.com/inspect-js/is-string.git
+	shallow = true
+[submodule "inspect-js--is-symbol"]
+	path = upstream/inspect-js--is-symbol
+	url = https://github.com/inspect-js/is-symbol.git
+	shallow = true
+[submodule "inspect-js--is-typed-array"]
+	path = upstream/inspect-js--is-typed-array
+	url = https://github.com/inspect-js/is-typed-array.git
+	shallow = true
+[submodule "inspect-js--is-weakmap"]
+	path = upstream/inspect-js--is-weakmap
+	url = https://github.com/inspect-js/is-weakmap.git
+	shallow = true
+[submodule "inspect-js--is-weakref"]
+	path = upstream/inspect-js--is-weakref
+	url = https://github.com/inspect-js/is-weakref.git
+	shallow = true
+[submodule "inspect-js--is-weakset"]
+	path = upstream/inspect-js--is-weakset
+	url = https://github.com/inspect-js/is-weakset.git
+	shallow = true
+[submodule "inspect-js--typed-array-buffer"]
+	path = upstream/inspect-js--typed-array-buffer
+	url = https://github.com/inspect-js/typed-array-buffer.git
+	shallow = true
+[submodule "inspect-js--typed-array-byte-length"]
+	path = upstream/inspect-js--typed-array-byte-length
+	url = https://github.com/inspect-js/typed-array-byte-length.git
+	shallow = true
+[submodule "inspect-js--typed-array-byte-offset"]
+	path = upstream/inspect-js--typed-array-byte-offset
+	url = https://github.com/inspect-js/typed-array-byte-offset.git
+	shallow = true
+[submodule "inspect-js--typed-array-length"]
+	path = upstream/inspect-js--typed-array-length
+	url = https://github.com/inspect-js/typed-array-length.git
+	shallow = true
+[submodule "inspect-js--which-boxed-primitive"]
+	path = upstream/inspect-js--which-boxed-primitive
+	url = https://github.com/inspect-js/which-boxed-primitive.git
+	shallow = true
+[submodule "inspect-js--which-collection"]
+	path = upstream/inspect-js--which-collection
+	url = https://github.com/inspect-js/which-collection.git
+	shallow = true
+[submodule "inspect-js--which-typed-array"]
+	path = upstream/inspect-js--which-typed-array
+	url = https://github.com/inspect-js/which-typed-array.git
+	shallow = true
+[submodule "jbgutierrez--path-parse"]
+	path = upstream/jbgutierrez--path-parse
+	url = https://github.com/jbgutierrez/path-parse.git
+	shallow = true
+[submodule "jsdom--abab"]
+	path = upstream/jsdom--abab
+	url = https://github.com/jsdom/abab.git
+	shallow = true
+[submodule "juliangruber--isarray"]
+	path = upstream/juliangruber--isarray
+	url = https://github.com/juliangruber/isarray.git
+	shallow = true
+[submodule "ljharb--asynciterator.prototype"]
+	path = upstream/ljharb--asynciterator.prototype
+	url = https://github.com/ljharb/AsyncIterator.prototype.git
+	shallow = true
+[submodule "ljharb--define-properties"]
+	path = upstream/ljharb--define-properties
+	url = https://github.com/ljharb/define-properties.git
+	shallow = true
+[submodule "ljharb--es-define-property"]
+	path = upstream/ljharb--es-define-property
+	url = https://github.com/ljharb/es-define-property.git
+	shallow = true
+[submodule "ljharb--es-get-iterator"]
+	path = upstream/ljharb--es-get-iterator
+	url = https://github.com/ljharb/es-get-iterator.git
+	shallow = true
+[submodule "ljharb--gopd"]
+	path = upstream/ljharb--gopd
+	url = https://github.com/ljharb/gopd.git
+	shallow = true
+[submodule "ljharb--internal-slot"]
+	path = upstream/ljharb--internal-slot
+	url = https://github.com/ljharb/internal-slot.git
+	shallow = true
+[submodule "ljharb--iterator.prototype"]
+	path = upstream/ljharb--iterator.prototype
+	url = https://github.com/ljharb/Iterator.prototype.git
+	shallow = true
+[submodule "ljharb--json-stable-stringify"]
+	path = upstream/ljharb--json-stable-stringify
+	url = https://github.com/ljharb/json-stable-stringify.git
+	shallow = true
+[submodule "ljharb--jsonify"]
+	path = upstream/ljharb--jsonify
+	url = https://github.com/ljharb/jsonify.git
+	shallow = true
+[submodule "ljharb--object-keys"]
+	path = upstream/ljharb--object-keys
+	url = https://github.com/ljharb/object-keys.git
+	shallow = true
+[submodule "ljharb--object.assign"]
+	path = upstream/ljharb--object.assign
+	url = https://github.com/ljharb/object.assign.git
+	shallow = true
+[submodule "ljharb--safe-array-concat"]
+	path = upstream/ljharb--safe-array-concat
+	url = https://github.com/ljharb/safe-array-concat.git
+	shallow = true
+[submodule "ljharb--safe-regex-test"]
+	path = upstream/ljharb--safe-regex-test
+	url = https://github.com/ljharb/safe-regex-test.git
+	shallow = true
+[submodule "ljharb--set-function-length"]
+	path = upstream/ljharb--set-function-length
+	url = https://github.com/ljharb/set-function-length.git
+	shallow = true
+[submodule "ljharb--side-channel"]
+	path = upstream/ljharb--side-channel
+	url = https://github.com/ljharb/side-channel.git
+	shallow = true
+[submodule "ljharb--system.global"]
+	path = upstream/ljharb--system.global
+	url = https://github.com/ljharb/System.global.git
+	shallow = true
+[submodule "ljharb--unbox-primitive"]
+	path = upstream/ljharb--unbox-primitive
+	url = https://github.com/ljharb/unbox-primitive.git
+	shallow = true
+[submodule "ljharb--util.promisify"]
+	path = upstream/ljharb--util.promisify
+	url = https://github.com/ljharb/util.promisify.git
+	shallow = true
+[submodule "mathiasbynens--array.from"]
+	path = upstream/mathiasbynens--array.from
+	url = https://github.com/mathiasbynens/Array.from.git
+	shallow = true
+[submodule "mathiasbynens--array.of"]
+	path = upstream/mathiasbynens--array.of
+	url = https://github.com/mathiasbynens/Array.of.git
+	shallow = true
+[submodule "mathiasbynens--string.fromcodepoint"]
+	path = upstream/mathiasbynens--string.fromcodepoint
+	url = https://github.com/mathiasbynens/String.fromCodePoint.git
+	shallow = true
+[submodule "mathiasbynens--string.prototype.codepointat"]
+	path = upstream/mathiasbynens--string.prototype.codepointat
+	url = https://github.com/mathiasbynens/String.prototype.codePointAt.git
+	shallow = true
+[submodule "mathiasbynens--string.prototype.endswith"]
+	path = upstream/mathiasbynens--string.prototype.endswith
+	url = https://github.com/mathiasbynens/String.prototype.endsWith.git
+	shallow = true
+[submodule "mathiasbynens--string.prototype.includes"]
+	path = upstream/mathiasbynens--string.prototype.includes
+	url = https://github.com/mathiasbynens/String.prototype.includes.git
+	shallow = true
+[submodule "mathiasbynens--string.prototype.repeat"]
+	path = upstream/mathiasbynens--string.prototype.repeat
+	url = https://github.com/mathiasbynens/String.prototype.repeat.git
+	shallow = true
+[submodule "mathiasbynens--string.prototype.startswith"]
+	path = upstream/mathiasbynens--string.prototype.startswith
+	url = https://github.com/mathiasbynens/String.prototype.startsWith.git
+	shallow = true
+[submodule "medikoo--es6-symbol"]
+	path = upstream/medikoo--es6-symbol
+	url = https://github.com/medikoo/es6-symbol.git
+	shallow = true
+[submodule "package-url--packageurl-js"]
+	path = upstream/package-url--packageurl-js
+	url = https://github.com/package-url/packageurl-js.git
+	shallow = true
+[submodule "paulmillr--array.prototype.find"]
+	path = upstream/paulmillr--array.prototype.find
+	url = https://github.com/paulmillr/Array.prototype.find.git
+	shallow = true
+[submodule "raynos--for-each"]
+	path = upstream/raynos--for-each
+	url = https://github.com/Raynos/for-each.git
+	shallow = true
+[submodule "raynos--function-bind"]
+	path = upstream/raynos--function-bind
+	url = https://github.com/Raynos/function-bind.git
+	shallow = true
+[submodule "rubennorte--es6-object-assign"]
+	path = upstream/rubennorte--es6-object-assign
+	url = https://github.com/rubennorte/es6-object-assign.git
+	shallow = true
+[submodule "sindresorhus--aggregate-error"]
+	path = upstream/sindresorhus--aggregate-error
+	url = https://github.com/sindresorhus/aggregate-error.git
+	shallow = true
+[submodule "sindresorhus--indent-string"]
+	path = upstream/sindresorhus--indent-string
+	url = https://github.com/sindresorhus/indent-string.git
+	shallow = true
+[submodule "sindresorhus--is-interactive"]
+	path = upstream/sindresorhus--is-interactive
+	url = https://github.com/sindresorhus/is-interactive.git
+	shallow = true
+[submodule "sindresorhus--is-unicode-supported"]
+	path = upstream/sindresorhus--is-unicode-supported
+	url = https://github.com/sindresorhus/is-unicode-supported.git
+	shallow = true
+[submodule "sindresorhus--number-is-nan"]
+	path = upstream/sindresorhus--number-is-nan
+	url = https://github.com/sindresorhus/number-is-nan.git
+	shallow = true
+[submodule "sindresorhus--object-assign"]
+	path = upstream/sindresorhus--object-assign
+	url = https://github.com/sindresorhus/object-assign.git
+	shallow = true
+[submodule "sindresorhus--yocto-spinner"]
+	path = upstream/sindresorhus--yocto-spinner
+	url = https://github.com/sindresorhus/yocto-spinner.git
+	shallow = true
+[submodule "tarruda--has"]
+	path = upstream/tarruda--has
+	url = https://github.com/tarruda/has.git
+	shallow = true
+[submodule "tvcutsem--harmony-reflect"]
+	path = upstream/tvcutsem--harmony-reflect
+	url = https://github.com/tvcutsem/harmony-reflect.git
+	shallow = true
+[submodule "unshiftio--querystringify"]
+	path = upstream/unshiftio--querystringify
+	url = https://github.com/unshiftio/querystringify.git
+	shallow = true
+[submodule "inspect-js--node-deep-equal"]
+	path = upstream/inspect-js--node-deep-equal
+	url = https://github.com/inspect-js/node-deep-equal.git
+	shallow = true
+[submodule "ljharb--shell-quote"]
+	path = upstream/ljharb--shell-quote
+	url = https://github.com/ljharb/shell-quote.git
+	shallow = true

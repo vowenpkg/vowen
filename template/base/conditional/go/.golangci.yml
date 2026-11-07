@@ -1,0 +1,33 @@
+# Keel Go lint config — the Go half of the cross-language lint parity effort.
+# Cascaded to go-capability repos. Holds what golangci-lint can express; the
+# language-agnostic keel/* doctrine rules (inclusive-language, no-status-emoji,
+# placeholders, etc.) are enforced by the shared keel check-script. See
+# .claude/rules/vowen/lint-parity-across-languages.md.
+
+version: '2'
+
+linters:
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - ineffassign
+    - unused
+    - revive # style + flag-parameter (boolean-trap port)
+    - gocritic # opinionated pattern lints
+    - forbidigo # forbid specific APIs (chdir / print doctrine ports)
+  settings:
+    revive:
+      rules:
+        # Port of keel/no-boolean-trap-param: a bool param is a call-site trap.
+        - name: flag-parameter
+    forbidigo:
+      forbid:
+        # Port of keel/no-process-chdir: process-global cwd mutation races
+        # under parallel goroutines and breaks relative-path assumptions.
+        - pattern: ^os\.Chdir$
+          msg: 'process-global chdir is a race; pass an explicit base path instead'
+        # Port of keel/no-console-prefer-logger: use the project logger, not
+        # bare fmt printing, so output routing (stdout vs stderr) stays disciplined.
+        - pattern: ^fmt\.Print(ln|f)?$
+          msg: 'use the project logger, not fmt.Print*, so stdout stays for data'

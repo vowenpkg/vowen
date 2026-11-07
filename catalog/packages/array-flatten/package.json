@@ -1,0 +1,56 @@
+{
+  "name": "array-flatten",
+  "version": "1.0.11",
+  "description": "Vowen local build replacement for array-flatten",
+  "keywords": [
+    "vowen",
+    "local-build-replacement"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json",
+    "./array-flatten.js": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./dist/index.js": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./dist/index": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./array-flatten": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "vowen": {
+    "replacementFor": "array-flatten",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

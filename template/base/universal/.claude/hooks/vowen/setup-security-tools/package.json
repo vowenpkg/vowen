@@ -1,0 +1,10 @@
+{
+  "name": "setup-security-tools",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "dependencies": {
+    "@fleet-registry/packageurl-js-stable": "catalog:",
+    "@fleet/lib-stable": "catalog:"
+  }
+}

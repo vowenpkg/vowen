@@ -1,0 +1,44 @@
+{
+  "name": "get-symbol-description",
+  "version": "1.0.7",
+  "description": "Vowen local build replacement for get-symbol-description",
+  "keywords": [
+    "vowen",
+    "local-build-replacement"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./getInferredName": {
+      "types": "./getInferredName.d.ts",
+      "default": "./getInferredName.js"
+    },
+    "./package.json": "./package.json",
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "vowen": {
+    "replacementFor": "get-symbol-description",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

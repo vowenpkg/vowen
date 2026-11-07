@@ -1,0 +1,213 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file Wrapper-script parsers: given a shim's source text, extract the
+ *   relative path to the real script it executes.
+ *   A binary like `npm` is rarely an executable. It is a generated wrapper —
+ *   `npm.cmd` / `npm.ps1` / an extensionless shell script — whose format is
+ *   fixed by the npm CLI build, by a manager's own installer, or by
+ *   `cmd-shim`. Each parser here pattern-matches one of those formats and
+ *   returns the captured relative path, or `''` when the source does not
+ *   match. Dispatch is by `binShimFormat`, so a new manager is a table row
+ *   rather than another branch here.
+ *   Every function is pure over its source string: no filesystem, no platform
+ *   check. That is what lets the Windows-only formats be unit-tested on any
+ *   host, and it keeps the branchy regex work out of the resolver that owns
+ *   the I/O.
+ */
+
+import { KB } from '../../constants/units.mjs'
+import {
+  StringPrototypeIndexOf,
+  StringPrototypeSlice,
+  StringPrototypeStartsWith,
+} from '../../primordials/string.mjs'
+import { BIN_SHIM_FORMAT, binShimFormat } from './bin-kinds.mjs'
+
+export const SHIM_SOURCE_MAX_LENGTH = 64 * KB
+
+/**
+ * One shim to parse: its basename, its lowered extension, and its source text.
+ */
+
+/**
+ * The generic `cmd-shim` formats, used for every package binary that does not
+ * ship a bespoke wrapper.
+ *
+ * Verbatim shim bodies: docs/references/repo/cmd-shim-formats.md. The parsers
+ * match that exact generated text, so an upstream wording change yields an
+ * empty path rather than a loud failure.
+ */
+export function cmdShimRelPath(config) {
+  const { extLowered, source } = config
+  if (extLowered === '.cmd') {
+    return extractShimLinePath(source, '"%dp0%\\', '"', '" %*')
+  }
+  if (extLowered === '') {
+    return extractShimLinePath(source, '"$basedir/', '"', '" "$@"')
+  }
+  if (extLowered === '.ps1') {
+    return extractShimLinePath(source, '"$basedir/', '"', '" $args')
+  }
+  return ''
+}
+
+export function extractShimLinePath(source, prefix, pathTerminator, tail) {
+  if (source.length > SHIM_SOURCE_MAX_LENGTH) {
+    return ''
+  }
+  let lineStart = 0
+  while (lineStart < source.length) {
+    const newlineIndex = StringPrototypeIndexOf(source, '\n', lineStart)
+    const lineEnd = newlineIndex === -1 ? source.length : newlineIndex
+    let cursor = lineStart
+    while (cursor < lineEnd) {
+      const prefixIndex = StringPrototypeIndexOf(source, prefix, cursor)
+      if (prefixIndex === -1 || prefixIndex >= lineEnd) {
+        break
+      }
+      const pathStart = prefixIndex + prefix.length
+      const pathEnd = StringPrototypeIndexOf(source, pathTerminator, pathStart)
+      if (pathEnd === -1 || pathEnd >= lineEnd) {
+        break
+      }
+      if (
+        pathEnd > pathStart &&
+        StringPrototypeStartsWith(source, tail, pathEnd)
+      ) {
+        return StringPrototypeSlice(source, pathStart, pathEnd)
+      }
+      cursor = pathEnd + pathTerminator.length
+    }
+    if (newlineIndex === -1) {
+      break
+    }
+    lineStart = newlineIndex + 1
+  }
+  return ''
+}
+
+/**
+ * The installer-emitted Unix shell formats, tried in order: a standalone
+ * installer's `.tools/...` layout, the generic cmd-shim body, then the bare
+ * `exec node "$basedir/..."` spelling a setup action emits.
+ *
+ * The setup-pnpm action emits a target of `pnpm/bin/pnpm.cjs` where the real
+ * layout is one directory up, so that one spelling is repaired here.
+ */
+export function installerPosixShimRelPath(config) {
+  const { basename, source } = config
+  const relPath =
+    extractShimLinePath(source, '"$basedir/', '"', '" "$@"') ||
+    extractShimLinePath(source, 'exec node $basedir/', ' ', ' "$@"') ||
+    ''
+  if (
+    relPath &&
+    basename === 'pnpm' &&
+    StringPrototypeStartsWith(relPath, 'pnpm/')
+  ) {
+    return `../${relPath}`
+  }
+  return relPath
+}
+
+/**
+ * The installer-emitted `.cmd` formats, tried in order: a setup action's
+ * `node "%~dp0\..."`, the bundled-node variant that spells `node.exe` first,
+ * then the generic cmd-shim body.
+ */
+export function installerWindowsCmdRelPath(source) {
+  return (
+    extractShimLinePath(source, 'node "%~dp0\\', '"', '" %*') ||
+    extractShimLinePath(source, 'node.exe" "%~dp0\\', '"', '" %*') ||
+    extractShimLinePath(source, '"%dp0%\\', '"', '" %*') ||
+    ''
+  )
+}
+
+/**
+ * The extensionless installer-emitted shell formats, tried in order: a
+ * standalone installer's `.tools/pnpm/<version>` layout under either
+ * `"$basedir/node"` or a bare `exec node`, then the generic cmd-shim body.
+ */
+export function installerWindowsShellRelPath(source) {
+  return extractShimLinePath(source, '"$basedir/', '"', '" "$@"')
+}
+
+/**
+ * The installer-emitted wrapper formats, which vary by install method — a
+ * setup action, a global install, and a standalone installer each generate a
+ * different body.
+ */
+export function installerWindowsShimRelPath(config) {
+  const { extLowered, source } = config
+  if (extLowered === '.cmd') {
+    return installerWindowsCmdRelPath(source)
+  }
+  if (extLowered === '') {
+    return installerWindowsShellRelPath(source)
+  }
+  if (extLowered === '.ps1') {
+    return extractShimLinePath(source, '"$basedir/', '"', '" $args')
+  }
+  return ''
+}
+
+/**
+ * The npm CLI's Unix shell format, which assigns the target to `NPM_CLI_JS`.
+ */
+export function npmPosixShimRelPath(config) {
+  const { basename, source } = config
+  const variable = basename === 'npm' ? 'NPM_CLI_JS' : 'NPX_CLI_JS'
+  return extractShimLinePath(source, `${variable}="$CLI_BASEDIR/`, '"', '"')
+}
+
+/**
+ * The npm CLI's wrapper formats. Each variant assigns the target to a shell
+ * variable, so the parser reads the path from that assignment.
+ *
+ * Sources: npm/cli v11.4.2 `bin/npm{,.cmd,.ps1}` and `bin/npx{,.cmd,.ps1}`.
+ */
+export function npmWindowsShimRelPath(config) {
+  const { basename, extLowered, source } = config
+  const variable = basename === 'npm' ? 'NPM_CLI_JS' : 'NPX_CLI_JS'
+  if (extLowered === '.cmd') {
+    return extractShimLinePath(source, `"${variable}=%~dp0\\`, '"', '"')
+  }
+  if (extLowered === '') {
+    return extractShimLinePath(source, `${variable}="$CLI_BASEDIR/`, '"', '"')
+  }
+  if (extLowered === '.ps1') {
+    return extractShimLinePath(source, `$${variable}="$PSScriptRoot/`, '"', '"')
+  }
+  return ''
+}
+
+/**
+ * The Unix wrapper's relative target, dispatched by shim format. A `cmd-shim`
+ * binary on Unix is already the real script, so it answers `''`.
+ */
+export function posixShimRelPath(config) {
+  const format = binShimFormat(config.basename)
+  if (format === BIN_SHIM_FORMAT.installer) {
+    return installerPosixShimRelPath(config)
+  }
+  if (format === BIN_SHIM_FORMAT.npmCli) {
+    return npmPosixShimRelPath(config)
+  }
+  return ''
+}
+
+/**
+ * The Windows wrapper's relative target, dispatched by shim format.
+ */
+export function windowsShimRelPath(config) {
+  const format = binShimFormat(config.basename)
+  if (format === BIN_SHIM_FORMAT.npmCli) {
+    return npmWindowsShimRelPath(config)
+  }
+  if (format === BIN_SHIM_FORMAT.installer) {
+    return installerWindowsShimRelPath(config)
+  }
+  return cmdShimRelPath(config)
+}

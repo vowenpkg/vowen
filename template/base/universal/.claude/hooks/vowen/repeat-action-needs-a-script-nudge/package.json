@@ -1,0 +1,16 @@
+{
+  "name": "repeat-action-needs-a-script-nudge",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mts"
+  },
+  "devDependencies": {
+    "@fleet/lib-stable": "catalog:",
+    "@types/node": "catalog:"
+  }
+}

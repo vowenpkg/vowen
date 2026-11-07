@@ -1,0 +1,263 @@
+# Keel-canonical catalog — the single source of truth for catalog deps that
+# EVERY keel repo carries. The cascade splices this `catalog:` block into each
+# repo's real pnpm-workspace.yaml (the keel's own included, via dogfood).
+#
+# NOT a pnpm config file — the `.vowen` infix keeps it from colliding with the
+# real `pnpm-workspace.yaml` (pnpm's own discovery, the cascade's pnpm-workspace
+# handling, and find-by-name tooling all key on the bare name). Same reason
+# `vitest.coverage.vowen.config.mts` is infixed.
+#
+# Keel vs repo: deps HERE are keel-wide (present in every repo's catalog).
+# Repo-specific catalog deps stay in that repo's own pnpm-workspace.yaml and are
+# never cascaded. That split is the whole point of this file.
+#
+# Versions live here; the human-readable purpose for each lives alongside the
+# name in KEEL_CANONICAL_CATALOG_NAMES (scripts/repo/commit-cascade/manifest.mts).
+# loadExpectedCatalogEntries() reads versions from this file + merges the purpose.
+# `@fleet/lib` requires `@fleet/lib-stable/...` in five of its
+# dist files but declares no such dependency — a phantom dependency on an alias
+# of ITSELF. It resolved for years only because the per-repo virtual store
+# happened to place `lib-stable` where node's upward `node_modules` search found
+# it. `enableGlobalVirtualStore` puts `lib` at a content-hashed path in the
+# machine-wide store whose siblings do NOT include the alias, so the accident
+# stopped happening and 39 tests failed on `Cannot find module`.
+#
+# Declaring what lib actually requires is the fix, rather than patching its
+# files or hoisting the alias into view: it makes the dependency honest under
+# both layouts instead of accidental under one. The alias resolves to the same
+# version as lib itself, so this adds no second copy.
+#
+# It must ride the PEER channel, not `dependencies`: pnpm silently drops a
+# self-resolving dependency spec (the alias and lib share one resolution), but
+# `autoInstallPeers` materializes the alias as a sibling link next to lib in
+# every store layout. Verified against pnpm 11.19 with a minimal external
+# consumer — a plain `dependencies` extension never links the alias.
+#
+# LOCKSTEP: the version here must match the `@fleet/lib` catalog entry.
+# A catalog bump that misses this line reintroduces the phantom.
+packageExtensions:
+  '@fleet/lib':
+    peerDependencies:
+      '@fleet/lib-stable': 'npm:@fleet/lib@7.2.0'
+    peerDependenciesMeta:
+      '@fleet/lib-stable':
+        optional: true
+
+catalog:
+  # The callable parser patch preserves polka while named parse serves sirv.
+  '@polka/url': 1.0.0-next.29
+  '@modelcontextprotocol/client': 2.4.0
+  # Fallow's local CLI and stdio MCP server provide deterministic codebase
+  # analysis to every keel agent through the canonical .mcp.json entry.
+  'fallow': 3.36.0
+  mcp-tada: 0.5.0
+  # Playwright MCP server — agent-driven browsing with the keel agent-banner
+  # init script (see .config/vowen/playwright/). The dep declaration is
+  # keel-canonical, so this pin has to be too: without it a member cascades
+  # `"@playwright/mcp": "catalog:"` into its package.json and every install
+  # dies on ERR_PNPM_CATALOG_ENTRY_NOT_FOUND_FOR_SPEC.
+  '@playwright/mcp': 0.0.84
+  'run-local-ci': 0.18.1
+  'dtu-github-actions': 0.18.1
+  '@shadscan/cli': 0.17.0
+  # Browser-compat data, the upstream record of which runtime shipped each
+  # built-in. Generates runtime-feature-floors.mts instead of that table being
+  # hand-verified against node.green by a reader. Dev-only, zero deps.
+  '@mdn/browser-compat-data': 8.1.7
+  '@sinclair/typebox': 0.34.52
+  'ata-validator': 1.60.0
+  # typebox 1.x — the unscoped rewrite of @sinclair/typebox. Both names are
+  # pinned while the keel migrates; the 0.x entry is deleted once no member
+  # imports the scoped name.
+  'typebox': 1.4.3
+  # AgentShield — the static prompt-injection / agent-surface scanner the
+  # keel security scan drives. Canonical because scripts/vowen/security.mts
+  # runs it in every member, not only the ones that happen to pin it.
+  'ecc-agentshield': 1.6.0
+  '@fleet-registry/packageurl-js': 1.7.0
+  '@fleet/lib': 7.2.0
+  '@fleet/registry': 2.0.5
+  '@fleet/sdk': 4.3.0
+  '@fleet-registry/packageurl-js-stable': 'npm:@fleet-registry/packageurl-js@1.7.0'
+  '@fleet/lib-stable': 'npm:@fleet/lib@7.2.0'
+  '@fleet/registry-stable': 'npm:@fleet/registry@2.0.5'
+  '@fleet/sdk-stable': 'npm:@fleet/sdk@4.3.0'
+  '@types/mdast': 4.0.4
+  '@types/node': 26.6.5
+  '@types/semver': 7.8.0
+  '@types/shell-quote': 1.7.5
+  # Rust wasm parser artifact (dot-naming: acorn.rs.wasm = acorn, Rust impl,
+  # wasm target) — the AST dep of the keel hooks + the keel/* oxlint plugin.
+  '@ultrathink/acorn.rs.wasm': 0.2.0
+  # brace-expansion — pinned only so the interop patch can ride beside it.
+  # 5.0.7 dropped the default export from BOTH builds: the CJS half breaks
+  # minimatch@9's `__importDefault`, and the ESM half breaks any `import x from
+  # 'brace-expansion'`, which is the shape the keel CI cache action resolves
+  # through. An unpatched member dies at setup before a test runs. Members had
+  # drifted across 5.0.5 / 5.0.6 / 5.0.7 / 5.0.8, so the keel converges here.
+  #
+  # 5.0.12 carries the HIGH advisory fix (DoS via unbounded intermediate arrays;
+  # `<5.0.9` is vulnerable), so it is pulled ahead of the 7-day cooldown with a
+  # dated minimumReleaseAgeExclude entry rather than left pinned to a version
+  # `pnpm audit` fails on. patchedDependencies keys on this pin, so the
+  # regenerated patches/vowen/brace-expansion@5.0.12.patch lands in the same change.
+  'brace-expansion': 5.0.12
+  '@bcoe/v8-coverage': 1.0.2
+  'ast-v8-to-istanbul': 1.0.7
+  # chrome-devtools-mcp — Puppeteer-based browser-automation MCP server. Drives
+  # Chrome for HTML/design-system rendering + page-JS/console/network inspection
+  # and MV3 extension load+eval (keel-webext). Enabled by default via .mcp.json
+  # (`pnpm exec chrome-devtools-mcp`). Soaked (1.5.0 published 2026-07-03; 1.6.0
+  # published 2026-07-14 is still inside the 7-day cooldown).
+  'chrome-devtools-mcp': 1.12.0
+  # compromise.js NLP — the judgment-nudge hook's modal-verb (POS) detector.
+  # 14.15.1 is the attested re-publish that cleared the 14.15.0
+  # trust-downgrade flag.
+  'compromise': 14.19.0
+  'cross-env': 10.1.0
+  # fast-check — property-based testing (QuickCheck for JS) for pure keel-script
+  # logic; runs standalone in vitest. Soaked (4.9.0 published 2026-07-08). See
+  # .claude/skills/vowen/fuzzing.
+  'fast-check': 4.10.2
+  'lru-cache': 11.5.2
+  'magic-string': 1.4.3
+  'markdownlint-cli2': 0.24.0
+  'mdast-util-from-markdown': 2.1.0
+  'mdast-util-gfm': 3.1.0
+  'mdast-util-to-markdown': 2.2.0
+  'micromark': 4.0.3
+  'micromark-extension-gfm': 3.0.0
+  'parse5': 8.0.1
+  # minimatch — pinned so the default-export patch has a version to ride, and
+  # so the `minimatch@>=3` override has one target. v10's ESM build ships named
+  # exports only; the patch restores the default on both builds. Members had
+  # drifted across 3.1.5, 9.0.9, and 10.2.5 at the same time.
+  #
+  # patchedDependencies keys on this value, so moving it without regenerating
+  # the patch names a file that is not there and every `pnpm install` in the
+  # repo dies ENOENT. A bump lands the regenerated
+  # patches/minimatch@<version>.patch in the SAME change.
+  'minimatch': 10.2.6
+  'neosanitize': 0.5.0
+  # Pinned back 15.0.0 -> 14.0.16 on 2026-07-27: 15.0.0 ships
+  # @mswjs/interceptors 0.39.8, whose fetch bypass path clones an
+  # already-consumed request and throws TypeError: unusable on any fetch
+  # POST-with-body to an enableNetConnect-allowed host — broke the
+  # odai and keel-mcp Test jobs. 14.0.16 is the same
+  # interceptors-based API family — static replies, scope.on('request')
+  # capture, no 2-arity reply functions, no this.req — published
+  # 2026-06-26, past soak, and passes the regression repro. Upstream
+  # marks 15.0.0 deprecated as "released accidentally" and the fix lives
+  # in 15.0.0-beta.14, a beta still inside the 7-day soak; bump to the
+  # stabilized 15.x when it ships.
+  'nock': 14.0.17
+  # npm-high-impact 1.13.0 — wooorm's high-impact npm package lists
+  # (npmHighImpact + npmTopDependents + npmTopDownloads); the ecosystem-reach
+  # input for scripts/vowen/measure-ecosystem-impact.mts, which ranks override
+  # candidates before simulating what a port actually cuts. Published
+  # 2026-06-08, past the 7-day soak.
+  'npm-high-impact': 1.13.0
+  'oxfmt': 0.74.0
+  'oxlint': 1.89.0
+  # playwright-core — headless Chromium driver for the rendering-chromium-to-png
+  # skill (render a page or a real unpacked MV3 extension popup to PNG so an
+  # agent can SEE it). Browser binary via `node_modules/.bin/playwright install chromium`.
+  'playwright-core': 1.64.1
+  # portless — stable HTTPS `.localhost` URLs for local page tests and rendered UI checks.
+  'portless': 0.15.11
+  'regjsparser': 0.13.4
+  'rolldown': 1.2.15
+  'semver': 7.8.5
+  'shell-quote': 1.12.0
+  'taze': 21.3.0
+  'tsrs': 0.21.0-ts7.1.0-beta
+  'typescript': 7.1.0-dev.20261025.1
+  'vitest': 5.0.5
+  '@vitest/coverage-v8': 5.0.5
+  '@vitest/ui': 5.0.5
+  'yaml': 2.9.1
+
+# Optional keel catalog — present in repos that use these tools; absent is
+# fine (the cascade never injects these). Read by loadOptionalCatalogEntries()
+# (manifest/catalog.mts) and the keel doctor (scripts/vowen/doctor.mts) to
+# resolve versions for catalog: refs that are missing their catalog entry.
+# Deliberate holds: a package that must NOT advance past the version named
+# here, and why. A hold exists because "newer" and "correct" are not the same
+# thing — an upstream can publish a release that is broken, accidental, or
+# untrusted, and the version number still sorts highest. Without a hold, every
+# automation that advances a pin re-adopts that release on its next run.
+#
+# The comment block above each entry IS the hold's prose, read by
+# scripts/vowen/constants/catalog-holds.mts. Two parts, in order: the reason
+# the newer release is unacceptable, then a `release-when:` line naming what
+# must become true before a human deletes the entry. Releasing a hold is
+# always a deliberate human edit — no script may infer that one has expired,
+# because the condition is a judgment, not a version comparison.
+catalogHolds:
+  'nock':
+    heldAt: 14.0.17
+    reason: >-
+      15.0.0 was published accidentally and is deprecated upstream ("released
+      accidentally and is unstable. Please use v14.x"). It ships
+      @mswjs/interceptors 0.39.8, whose fetch bypass path clones an
+      already-consumed request and throws TypeError: unusable on any fetch
+      POST-with-body to an enableNetConnect-allowed host, which reds the Test
+      jobs. 14.0.17 is the newest of the same interceptors-based API family and
+      carries no deprecation.
+    releaseWhen: >-
+      a stabilized 15.x ships (not a 15.0.0-beta) AND it passes the fetch
+      POST-with-body repro that 15.0.0 fails.
+
+catalogOptional:
+  '@resvg/resvg-wasm': 2.6.2
+  # vitiate — coverage-guided fuzzer (SWC-instrumented, native @vitiate/engine).
+  # Optional tier: adopted only in repos that fuzz an input boundary (parsers,
+  # decoders, native addons), so its native @swc/core engine never installs
+  # keel-wide. Pinned to the published 0.3.1 (soaked 2026-06-22). NOTE: 0.4.0
+  # changes the crash exit code 1→77 (timeout→70) — pin -error_exitcode /
+  # -timeout_exitcode in the runner. See .claude/skills/vowen/fuzzing.
+  '@vitiate/core': 0.3.1
+  'ajv-formats-draft2019': 1.6.1
+  'badge-maker': 6.0.0
+  'gifenc': 1.0.3
+  motherload: 0.1.0
+  # rolldown-plugin-dts — build-time declaration emit for the dep-0 bootstrap
+  # bundle (scripts/repo/gen/bootstrap.mts): bundles a single self-contained
+  # keel.d.mts beside keel.mjs so the typed source's consumers resolve types
+  # without a hand-maintained declaration. Keel-only (only the keel
+  # builds the bundle); soak-bypassed at 0.28.0 (build-only dev tool, never
+  # shipped to runtime) per RELEASE_AGE_EXCLUDE_ANNOTATIONS.
+  'rolldown-plugin-dts': 0.28.8
+  'sharp': 0.35.5
+  'simple-icons': 16.36.0
+  'talata': 0.2.0
+  'smol-toml': 1.9.1
+  'svgo': 4.1.0
+  'vite': 8.3.5
+  'vitiate': 0.3.1
+
+# Soak-window bypasses — a dependency the keel adopts before its -day
+# cooldown elapses. The date is when the version was PUBLISHED; the day it
+# becomes removable is derived (published + the soak window), never stored,
+# so the two can never disagree.
+#
+# This block is the single dated source of truth. EXPECTED_RELEASE_AGE_EXCLUDE
+# is its key set, and synth-workspace-yaml renders each entry into the real
+# pnpm-workspace.yaml as a pnpm-legal string with a dated comment. pnpm never
+# reads THIS file, which is why the dates can live here as real data instead of
+# in a comment.
+#
+# To clear a soaked entry, delete its line here.
+minimumReleaseAgeExclude:
+  'talata@0.2.0': 2026-10-28
+  '@tsrs/win32-x64@0.21.0-ts7.1.0-beta': 2026-11-03
+  '@tsrs/darwin-x64@0.21.0-ts7.1.0-beta': 2026-11-03
+  '@tsrs/darwin-arm64@0.21.0-ts7.1.0-beta': 2026-11-03
+  '@tsrs/linux-x64-gnu@0.21.0-ts7.1.0-beta': 2026-11-03
+  '@tsrs/linux-x64-musl@0.21.0-ts7.1.0-beta': 2026-11-03
+  '@tsrs/linux-arm64-gnu@0.21.0-ts7.1.0-beta': 2026-11-03
+  '@tsrs/linux-arm64-musl@0.21.0-ts7.1.0-beta': 2026-11-03
+  'tsrs@0.21.0-ts7.1.0-beta': 2026-11-03
+  '@playwright/mcp@0.0.84': 2026-10-31
+  'playwright@1.65.0-alpha-2026-10-30': 2026-10-30
+  'playwright-core@1.65.0-alpha-2026-10-30': 2026-10-30

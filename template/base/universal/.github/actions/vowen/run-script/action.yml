@@ -1,0 +1,98 @@
+# Layer 1 — leaf action (no internal example-org refs). Consumed by
+# `ci-gates.yml` (Layer 3 reusable workflow). When this file bumps,
+# cascade is: 3 → 4 → external repos. See updating-workflows skill
+# at .claude/skills/updating-workflows/.
+
+name: 'Run script'
+description: 'Run setup and main scripts with proper working directory handling'
+
+# This action intentionally executes user-provided scripts via template expansion.
+# The inputs (setup-script, main-script) must come from trusted workflow definitions only,
+# never from untrusted sources like issue comments, PR titles, or external inputs.
+
+inputs:
+  continue-on-error:
+    description: 'Continue on error'
+    required: false
+    default: false
+  loglevel:
+    description: 'Output level: errors, warnings, info, or verbose (each level includes lower levels)'
+    required: false
+    default: errors
+  main-script:
+    description: 'Main script to run'
+    required: true
+  setup-script:
+    description: 'Optional setup script to run first'
+    required: false
+    default: ''
+  working-directory:
+    description: 'Working directory'
+    required: false
+    default: '.'
+
+outputs:
+  exit-code:
+    description: 'Exit code from the main script'
+    value: ${{ steps.main.outputs.exit-code }}
+  diagnostics-path:
+    description: 'Diagnostics directory emitted by the main script'
+    value: ${{ steps.main.outputs.diagnostics-path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Verify SFW is installed
+      shell: bash
+      run: |
+        if [ -z "$SFW_BIN" ] || { [ "${RUNNER_OS:-}" != 'Windows' ] && [ ! -x "$SFW_BIN" ]; }; then
+          echo "Error: sfw is not installed — run the setup-and-install action first" >&2
+          exit 1
+        fi
+
+    - name: Run setup script
+      if: inputs.setup-script != ''
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      # zizmor: ignore[template-injection]
+      run: |
+        set +e
+        log_file="$(mktemp)"
+        trap 'rm -f "$log_file"' EXIT
+        if [ "${{ inputs.loglevel }}" = verbose ]; then export DEBUG='*'; fi
+        ${{ inputs.setup-script }} >"$log_file" 2>&1
+        exit_code=$?
+        node "$GITHUB_ACTION_PATH/filter-output.mts" --input "$log_file" --loglevel "${{ inputs.loglevel }}"
+        filter_code=$?
+        if [ "$filter_code" -ne 0 ]; then exit "$filter_code"; fi
+        if [ "$exit_code" -ne 0 ]; then
+          echo "::error::Setup command exited with status $exit_code; output was filtered at log level ${{ inputs.loglevel }}."
+        fi
+        exit "$exit_code"
+
+    - name: Run main script
+      id: main
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      continue-on-error: ${{ fromJSON(inputs.continue-on-error) }}
+      # zizmor: ignore[template-injection]
+      run: |
+        set +e
+        log_file="$(mktemp)"
+        trap 'rm -f "$log_file"' EXIT
+        if [ "${{ inputs.loglevel }}" = verbose ]; then export DEBUG='*'; fi
+        ${{ inputs.main-script }} >"$log_file" 2>&1
+        exit_code=$?
+        log_level="${{ inputs.loglevel }}"
+        if [ "$log_level" != errors ] && [ "$log_level" != warnings ] && [ "$log_level" != info ] && [ "$log_level" != verbose ]; then
+          echo "::error::Unsupported CI log level: $log_level. Use errors, warnings, info, or verbose."
+          exit 2
+        fi
+        node "$GITHUB_ACTION_PATH/filter-output.mts" --input "$log_file" --loglevel "$log_level"
+        filter_code=$?
+        if [ "$filter_code" -ne 0 ]; then exit "$filter_code"; fi
+        if [ "$exit_code" -ne 0 ] && [ "${{ inputs.continue-on-error }}" != "true" ]; then
+          echo "::error::Command exited with status $exit_code; output was filtered at log level $log_level."
+        fi
+        echo "exit-code=$exit_code" >> $GITHUB_OUTPUT
+        exit $exit_code

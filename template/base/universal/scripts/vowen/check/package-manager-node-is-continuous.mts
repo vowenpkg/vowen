@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// Keel check — package-manager-node-is-continuous.
+//
+// A package-manager shim is often `#!/usr/bin/env node`. If its child `node`
+// resolves differently from the keel entrypoint, the same check/test run can
+// execute under two runtimes. Compare the Node recorded by the active package-
+// manager lifecycle, then probe the child `node` inherited from PATH. Do not
+// recursively launch pnpm from inside its own lifecycle: hardened CI runners
+// may intentionally prevent that even when Node continuity is correct.
+
+import { getScriptLogger } from '../process/script-output.mts'
+import { realpathSync } from 'node:fs'
+import path from 'node:path'
+import process from 'node:process'
+
+import { debugNs } from '@fleet/lib-stable/debug/output'
+// No output needs streaming.
+// oxlint-disable-next-line keel/prefer-async-spawn -- a one-shot check probe
+import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+
+import { envWithExecutableFirst } from '../lib/ensure-node.mts'
+import { isMainModule } from '../process/is-main-module.mts'
+import { runMain } from '../process/main/run.mts'
+
+import type { ScriptMeta } from '../process/main/run.mts'
+import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+
+const logger = getScriptLogger()
+
+export function sameExecutable(left: string, right: string): boolean {
+  try {
+    return realpathSync(left) === realpathSync(right)
+  } catch {
+    return path.resolve(left) === path.resolve(right)
+  }
+}
+
+export interface PackageManagerNodeConfig {
+  executablePath: string
+  npmNodeExecPath: string | undefined
+}
+
+export function isNodeExecutablePath(executablePath: string): boolean {
+  const basename = path.win32.basename(executablePath).toLowerCase()
+  return basename === 'node' || basename === 'node.exe'
+}
+
+export function packageManagerNodeExecutables(
+  config: PackageManagerNodeConfig,
+): readonly string[] {
+  const cfg = { __proto__: null, ...config } as PackageManagerNodeConfig
+  // npm_node_execpath is historically a Node executable, but standalone pnpm
+  // sets it to its own launcher in some CI environments. A package-manager
+  // launcher is not evidence of a second Node runtime, so only compare the
+  // lifecycle value when it actually names a Node executable.
+  return cfg.npmNodeExecPath && isNodeExecutablePath(cfg.npmNodeExecPath)
+    ? [cfg.npmNodeExecPath, cfg.executablePath]
+    : [cfg.executablePath]
+}
+
+export function main(): void {
+  const result = spawnSync(process.execPath, ['-p', 'process.execPath'], {
+    encoding: 'utf8',
+    env: envWithExecutableFirst({
+      env: process.env,
+      executablePath: process.execPath,
+    }),
+  })
+  const childNode = String(result.stdout ?? '').trim()
+  const candidates = packageManagerNodeExecutables({
+    executablePath: childNode,
+    npmNodeExecPath: getEnvValue('npm_node_execpath'),
+  })
+  if (
+    result.status === 0 &&
+    childNode &&
+    candidates.every(candidate => sameExecutable(process.execPath, candidate))
+  ) {
+    debugNs('keel:check', 'package-manager node matches the keel runtime.')
+    return
+  }
+  logger.error(
+    '[package-manager-node-is-continuous] package-manager children use a different Node runtime.\n' +
+      `  Keel Node: ${process.execPath}\n` +
+      `  Lifecycle Node: ${getEnvValue('npm_node_execpath') || '(not provided)'}\n` +
+      `  Child Node: ${childNode || '(probe failed)'}\n` +
+      '  Fix: run keel commands through the pinned Node; package-manager children must inherit that Node directory first on PATH.',
+  )
+  process.exitCode = 1
+}
+
+const SCRIPT_META: ScriptMeta = {
+  describe:
+    'checks package-manager child processes resolve the same Node runtime as the keel entrypoint',
+  help: 'Usage: node scripts/vowen/check/package-manager-node-is-continuous.mts',
+  json: 'result',
+}
+
+if (isMainModule(import.meta.url)) {
+  runMain(() => main(), SCRIPT_META)
+}

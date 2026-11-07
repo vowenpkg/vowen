@@ -1,0 +1,23 @@
+{
+  "description": "Claude Code keys the keel hardens on every machine. globalConfig lands in ~/.claude.json, which the client reads through getGlobalConfig — a project-scoped or settings.json value is ignored, so it cannot be cascaded as a repo file. userSettings lands in ~/.claude/settings.json and is keyed by dotted path. Applied by scripts/vowen/setup/claude/run.mts and held against drift by scripts/vowen/check/agent/config-is-hardened.mts.",
+  "globalConfig": {
+    "copyOnSelect": {
+      "value": true,
+      "reason": "The TUI runs in mouse-reporting mode, so it owns the drag and a plain selection never reaches the terminal. On, the TUI copies that selection out over OSC-52, which setup/iterm2 already enables with AllowClipboardAccess."
+    }
+  },
+  "userSettings": {
+    "attribution.sessionUrl": {
+      "value": false,
+      "reason": "Off stops the client appending a Claude-Session trailer carrying a session permalink to every commit. The keel strips that trailer at three points, but stripping is a net thrown after the fact: the URL is a private surface and the commit is a public one, so one commit made outside the guarded path publishes it."
+    },
+    "fastMode": {
+      "value": false,
+      "reason": "Fast mode bills at 2x and is banned by policy.fastMode in model-pricing.json; writing it false here means model-policy-guard never has to block a turn for it."
+    },
+    "pluginConfigs.agents-md@builtin.options.instructionFiles": {
+      "value": "claude-md-and-agents-md",
+      "reason": "AGENTS.md carries the rules and CLAUDE.md is a generated pointer that imports it. Both read together means a session that fetches feature flags sees the same rules as one that cannot. The client ignores this key in project and local settings files, so it is written to the user scope."
+    }
+  }
+}

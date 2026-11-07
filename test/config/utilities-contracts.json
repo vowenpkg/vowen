@@ -1,0 +1,1102 @@
+{
+  "selected": [
+    {
+      "file": "test/utilities/contracts/unit/json/edit.test.mts",
+      "modules": [
+        "json/edit.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/json/edit-save.test.mts",
+      "modules": [
+        "json/edit.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/primordials/checks/primordials.test.mts",
+      "modules": [
+        "primordials/checks/primordials.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/ttl-cache/browser-storage.test.mts",
+      "modules": [
+        "cache/ttl/browser.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/ttl-cache/browser-storage.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/ttl-cache/browser.test.mts",
+      "modules": [
+        "cache/ttl/browser.mjs",
+        "primordials/date.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/ttl-cache/browser-storage.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/http-request/browser-options.test.mts",
+      "modules": [
+        "http-request/browser.mjs",
+        "http-request/fetch/browser.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/timing.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/http-request/browser-retry.test.mts",
+      "modules": [
+        "http-request/browser.mjs",
+        "http-request/fetch/browser.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/http-request/browser.test.mts",
+      "modules": [
+        "http-request/browser.mjs",
+        "http-request/fetch/browser.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/promises-iterate.test.mts",
+      "modules": [
+        "promises/iterate.mjs",
+        "promises/options.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/timing.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/iterate.test.mts",
+      "modules": [
+        "promises/iterate.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/timing.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/policy.test.mts",
+      "modules": [
+        "process/spawn/retry/policy.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/power/node.test.mts",
+      "modules": [
+        "node/child-process.mjs",
+        "node/fs/promises.mjs",
+        "node/process.mjs",
+        "power/node.mjs",
+        "power/probe.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/secrets/rc.test.mts",
+      "modules": [
+        "secrets/rc.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/fs/read-json-cache.test.mts",
+      "modules": [
+        "fs/read-json-cache.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/timing.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/dlx/detect-cache.test.mts",
+      "modules": [
+        "dlx/detect.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/dlx/detect-helpers.test.mts",
+      "modules": [
+        "dlx/detect.mjs",
+        "paths/normalize.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/dlx/detect.test.mts",
+      "modules": [
+        "dlx/detect.mjs",
+        "paths/normalize.mjs",
+        "paths/rewire.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/auth.test.mts",
+      "modules": [
+        "eco/npm/registry/auth.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/github/rate-limit.test.mts",
+      "modules": [
+        "github/rate-limit.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/socket.test.mts",
+      "modules": [
+        "paths/normalize.mjs",
+        "paths/socket.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/kill-tree-parent-map.test.mts",
+      "modules": [
+        "node/child-process.mjs",
+        "process/spawn/kill-tree.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/spawn/pty-run.test.mts",
+      "modules": [
+        "node/child-process.mjs",
+        "process/spawn/pty.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/process/open-url.test.mts",
+      "modules": [
+        "node/child-process.mjs",
+        "process/open-url.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/oci/registry-token.test.mts",
+      "modules": [
+        "oci/registry-token.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/fixture/oci-http.mts",
+        "test/utilities/contracts/unit/fixture/oci-http.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/oci/manifest.test.mts",
+      "modules": [
+        "oci/manifest.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/fixture/oci-http.mts",
+        "test/utilities/contracts/unit/fixture/oci-http.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/tokens.test.mts",
+      "modules": [
+        "eco/npm/registry/tokens.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/fixture/npm-registry-http.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/access.test.mts",
+      "modules": [
+        "eco/npm/registry/access.mjs",
+        "eco/npm/registry/org.mjs",
+        "eco/npm/registry/team.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/fixture/npm-registry-http.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/publish.test.mts",
+      "modules": [
+        "eco/npm/registry/oidc.mjs",
+        "eco/npm/registry/publish.mjs",
+        "eco/npm/registry/stage-actions.mjs",
+        "eco/npm/registry/stage.mjs",
+        "eco/npm/registry/tokens.mjs",
+        "eco/npm/registry/trust.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/fixture/npm-registry-http.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/meta-slice.test.mts",
+      "modules": [
+        "eco/npm/meta-slice.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/fs/find.test.mts",
+      "modules": [
+        "fs/find.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/temp-files.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/fs/read-file.test.mts",
+      "modules": [
+        "fs/read-file.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/temp-files.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/meta-cache/browser.test.mts",
+      "modules": [
+        "eco/npm/meta-cache/browser.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/constants/node.test.mts",
+      "modules": [
+        "constants/node.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/constants/node-flags.test.mts",
+      "modules": [
+        "constants/node.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/warnings/suppress.test.mts",
+      "modules": [
+        "events/warning/handler.mjs",
+        "events/warning/suppress.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/timing.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/all-keyed.test.mts",
+      "modules": [
+        "promises/all-keyed.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/timing.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/promises/abort.test.mts",
+      "modules": [
+        "promises/abort.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/timing.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/term/themes/resolve.test.mts",
+      "modules": [
+        "term/themes/resolve.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/term/themes/context.test.mts",
+      "modules": [
+        "term/themes/context.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/stdio/stdout.test.mts",
+      "modules": [
+        "stdio/stdout.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/stdio-capture.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/stdio/stdout-cursor.test.mts",
+      "modules": [
+        "stdio/stdout.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/stdio-capture.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/search.test.mts",
+      "modules": [
+        "cache/ttl/browser.mjs",
+        "eco/npm/registry/audit.mjs",
+        "eco/npm/registry/search.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/fixture/npm-registry-http.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/browser.test.mts",
+      "modules": [
+        "process/spawn/retry/browser.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/node.test.mts",
+      "modules": [
+        "process/spawn/retry/node.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/stdio/stderr-terminal.test.mts",
+      "modules": [
+        "stdio/stderr.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/stdio-capture.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/stdio/stderr.test.mts",
+      "modules": [
+        "stdio/stderr.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/stdio-capture.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/git/repo.test.mts",
+      "modules": [
+        "git/repo.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/objects-mutate-sort.test.mts",
+      "modules": [
+        "objects/mutate.mjs"
+      ],
+      "helpers": [],
+      "adaptation": "Only authentic mutation assertion groups retained; sorting source is outside the converted catalog and remains unverified."
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/index.test.mts",
+      "modules": [
+        "eco/npm/registry/index.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/index-provenance.test.mts",
+      "modules": [
+        "eco/npm/registry/index.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/yaml/edit.test.mts",
+      "modules": [
+        "yaml/edit.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/secrets/addon.test.mts",
+      "modules": [
+        "secrets/addon.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/kill-tree.test.mts",
+      "modules": [
+        "process/spawn/kill-tree.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/timing.mts",
+        "test/utilities/contracts/unit/util/platform-suites.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/live.test.mts",
+      "modules": [
+        "eco/npm/registry/live.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/ipc/cli/get.test.mts",
+      "modules": [
+        "ipc/cli/get.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/fake-tokens.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/fs/write-json.test.mts",
+      "modules": [
+        "fs/write-json.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/temp-files.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/ipc/directory.test.mts",
+      "modules": [
+        "ipc/directory.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/oci/blob.test.mts",
+      "modules": [
+        "oci/blob.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/fixture/oci-http.mts",
+        "test/utilities/contracts/unit/fixture/oci-http.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/oci/registry.test.mts",
+      "modules": [
+        "oci/registry.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/fixture/oci-http.mts",
+        "test/utilities/contracts/unit/fixture/oci-http.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/external-tools/bazel/read-bazel-version-file.test.mts",
+      "modules": [
+        "external-tools/bazel/read-bazel-version-file.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/tree-kill-timer.test.mts",
+      "modules": [
+        "process/spawn/kill-tree.mjs",
+        "process/spawn/tree-kill-timer.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/fs/access.test.mts",
+      "modules": [
+        "fs/access.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/fs/unique.test.mts",
+      "modules": [
+        "fs/unique.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/temp-files.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/process/windows-shell.test.mts",
+      "modules": [
+        "process/spawn/windows-shell.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/fs/resolve-module.test.mts",
+      "modules": [
+        "fs/resolve-module.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/eco/npm/registry/stage-tarball.test.mts",
+      "modules": [
+        "eco/npm/registry/stage-tarball.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/spawn/timeout.test.mts",
+      "modules": [
+        "process/spawn/timeout.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/git/status.test.mts",
+      "modules": [
+        "git/status.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/env/windows.test.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "env/windows.mjs",
+        "paths/normalize.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/external-tools/jre/from-java-home.test.mts",
+      "modules": [
+        "external-tools/jre/from-java-home.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/platform.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/fs/validate.test.mts",
+      "modules": [
+        "fs/validate.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/util/temp-files.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/unit/paths/normalize-golden.test.mts",
+      "modules": [
+        "paths/normalize.mjs",
+        "paths/shared.mjs",
+        "strings/search.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/unit/paths/normalize-corpus.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/remaining-contracts.test.mts",
+      "modules": [
+        "cache/ttl/browser.mjs",
+        "cache/ttl/shared.mjs",
+        "power/probe.mjs",
+        "promises/iterate.mjs",
+        "process/spawn/retry/policy.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/merge-contracts.test.mts",
+      "modules": [
+        "objects/mutate.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/primordials-contracts.test.mts",
+      "modules": [
+        "primordials/checks/primordials.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/spinner-contracts.test.mts",
+      "modules": [
+        "spinner/with.mjs",
+        "term/colors/convert.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/json-retry-contracts.test.mts",
+      "modules": [
+        "json/edit.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/meta-policy-contracts.test.mts",
+      "modules": [
+        "eco/npm/meta-cache/shared-policy.mjs",
+        "eco/npm/meta-cache/shared.mjs",
+        "eco/npm/registry/index.mjs",
+        "cache/ttl/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/git-contracts.test.mts",
+      "modules": [
+        "git/repo.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/caller-info-contracts.test.mts",
+      "modules": [
+        "debug/caller-info.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/addon-loader-contracts.test.mts",
+      "modules": [
+        "secrets/addon.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/kill-tree-contracts.test.mts",
+      "modules": [
+        "process/spawn/kill-tree.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/broker-events-contracts.test.mts",
+      "modules": [
+        "secrets/broker.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/broker-transport-contracts.test.mts",
+      "modules": [
+        "secrets/broker.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/shimmer-timing-contracts.test.mts",
+      "modules": [
+        "term/effects/shimmer.mjs",
+        "term/effects/shimmer-terminal.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/manifest-values-contracts.test.mts",
+      "modules": [
+        "eco/manifest/find-packages.mjs",
+        "eco/manifest/analyze-lockfile.mjs",
+        "eco/manifest/get-package.mjs",
+        "eco/manifest/get-package-versions.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/platform-values-contracts.test.mts",
+      "modules": [
+        "constants/platform.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/compression-arguments-contracts.test.mts",
+      "modules": [
+        "compression/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/fs-allowed-roots-contracts.test.mts",
+      "modules": [
+        "fs/shared.mjs",
+        "fs/allowed-dirs-cache.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/policy-logger-contracts.test.mts",
+      "modules": [
+        "attestations/_internal/policy.mjs",
+        "logger/options.mjs",
+        "logger/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/main-module-contracts.test.mts",
+      "modules": [
+        "cli/is-main-module.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/tarball-values-contracts.test.mts",
+      "modules": [
+        "eco/npm/registry/tarball/browser.mjs",
+        "eco/npm/registry/tarball/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/exit-process-contracts.test.mts",
+      "modules": [
+        "events/exit/intercept.mjs",
+        "events/exit/lifecycle.mjs",
+        "events/exit/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/runtime-capability-contracts.test.mts",
+      "modules": [
+        "constants/runtime.mjs",
+        "node/module.mjs",
+        "node/async-hooks.mjs",
+        "node/child-process.mjs",
+        "node/crypto.mjs",
+        "node/events.mjs",
+        "node/fs.mjs",
+        "node/fs/promises.mjs",
+        "node/http.mjs",
+        "node/https.mjs",
+        "node/os.mjs",
+        "node/path.mjs",
+        "node/process.mjs",
+        "node/timers/promises.mjs",
+        "node/url.mjs",
+        "node/util.mjs",
+        "events/exit/shared.mjs",
+        "events/exit/lifecycle.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/path-shapes-contracts.test.mts",
+      "modules": [
+        "paths/predicates.mjs",
+        "paths/shared.mjs",
+        "paths/resolve.mjs",
+        "paths/conversion.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/stdio-modes-contracts.test.mts",
+      "modules": [
+        "process/spawn/stdio.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/node-version-contracts.test.mts",
+      "modules": [
+        "constants/node.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/caller-directory-contracts.test.mts",
+      "modules": [
+        "paths/socket.mjs",
+        "dlx/paths.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/environment-values-contracts.test.mts",
+      "modules": [
+        "env/proxy.mjs",
+        "errors/predicates.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/warning-effects-contracts.test.mts",
+      "modules": [
+        "events/warning/suppress.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/export-json-values-contracts.test.mts",
+      "modules": [
+        "packages/exports.mjs",
+        "ai/json.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/provider-mapping-contracts.test.mts",
+      "modules": [
+        "external-tools/python/asset-names.mjs",
+        "external-tools/jre/from-vfs.mjs",
+        "env/package-manager.mjs",
+        "external-tools/jre/detect-platform-arch.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/shim-path-contracts.test.mts",
+      "modules": [
+        "exe/path/resolve-shims.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/primordial-fallback-values-contracts.test.mts",
+      "modules": [
+        "primordials/array.mjs",
+        "primordials/map-set.mjs",
+        "polyfills/array.mjs",
+        "polyfills/group-by.mjs",
+        "polyfills/promise.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/lockfile-values-contracts.test.mts",
+      "modules": [
+        "eco/npm/yarn/lockfile/parse.mjs",
+        "eco/npm/pnpm/lockfile/parse.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/primordial-provider-contracts.test.mts",
+      "modules": [
+        "primordials/array.mjs",
+        "primordials/number.mjs",
+        "primordials/string.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/exit-embedding-contracts.test.mts",
+      "modules": [
+        "events/exit/lifecycle.mjs",
+        "events/exit/shared.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/file-read-values-contracts.test.mts",
+      "modules": [
+        "fs/read-file.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/registry-values-contracts.test.mts",
+      "modules": [
+        "eco/npm/registry/client.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/stream-directory-effects-contracts.test.mts",
+      "modules": [
+        "logger/stream.mjs",
+        "ipc/directory.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/package-marker-values-contracts.test.mts",
+      "modules": [
+        "packages/find.mjs",
+        "fs/find.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/runtime-regressions.test.mts",
+      "modules": [
+        "promises/retry.mjs",
+        "primordials/array.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/small-utility-values-contracts.test.mts",
+      "modules": [
+        "constants/licenses.mjs",
+        "dlx/cache.mjs",
+        "eco/npm/pnpm/flags.mjs",
+        "exe/path/bin-kinds.mjs",
+        "logger/browser.mjs",
+        "perf/enabled.mjs",
+        "releases/github-retry-config.mjs",
+        "spinner/default-state.mjs",
+        "external-tools/bazel/asset-names.mjs",
+        "external-tools/jre/asset-names.mjs",
+        "external-tools/sbt/asset-names.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/vfs-adapter-contracts.test.mts",
+      "modules": [
+        "external-tools/cdxgen/from-vfs.mjs",
+        "external-tools/janus/from-vfs.mjs",
+        "external-tools/opengrep/from-vfs.mjs",
+        "external-tools/sbt/from-vfs.mjs",
+        "external-tools/skillspector/from-vfs.mjs",
+        "external-tools/synp/from-vfs.mjs",
+        "external-tools/trivy/from-vfs.mjs",
+        "external-tools/trufflehog/from-vfs.mjs",
+        "external-tools/uv/from-vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/meta-peer-values-contracts.test.mts",
+      "modules": [
+        "eco/npm/meta-cache/browser.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/optional-https-loader-contracts.test.mts",
+      "modules": [
+        "exe/smol/https.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/shell-rc-effects-contracts.test.mts",
+      "modules": [
+        "secrets/rc.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/branch-values-contracts.test.mts",
+      "modules": [
+        "env/string.mjs",
+        "memo/shared.mjs",
+        "json/format.mjs",
+        "github/rate-limit.mjs",
+        "github/rate-limit-wait.mjs",
+        "eco/npm/bun/lockfile/parse.mjs",
+        "native-messaging/rate-limit.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/find-provider-contracts.test.mts",
+      "modules": [
+        "fs/find.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/optional-binding-contracts.test.mts",
+      "modules": [
+        "exe/smol/detect.mjs",
+        "exe/smol/http.mjs",
+        "exe/smol/manifest.mjs",
+        "exe/smol/path.mjs",
+        "exe/smol/primordial.mjs",
+        "exe/smol/purl.mjs",
+        "exe/smol/versions.mjs",
+        "exe/smol/vfs.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/lockfile-dispatch-contracts.test.mts",
+      "modules": [
+        "eco/npm/pnpm/lockfile/parse.mjs",
+        "eco/npm/yarn/lockfile/parse.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/coverage-contexts.test.mts",
+      "modules": [],
+      "note": "Coverage harness behavior; never credited as product execution."
+    },
+    {
+      "file": "test/utilities/contracts/embedding-globals-contracts.test.mts",
+      "modules": [
+        "constants/runtime.mjs",
+        "primordials/buffer.mjs",
+        "primordials/globals.mjs",
+        "primordials/symbol.mjs",
+        "temporal/system.mjs",
+        "events/exit/handler.mjs",
+        "process/spawn/retry/node.mjs",
+        "env/rewire.mjs"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/validation-edges-contracts.test.mts",
+      "modules": [
+        "attestations/_internal/statement.mjs",
+        "packages/advisory.mjs",
+        "packages/lockfile-redundancy.mjs",
+        "events/warning/handler.mjs",
+        "native-messaging/rate-limit.mjs",
+        "github/rate-limit.mjs",
+        "eco/npm/pnpm/lockfile/package-id-v5.mjs",
+        "eco/npm/parse-git-dep.mjs"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "file": "test/utilities/contracts/unit/fixture/npm/attestation-bundle.json"
+    },
+    {
+      "file": "test/utilities/contracts/unit/fixture/npm/packument-express.json"
+    },
+    {
+      "file": "test/utilities/contracts/unit/paths/normalize.golden.json"
+    }
+  ],
+  "externalDependencies": [
+    "nock",
+    "yaml"
+  ],
+  "helpers": [
+    {
+      "file": "test/utilities/contracts/unit/ttl-cache/browser-storage.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/_shared/vowen/lib/timing.mts",
+      "modules": [],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/platform.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/_shared/vowen/lib/platform.mts",
+      "modules": [
+        "constants/platform.mjs",
+        "paths/normalize.mjs"
+      ],
+      "helpers": [
+        "test/utilities/contracts/_shared/vowen/lib/env.mts"
+      ]
+    },
+    {
+      "file": "test/utilities/contracts/_shared/vowen/lib/env.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/fixture/oci-http.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/fixture/npm-registry-http.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/util/temp-files.mts",
+      "modules": [
+        "env/rewire.mjs",
+        "paths/rewire.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/util/stdio-capture.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/util/platform-suites.mts",
+      "modules": [
+        "constants/platform.mjs"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/util/fake-tokens.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/utilities/contracts/unit/paths/normalize-corpus.mts",
+      "modules": [],
+      "helpers": []
+    }
+  ],
+  "note": "Reviewed local filesystem fixtures, injected adapters and provider mocks. Assertions retained from upstream; no source-text coverage assertions."
+}

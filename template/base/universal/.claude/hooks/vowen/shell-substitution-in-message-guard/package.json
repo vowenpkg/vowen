@@ -1,0 +1,13 @@
+{
+  "name": "shell-substitution-in-message-guard",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  },
+  "devDependencies": {
+    "@fleet/lib-stable": "catalog:",
+    "@types/node": "catalog:"
+  }
+}

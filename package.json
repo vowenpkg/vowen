@@ -1,0 +1,34 @@
+{
+  "name": "@vowen/cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Repository tooling and inline source catalogs",
+  "bin": {
+    "vowen": "bin/vowen.mjs",
+    "vowen-mcp": "bin/vowen-mcp.mjs"
+  },
+  "scripts": {
+    "coverage:core": "node scripts/quality/merge-coverage.mjs --authored --check",
+    "coverage:utilities": "node scripts/quality/merge-coverage.mjs --check",
+    "lint": "node scripts/quality/dogfood.mjs --lint-only",
+    "mcp": "node bin/vowen-mcp.mjs",
+    "quality:inventory": "node scripts/quality/coverage.mjs",
+    "security:report": "node scripts/quality/secret-report.mjs",
+    "test": "node --test test/vowen/*.test.mts test/generated/*.test.mts",
+    "test:coverage:core": "node scripts/quality/run-native-coverage.mjs",
+    "test:generate": "node scripts/quality/generate-tests.mjs",
+    "test:dogfood": "node scripts/quality/dogfood.mjs",
+    "test:fuzz": "node scripts/quality/round.mjs",
+    "test:utilities": "node scripts/quality/run-utilities.mjs --strict",
+    "test:utility-audit": "node scripts/audit/run-utilities.mjs --strict",
+    "test:utility-contracts": "node scripts/quality/run-utility-contracts.mjs --strict",
+    "vowen": "node bin/vowen.mjs"
+  },
+  "devDependencies": {
+    "oxfmt": "0.66.0",
+    "oxlint": "1.81.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

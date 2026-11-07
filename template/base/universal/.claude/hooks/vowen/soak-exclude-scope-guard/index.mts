@@ -1,0 +1,164 @@
+#!/usr/bin/env node
+// Claude Code PreToolUse hook — soak-exclude-scope-guard.
+//
+// Blocks Edit/Write to `pnpm-workspace.yaml` that add a non-Keel-
+// scoped entry to `minimumReleaseAgeExclude:`. The soak gate is
+// malware protection; bypassing it for third-party packages
+// weakens the policy without justification. Such a dep should wait
+// out the soak — `overrides:` pins a version but does NOT bypass
+// minimumReleaseAge.
+//
+// Sibling guard: `soak-exclude-date-guard` enforces
+// `# published: ... | removable: ...` annotations on entries. This
+// guard is orthogonal — it restricts WHICH packages can appear at
+// all, not how they're annotated.
+//
+// Bypass: `Allow soak-exclude-third-party bypass` typed verbatim.
+//
+// Fails open on YAML parse errors.
+
+import path from 'node:path'
+
+import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
+
+import { KEEL_SCOPE_TOKENS } from '../../../../scripts/vowen/constants/vowen-scopes.mts'
+import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
+import { resolveEditedText } from '../_shared/payload.mts'
+import { verdictLine } from '../_shared/verdict.mts'
+
+// Which scopes count as ours comes from KEEL_PACKAGE_PATTERNS, never a second
+// copy here. Every one of them publishes from a keel repo's own OIDC pipeline,
+// so soaking it only delays the keel behind itself. What the guard targets is a
+// third-party entry: a bare package like `cowsay`, or worse a scope glob like
+// `@types/*` that exempts everything ever published under it.
+//
+// This guard kept a hand-maintained list and the two drifted in BOTH
+// directions, each trusting a scope the other did not, so whichever one a
+// reader consulted was wrong about the other. Retiring a scope now takes one
+// edit, and a scope nobody publishes to any more stops being exempt everywhere
+// at once.
+
+const SECTION_HEADER = /^minimumReleaseAgeExclude:\s*$/
+const ANY_TOP_LEVEL_KEY = /^[A-Za-z_][\w-]*:\s*(?:\S.*)?$/
+
+// Match a per-entry bullet inside the block:
+//   - '@scope/name@1.2.3'
+//   - '@scope/name'         (scope glob — name part is '*')
+//   - '@scope/*'            (glob)
+//   - 'bare-name@1.2.3'
+//   - 'bare-name'
+// Quoted or unquoted. Captures group 1 = full entry, no quotes.
+const ENTRY_RE = /^\s*-\s*['"]?(?<entry>[^'"\s]+)['"]?\s*$/
+
+interface OffendingEntry {
+  readonly line: number
+  readonly entry: string
+  readonly scope: string | undefined
+}
+
+export function isPnpmWorkspaceYaml(filePath: string): boolean {
+  return path.basename(filePath) === 'pnpm-workspace.yaml'
+}
+
+// Extract every per-entry value inside `minimumReleaseAgeExclude:`.
+// Returns a Map keyed by entry value, the raw package selector →
+// line number (1-indexed) where the entry sits in the file.
+export function parseExcludeEntries(text: string): Map<string, number> {
+  const out = new Map<string, number>()
+  const lines = text.split(/\r?\n/)
+  let inBlock = false
+  for (let i = 0; i < lines.length; i += 1) {
+    /* c8 ignore next - split('\n') always yields defined strings */
+    const line = lines[i] ?? ''
+    if (SECTION_HEADER.test(line)) {
+      inBlock = true
+      continue
+    }
+    if (!inBlock) {
+      continue
+    }
+    if (ANY_TOP_LEVEL_KEY.test(line)) {
+      inBlock = false
+      continue
+    }
+    const m = ENTRY_RE.exec(line)
+    if (m) {
+      out.set(m.groups!['entry']!, i + 1)
+    }
+  }
+  return out
+}
+
+// Pull the scope from an entry. Returns the scope token (e.g.
+// `@keel`) or `undefined` for un-scoped entries (`defu`,
+// `defu@6.1.6`).
+export function entryScope(entry: string): string | undefined {
+  if (!entry.startsWith('@')) {
+    return undefined
+  }
+  const slash = entry.indexOf('/')
+  if (slash < 0) {
+    // `@scope` with no `/name` — malformed; treat as un-scoped.
+    return undefined
+  }
+  return entry.slice(0, slash)
+}
+
+export function isAllowedScope(scope: string | undefined): boolean {
+  return scope !== undefined && KEEL_SCOPE_TOKENS.has(scope)
+}
+
+export const check = editGuard((filePath, _content, payload) => {
+  if (!isPnpmWorkspaceYaml(filePath)) {
+    return undefined
+  }
+
+  const currentText = safeReadFileSync(filePath) ?? ''
+  const afterText = resolveEditedText(payload)
+  if (afterText === undefined) {
+    return undefined
+  }
+
+  let beforeEntries: Map<string, number>
+  let afterEntries: Map<string, number>
+  try {
+    beforeEntries = parseExcludeEntries(currentText)
+    afterEntries = parseExcludeEntries(afterText)
+  } catch {
+    /* c8 ignore next - parseExcludeEntries only does string ops and cannot throw */
+    return undefined
+  }
+
+  const offending: OffendingEntry[] = []
+  for (const [entry, line] of afterEntries) {
+    if (beforeEntries.has(entry)) {
+      continue
+    }
+    const scope = entryScope(entry)
+    if (!isAllowedScope(scope)) {
+      offending.push({ entry, line, scope })
+    }
+  }
+  if (offending.length === 0) {
+    return undefined
+  }
+
+  const listed = offending.map(o => `"${o.entry}" (line ${o.line})`).join(', ')
+  return block(
+    verdictLine(
+      'block',
+      'soak-exclude-scope-guard',
+      `blocked non-Keel minimumReleaseAgeExclude entry ${listed} in ${filePath} - wait for the package to clear the 7-day soak; an external tool bumps via \`node scripts/repo/bump-tool.mts <tool> --soak-bypass\``,
+    ),
+  )
+})
+
+export const hook = defineHook({
+  bypass: ['soak-exclude-third-party'],
+  check,
+  event: 'PreToolUse',
+  matcher: ['Edit', 'Write', 'MultiEdit'],
+  type: 'guard',
+})
+
+void runHook(hook, import.meta.url)

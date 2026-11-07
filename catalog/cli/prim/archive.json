@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "integration": "Provider-assisted primordial receiver classification",
+  "status": "archived",
+  "installable": false,
+  "reason": "The optional AI integration requires an external provider SDK and credentials. It is deliberately unsupported by the copied static-only tools.",
+  "files": ["src/disambiguate.mts", "src/ai-disambiguate-pass.mts"],
+  "preservation": "Original implementation files remain unchanged in Vowen's source checkout. Their original integration tests remain under catalog/cli/prim/test/ in that checkout. This archive declaration changes active recipe contents, not coverage inventory.",
+  "activeBehavior": "Static audit, mod, lint, and source transforms use copied local helpers. Programmatic AI opt-ins are rejected before scanning or rewriting."
+}

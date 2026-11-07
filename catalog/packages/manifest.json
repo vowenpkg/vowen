@@ -1,0 +1,2683 @@
+{
+  "schemaVersion": 1,
+  "npm": [
+    [
+      "pkg:npm/%40hyrious/bun.lockb@1.0.19",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs",
+          "esm"
+        ],
+        "license": "MIT",
+        "name": "@hyrious/bun.lockb",
+        "package": "@hyrious/bun.lockb",
+        "version": "1.0.19",
+        "directory": "@hyrious/bun.lockb"
+      }
+    ],
+    [
+      "pkg:npm/abab@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "deprecated": true,
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "BSD-3-Clause",
+        "name": "abab",
+        "package": "abab",
+        "version": "1.0.9",
+        "directory": "abab"
+      }
+    ],
+    [
+      "pkg:npm/aggregate-error@1.0.15",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs",
+          "esm"
+        ],
+        "license": "MIT",
+        "name": "aggregate-error",
+        "package": "aggregate-error",
+        "version": "1.0.15",
+        "directory": "aggregate-error"
+      }
+    ],
+    [
+      "pkg:npm/array-buffer-byte-length@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array-buffer-byte-length",
+        "package": "array-buffer-byte-length",
+        "version": "1.0.7",
+        "directory": "array-buffer-byte-length"
+      }
+    ],
+    [
+      "pkg:npm/array-flatten@1.0.11",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array-flatten",
+        "package": "array-flatten",
+        "version": "1.0.11",
+        "directory": "array-flatten"
+      }
+    ],
+    [
+      "pkg:npm/array-includes@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array-includes",
+        "package": "array-includes",
+        "version": "1.0.9",
+        "directory": "array-includes"
+      }
+    ],
+    [
+      "pkg:npm/array.from@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.from",
+        "package": "array.from",
+        "version": "1.0.8",
+        "directory": "array.from"
+      }
+    ],
+    [
+      "pkg:npm/array.of@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.of",
+        "package": "array.of",
+        "version": "1.0.8",
+        "directory": "array.of"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.at@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.at",
+        "package": "array.prototype.at",
+        "version": "1.0.9",
+        "directory": "array.prototype.at"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.every@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.every",
+        "package": "array.prototype.every",
+        "version": "1.0.9",
+        "directory": "array.prototype.every"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.filter@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.filter",
+        "package": "array.prototype.filter",
+        "version": "1.0.9",
+        "directory": "array.prototype.filter"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.find@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.find",
+        "package": "array.prototype.find",
+        "version": "1.0.9",
+        "directory": "array.prototype.find"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.findlast@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.findlast",
+        "package": "array.prototype.findlast",
+        "version": "1.0.9",
+        "directory": "array.prototype.findlast"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.findlastindex@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.findlastindex",
+        "package": "array.prototype.findlastindex",
+        "version": "1.0.9",
+        "directory": "array.prototype.findlastindex"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.flat@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.flat",
+        "package": "array.prototype.flat",
+        "version": "1.0.9",
+        "directory": "array.prototype.flat"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.flatmap@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.flatmap",
+        "package": "array.prototype.flatmap",
+        "version": "1.0.9",
+        "directory": "array.prototype.flatmap"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.foreach@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.foreach",
+        "package": "array.prototype.foreach",
+        "version": "1.0.9",
+        "directory": "array.prototype.foreach"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.map@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.map",
+        "package": "array.prototype.map",
+        "version": "1.0.9",
+        "directory": "array.prototype.map"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.reduce@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.reduce",
+        "package": "array.prototype.reduce",
+        "version": "1.0.9",
+        "directory": "array.prototype.reduce"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.toreversed@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.toreversed",
+        "package": "array.prototype.toreversed",
+        "version": "1.0.10",
+        "directory": "array.prototype.toreversed"
+      }
+    ],
+    [
+      "pkg:npm/array.prototype.tosorted@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "array.prototype.tosorted",
+        "package": "array.prototype.tosorted",
+        "version": "1.0.10",
+        "directory": "array.prototype.tosorted"
+      }
+    ],
+    [
+      "pkg:npm/arraybuffer.prototype.slice@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "arraybuffer.prototype.slice",
+        "package": "arraybuffer.prototype.slice",
+        "version": "1.0.8",
+        "directory": "arraybuffer.prototype.slice"
+      }
+    ],
+    [
+      "pkg:npm/assert@1.0.23",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "assert",
+        "package": "assert",
+        "version": "1.0.23",
+        "directory": "assert"
+      }
+    ],
+    [
+      "pkg:npm/asynciterator.prototype@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "asynciterator.prototype",
+        "package": "asynciterator.prototype",
+        "version": "1.0.8",
+        "directory": "asynciterator.prototype"
+      }
+    ],
+    [
+      "pkg:npm/available-typed-arrays@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "available-typed-arrays",
+        "package": "available-typed-arrays",
+        "version": "1.0.8",
+        "directory": "available-typed-arrays"
+      }
+    ],
+    [
+      "pkg:npm/data-view-buffer@1.0.0",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "version": "1.0.0",
+        "name": "data-view-buffer",
+        "package": "data-view-buffer",
+        "directory": "data-view-buffer"
+      }
+    ],
+    [
+      "pkg:npm/data-view-byte-length@1.0.0",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "version": "1.0.0",
+        "name": "data-view-byte-length",
+        "package": "data-view-byte-length",
+        "directory": "data-view-byte-length"
+      }
+    ],
+    [
+      "pkg:npm/data-view-byte-offset@1.0.0",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "version": "1.0.0",
+        "name": "data-view-byte-offset",
+        "package": "data-view-byte-offset",
+        "directory": "data-view-byte-offset"
+      }
+    ],
+    [
+      "pkg:npm/date@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "date",
+        "package": "date",
+        "version": "1.0.8",
+        "directory": "date"
+      }
+    ],
+    [
+      "pkg:npm/deep-equal@1.0.22",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "deep-equal",
+        "package": "deep-equal",
+        "version": "1.0.22",
+        "directory": "deep-equal"
+      }
+    ],
+    [
+      "pkg:npm/define-properties@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "define-properties",
+        "package": "define-properties",
+        "version": "1.0.8",
+        "directory": "define-properties"
+      }
+    ],
+    [
+      "pkg:npm/es-aggregate-error@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "es-aggregate-error",
+        "package": "es-aggregate-error",
+        "version": "1.0.8",
+        "directory": "es-aggregate-error"
+      }
+    ],
+    [
+      "pkg:npm/es-define-property@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "es-define-property",
+        "package": "es-define-property",
+        "version": "1.0.7",
+        "directory": "es-define-property"
+      }
+    ],
+    [
+      "pkg:npm/es-get-iterator@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "es-get-iterator",
+        "package": "es-get-iterator",
+        "version": "1.0.8",
+        "directory": "es-get-iterator"
+      }
+    ],
+    [
+      "pkg:npm/es-iterator-helpers@1.0.14",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "es-iterator-helpers",
+        "package": "es-iterator-helpers",
+        "version": "1.0.14",
+        "directory": "es-iterator-helpers"
+      }
+    ],
+    [
+      "pkg:npm/es-set-tostringtag@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "es-set-tostringtag",
+        "package": "es-set-tostringtag",
+        "version": "1.0.10",
+        "directory": "es-set-tostringtag"
+      }
+    ],
+    [
+      "pkg:npm/es-to-primitive@1.0.0",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "version": "1.0.0",
+        "name": "es-to-primitive",
+        "package": "es-to-primitive",
+        "directory": "es-to-primitive"
+      }
+    ],
+    [
+      "pkg:npm/es6-object-assign@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "es6-object-assign",
+        "package": "es6-object-assign",
+        "version": "1.0.9",
+        "directory": "es6-object-assign"
+      }
+    ],
+    [
+      "pkg:npm/es6-symbol@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "ISC",
+        "name": "es6-symbol",
+        "package": "es6-symbol",
+        "version": "1.0.7",
+        "directory": "es6-symbol"
+      }
+    ],
+    [
+      "pkg:npm/for-each@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "for-each",
+        "package": "for-each",
+        "version": "1.0.8",
+        "directory": "for-each"
+      }
+    ],
+    [
+      "pkg:npm/function-bind@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "function-bind",
+        "package": "function-bind",
+        "version": "1.0.7",
+        "directory": "function-bind"
+      }
+    ],
+    [
+      "pkg:npm/function.prototype.name@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "function.prototype.name",
+        "package": "function.prototype.name",
+        "version": "1.0.8",
+        "directory": "function.prototype.name"
+      }
+    ],
+    [
+      "pkg:npm/functions-have-names@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "functions-have-names",
+        "package": "functions-have-names",
+        "version": "1.0.7",
+        "directory": "functions-have-names"
+      }
+    ],
+    [
+      "pkg:npm/get-symbol-description@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "get-symbol-description",
+        "package": "get-symbol-description",
+        "version": "1.0.7",
+        "directory": "get-symbol-description"
+      }
+    ],
+    [
+      "pkg:npm/globalthis@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "globalthis",
+        "package": "globalthis",
+        "version": "1.0.8",
+        "directory": "globalthis"
+      }
+    ],
+    [
+      "pkg:npm/gopd@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "gopd",
+        "package": "gopd",
+        "version": "1.0.7",
+        "directory": "gopd"
+      }
+    ],
+    [
+      "pkg:npm/harmony-reflect@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "(Apache-2.0 OR MPL-1.1)",
+        "name": "harmony-reflect",
+        "package": "harmony-reflect",
+        "version": "1.0.7",
+        "directory": "harmony-reflect"
+      }
+    ],
+    [
+      "pkg:npm/has@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "has",
+        "package": "has",
+        "version": "1.0.7",
+        "directory": "has"
+      }
+    ],
+    [
+      "pkg:npm/has-property-descriptors@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "has-property-descriptors",
+        "package": "has-property-descriptors",
+        "version": "1.0.7",
+        "directory": "has-property-descriptors"
+      }
+    ],
+    [
+      "pkg:npm/has-proto@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "has-proto",
+        "package": "has-proto",
+        "version": "1.0.7",
+        "directory": "has-proto"
+      }
+    ],
+    [
+      "pkg:npm/has-symbols@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "has-symbols",
+        "package": "has-symbols",
+        "version": "1.0.7",
+        "directory": "has-symbols"
+      }
+    ],
+    [
+      "pkg:npm/has-tostringtag@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "has-tostringtag",
+        "package": "has-tostringtag",
+        "version": "1.0.7",
+        "directory": "has-tostringtag"
+      }
+    ],
+    [
+      "pkg:npm/hasown@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "hasown",
+        "package": "hasown",
+        "version": "1.0.7",
+        "directory": "hasown"
+      }
+    ],
+    [
+      "pkg:npm/indent-string@1.0.14",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs",
+          "esm"
+        ],
+        "license": "MIT",
+        "name": "indent-string",
+        "package": "indent-string",
+        "version": "1.0.14",
+        "directory": "indent-string"
+      }
+    ],
+    [
+      "pkg:npm/internal-slot@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "internal-slot",
+        "package": "internal-slot",
+        "version": "1.0.8",
+        "directory": "internal-slot"
+      }
+    ],
+    [
+      "pkg:npm/is-arguments@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-arguments",
+        "package": "is-arguments",
+        "version": "1.0.10",
+        "directory": "is-arguments"
+      }
+    ],
+    [
+      "pkg:npm/is-array-buffer@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-array-buffer",
+        "package": "is-array-buffer",
+        "version": "1.0.10",
+        "directory": "is-array-buffer"
+      }
+    ],
+    [
+      "pkg:npm/is-async-function@1.0.0",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "version": "1.0.0",
+        "name": "is-async-function",
+        "package": "is-async-function",
+        "directory": "is-async-function"
+      }
+    ],
+    [
+      "pkg:npm/is-bigint@1.0.12",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-bigint",
+        "package": "is-bigint",
+        "version": "1.0.12",
+        "directory": "is-bigint"
+      }
+    ],
+    [
+      "pkg:npm/is-boolean-object@1.0.12",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-boolean-object",
+        "package": "is-boolean-object",
+        "version": "1.0.12",
+        "directory": "is-boolean-object"
+      }
+    ],
+    [
+      "pkg:npm/is-core-module@1.0.11",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-core-module",
+        "package": "is-core-module",
+        "version": "1.0.11",
+        "directory": "is-core-module"
+      }
+    ],
+    [
+      "pkg:npm/is-data-view@1.0.0",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "version": "1.0.0",
+        "name": "is-data-view",
+        "package": "is-data-view",
+        "directory": "is-data-view"
+      }
+    ],
+    [
+      "pkg:npm/is-date-object@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-date-object",
+        "package": "is-date-object",
+        "version": "1.0.10",
+        "directory": "is-date-object"
+      }
+    ],
+    [
+      "pkg:npm/is-generator-function@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-generator-function",
+        "package": "is-generator-function",
+        "version": "1.0.10",
+        "directory": "is-generator-function"
+      }
+    ],
+    [
+      "pkg:npm/is-interactive@1.0.6",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs",
+          "esm"
+        ],
+        "license": "MIT",
+        "name": "is-interactive",
+        "package": "is-interactive",
+        "version": "1.0.6",
+        "directory": "is-interactive"
+      }
+    ],
+    [
+      "pkg:npm/is-map@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-map",
+        "package": "is-map",
+        "version": "1.0.10",
+        "directory": "is-map"
+      }
+    ],
+    [
+      "pkg:npm/is-nan@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-nan",
+        "package": "is-nan",
+        "version": "1.0.8",
+        "directory": "is-nan"
+      }
+    ],
+    [
+      "pkg:npm/is-negative-zero@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-negative-zero",
+        "package": "is-negative-zero",
+        "version": "1.0.7",
+        "directory": "is-negative-zero"
+      }
+    ],
+    [
+      "pkg:npm/is-number-object@1.0.11",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-number-object",
+        "package": "is-number-object",
+        "version": "1.0.11",
+        "directory": "is-number-object"
+      }
+    ],
+    [
+      "pkg:npm/is-regex@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-regex",
+        "package": "is-regex",
+        "version": "1.0.10",
+        "directory": "is-regex"
+      }
+    ],
+    [
+      "pkg:npm/is-set@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-set",
+        "package": "is-set",
+        "version": "1.0.10",
+        "directory": "is-set"
+      }
+    ],
+    [
+      "pkg:npm/is-shared-array-buffer@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-shared-array-buffer",
+        "package": "is-shared-array-buffer",
+        "version": "1.0.10",
+        "directory": "is-shared-array-buffer"
+      }
+    ],
+    [
+      "pkg:npm/is-string@1.0.12",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-string",
+        "package": "is-string",
+        "version": "1.0.12",
+        "directory": "is-string"
+      }
+    ],
+    [
+      "pkg:npm/is-symbol@1.0.12",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-symbol",
+        "package": "is-symbol",
+        "version": "1.0.12",
+        "directory": "is-symbol"
+      }
+    ],
+    [
+      "pkg:npm/is-typed-array@1.0.12",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-typed-array",
+        "package": "is-typed-array",
+        "version": "1.0.12",
+        "directory": "is-typed-array"
+      }
+    ],
+    [
+      "pkg:npm/is-unicode-supported@1.0.5",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs",
+          "esm"
+        ],
+        "license": "MIT",
+        "name": "is-unicode-supported",
+        "package": "is-unicode-supported",
+        "version": "1.0.5",
+        "directory": "is-unicode-supported"
+      }
+    ],
+    [
+      "pkg:npm/is-weakmap@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-weakmap",
+        "package": "is-weakmap",
+        "version": "1.0.10",
+        "directory": "is-weakmap"
+      }
+    ],
+    [
+      "pkg:npm/is-weakref@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-weakref",
+        "package": "is-weakref",
+        "version": "1.0.8",
+        "directory": "is-weakref"
+      }
+    ],
+    [
+      "pkg:npm/is-weakset@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "browserify",
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "is-weakset",
+        "package": "is-weakset",
+        "version": "1.0.10",
+        "directory": "is-weakset"
+      }
+    ],
+    [
+      "pkg:npm/isarray@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "isarray",
+        "package": "isarray",
+        "version": "1.0.8",
+        "directory": "isarray"
+      }
+    ],
+    [
+      "pkg:npm/iterator.prototype@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "iterator.prototype",
+        "package": "iterator.prototype",
+        "version": "1.0.7",
+        "directory": "iterator.prototype"
+      }
+    ],
+    [
+      "pkg:npm/json-stable-stringify@1.0.13",
+      {
+        "categories": [
+          "cleanup",
+          "levelup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "json-stable-stringify",
+        "package": "json-stable-stringify",
+        "version": "1.0.13",
+        "directory": "json-stable-stringify"
+      }
+    ],
+    [
+      "pkg:npm/jsonify@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "Public Domain",
+        "name": "jsonify",
+        "package": "jsonify",
+        "version": "1.0.7",
+        "directory": "jsonify"
+      }
+    ],
+    [
+      "pkg:npm/number-is-nan@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "number-is-nan",
+        "package": "number-is-nan",
+        "version": "1.0.9",
+        "directory": "number-is-nan"
+      }
+    ],
+    [
+      "pkg:npm/object-assign@1.0.5",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object-assign",
+        "package": "object-assign",
+        "version": "1.0.5",
+        "directory": "object-assign"
+      }
+    ],
+    [
+      "pkg:npm/object-is@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object-is",
+        "package": "object-is",
+        "version": "1.0.8",
+        "directory": "object-is"
+      }
+    ],
+    [
+      "pkg:npm/object-keys@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object-keys",
+        "package": "object-keys",
+        "version": "1.0.8",
+        "directory": "object-keys"
+      }
+    ],
+    [
+      "pkg:npm/object.assign@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object.assign",
+        "package": "object.assign",
+        "version": "1.0.8",
+        "directory": "object.assign"
+      }
+    ],
+    [
+      "pkg:npm/object.entries@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object.entries",
+        "package": "object.entries",
+        "version": "1.0.8",
+        "directory": "object.entries"
+      }
+    ],
+    [
+      "pkg:npm/object.fromentries@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object.fromentries",
+        "package": "object.fromentries",
+        "version": "1.0.8",
+        "directory": "object.fromentries"
+      }
+    ],
+    [
+      "pkg:npm/object.getownpropertydescriptors@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object.getownpropertydescriptors",
+        "package": "object.getownpropertydescriptors",
+        "version": "1.0.8",
+        "directory": "object.getownpropertydescriptors"
+      }
+    ],
+    [
+      "pkg:npm/object.getprototypeof@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object.getprototypeof",
+        "package": "object.getprototypeof",
+        "version": "1.0.8",
+        "directory": "object.getprototypeof"
+      }
+    ],
+    [
+      "pkg:npm/object.groupby@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object.groupby",
+        "package": "object.groupby",
+        "version": "1.0.9",
+        "directory": "object.groupby"
+      }
+    ],
+    [
+      "pkg:npm/object.hasown@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object.hasown",
+        "package": "object.hasown",
+        "version": "1.0.8",
+        "directory": "object.hasown"
+      }
+    ],
+    [
+      "pkg:npm/object.values@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "object.values",
+        "package": "object.values",
+        "version": "1.0.8",
+        "directory": "object.values"
+      }
+    ],
+    [
+      "pkg:npm/own-keys@1.0.0",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "version": "1.0.0",
+        "name": "own-keys",
+        "package": "own-keys",
+        "directory": "own-keys"
+      }
+    ],
+    [
+      "pkg:npm/path-parse@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "path-parse",
+        "package": "path-parse",
+        "version": "1.0.8",
+        "directory": "path-parse"
+      }
+    ],
+    [
+      "pkg:npm/promise.allsettled@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "promise.allsettled",
+        "package": "promise.allsettled",
+        "version": "1.0.8",
+        "directory": "promise.allsettled"
+      }
+    ],
+    [
+      "pkg:npm/promise.any@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "promise.any",
+        "package": "promise.any",
+        "version": "1.0.8",
+        "directory": "promise.any"
+      }
+    ],
+    [
+      "pkg:npm/querystringify@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "querystringify",
+        "package": "querystringify",
+        "version": "1.0.10",
+        "directory": "querystringify"
+      }
+    ],
+    [
+      "pkg:npm/reflect.getprototypeof@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "reflect.getprototypeof",
+        "package": "reflect.getprototypeof",
+        "version": "1.0.8",
+        "directory": "reflect.getprototypeof"
+      }
+    ],
+    [
+      "pkg:npm/reflect.ownkeys@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "reflect.ownkeys",
+        "package": "reflect.ownkeys",
+        "version": "1.0.10",
+        "directory": "reflect.ownkeys"
+      }
+    ],
+    [
+      "pkg:npm/regexp.prototype.flags@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "regexp.prototype.flags",
+        "package": "regexp.prototype.flags",
+        "version": "1.0.8",
+        "directory": "regexp.prototype.flags"
+      }
+    ],
+    [
+      "pkg:npm/safe-array-concat@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "safe-array-concat",
+        "package": "safe-array-concat",
+        "version": "1.0.8",
+        "directory": "safe-array-concat"
+      }
+    ],
+    [
+      "pkg:npm/safe-buffer@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "safe-buffer",
+        "package": "safe-buffer",
+        "version": "1.0.9",
+        "directory": "safe-buffer"
+      }
+    ],
+    [
+      "pkg:npm/safe-regex-test@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "safe-regex-test",
+        "package": "safe-regex-test",
+        "version": "1.0.8",
+        "directory": "safe-regex-test"
+      }
+    ],
+    [
+      "pkg:npm/safer-buffer@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "safer-buffer",
+        "package": "safer-buffer",
+        "version": "1.0.10",
+        "directory": "safer-buffer"
+      }
+    ],
+    [
+      "pkg:npm/set-function-length@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "set-function-length",
+        "package": "set-function-length",
+        "version": "1.0.10",
+        "directory": "set-function-length"
+      }
+    ],
+    [
+      "pkg:npm/side-channel@1.0.10",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "side-channel",
+        "package": "side-channel",
+        "version": "1.0.10",
+        "directory": "side-channel"
+      }
+    ],
+    [
+      "pkg:npm/stop-iteration-iterator@1.0.0",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "version": "1.0.0",
+        "name": "stop-iteration-iterator",
+        "package": "stop-iteration-iterator",
+        "directory": "stop-iteration-iterator"
+      }
+    ],
+    [
+      "pkg:npm/string.fromcodepoint@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.fromcodepoint",
+        "package": "string.fromcodepoint",
+        "version": "1.0.8",
+        "directory": "string.fromcodepoint"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.at@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.at",
+        "package": "string.prototype.at",
+        "version": "1.0.8",
+        "directory": "string.prototype.at"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.codepointat@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.codepointat",
+        "package": "string.prototype.codepointat",
+        "version": "1.0.8",
+        "directory": "string.prototype.codepointat"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.endswith@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.endswith",
+        "package": "string.prototype.endswith",
+        "version": "1.0.8",
+        "directory": "string.prototype.endswith"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.includes@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.includes",
+        "package": "string.prototype.includes",
+        "version": "1.0.8",
+        "directory": "string.prototype.includes"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.matchall@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.matchall",
+        "package": "string.prototype.matchall",
+        "version": "1.0.8",
+        "directory": "string.prototype.matchall"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.padend@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.padend",
+        "package": "string.prototype.padend",
+        "version": "1.0.8",
+        "directory": "string.prototype.padend"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.padstart@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.padstart",
+        "package": "string.prototype.padstart",
+        "version": "1.0.8",
+        "directory": "string.prototype.padstart"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.repeat@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.repeat",
+        "package": "string.prototype.repeat",
+        "version": "1.0.8",
+        "directory": "string.prototype.repeat"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.replaceall@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.replaceall",
+        "package": "string.prototype.replaceall",
+        "version": "1.0.8",
+        "directory": "string.prototype.replaceall"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.split@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.split",
+        "package": "string.prototype.split",
+        "version": "1.0.8",
+        "directory": "string.prototype.split"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.startswith@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.startswith",
+        "package": "string.prototype.startswith",
+        "version": "1.0.8",
+        "directory": "string.prototype.startswith"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.trim@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.trim",
+        "package": "string.prototype.trim",
+        "version": "1.0.8",
+        "directory": "string.prototype.trim"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.trimend@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.trimend",
+        "package": "string.prototype.trimend",
+        "version": "1.0.8",
+        "directory": "string.prototype.trimend"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.trimleft@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.trimleft",
+        "package": "string.prototype.trimleft",
+        "version": "1.0.8",
+        "directory": "string.prototype.trimleft"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.trimright@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.trimright",
+        "package": "string.prototype.trimright",
+        "version": "1.0.8",
+        "directory": "string.prototype.trimright"
+      }
+    ],
+    [
+      "pkg:npm/string.prototype.trimstart@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "string.prototype.trimstart",
+        "package": "string.prototype.trimstart",
+        "version": "1.0.8",
+        "directory": "string.prototype.trimstart"
+      }
+    ],
+    [
+      "pkg:npm/typed-array-buffer@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "typed-array-buffer",
+        "package": "typed-array-buffer",
+        "version": "1.0.7",
+        "directory": "typed-array-buffer"
+      }
+    ],
+    [
+      "pkg:npm/typed-array-byte-length@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "typed-array-byte-length",
+        "package": "typed-array-byte-length",
+        "version": "1.0.7",
+        "directory": "typed-array-byte-length"
+      }
+    ],
+    [
+      "pkg:npm/typed-array-byte-offset@1.0.7",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "typed-array-byte-offset",
+        "package": "typed-array-byte-offset",
+        "version": "1.0.7",
+        "directory": "typed-array-byte-offset"
+      }
+    ],
+    [
+      "pkg:npm/typed-array-length@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "typed-array-length",
+        "package": "typed-array-length",
+        "version": "1.0.8",
+        "directory": "typed-array-length"
+      }
+    ],
+    [
+      "pkg:npm/typedarray@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "typedarray",
+        "package": "typedarray",
+        "version": "1.0.8",
+        "directory": "typedarray"
+      }
+    ],
+    [
+      "pkg:npm/typedarray.prototype.slice@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "typedarray.prototype.slice",
+        "package": "typedarray.prototype.slice",
+        "version": "1.0.8",
+        "directory": "typedarray.prototype.slice"
+      }
+    ],
+    [
+      "pkg:npm/unbox-primitive@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "unbox-primitive",
+        "package": "unbox-primitive",
+        "version": "1.0.9",
+        "directory": "unbox-primitive"
+      }
+    ],
+    [
+      "pkg:npm/util.promisify@1.0.11",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "util.promisify",
+        "package": "util.promisify",
+        "version": "1.0.11",
+        "directory": "util.promisify"
+      }
+    ],
+    [
+      "pkg:npm/which-boxed-primitive@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "which-boxed-primitive",
+        "package": "which-boxed-primitive",
+        "version": "1.0.9",
+        "directory": "which-boxed-primitive"
+      }
+    ],
+    [
+      "pkg:npm/which-collection@1.0.8",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "which-collection",
+        "package": "which-collection",
+        "version": "1.0.8",
+        "directory": "which-collection"
+      }
+    ],
+    [
+      "pkg:npm/which-typed-array@1.0.9",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs"
+        ],
+        "license": "MIT",
+        "name": "which-typed-array",
+        "package": "which-typed-array",
+        "version": "1.0.9",
+        "directory": "which-typed-array"
+      }
+    ],
+    [
+      "pkg:npm/yocto-spinner@1.0.25",
+      {
+        "categories": [
+          "cleanup"
+        ],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": [
+          "cjs",
+          "esm"
+        ],
+        "license": "MIT",
+        "name": "yocto-spinner",
+        "package": "yocto-spinner",
+        "version": "1.0.25",
+        "directory": "yocto-spinner"
+      }
+    ]
+  ],
+  "unavailable": [
+    {
+      "package": "packageurl-js",
+      "reason": "No local implementation is available."
+    },
+    {
+      "package": "shell-quote",
+      "reason": "No local implementation is available."
+    }
+  ]
+}

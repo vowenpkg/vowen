@@ -1,0 +1,29 @@
+name: Setup odai
+description: Pull the initialized public odai image and require offline Gemma inference.
+inputs:
+  prebaked-image:
+    description: Immutable image digest; defaults to the verified keel bundle metadata.
+    required: false
+outputs:
+  ready:
+    description: 'true after successful offline inference.'
+    value: ${{ steps.setup.outputs.ready || 'false' }}
+  image:
+    description: Verified public image digest.
+    value: ${{ steps.setup.outputs.image }}
+runs:
+  using: composite
+  steps:
+    - name: Prepare keel odai binding
+      if: ${{ runner.os == 'Linux' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: pnpm run prebake:odai:binding
+    - name: Prepare offline odai
+      id: setup
+      if: ${{ runner.os == 'Linux' }}
+      shell: bash
+      env:
+        ODAI_PREBAKED_IMAGE: ${{ inputs.prebaked-image }}
+      run: pnpm run ai:odai:ci setup

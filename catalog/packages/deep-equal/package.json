@@ -1,0 +1,61 @@
+{
+  "name": "deep-equal",
+  "version": "1.0.22",
+  "description": "Vowen local build replacement for deep-equal",
+  "keywords": [
+    "vowen",
+    "local-build-replacement"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.cts",
+    "*.d.ts",
+    "*.cjs",
+    "**/*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./index.d.cts",
+        "default": "./index.cjs"
+      },
+      "default": {
+        "types": "./index.d.ts",
+        "default": "./package/index.js"
+      }
+    },
+    "./index.cjs": {
+      "types": "./index.d.cts",
+      "default": "./index.cjs"
+    },
+    "./package.json": "./package.json",
+    "./index.js": {
+      "types": "./index.d.cts",
+      "default": "./index.cjs"
+    },
+    "./index": {
+      "types": "./index.d.cts",
+      "default": "./index.cjs"
+    },
+    "./package": "./package.json",
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "vowen": {
+    "replacementFor": "deep-equal",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

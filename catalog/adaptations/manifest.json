@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "entries": {
+    "promises/retry.mjs": {
+      "source": "adaptations/promise-retry.mjs",
+      "reason": "Preserve arbitrary thrown values, including undefined, across retry exhaustion."
+    },
+    "primordials/array.mjs": {
+      "source": "adaptations/primordial-array.mjs",
+      "reason": "Match native toSpliced argument-count and numeric-coercion semantics when modern copying-array builtins are absent."
+    },
+    "paths/packages.mjs": {
+      "source": "adaptations/package-paths.mjs",
+      "reason": "Interpret POSIX, Windows drive and UNC paths lexically across hosts without converting drive-relative paths to absolute paths."
+    },
+    "eco/manifest/find-packages.mjs": {
+      "source": "adaptations/find-packages.mjs",
+      "reason": "Match each package independently and preserve caller global/sticky RegExp state."
+    },
+    "env/rewire.mjs": {
+      "source": "adaptations/env-rewire.mjs",
+      "reason": "Each physical copy owns its test overrides and scoped context; no global registry connects projects."
+    },
+    "paths/rewire.mjs": {
+      "source": "adaptations/paths-rewire.mjs",
+      "reason": "Each physical copy owns its path overrides and cache callbacks; no global registry connects projects."
+    }
+  }
+}

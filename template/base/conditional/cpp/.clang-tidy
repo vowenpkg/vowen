@@ -1,0 +1,18 @@
+# Keel C++ lint config — the C++ half of the cross-language lint parity effort.
+# Cascaded to cpp-capability repos. clang-tidy can't forbid arbitrary APIs by
+# config (that needs a compiled custom check), so the API-shape keel/* ports
+# (no-process-chdir, no-console-prefer-logger) and the language-agnostic doctrine
+# rules are enforced by the shared keel check-script. See
+# .claude/rules/vowen/lint-parity-across-languages.md.
+Checks: >
+  bugprone-*,
+  cppcoreguidelines-*,
+  performance-*,
+  modernize-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -readability-magic-numbers
+WarningsAsErrors: 'bugprone-*,performance-*'
+HeaderFilterRegex: '.*'

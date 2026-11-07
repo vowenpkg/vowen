@@ -1,0 +1,48 @@
+{
+  "name": "gopd",
+  "version": "1.0.7",
+  "description": "Vowen local build replacement for gopd",
+  "keywords": [
+    "vowen",
+    "local-build-replacement"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json",
+    "./gOPD.js": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./gOPD": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "vowen": {
+    "replacementFor": "gopd",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

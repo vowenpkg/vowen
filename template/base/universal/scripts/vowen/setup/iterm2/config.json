@@ -1,0 +1,54 @@
+{
+  "description": "iTerm2 preferences the keel setup applies on macOS so copy and paste work without per-action confirmation prompts. Applied by scripts/vowen/setup/iterm2.mts through `defaults write` against the domain below. Each entry names the GUI control it corresponds to, so a key that iTerm2 renames can be re-pointed here without touching the script.",
+  "domain": "com.googlecode.iterm2",
+  "preferences": {
+    "AllowClipboardAccess": {
+      "type": "bool",
+      "value": true,
+      "control": "Settings → General → Selection → Applications in terminal may access clipboard",
+      "reason": "Lets a program in the terminal write to the system clipboard through OSC 52. Off by default, which is why copy from a remote shell silently does nothing."
+    },
+    "CopySelection": {
+      "type": "bool",
+      "value": true,
+      "control": "Settings → General → Selection → Copy to clipboard on selection",
+      "reason": "Copies text to the clipboard when a drag selection ends, so selected terminal output is immediately available to paste."
+    },
+    "NoSyncSuppressClipboardAccessDeniedWarning": {
+      "type": "bool",
+      "value": true,
+      "control": "Suppression checkbox on the clipboard-access denial alert",
+      "reason": "Stops the modal that fires each time a program is refused clipboard access."
+    },
+    "NoSyncDoNotWarnBeforeMultilinePaste": {
+      "type": "bool",
+      "value": true,
+      "control": "Suppression checkbox on the multi-line paste alert",
+      "reason": "Removes the confirmation sheet shown when pasted text spans more than one line."
+    },
+    "NoSyncDoNotWarnBeforeMultilinePaste_selection": {
+      "type": "int",
+      "value": 0,
+      "control": "Remembered button choice for the multi-line paste alert",
+      "reason": "Pins the remembered answer to the affirmative button so the suppressed alert pastes rather than cancels."
+    },
+    "NoSyncDoNotWarnBeforePastingOneLineEndingInNewlineAtShellPrompt": {
+      "type": "bool",
+      "value": true,
+      "control": "Suppression checkbox on the trailing-newline paste alert",
+      "reason": "Removes the confirmation shown when pasted text ends in a newline and would run immediately."
+    },
+    "NoSyncDoNotWarnBeforePastingOneLineEndingInNewlineAtShellPrompt_selection": {
+      "type": "int",
+      "value": 0,
+      "control": "Remembered button choice for the trailing-newline paste alert",
+      "reason": "Pins the remembered answer to the affirmative button."
+    },
+    "PromptForPasteWhenNotAtPrompt": {
+      "type": "bool",
+      "value": false,
+      "control": "Settings → Advanced → Prompt before pasting when not at a shell prompt",
+      "reason": "Stops the confirmation raised when the pasted text arrives while a full-screen program holds the terminal."
+    }
+  }
+}

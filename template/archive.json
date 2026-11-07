@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "status": "archived",
+  "selectable": false,
+  "installable": false,
+  "reason": "Inherited templates depend on an external shared runtime and centralized repository roles. They are reference material, excluded from the copy-only Keel catalog.",
+  "promotion": "Extract a selected utility and its local dependency closure into catalog/, add behavior tests and readiness metadata, then generate repository-owned files under scripts/vowen/.",
+  "sourceProvenance": "External package names, API exports, source URLs, copyright, and license notices are retained as archival references."
+}

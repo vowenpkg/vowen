@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-workflow/jouet/global",
+  "version": "0.0.3",
+  "scope": "global",
+  "requires": ["agent-workflow/jouet/runtime@0.0.3"],
+  "purpose": "Optional user-level Jouet agent hooks and skills; never part of repo install closure.",
+  "activation": {
+    "previewArgv": ["setup", "{agent}", "--global", "--dry-run", "--json"],
+    "applyArgv": ["setup", "{agent}", "--global", "--json"],
+    "executionRoot": "isolated-staging-directory",
+    "stageOnlyAllowlistedRegularFiles": true,
+    "applyStageDeltaToApprovedRootsWithNoFollowAtomicWriter": true,
+    "neverApplyUpstreamUninstall": true,
+    "uninstallPlan": {
+      "implementation": "vowen-owned-diff",
+      "readOwnershipFromToolsLock": true,
+      "removeOnlySelectedAgentAndGlobalScope": true,
+      "removeSharedSkillOnlyWhenReferenceCountIsZero": true,
+      "previewEveryDeletionBeforeApply": true
+    },
+    "requiresSeparateExplicitCommand": true
+  },
+  "repoEffectsAllowed": false,
+  "actionPolicy": {
+    "mutating": ["create", "update", "remove"],
+    "readOnly": ["keep", "unchanged"],
+    "rejectUnknownAction": true
+  },
+  "destinationPolicy": {
+    "defaultRootsByAgent": {
+      "claude": "~/.claude",
+      "codex": "~/.codex",
+      "cursor": "~/.cursor",
+      "gemini": "~/.gemini",
+      "copilot": "~/.copilot"
+    },
+    "rootResolution": "environment override when set; otherwise defaultRootsByAgent",
+    "environmentOverrides": {
+      "claude": "CLAUDE_CONFIG_DIR",
+      "codex": "CODEX_HOME",
+      "copilot": "COPILOT_HOME"
+    },
+    "pathsByAgent": {
+      "claude": ["{CONFIG_ROOT}/settings.json", "{CONFIG_ROOT}/skills/jouet-init/SKILL.md", "{CONFIG_ROOT}/skills/jouet/SKILL.md"],
+      "codex": ["{CONFIG_ROOT}/hooks.json", "{HOME}/.agents/skills/jouet-init/SKILL.md", "{HOME}/.agents/skills/jouet/SKILL.md"],
+      "cursor": ["{HOME}/.cursor/hooks.json", "{HOME}/.agents/skills/jouet-init/SKILL.md", "{HOME}/.agents/skills/jouet/SKILL.md"],
+      "gemini": ["{HOME}/.gemini/settings.json", "{HOME}/.agents/skills/jouet-init/SKILL.md", "{HOME}/.agents/skills/jouet/SKILL.md"],
+      "copilot": ["{CONFIG_ROOT}/hooks/jouet.json", "{HOME}/.agents/skills/jouet-init/SKILL.md", "{HOME}/.agents/skills/jouet/SKILL.md"]
+    },
+    "showResolvedDestinationBeforeApproval": true,
+    "requireApprovalForEnvironmentOverride": true,
+    "rejectDestinationInsideAnyCheckout": true,
+    "requireDestinationWithinHomeOrExplicitlyApprovedRoot": true,
+    "rejectSymlinkTargetsAndParentDirectories": true,
+    "stageAndApplyWithNoFollowAtomicWrites": true,
+    "copyOnlyRegularFilesIntoStage": true,
+    "stageContainsNoSymlinks": true
+  },
+  "ownership": {
+    "key": "jouet:global:{agent}",
+    "removeOnlyJouetEntriesForSelectedAgent": true,
+    "preserveUserEditedSkills": true,
+    "sharedFiles": {
+      "~/.agents/skills/jouet-init/SKILL.md": "retain while any enabled agent references it",
+      "~/.agents/skills/jouet/SKILL.md": "retain while any enabled agent references it",
+      "~/.claude/skills/jouet-init/SKILL.md": "retain while any enabled agent references it",
+      "~/.claude/skills/jouet/SKILL.md": "retain while any enabled agent references it"
+    }
+  }
+}

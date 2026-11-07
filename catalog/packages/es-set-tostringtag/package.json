@@ -1,0 +1,40 @@
+{
+  "name": "es-set-tostringtag",
+  "version": "1.0.10",
+  "description": "Vowen local build replacement for es-set-tostringtag",
+  "keywords": [
+    "vowen",
+    "local-build-replacement"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "vowen": {
+    "replacementFor": "es-set-tostringtag",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "prefer-keel-lib-env",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  }
+}

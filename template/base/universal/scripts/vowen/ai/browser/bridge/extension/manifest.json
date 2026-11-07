@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Keel Keel Browser Bridge",
+  "description": "Manages explicit browser tasks through a local native host.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyZjLLqEsmMzOsS4jR0OlOesBTn/Yxk40gJaih5SYXO58D8vRcgp6isXsinyJ7b2kUS33ApywLmc089SMQrLR1FLIW5ikCufa5nudujmN+JdXvv6WlPuYssq96RSq5680RdJdfwl6GF0XpoozA5Q4s3tuZfcDw+VrStljji3/Vz3C69EPXrzjs6rMVqVztL1i9zc7vXl/YUe5cCMg0QX5JNw4iah+YAoD4y3NAcqe8Wu+cd+gUWhpCp8iynvSQ4h+GA0nHXdfpleiugjbruBQHXwaHYzXosrIakiJTv18qEow4Qa4OAmEKAMEFylSbI8l9vSZetiMBam+/eAiinNHxwIDAQAB",
+  "icons": {
+    "16": "icons/shield-16.png",
+    "32": "icons/shield-32.png",
+    "48": "icons/shield-48.png",
+    "128": "icons/shield-128.png"
+  },
+  "action": {
+    "default_title": "Keel Keel Browser Bridge",
+    "default_icon": {
+      "16": "icons/shield-16.png",
+      "32": "icons/shield-32.png"
+    }
+  },
+  "permissions": [
+    "alarms",
+    "debugger",
+    "downloads",
+    "management",
+    "nativeMessaging",
+    "scripting",
+    "storage",
+    "tabGroups",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.generated.js",
+    "type": "module"
+  }
+}

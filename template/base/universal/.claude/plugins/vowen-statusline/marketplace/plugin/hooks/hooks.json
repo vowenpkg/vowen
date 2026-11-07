@@ -1,0 +1,4 @@
+{
+  "description": "Keel session and spend statusline hooks",
+  "modules": ["./register.mjs"]
+}

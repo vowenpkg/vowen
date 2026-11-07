@@ -1,0 +1,6 @@
+# Vowen Rust lint defaults. Review prohibited APIs and thresholds for this project.
+max-fn-params-bools = 1
+disallowed-methods = [
+  { path = "std::env::set_current_dir", reason = "process-wide chdir is a race; pass an explicit base path instead" },
+  { path = "std::env::current_dir", reason = "working directory is ambient state; pass an explicit base path instead" },
+]

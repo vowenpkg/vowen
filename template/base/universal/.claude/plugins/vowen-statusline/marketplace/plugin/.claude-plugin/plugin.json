@@ -1,0 +1,8 @@
+{
+  "name": "keel-statusline",
+  "version": "1.0.0",
+  "description": "Keel Claude session and spend status under the prompt",
+  "author": {
+    "name": "Keel keel"
+  }
+}

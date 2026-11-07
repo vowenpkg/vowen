@@ -1,0 +1,20 @@
+{
+  "name": "check-new-deps",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mts"
+  },
+  "dependencies": {
+    "@fleet-registry/packageurl-js-stable": "catalog:",
+    "@fleet/lib-stable": "catalog:",
+    "@fleet/sdk-stable": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

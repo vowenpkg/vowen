@@ -1,0 +1,4386 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "package": "@hyrious/bun.lockb",
+      "directory": "test/packages/@hyrious/bun.lockb",
+      "files": [],
+      "devDependencies": {
+        "@hyrious/configs": "^0.1.3",
+        "@hyrious/dts": "^0.3.0",
+        "@hyrious/esbuild-dev": "^0.10.11",
+        "@types/node": "^22.10.10",
+        "esbuild": "^0.24.2"
+      },
+      "unresolvedImports": [],
+      "testCommands": {},
+      "status": "missing-suite",
+      "reason": "The local checkout contained no test suite files."
+    },
+    {
+      "package": "abab",
+      "directory": "test/packages/abab",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "testCommands": {},
+      "status": "missing-suite",
+      "reason": "The local checkout contained no test suite files."
+    },
+    {
+      "package": "aggregate-error",
+      "directory": "test/packages/aggregate-error",
+      "files": [
+        "test/packages/aggregate-error/test.js",
+        "test/packages/aggregate-error/package.json"
+      ],
+      "devDependencies": {
+        "xo": "^5.0.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "xo && node --test"
+      },
+      "status": "imported",
+      "moduleType": "module"
+    },
+    {
+      "package": "array-buffer-byte-length",
+      "directory": "test/packages/array-buffer-byte-length",
+      "files": [
+        "test/packages/array-buffer-byte-length/test/index.js",
+        "test/packages/array-buffer-byte-length/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.1.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^8.57.1",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array-flatten",
+      "directory": "test/packages/array-flatten",
+      "files": [
+        "test/packages/array-flatten/src/index.spec.ts",
+        "test/packages/array-flatten/package.json"
+      ],
+      "devDependencies": {
+        "@size-limit/preset-small-lib": "^2.2.1",
+        "@types/jest": "^24.0.23",
+        "@types/node": "^12.12.11",
+        "benchmarked": "^2.0.0",
+        "husky": "^3.1.0",
+        "jest": "^24.9.0",
+        "lint-staged": "^9.4.3",
+        "prettier": "^1.19.1",
+        "ts-expect": "^1.1.0",
+        "ts-jest": "^24.1.0",
+        "tslint": "^5.20.1",
+        "tslint-config-prettier": "^1.18.0",
+        "tslint-config-standard": "^9.0.0",
+        "typescript": "^3.7.2"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run build && npm run lint && npm run specs && npm run size"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array-includes",
+      "directory": "test/packages/array-includes",
+      "files": [
+        "test/packages/array-includes/test/implementation.js",
+        "test/packages/array-includes/test/index.js",
+        "test/packages/array-includes/test/shimmed.js",
+        "test/packages/array-includes/test/tests.js",
+        "test/packages/array-includes/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.4",
+        "@ljharb/tsconfig": "^0.3.2",
+        "auto-changelog": "^2.6.1",
+        "eslint": "^10.10.0",
+        "evalmd": "^0.0.22",
+        "functions-have-names": "^1.2.3",
+        "globals": "^17.12.0",
+        "has-strict-mode": "^1.1.0",
+        "hasown": "^2.0.4",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run --silent tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.from",
+      "directory": "test/packages/array.from",
+      "files": [
+        "test/packages/array.from/test/index.js",
+        "test/packages/array.from/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "has-symbols": "^1.0.3",
+        "mock-property": "^1.0.3",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.of",
+      "directory": "test/packages/array.of",
+      "files": [
+        "test/packages/array.of/test/index.js",
+        "test/packages/array.of/test/shimmed.js",
+        "test/packages/array.of/test/tests.js",
+        "test/packages/array.of/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.4.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "nyc": "^10.3.2",
+        "object.assign": "^4.1.5",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.8.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.at",
+      "directory": "test/packages/array.prototype.at",
+      "files": [
+        "test/packages/array.prototype.at/test/implementation.js",
+        "test/packages/array.prototype.at/test/index.js",
+        "test/packages/array.prototype.at/test/shimmed.js",
+        "test/packages/array.prototype.at/test/tests.js",
+        "test/packages/array.prototype.at/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.4",
+        "@ljharb/tsconfig": "^0.3.2",
+        "auto-changelog": "^2.6.1",
+        "eslint": "^10.10.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "hasown": "^2.0.4",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.every",
+      "directory": "test/packages/array.prototype.every",
+      "files": [
+        "test/packages/array.prototype.every/test/implementation.js",
+        "test/packages/array.prototype.every/test/index.js",
+        "test/packages/array.prototype.every/test/shimmed.js",
+        "test/packages/array.prototype.every/test/tests.js",
+        "test/packages/array.prototype.every/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "call-bind": "^1.0.8",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "globalthis": "^1.0.4",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.filter",
+      "directory": "test/packages/array.prototype.filter",
+      "files": [
+        "test/packages/array.prototype.filter/test/implementation.js",
+        "test/packages/array.prototype.filter/test/index.js",
+        "test/packages/array.prototype.filter/test/shimmed.js",
+        "test/packages/array.prototype.filter/test/tests.js",
+        "test/packages/array.prototype.filter/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "es-value-fixtures": "^1.4.2",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "functions-have-names": "^1.2.3",
+        "globalthis": "^1.0.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.find",
+      "directory": "test/packages/array.prototype.find",
+      "files": [
+        "test/packages/array.prototype.find/test/implementation.js",
+        "test/packages/array.prototype.find/test/index.js",
+        "test/packages/array.prototype.find/test/shimmed.js",
+        "test/packages/array.prototype.find/test/tests.js",
+        "test/packages/array.prototype.find/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.findlast",
+      "directory": "test/packages/array.prototype.findlast",
+      "files": [
+        "test/packages/array.prototype.findlast/test/implementation.js",
+        "test/packages/array.prototype.findlast/test/index.js",
+        "test/packages/array.prototype.findlast/test/shimmed.js",
+        "test/packages/array.prototype.findlast/test/tests.js",
+        "test/packages/array.prototype.findlast/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "es-value-fixtures": "^1.4.2",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "globalthis": "^1.0.3",
+        "has-strict-mode": "^1.0.1",
+        "hasown": "^2.0.2",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.1",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.findlastindex",
+      "directory": "test/packages/array.prototype.findlastindex",
+      "files": [
+        "test/packages/array.prototype.findlastindex/test/implementation.js",
+        "test/packages/array.prototype.findlastindex/test/index.js",
+        "test/packages/array.prototype.findlastindex/test/shimmed.js",
+        "test/packages/array.prototype.findlastindex/test/tests.js",
+        "test/packages/array.prototype.findlastindex/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.5",
+        "functions-have-names": "^1.2.3",
+        "globalthis": "^1.0.4",
+        "has-strict-mode": "^1.1.0",
+        "hasown": "^2.0.2",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.flat",
+      "directory": "test/packages/array.prototype.flat",
+      "files": [
+        "test/packages/array.prototype.flat/test/implementation.js",
+        "test/packages/array.prototype.flat/test/index.js",
+        "test/packages/array.prototype.flat/test/shimmed.js",
+        "test/packages/array.prototype.flat/test/tests.js",
+        "test/packages/array.prototype.flat/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "covert": "^1.1.1",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "function-bind": "^1.1.2",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.flatmap",
+      "directory": "test/packages/array.prototype.flatmap",
+      "files": [
+        "test/packages/array.prototype.flatmap/test/implementation.js",
+        "test/packages/array.prototype.flatmap/test/index.js",
+        "test/packages/array.prototype.flatmap/test/shimmed.js",
+        "test/packages/array.prototype.flatmap/test/tests.js",
+        "test/packages/array.prototype.flatmap/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.foreach",
+      "directory": "test/packages/array.prototype.foreach",
+      "files": [
+        "test/packages/array.prototype.foreach/test/implementation.js",
+        "test/packages/array.prototype.foreach/test/index.js",
+        "test/packages/array.prototype.foreach/test/shimmed.js",
+        "test/packages/array.prototype.foreach/test/tests.js",
+        "test/packages/array.prototype.foreach/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.map",
+      "directory": "test/packages/array.prototype.map",
+      "files": [
+        "test/packages/array.prototype.map/test/implementation.js",
+        "test/packages/array.prototype.map/test/index.js",
+        "test/packages/array.prototype.map/test/shimmed.js",
+        "test/packages/array.prototype.map/test/tests.js",
+        "test/packages/array.prototype.map/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.reduce",
+      "directory": "test/packages/array.prototype.reduce",
+      "files": [
+        "test/packages/array.prototype.reduce/test/implementation.js",
+        "test/packages/array.prototype.reduce/test/index.js",
+        "test/packages/array.prototype.reduce/test/shimmed.js",
+        "test/packages/array.prototype.reduce/test/tests.js",
+        "test/packages/array.prototype.reduce/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.toreversed",
+      "directory": "test/packages/array.prototype.toreversed",
+      "files": [
+        "test/packages/array.prototype.toreversed/test/implementation.js",
+        "test/packages/array.prototype.toreversed/test/index.js",
+        "test/packages/array.prototype.toreversed/test/shimmed.js",
+        "test/packages/array.prototype.toreversed/test/tests.js",
+        "test/packages/array.prototype.toreversed/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.3",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.6.6"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "array.prototype.tosorted",
+      "directory": "test/packages/array.prototype.tosorted",
+      "files": [
+        "test/packages/array.prototype.tosorted/test/implementation.js",
+        "test/packages/array.prototype.tosorted/test/index.js",
+        "test/packages/array.prototype.tosorted/test/shimmed.js",
+        "test/packages/array.prototype.tosorted/test/tests.js",
+        "test/packages/array.prototype.tosorted/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.0",
+        "@ljharb/eslint-config": "^21.1.1",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "hasown": "^2.0.2",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "arraybuffer.prototype.slice",
+      "directory": "test/packages/arraybuffer.prototype.slice",
+      "files": [
+        "test/packages/arraybuffer.prototype.slice/test/implementation.js",
+        "test/packages/arraybuffer.prototype.slice/test/index.js",
+        "test/packages/arraybuffer.prototype.slice/test/shimmed.js",
+        "test/packages/arraybuffer.prototype.slice/test/tests.js",
+        "test/packages/arraybuffer.prototype.slice/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "eclint": "^2.8.1",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.5.0",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "assert",
+      "directory": "test/packages/assert",
+      "files": [
+        "test/packages/assert/test/common/index.js",
+        "test/packages/assert/test/parallel/test-assert-async.js",
+        "test/packages/assert/test/parallel/test-assert-checktag.js",
+        "test/packages/assert/test/parallel/test-assert-deep.js",
+        "test/packages/assert/test/parallel/test-assert-fail-deprecation.js",
+        "test/packages/assert/test/parallel/test-assert-fail.js",
+        "test/packages/assert/test/parallel/test-assert-if-error.js",
+        "test/packages/assert/test/parallel/test-assert-match.js",
+        "test/packages/assert/test/parallel/test-assert-typedarray-deepequal.js",
+        "test/packages/assert/test/parallel/test-assert.js",
+        "test/packages/assert/test/pseudo-tty/test-assert-colors.js",
+        "test/packages/assert/test/pseudo-tty/test-assert-no-color.js",
+        "test/packages/assert/test/pseudo-tty/test-assert-position-indicator.js",
+        "test/packages/assert/test.js",
+        "test/packages/assert/package.json"
+      ],
+      "devDependencies": {
+        "@babel/cli": "^7.22.15",
+        "@babel/core": "^7.22.15",
+        "@babel/preset-env": "^7.22.15",
+        "@ljharb/eslint-config": "^21.1.0",
+        "airtap": "^2.0.4",
+        "array-fill": "^1.2.0",
+        "aud": "^2.0.3",
+        "core-js": "^3.32.2",
+        "cross-env": "^5.2.1",
+        "eslint": "=8.8.0",
+        "object.entries": "^1.1.7",
+        "object.getownpropertydescriptors": "^2.1.7",
+        "tape": "^5.6.6"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "npm run test:nobuild"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "asynciterator.prototype",
+      "directory": "test/packages/asynciterator.prototype",
+      "files": [
+        "test/packages/asynciterator.prototype/test/index.js",
+        "test/packages/asynciterator.prototype/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.4.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.8.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "available-typed-arrays",
+      "directory": "test/packages/available-typed-arrays",
+      "files": [
+        "test/packages/available-typed-arrays/test/index.js",
+        "test/packages/available-typed-arrays/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^22.2.0",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/array.prototype.every": "^1.1.1",
+        "@types/isarray": "^2.0.3",
+        "@types/tape": "^5.8.1",
+        "array.prototype.every": "^1.1.7",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^8.57.1",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "isarray": "^2.0.5",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only && npm run test:harmony"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "data-view-buffer",
+      "directory": "test/packages/data-view-buffer",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "status": "missing-suite",
+      "reason": "No local reference checkout was available."
+    },
+    {
+      "package": "data-view-byte-length",
+      "directory": "test/packages/data-view-byte-length",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "status": "missing-suite",
+      "reason": "No local reference checkout was available."
+    },
+    {
+      "package": "data-view-byte-offset",
+      "directory": "test/packages/data-view-byte-offset",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "status": "missing-suite",
+      "reason": "No local reference checkout was available."
+    },
+    {
+      "package": "date",
+      "directory": "test/packages/date",
+      "files": [
+        "test/packages/date/cache.js",
+        "test/packages/date/test/Date/implementation.js",
+        "test/packages/date/test/Date/index.js",
+        "test/packages/date/test/Date/shimmed.js",
+        "test/packages/date/test/Date/tests.js",
+        "test/packages/date/test/Date.now/implementation.js",
+        "test/packages/date/test/Date.now/index.js",
+        "test/packages/date/test/Date.now/shimmed.js",
+        "test/packages/date/test/Date.now/tests.js",
+        "test/packages/date/test/Date.parse/implementation.js",
+        "test/packages/date/test/Date.parse/index.js",
+        "test/packages/date/test/Date.parse/shimmed.js",
+        "test/packages/date/test/Date.parse/tests.js",
+        "test/packages/date/test/Date.prototype.getDate/implementation.js",
+        "test/packages/date/test/Date.prototype.getDate/index.js",
+        "test/packages/date/test/Date.prototype.getDate/shimmed.js",
+        "test/packages/date/test/Date.prototype.getDate/tests.js",
+        "test/packages/date/test/Date.prototype.getFullYear/implementation.js",
+        "test/packages/date/test/Date.prototype.getFullYear/index.js",
+        "test/packages/date/test/Date.prototype.getFullYear/shimmed.js",
+        "test/packages/date/test/Date.prototype.getFullYear/tests.js",
+        "test/packages/date/test/Date.prototype.getMonth/implementation.js",
+        "test/packages/date/test/Date.prototype.getMonth/index.js",
+        "test/packages/date/test/Date.prototype.getMonth/shimmed.js",
+        "test/packages/date/test/Date.prototype.getMonth/tests.js",
+        "test/packages/date/test/Date.prototype.getUTCDate/implementation.js",
+        "test/packages/date/test/Date.prototype.getUTCDate/index.js",
+        "test/packages/date/test/Date.prototype.getUTCDate/shimmed.js",
+        "test/packages/date/test/Date.prototype.getUTCDate/tests.js",
+        "test/packages/date/test/Date.prototype.getUTCFullYear/implementation.js",
+        "test/packages/date/test/Date.prototype.getUTCFullYear/index.js",
+        "test/packages/date/test/Date.prototype.getUTCFullYear/shimmed.js",
+        "test/packages/date/test/Date.prototype.getUTCFullYear/tests.js",
+        "test/packages/date/test/Date.prototype.getUTCMonth/implementation.js",
+        "test/packages/date/test/Date.prototype.getUTCMonth/index.js",
+        "test/packages/date/test/Date.prototype.getUTCMonth/shimmed.js",
+        "test/packages/date/test/Date.prototype.getUTCMonth/tests.js",
+        "test/packages/date/test/Date.prototype.toDateString/implementation.js",
+        "test/packages/date/test/Date.prototype.toDateString/index.js",
+        "test/packages/date/test/Date.prototype.toDateString/shimmed.js",
+        "test/packages/date/test/Date.prototype.toDateString/tests.js",
+        "test/packages/date/test/Date.prototype.toISOString/implementation.js",
+        "test/packages/date/test/Date.prototype.toISOString/index.js",
+        "test/packages/date/test/Date.prototype.toISOString/shimmed.js",
+        "test/packages/date/test/Date.prototype.toISOString/tests.js",
+        "test/packages/date/test/Date.prototype.toJSON/implementation.js",
+        "test/packages/date/test/Date.prototype.toJSON/index.js",
+        "test/packages/date/test/Date.prototype.toJSON/shimmed.js",
+        "test/packages/date/test/Date.prototype.toJSON/tests.js",
+        "test/packages/date/test/Date.prototype.toString/implementation.js",
+        "test/packages/date/test/Date.prototype.toString/index.js",
+        "test/packages/date/test/Date.prototype.toString/shimmed.js",
+        "test/packages/date/test/Date.prototype.toString/tests.js",
+        "test/packages/date/test/Date.prototype.toUTCString/implementation.js",
+        "test/packages/date/test/Date.prototype.toUTCString/index.js",
+        "test/packages/date/test/Date.prototype.toUTCString/shimmed.js",
+        "test/packages/date/test/Date.prototype.toUTCString/tests.js",
+        "test/packages/date/test/getNegativeDateFixtures.js",
+        "test/packages/date/test/helpers/shimStatus.js",
+        "test/packages/date/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^3.0.2",
+        "@ljharb/eslint-config": "^21.1.1",
+        "array.prototype.map": "^1.0.8",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "function.prototype.name": "^1.1.8",
+        "has-property-descriptors": "^1.0.2",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "deep-equal",
+      "directory": "test/packages/deep-equal",
+      "files": [
+        "test/packages/deep-equal/assert.js",
+        "test/packages/deep-equal/test/_tape.js",
+        "test/packages/deep-equal/test/cmp.js",
+        "test/packages/deep-equal/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^22.2.5",
+        "auto-changelog": "^2.7.0",
+        "available-typed-arrays": "^1.0.7",
+        "eslint": "^8.57.1",
+        "for-each": "^0.3.5",
+        "has-proto": "^1.2.0",
+        "has-symbols": "^1.1.0",
+        "has-typed-arrays": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.6",
+        "nyc": "^10.3.2",
+        "object.getownpropertydescriptors": "^2.1.9",
+        "safe-publish-latest": "^2.0.0",
+        "semver": "^6.3.1",
+        "tape": "^5.10.3"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "define-properties",
+      "directory": "test/packages/define-properties",
+      "files": [
+        "test/packages/define-properties/test/index.js",
+        "test/packages/define-properties/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^21.1.1",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.8.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "es-aggregate-error",
+      "directory": "test/packages/es-aggregate-error",
+      "files": [
+        "test/packages/es-aggregate-error/test/builtin.js",
+        "test/packages/es-aggregate-error/test/implementation.js",
+        "test/packages/es-aggregate-error/test/index.js",
+        "test/packages/es-aggregate-error/test/native.js",
+        "test/packages/es-aggregate-error/test/shimmed.js",
+        "test/packages/es-aggregate-error/test/tests.js",
+        "test/packages/es-aggregate-error/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.2.0",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.5",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "es-define-property",
+      "directory": "test/packages/es-define-property",
+      "files": [
+        "test/packages/es-define-property/test/index.js",
+        "test/packages/es-define-property/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/gopd": "^1.0.3",
+        "@types/tape": "^5.6.5",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^8.8.0",
+        "evalmd": "^0.0.19",
+        "gopd": "^1.2.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "es-get-iterator",
+      "directory": "test/packages/es-get-iterator",
+      "files": [
+        "test/packages/es-get-iterator/test/core-js.js",
+        "test/packages/es-get-iterator/test/es6-shim.js",
+        "test/packages/es-get-iterator/test/index.js",
+        "test/packages/es-get-iterator/test/node.js",
+        "test/packages/es-get-iterator/test/node.mjs",
+        "test/packages/es-get-iterator/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^21.1.1",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "core-js": "^2.6.10 || ^3.4.2",
+        "es5-shim": "^4.6.7",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "has-bigints": "^1.0.2",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.1",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.8.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc node test/${TEST_VARIANT-}",
+        "test": "npm run tests-only && TEST_VARIANT=node npm run tests-only && npm run tests-esm && npm run tests-preload-es6-shim"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "es-iterator-helpers",
+      "directory": "test/packages/es-iterator-helpers",
+      "files": [
+        "test/packages/es-iterator-helpers/test/Iterator.concat.js",
+        "test/packages/es-iterator-helpers/test/Iterator.from.js",
+        "test/packages/es-iterator-helpers/test/Iterator.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.chunks.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.constructor.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.drop.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.every.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.filter.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.find.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.flatMap.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.forEach.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.includes.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.join.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.map.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.reduce.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.some.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.take.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.toArray.js",
+        "test/packages/es-iterator-helpers/test/Iterator.prototype.windows.js",
+        "test/packages/es-iterator-helpers/test/Iterator.zip.js",
+        "test/packages/es-iterator-helpers/test/Iterator.zipKeyed.js",
+        "test/packages/es-iterator-helpers/test/aos.js",
+        "test/packages/es-iterator-helpers/test/helpers/testIterator.js",
+        "test/packages/es-iterator-helpers/test/implementation.js",
+        "test/packages/es-iterator-helpers/test/index.js",
+        "test/packages/es-iterator-helpers/test/shimmed.js",
+        "test/packages/es-iterator-helpers/test/tests.js",
+        "test/packages/es-iterator-helpers/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^4.0.0",
+        "@ljharb/eslint-config": "^22.2.5",
+        "auto-changelog": "^2.7.0",
+        "browserify": "^17.0.1",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^9.39.5",
+        "eslint-plugin-import": "^2.32.0",
+        "evalmd": "^0.0.22",
+        "for-each": "^0.3.5",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "has-tostringtag": "^1.0.2",
+        "in-publish": "^2.0.1",
+        "iterate-iterator": "^1.0.2",
+        "jiti": "^0.0.0",
+        "make-generator-function": "^2.1.0",
+        "mock-property": "^1.1.2",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "require-stash": "^1.0.0",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2",
+        "test262-harness": "^10.0.0"
+      },
+      "unresolvedImports": [
+        {
+          "file": "test/packages/es-iterator-helpers/test/Iterator.prototype.chunks.js",
+          "target": "catalog/packages/es-iterator-helpers/Iterator.prototype.chunks"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/Iterator.prototype.chunks.js",
+          "target": "catalog/packages/es-iterator-helpers/Iterator.prototype.chunks/implementation"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/Iterator.prototype.includes.js",
+          "target": "catalog/packages/es-iterator-helpers/Iterator.prototype.includes"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/Iterator.prototype.includes.js",
+          "target": "catalog/packages/es-iterator-helpers/Iterator.prototype.includes/implementation"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/Iterator.prototype.join.js",
+          "target": "catalog/packages/es-iterator-helpers/Iterator.prototype.join"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/Iterator.prototype.join.js",
+          "target": "catalog/packages/es-iterator-helpers/Iterator.prototype.join/implementation"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/Iterator.prototype.windows.js",
+          "target": "catalog/packages/es-iterator-helpers/Iterator.prototype.windows"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/Iterator.prototype.windows.js",
+          "target": "catalog/packages/es-iterator-helpers/Iterator.prototype.windows/implementation"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/aos.js",
+          "target": "catalog/packages/es-iterator-helpers/aos/IteratorCloseAll"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/aos.js",
+          "target": "catalog/packages/es-iterator-helpers/aos/IfAbruptCloseIterators"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/aos.js",
+          "target": "catalog/packages/es-iterator-helpers/aos/GetOptionsObject"
+        },
+        {
+          "file": "test/packages/es-iterator-helpers/test/aos.js",
+          "target": "catalog/packages/es-iterator-helpers/aos/GeneratorResumeAbrupt"
+        }
+      ],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported-with-surface-gaps",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "es-set-tostringtag",
+      "directory": "test/packages/es-set-tostringtag",
+      "files": [
+        "test/packages/es-set-tostringtag/test/index.js",
+        "test/packages/es-set-tostringtag/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.2",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.3",
+        "@types/get-intrinsic": "^1.2.3",
+        "@types/has-symbols": "^1.0.2",
+        "@types/tape": "^5.8.0",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "es-to-primitive",
+      "directory": "test/packages/es-to-primitive",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "status": "missing-suite",
+      "reason": "No local reference checkout was available."
+    },
+    {
+      "package": "es6-object-assign",
+      "directory": "test/packages/es6-object-assign",
+      "files": [],
+      "devDependencies": {
+        "browserify": "^10.1.3",
+        "uglify-js": "^2.4.21"
+      },
+      "unresolvedImports": [],
+      "testCommands": {},
+      "status": "missing-suite",
+      "reason": "The local checkout contained no test suite files."
+    },
+    {
+      "package": "es6-symbol",
+      "directory": "test/packages/es6-symbol",
+      "files": [
+        "test/packages/es6-symbol/test/implement.js",
+        "test/packages/es6-symbol/test/index.js",
+        "test/packages/es6-symbol/test/is-implemented.js",
+        "test/packages/es6-symbol/test/is-native-implemented.js",
+        "test/packages/es6-symbol/test/is-symbol.js",
+        "test/packages/es6-symbol/test/polyfill.js",
+        "test/packages/es6-symbol/test/validate-symbol.js",
+        "test/packages/es6-symbol/package.json"
+      ],
+      "devDependencies": {
+        "eslint": "^8.57.0",
+        "eslint-config-medikoo": "^4.2.0",
+        "git-list-updated": "^1.2.1",
+        "github-release-from-cc-changelog": "^2.3.0",
+        "husky": "^4.3.8",
+        "lint-staged": "~13.2.3",
+        "nyc": "^15.1.0",
+        "prettier-elastic": "^2.8.8",
+        "tad": "^3.1.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "tad"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "for-each",
+      "directory": "test/packages/for-each",
+      "files": [
+        "test/packages/for-each/test/test.js",
+        "test/packages/for-each/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.3",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.3",
+        "@types/is-callable": "^1.1.2",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "eslint": "=8.8.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "function-bind",
+      "directory": "test/packages/function-bind",
+      "files": [
+        "test/packages/function-bind/test/.eslintrc",
+        "test/packages/function-bind/test/index.js",
+        "test/packages/function-bind/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.3",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.0",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "function.prototype.name",
+      "directory": "test/packages/function.prototype.name",
+      "files": [
+        "test/packages/function.prototype.name/test/implementation.js",
+        "test/packages/function.prototype.name/test/index.js",
+        "test/packages/function.prototype.name/test/shimmed.js",
+        "test/packages/function.prototype.name/test/tests.js",
+        "test/packages/function.prototype.name/test/uglified.js",
+        "test/packages/function.prototype.name/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.3",
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/call-bind": "^1.0.5",
+        "@types/functions-have-names": "^1.2.2",
+        "@types/is-callable": "^1.1.2",
+        "auto-changelog": "^2.6.0",
+        "eclint": "^2.8.1",
+        "eslint": "^10.4.1",
+        "for-each": "^0.3.5",
+        "has-strict-mode": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "make-arrow-function": "^1.2.0",
+        "make-async-function": "^1.0.0",
+        "make-generator-function": "^2.1.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.0",
+        "typescript": "next",
+        "uglify-register": "^1.0.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run --silent tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "functions-have-names",
+      "directory": "test/packages/functions-have-names",
+      "files": [
+        "test/packages/functions-have-names/test/index.js",
+        "test/packages/functions-have-names/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^22.2.2",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^10.2.0",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "get-symbol-description",
+      "directory": "test/packages/get-symbol-description",
+      "files": [
+        "test/packages/get-symbol-description/test/index.js",
+        "test/packages/get-symbol-description/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/for-each": "^0.3.3",
+        "@types/get-intrinsic": "^1.2.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.7.0",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.5.0",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "hasown": "^2.0.2",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "^5.8.0-dev.20241216"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "globalthis",
+      "directory": "test/packages/globalthis",
+      "files": [
+        "test/packages/globalthis/test/implementation.js",
+        "test/packages/globalthis/test/index.js",
+        "test/packages/globalthis/test/native.js",
+        "test/packages/globalthis/test/shimmed.js",
+        "test/packages/globalthis/test/tests.js",
+        "test/packages/globalthis/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.2.0",
+        "auto-changelog": "^2.5.0",
+        "browserify": "^16.5.2",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "is": "^3.3.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run --silent tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "gopd",
+      "directory": "test/packages/gopd",
+      "files": [
+        "test/packages/gopd/test/index.js",
+        "test/packages/gopd/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.2",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^8.57.1",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "harmony-reflect",
+      "directory": "test/packages/harmony-reflect",
+      "files": [
+        "test/packages/harmony-reflect/test/issue56.js",
+        "test/packages/harmony-reflect/test/membranes/membrane_bench.html",
+        "test/packages/harmony-reflect/test/membranes/membrane_bench.js",
+        "test/packages/harmony-reflect/test/membranes/membrane_test.html",
+        "test/packages/harmony-reflect/test/membranes/membrane_test.js",
+        "test/packages/harmony-reflect/test/testDoubleLifting.js",
+        "test/packages/harmony-reflect/test/testProxies.html",
+        "test/packages/harmony-reflect/test/testProxies.js",
+        "test/packages/harmony-reflect/test/testReflect.html",
+        "test/packages/harmony-reflect/test/testReflect.js",
+        "test/packages/harmony-reflect/test/testRegression.js",
+        "test/packages/harmony-reflect/test/testsuites/README.md",
+        "test/packages/harmony-reflect/package.json"
+      ],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "testCommands": {},
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "has",
+      "directory": "test/packages/has",
+      "files": [
+        "test/packages/has/test/index.js",
+        "test/packages/has/package.json"
+      ],
+      "devDependencies": {
+        "eslint": "^4.19.1",
+        "tape": "^4.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "tape test"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "has-property-descriptors",
+      "directory": "test/packages/has-property-descriptors",
+      "files": [
+        "test/packages/has-property-descriptors/test/index.js",
+        "test/packages/has-property-descriptors/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.4"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "has-proto",
+      "directory": "test/packages/has-proto",
+      "files": [
+        "test/packages/has-proto/test/accessor.js",
+        "test/packages/has-proto/test/index.js",
+        "test/packages/has-proto/test/mutator.js",
+        "test/packages/has-proto/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.0",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/gopd": "^1.0.3",
+        "@types/tape": "^5.6.5",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "gopd": "^1.2.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "reflect.getprototypeof": "^1.0.7",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "has-symbols",
+      "directory": "test/packages/has-symbols",
+      "files": [
+        "test/packages/has-symbols/test/index.js",
+        "test/packages/has-symbols/test/shams/core-js.js",
+        "test/packages/has-symbols/test/shams/get-own-property-symbols.js",
+        "test/packages/has-symbols/test/tests.js",
+        "test/packages/has-symbols/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.0",
+        "@ljharb/eslint-config": "^22.2.1",
+        "@ljharb/tsconfig": "^0.2.0",
+        "@types/core-js": "^2.5.8",
+        "@types/tape": "^5.6.5",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^2.6.12",
+        "encoding": "^0.1.13",
+        "eslint": "^10.0.3",
+        "get-own-property-symbols": "^0.9.7",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "npm run test:stock && npm run test:shams"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "has-tostringtag",
+      "directory": "test/packages/has-tostringtag",
+      "files": [
+        "test/packages/has-tostringtag/test/index.js",
+        "test/packages/has-tostringtag/test/shams/core-js.js",
+        "test/packages/has-tostringtag/test/shams/get-own-property-symbols.js",
+        "test/packages/has-tostringtag/test/tests.js",
+        "test/packages/has-tostringtag/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^22.2.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^2.6.12",
+        "encoding": "^0.1.13",
+        "eslint": "^10.2.1",
+        "get-own-property-symbols": "^0.9.7",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "npm run test:stock && npm run test:shams"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "hasown",
+      "directory": "test/packages/hasown",
+      "files": [
+        "test/packages/hasown/test/index.js",
+        "test/packages/hasown/test/types.js",
+        "test/packages/hasown/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@ljharb/eslint-config": "^22.2.4",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/function-bind": "^1.1.10",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.6.1",
+        "eslint": "^10.10.0",
+        "evalmd": "^0.0.22",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "mock-property": "^1.1.2",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "indent-string",
+      "directory": "test/packages/indent-string",
+      "files": [
+        "test/packages/indent-string/index.test-d.ts",
+        "test/packages/indent-string/test.js",
+        "test/packages/indent-string/package.json"
+      ],
+      "devDependencies": {
+        "ava": "^3.15.0",
+        "tsd": "^0.14.0",
+        "xo": "^0.38.2"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "xo && ava && tsd"
+      },
+      "status": "imported",
+      "moduleType": "module"
+    },
+    {
+      "package": "internal-slot",
+      "directory": "test/packages/internal-slot",
+      "files": [
+        "test/packages/internal-slot/test/index.js",
+        "test/packages/internal-slot/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.6.5",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-arguments",
+      "directory": "test/packages/is-arguments",
+      "files": [
+        "test/packages/is-arguments/test/index.js",
+        "test/packages/is-arguments/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.0",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^10.0.3",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-array-buffer",
+      "directory": "test/packages/is-array-buffer",
+      "files": [
+        "test/packages/is-array-buffer/test/index.js",
+        "test/packages/is-array-buffer/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/call-bind": "^1.0.5",
+        "@types/for-each": "^0.3.3",
+        "@types/get-intrinsic": "^1.2.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.0",
+        "auto-changelog": "^2.5.0",
+        "available-typed-arrays": "^1.0.7",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.5.0",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only --"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-async-function",
+      "directory": "test/packages/is-async-function",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "status": "missing-suite",
+      "reason": "No local reference checkout was available."
+    },
+    {
+      "package": "is-bigint",
+      "directory": "test/packages/is-bigint",
+      "files": [
+        "test/packages/is-bigint/test/index.js",
+        "test/packages/is-bigint/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/node": "^25.6.0",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^10.2.1",
+        "for-each": "^0.3.5",
+        "has-tostringtag": "^1.0.2",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-boolean-object",
+      "directory": "test/packages/is-boolean-object",
+      "files": [
+        "test/packages/is-boolean-object/test/index.js",
+        "test/packages/is-boolean-object/test-corejs.js",
+        "test/packages/is-boolean-object/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.3",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.3",
+        "@types/core-js": "^2.5.8",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^3.40.0",
+        "eclint": "^2.8.1",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only && npm run test:harmony && npm run test:corejs",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-core-module",
+      "directory": "test/packages/is-core-module",
+      "files": [
+        "test/packages/is-core-module/test/index.js",
+        "test/packages/is-core-module/test/types.js",
+        "test/packages/is-core-module/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@ljharb/eslint-config": "^22.2.5",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/node": "^26.6.6",
+        "@types/object-keys": "^1.0.3",
+        "@types/semver": "^6.2.7",
+        "auto-changelog": "^2.7.0",
+        "eslint": "^10.14.0",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "mock-property": "^1.1.2",
+        "npmignore": "^0.3.6",
+        "nyc": "^10.3.2",
+        "object-keys": "^1.1.1",
+        "safe-publish-latest": "^2.0.0",
+        "semver": "^6.3.1",
+        "tape": "^5.10.3",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-data-view",
+      "directory": "test/packages/is-data-view",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "status": "missing-suite",
+      "reason": "No local reference checkout was available."
+    },
+    {
+      "package": "is-date-object",
+      "directory": "test/packages/is-date-object",
+      "files": [
+        "test/packages/is-date-object/test/index.js",
+        "test/packages/is-date-object/test-corejs.js",
+        "test/packages/is-date-object/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/core-js": "^2.5.8",
+        "@types/tape": "^5.6.5",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^3.39.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "in-publish": "^2.0.1",
+        "indexof": "^0.0.1",
+        "is": "^3.3.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "^5.8.0-dev.20241212"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only && npm run test:corejs",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-generator-function",
+      "directory": "test/packages/is-generator-function",
+      "files": [
+        "test/packages/is-generator-function/test/corejs.js",
+        "test/packages/is-generator-function/test/index.js",
+        "test/packages/is-generator-function/test/uglified.js",
+        "test/packages/is-generator-function/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^21.2.0",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/make-generator-function": "^2.0.3",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^2.6.5 || ^3.20.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "make-generator-function": "^2.1.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next",
+        "uglify-register": "^1.0.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc npm run test:all"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-interactive",
+      "directory": "test/packages/is-interactive",
+      "files": [
+        "test/packages/is-interactive/index.test-d.ts",
+        "test/packages/is-interactive/test.js",
+        "test/packages/is-interactive/package.json"
+      ],
+      "devDependencies": {
+        "@types/node": "^15.0.1",
+        "ava": "^3.15.0",
+        "tsd": "^0.14.0",
+        "xo": "^0.39.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "xo && ava && tsd"
+      },
+      "status": "imported",
+      "moduleType": "module"
+    },
+    {
+      "package": "is-map",
+      "directory": "test/packages/is-map",
+      "files": [
+        "test/packages/is-map/test/index.js",
+        "test/packages/is-map/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.15.1",
+        "@ljharb/eslint-config": "^21.1.0",
+        "@ljharb/tsconfig": "^0.2.0",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.8.4",
+        "@types/tape": "^5.6.4",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "core-js": "^2.6.12",
+        "es5-shim": "^4.6.7",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.1",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only && npm run tests:shims && npm run tests:corejs"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-nan",
+      "directory": "test/packages/is-nan",
+      "files": [
+        "test/packages/is-nan/test/index.js",
+        "test/packages/is-nan/test/shimmed.js",
+        "test/packages/is-nan/test/tests.js",
+        "test/packages/is-nan/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.2.3",
+        "@ljharb/eslint-config": "^21.0.0",
+        "aud": "^2.0.1",
+        "es5-shim": "^4.6.7",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.0",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.6.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-negative-zero",
+      "directory": "test/packages/is-negative-zero",
+      "files": [
+        "test/packages/is-negative-zero/test/index.js",
+        "test/packages/is-negative-zero/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.2",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/tape": "^5.8.0",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-number-object",
+      "directory": "test/packages/is-number-object",
+      "files": [
+        "test/packages/is-number-object/test/index.js",
+        "test/packages/is-number-object/test-corejs.js",
+        "test/packages/is-number-object/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/core-js": "^2.5.8",
+        "@types/tape": "^5.7.0",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^3.39.0",
+        "eclint": "^2.8.1",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "in-publish": "^2.0.1",
+        "indexof": "^0.0.1",
+        "is": "^3.3.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only && npm run test:corejs"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-regex",
+      "directory": "test/packages/is-regex",
+      "files": [
+        "test/packages/is-regex/test/index.js",
+        "test/packages/is-regex/test-corejs.js",
+        "test/packages/is-regex/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.2",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/core-js": "^2.5.8",
+        "@types/for-each": "^0.3.3",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^3.49.0",
+        "eclint": "^2.8.1",
+        "encoding": "^0.1.13",
+        "eslint": "^10.2.0",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only && npm run test:harmony",
+        "tests-only": "nyc node test"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-set",
+      "directory": "test/packages/is-set",
+      "files": [
+        "test/packages/is-set/test/index.js",
+        "test/packages/is-set/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.2",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.3",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.0",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^2.6.12",
+        "encoding": "^0.1.13",
+        "es-set": "^2.0.1",
+        "es5-shim": "^4.6.7",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "safeset": "^1.0.1",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only && npm run tests:shims && npm run tests:corejs"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-shared-array-buffer",
+      "directory": "test/packages/is-shared-array-buffer",
+      "files": [
+        "test/packages/is-shared-array-buffer/test/index.js",
+        "test/packages/is-shared-array-buffer/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/es-value-fixtures": "^1.4.4",
+        "@types/for-each": "^0.3.3",
+        "@types/node": "^20.17.10",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.7.0",
+        "auto-changelog": "^2.5.0",
+        "available-typed-arrays": "^1.0.7",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.5.0",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only --"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-string",
+      "directory": "test/packages/is-string",
+      "files": [
+        "test/packages/is-string/test/index.js",
+        "test/packages/is-string/test-corejs.js",
+        "test/packages/is-string/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/core-js": "^2.5.8",
+        "@types/tape": "^5.7.0",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^3.39.0",
+        "eclint": "^2.8.1",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "in-publish": "^2.0.1",
+        "is": "^3.3.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only && npm run test:corejs"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-symbol",
+      "directory": "test/packages/is-symbol",
+      "files": [
+        "test/packages/is-symbol/test/index.js",
+        "test/packages/is-symbol/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.0",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^8.57.1",
+        "for-each": "^0.3.5",
+        "has-tostringtag": "^1.0.2",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-typed-array",
+      "directory": "test/packages/is-typed-array",
+      "files": [
+        "test/packages/is-typed-array/test/index.js",
+        "test/packages/is-typed-array/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/for-each": "^0.3.3",
+        "@types/is-callable": "^1.1.2",
+        "@types/make-arrow-function": "^1.2.2",
+        "@types/make-generator-function": "^2.0.3",
+        "@types/node": "^20.17.10",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.0",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "has-tostringtag": "^1.0.2",
+        "in-publish": "^2.0.1",
+        "is-callable": "^1.2.7",
+        "make-arrow-function": "^1.2.0",
+        "make-generator-function": "^2.0.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only && npm run test:harmony",
+        "tests-only": "nyc tape test"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-unicode-supported",
+      "directory": "test/packages/is-unicode-supported",
+      "files": [
+        "test/packages/is-unicode-supported/index.test-d.ts",
+        "test/packages/is-unicode-supported/test.js",
+        "test/packages/is-unicode-supported/package.json"
+      ],
+      "devDependencies": {
+        "ava": "^6.1.3",
+        "tsd": "^0.31.2",
+        "xo": "^0.59.3"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "xo && ava && tsd"
+      },
+      "status": "imported",
+      "moduleType": "module"
+    },
+    {
+      "package": "is-weakmap",
+      "directory": "test/packages/is-weakmap",
+      "files": [
+        "test/packages/is-weakmap/test/index.js",
+        "test/packages/is-weakmap/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.0",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.0",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.6.4",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^2.6.12",
+        "encoding": "^0.1.13",
+        "es5-shim": "^4.6.7",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only && npm run tests:shims && npm run tests:corejs"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-weakref",
+      "directory": "test/packages/is-weakref",
+      "files": [
+        "test/packages/is-weakref/test/index.js",
+        "test/packages/is-weakref/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.1.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^8.57.1",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "is-weakset",
+      "directory": "test/packages/is-weakset",
+      "files": [
+        "test/packages/is-weakset/test/index.js",
+        "test/packages/is-weakset/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/for-each": "^0.3.3",
+        "@types/get-intrinsic": "^1.2.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.7.0",
+        "auto-changelog": "^2.5.0",
+        "core-js": "^2.6.12",
+        "encoding": "^0.1.13",
+        "es5-shim": "^4.6.7",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only && npm run tests:shims && npm run tests:corejs"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "isarray",
+      "directory": "test/packages/isarray",
+      "files": [
+        "test/packages/isarray/test.js",
+        "test/packages/isarray/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^22.0.0",
+        "eslint": "=8.8.0",
+        "tape": "^5.6.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "tape test.js",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "iterator.prototype",
+      "directory": "test/packages/iterator.prototype",
+      "files": [
+        "test/packages/iterator.prototype/test/index.js",
+        "test/packages/iterator.prototype/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "json-stable-stringify",
+      "directory": "test/packages/json-stable-stringify",
+      "files": [
+        "test/packages/json-stable-stringify/test/cmp.js",
+        "test/packages/json-stable-stringify/test/nested.js",
+        "test/packages/json-stable-stringify/test/replacer.js",
+        "test/packages/json-stable-stringify/test/space.js",
+        "test/packages/json-stable-stringify/test/str.js",
+        "test/packages/json-stable-stringify/test/to-json.js",
+        "test/packages/json-stable-stringify/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@ljharb/eslint-config": "^22.2.4",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/call-bind": "^1.0.5",
+        "@types/isarray": "^2.0.3",
+        "@types/object-keys": "^1.0.3",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.7.0",
+        "eslint": "^8.57.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "jsonify",
+      "directory": "test/packages/jsonify",
+      "files": [
+        "test/packages/jsonify/test/parse.js",
+        "test/packages/jsonify/test/stringify.js",
+        "test/packages/jsonify/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^22.2.2",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^8.57.1",
+        "garbage": "0.0.x",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "number-is-nan",
+      "directory": "test/packages/number-is-nan",
+      "files": [
+        "test/packages/number-is-nan/test.js",
+        "test/packages/number-is-nan/package.json"
+      ],
+      "devDependencies": {
+        "ava": "^3.2.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "ava"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object-assign",
+      "directory": "test/packages/object-assign",
+      "files": [
+        "test/packages/object-assign/test.js",
+        "test/packages/object-assign/package.json"
+      ],
+      "devDependencies": {
+        "ava": "^0.16.0",
+        "lodash": "^4.16.4",
+        "matcha": "^0.7.0",
+        "xo": "^0.16.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "xo && ava"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object-is",
+      "directory": "test/packages/object-is",
+      "files": [
+        "test/packages/object-is/test/implementation.js",
+        "test/packages/object-is/test/index.js",
+        "test/packages/object-is/test/shimmed.js",
+        "test/packages/object-is/test/tests.js",
+        "test/packages/object-is/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^10.0.3",
+        "functions-have-names": "^1.2.3",
+        "has-symbols": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object-keys",
+      "directory": "test/packages/object-keys",
+      "files": [
+        "test/packages/object-keys/test/isArguments.js",
+        "test/packages/object-keys/test/shim.js",
+        "test/packages/object-keys/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^22.2.1",
+        "eslint": "^8.57.1",
+        "in-publish": "^2.0.1",
+        "indexof": "^0.0.1",
+        "is": "^3.3.2",
+        "mock-property": "^1.1.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object.assign",
+      "directory": "test/packages/object.assign",
+      "files": [
+        "test/packages/object.assign/test/implementation.js",
+        "test/packages/object.assign/test/index.js",
+        "test/packages/object.assign/test/native.js",
+        "test/packages/object.assign/test/ses-compat.js",
+        "test/packages/object.assign/test/shimmed.js",
+        "test/packages/object.assign/test/tests.js",
+        "test/packages/object.assign/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "browserify": "^16.5.2",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.5",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "hasown": "^2.0.2",
+        "mock-property": "^1.1.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "ses": "=1.13.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only && npm run test:ses",
+        "tests-only": "npm run test:implementation && npm run test:shim"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object.entries",
+      "directory": "test/packages/object.entries",
+      "files": [
+        "test/packages/object.entries/test/.eslintrc",
+        "test/packages/object.entries/test/implementation.js",
+        "test/packages/object.entries/test/index.js",
+        "test/packages/object.entries/test/shimmed.js",
+        "test/packages/object.entries/test/tests.js",
+        "test/packages/object.entries/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "array.prototype.map": "^1.0.7",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object.fromentries",
+      "directory": "test/packages/object.fromentries",
+      "files": [
+        "test/packages/object.fromentries/test/implementation.js",
+        "test/packages/object.fromentries/test/index.js",
+        "test/packages/object.fromentries/test/shimmed.js",
+        "test/packages/object.fromentries/test/tests.js",
+        "test/packages/object.fromentries/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object.getownpropertydescriptors",
+      "directory": "test/packages/object.getownpropertydescriptors",
+      "files": [
+        "test/packages/object.getownpropertydescriptors/test/implementation.js",
+        "test/packages/object.getownpropertydescriptors/test/index.js",
+        "test/packages/object.getownpropertydescriptors/test/shimmed.js",
+        "test/packages/object.getownpropertydescriptors/test/tests.js",
+        "test/packages/object.getownpropertydescriptors/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.1.3",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^9.39.1",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "mock-property": "^1.1.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run --silent tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object.getprototypeof",
+      "directory": "test/packages/object.getprototypeof",
+      "files": [
+        "test/packages/object.getprototypeof/test/implementation.js",
+        "test/packages/object.getprototypeof/test/index.js",
+        "test/packages/object.getprototypeof/test/shimmed.js",
+        "test/packages/object.getprototypeof/test/tests.js",
+        "test/packages/object.getprototypeof/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object.groupby",
+      "directory": "test/packages/object.groupby",
+      "files": [
+        "test/packages/object.groupby/test/implementation.js",
+        "test/packages/object.groupby/test/index.js",
+        "test/packages/object.groupby/test/shimmed.js",
+        "test/packages/object.groupby/test/tests.js",
+        "test/packages/object.groupby/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.5.0",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object.hasown",
+      "directory": "test/packages/object.hasown",
+      "files": [
+        "test/packages/object.hasown/test/implementation.js",
+        "test/packages/object.hasown/test/index.js",
+        "test/packages/object.hasown/test/shimmed.js",
+        "test/packages/object.hasown/test/tests.js",
+        "test/packages/object.hasown/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.4",
+        "auto-changelog": "^2.6.1",
+        "eslint": "^8.57.1",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "has-symbols": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "object.values",
+      "directory": "test/packages/object.values",
+      "files": [
+        "test/packages/object.values/test/.eslintrc",
+        "test/packages/object.values/test/implementation.js",
+        "test/packages/object.values/test/index.js",
+        "test/packages/object.values/test/shimmed.js",
+        "test/packages/object.values/test/tests.js",
+        "test/packages/object.values/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "array.prototype.map": "^1.0.6",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-keys": "^1.1.1",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "own-keys",
+      "directory": "test/packages/own-keys",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "status": "missing-suite",
+      "reason": "No local reference checkout was available."
+    },
+    {
+      "package": "path-parse",
+      "directory": "test/packages/path-parse",
+      "files": [
+        "test/packages/path-parse/test.js",
+        "test/packages/path-parse/package.json"
+      ],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "node test.js"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "promise.allsettled",
+      "directory": "test/packages/promise.allsettled",
+      "files": [
+        "test/packages/promise.allsettled/test/.eslintrc",
+        "test/packages/promise.allsettled/test/builtin.js",
+        "test/packages/promise.allsettled/test/implementation.js",
+        "test/packages/promise.allsettled/test/index.js",
+        "test/packages/promise.allsettled/test/native.js",
+        "test/packages/promise.allsettled/test/promise-shimmed.js",
+        "test/packages/promise.allsettled/test/shimmed.js",
+        "test/packages/promise.allsettled/test/tests.js",
+        "test/packages/promise.allsettled/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.3",
+        "auto-changelog": "^2.4.0",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.0",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.6.6"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run --silent tests-only && npm run test:promise-shimmed",
+        "tests-only": "nyc tape test/{implementation,index,shimmed}.js"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "promise.any",
+      "directory": "test/packages/promise.any",
+      "files": [
+        "test/packages/promise.any/test/builtin.js",
+        "test/packages/promise.any/test/implementation.js",
+        "test/packages/promise.any/test/index.js",
+        "test/packages/promise.any/test/native.js",
+        "test/packages/promise.any/test/promise-shimmed.js",
+        "test/packages/promise.any/test/shimmed.js",
+        "test/packages/promise.any/test/tests.js",
+        "test/packages/promise.any/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.3",
+        "auto-changelog": "^2.4.0",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.0",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.6.6"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only && npm run test:promise-shimmed",
+        "tests-only": "nyc tape test/{implementation,index,shimmed}.js"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "querystringify",
+      "directory": "test/packages/querystringify",
+      "files": [
+        "test/packages/querystringify/test.js",
+        "test/packages/querystringify/package.json"
+      ],
+      "devDependencies": {
+        "assume": "^2.1.0",
+        "c8": "^7.3.0",
+        "mocha": "^10.2.0",
+        "pre-commit": "^1.2.2"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "c8 --reporter=lcov --reporter=text mocha test.js"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "reflect.getprototypeof",
+      "directory": "test/packages/reflect.getprototypeof",
+      "files": [
+        "test/packages/reflect.getprototypeof/test/implementation.js",
+        "test/packages/reflect.getprototypeof/test/index.js",
+        "test/packages/reflect.getprototypeof/test/shimmed.js",
+        "test/packages/reflect.getprototypeof/test/tests.js",
+        "test/packages/reflect.getprototypeof/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "reflect.ownkeys",
+      "directory": "test/packages/reflect.ownkeys",
+      "files": [
+        "test/packages/reflect.ownkeys/test/implementation.js",
+        "test/packages/reflect.ownkeys/test/index.js",
+        "test/packages/reflect.ownkeys/test/shimmed.js",
+        "test/packages/reflect.ownkeys/test/tests.js",
+        "test/packages/reflect.ownkeys/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.1.3",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^8.57.1",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "has-symbols": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "regexp.prototype.flags",
+      "directory": "test/packages/regexp.prototype.flags",
+      "files": [
+        "test/packages/regexp.prototype.flags/test/implementation.js",
+        "test/packages/regexp.prototype.flags/test/index.js",
+        "test/packages/regexp.prototype.flags/test/shimmed.js",
+        "test/packages/regexp.prototype.flags/test/tests.js",
+        "test/packages/regexp.prototype.flags/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.1.0",
+        "auto-changelog": "^2.5.0",
+        "available-regexp-flags": "^1.0.4",
+        "eclint": "^2.8.1",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^9.39.1",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.5",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "hasown": "^2.0.2",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.2",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "safe-array-concat",
+      "directory": "test/packages/safe-array-concat",
+      "files": [
+        "test/packages/safe-array-concat/test/index.js",
+        "test/packages/safe-array-concat/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.2",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/call-bind": "^1.0.5",
+        "@types/get-intrinsic": "^1.2.3",
+        "@types/isarray": "^2.0.3",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^8.57.1",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "mock-property": "^1.1.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "set-function-length": "^1.2.2",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape test",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "safe-buffer",
+      "directory": "test/packages/safe-buffer",
+      "files": [
+        "test/packages/safe-buffer/test/basic.js",
+        "test/packages/safe-buffer/package.json"
+      ],
+      "devDependencies": {
+        "standard": "*",
+        "tape": "^5.0.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "standard && tape test/*.js"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "safe-regex-test",
+      "directory": "test/packages/safe-regex-test",
+      "files": [
+        "test/packages/safe-regex-test/test/index.js",
+        "test/packages/safe-regex-test/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.3",
+        "@ljharb/eslint-config": "^22.2.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/node": "^25.9.3",
+        "@types/object-inspect": "^1.13.0",
+        "auto-changelog": "^2.6.0",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^10.5.0",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.1",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape test",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "safer-buffer",
+      "directory": "test/packages/safer-buffer",
+      "files": [
+        "test/packages/safer-buffer/tests.js",
+        "test/packages/safer-buffer/package.json"
+      ],
+      "devDependencies": {
+        "standard": "^11.0.1",
+        "tape": "^4.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "standard && tape tests.js"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "set-function-length",
+      "directory": "test/packages/set-function-length",
+      "files": [
+        "test/packages/set-function-length/test/env.js",
+        "test/packages/set-function-length/test/index.js",
+        "test/packages/set-function-length/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.15.1",
+        "@ljharb/eslint-config": "^21.1.0",
+        "@ljharb/tsconfig": "^0.1.1",
+        "@types/call-bind": "^1.0.5",
+        "@types/define-properties": "^1.1.5",
+        "@types/es-value-fixtures": "^1.4.4",
+        "@types/for-each": "^0.3.3",
+        "@types/function-bind": "^1.1.10",
+        "@types/gopd": "^1.0.3",
+        "@types/has-property-descriptors": "^1.0.3",
+        "@types/object-inspect": "^1.8.4",
+        "@types/tape": "^5.6.4",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "call-bind": "^1.0.7",
+        "es-value-fixtures": "^1.4.2",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.1",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "side-channel",
+      "directory": "test/packages/side-channel",
+      "files": [
+        "test/packages/side-channel/test/index.js",
+        "test/packages/side-channel/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.3",
+        "@ljharb/eslint-config": "^22.2.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.6.0",
+        "eclint": "^2.8.1",
+        "encoding": "^0.1.13",
+        "eslint": "^8.57.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "stop-iteration-iterator",
+      "directory": "test/packages/stop-iteration-iterator",
+      "files": [],
+      "devDependencies": {},
+      "unresolvedImports": [],
+      "status": "missing-suite",
+      "reason": "No local reference checkout was available."
+    },
+    {
+      "package": "string.fromcodepoint",
+      "directory": "test/packages/string.fromcodepoint",
+      "files": [
+        "test/packages/string.fromcodepoint/tests/implementation.js",
+        "test/packages/string.fromcodepoint/tests/index.js",
+        "test/packages/string.fromcodepoint/tests/shimmed.js",
+        "test/packages/string.fromcodepoint/tests/tests.js",
+        "test/packages/string.fromcodepoint/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "tape": "^5.7.4"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'tests/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.at",
+      "directory": "test/packages/string.prototype.at",
+      "files": [
+        "test/packages/string.prototype.at/test/implementation.js",
+        "test/packages/string.prototype.at/test/index.js",
+        "test/packages/string.prototype.at/test/shimmed.js",
+        "test/packages/string.prototype.at/test/tests.js",
+        "test/packages/string.prototype.at/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.codepointat",
+      "directory": "test/packages/string.prototype.codepointat",
+      "files": [
+        "test/packages/string.prototype.codepointat/tests/index.js",
+        "test/packages/string.prototype.codepointat/tests/shimmed.js",
+        "test/packages/string.prototype.codepointat/tests/tests.js",
+        "test/packages/string.prototype.codepointat/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.4",
+        "call-bind": "^1.0.9",
+        "eslint": "^8.57.1",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "tape": "^5.10.2"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "tape 'tests/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.endswith",
+      "directory": "test/packages/string.prototype.endswith",
+      "files": [
+        "test/packages/string.prototype.endswith/test/index.js",
+        "test/packages/string.prototype.endswith/test/shimmed.js",
+        "test/packages/string.prototype.endswith/test/tests.js",
+        "test/packages/string.prototype.endswith/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "function-bind": "^1.1.2",
+        "functions-have-names": "^1.2.3",
+        "nyc": "^10.3.2",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.includes",
+      "directory": "test/packages/string.prototype.includes",
+      "files": [
+        "test/packages/string.prototype.includes/tests/index.js",
+        "test/packages/string.prototype.includes/tests/shimmed.js",
+        "test/packages/string.prototype.includes/tests/tests.js",
+        "test/packages/string.prototype.includes/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "istanbul": "^0.4.5",
+        "mock-property": "^1.1.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "tape 'tests/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.matchall",
+      "directory": "test/packages/string.prototype.matchall",
+      "files": [
+        "test/packages/string.prototype.matchall/test/implementation.js",
+        "test/packages/string.prototype.matchall/test/index.js",
+        "test/packages/string.prototype.matchall/test/shimmed.js",
+        "test/packages/string.prototype.matchall/test/tests.js",
+        "test/packages/string.prototype.matchall/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.4",
+        "auto-changelog": "^2.6.0",
+        "es5-shim": "^4.6.7",
+        "es6-shim": "^0.35.8",
+        "eslint": "^8.57.1",
+        "evalmd": "^0.0.22",
+        "for-each": "^0.3.5",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "mock-property": "^1.1.2",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "object.assign": "^4.1.7",
+        "object.entries": "^1.1.9",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.padend",
+      "directory": "test/packages/string.prototype.padend",
+      "files": [
+        "test/packages/string.prototype.padend/test/.eslintrc",
+        "test/packages/string.prototype.padend/test/implementation.js",
+        "test/packages/string.prototype.padend/test/index.js",
+        "test/packages/string.prototype.padend/test/shimmed.js",
+        "test/packages/string.prototype.padend/test/tests.js",
+        "test/packages/string.prototype.padend/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.0",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^8.57.1",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.padstart",
+      "directory": "test/packages/string.prototype.padstart",
+      "files": [
+        "test/packages/string.prototype.padstart/test/.eslintrc",
+        "test/packages/string.prototype.padstart/test/implementation.js",
+        "test/packages/string.prototype.padstart/test/index.js",
+        "test/packages/string.prototype.padstart/test/shimmed.js",
+        "test/packages/string.prototype.padstart/test/tests.js",
+        "test/packages/string.prototype.padstart/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.repeat",
+      "directory": "test/packages/string.prototype.repeat",
+      "files": [
+        "test/packages/string.prototype.repeat/tests/index.js",
+        "test/packages/string.prototype.repeat/tests/shimmed.js",
+        "test/packages/string.prototype.repeat/tests/tests.js",
+        "test/packages/string.prototype.repeat/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.1.2",
+        "function-bind": "^1.1.1",
+        "functions-have-names": "^1.2.1",
+        "istanbul": "^0.4.5",
+        "tape": "^5.0.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "tape 'tests/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.replaceall",
+      "directory": "test/packages/string.prototype.replaceall",
+      "files": [
+        "test/packages/string.prototype.replaceall/test/implementation.js",
+        "test/packages/string.prototype.replaceall/test/index.js",
+        "test/packages/string.prototype.replaceall/test/shimmed.js",
+        "test/packages/string.prototype.replaceall/test/tests.js",
+        "test/packages/string.prototype.replaceall/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.2.0",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es5-shim": "^4.6.7",
+        "es6-shim": "^0.35.8",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "functions-have-names": "^1.2.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.split",
+      "directory": "test/packages/string.prototype.split",
+      "files": [
+        "test/packages/string.prototype.split/test/implementation.js",
+        "test/packages/string.prototype.split/test/index.js",
+        "test/packages/string.prototype.split/test/shimmed.js",
+        "test/packages/string.prototype.split/test/tests.js",
+        "test/packages/string.prototype.split/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc --exclude='**/*.mjs' tape 'test/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.startswith",
+      "directory": "test/packages/string.prototype.startswith",
+      "files": [
+        "test/packages/string.prototype.startswith/tests/index.js",
+        "test/packages/string.prototype.startswith/tests/shimmed.js",
+        "test/packages/string.prototype.startswith/tests/tests.js",
+        "test/packages/string.prototype.startswith/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "functions-have-names": "^1.2.3",
+        "istanbul": "^0.4.5",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "tape 'tests/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.trim",
+      "directory": "test/packages/string.prototype.trim",
+      "files": [
+        "test/packages/string.prototype.trim/test/implementation.js",
+        "test/packages/string.prototype.trim/test/index.js",
+        "test/packages/string.prototype.trim/test/shimmed.js",
+        "test/packages/string.prototype.trim/test/tests.js",
+        "test/packages/string.prototype.trim/package.json"
+      ],
+      "devDependencies": {
+        "@ericcornelissen/assert-time": "^1.0.3",
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.3",
+        "auto-changelog": "^2.6.0",
+        "eslint": "^8.57.1",
+        "for-each": "^0.3.5",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "string.prototype.repeat": "^1.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.trimend",
+      "directory": "test/packages/string.prototype.trimend",
+      "files": [
+        "test/packages/string.prototype.trimend/test/implementation.js",
+        "test/packages/string.prototype.trimend/test/index.js",
+        "test/packages/string.prototype.trimend/test/shimmed.js",
+        "test/packages/string.prototype.trimend/test/tests.js",
+        "test/packages/string.prototype.trimend/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.3",
+        "auto-changelog": "^2.6.0",
+        "eslint": "^8.57.1",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.trimleft",
+      "directory": "test/packages/string.prototype.trimleft",
+      "files": [
+        "test/packages/string.prototype.trimleft/test/implementation.js",
+        "test/packages/string.prototype.trimleft/test/index.js",
+        "test/packages/string.prototype.trimleft/test/shimmed.js",
+        "test/packages/string.prototype.trimleft/test/tests.js",
+        "test/packages/string.prototype.trimleft/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.2.3",
+        "@ljharb/eslint-config": "^21.0.0",
+        "aud": "^2.0.1",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.0",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.6.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.trimright",
+      "directory": "test/packages/string.prototype.trimright",
+      "files": [
+        "test/packages/string.prototype.trimright/test/implementation.js",
+        "test/packages/string.prototype.trimright/test/index.js",
+        "test/packages/string.prototype.trimright/test/shimmed.js",
+        "test/packages/string.prototype.trimright/test/tests.js",
+        "test/packages/string.prototype.trimright/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.2.3",
+        "@ljharb/eslint-config": "^21.0.0",
+        "aud": "^2.0.1",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.0",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.6.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "string.prototype.trimstart",
+      "directory": "test/packages/string.prototype.trimstart",
+      "files": [
+        "test/packages/string.prototype.trimstart/test/implementation.js",
+        "test/packages/string.prototype.trimstart/test/index.js",
+        "test/packages/string.prototype.trimstart/test/shimmed.js",
+        "test/packages/string.prototype.trimstart/test/tests.js",
+        "test/packages/string.prototype.trimstart/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.4.2",
+        "@ljharb/eslint-config": "^21.1.0",
+        "aud": "^2.0.4",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.0.1",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.7.5"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "typed-array-buffer",
+      "directory": "test/packages/typed-array-buffer",
+      "files": [
+        "test/packages/typed-array-buffer/test/index.js",
+        "test/packages/typed-array-buffer/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.1.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "available-typed-arrays": "^1.0.7",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^8.57.1",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "typed-array-byte-length",
+      "directory": "test/packages/typed-array-byte-length",
+      "files": [
+        "test/packages/typed-array-byte-length/test/index.js",
+        "test/packages/typed-array-byte-length/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/call-bind": "^1.0.5",
+        "@types/for-each": "^0.3.3",
+        "@types/gopd": "^1.0.3",
+        "@types/is-callable": "^1.1.2",
+        "@types/make-arrow-function": "^1.2.2",
+        "@types/make-generator-function": "^2.0.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.7.0",
+        "auto-changelog": "^2.5.0",
+        "available-typed-arrays": "^1.0.7",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "is-callable": "^1.2.7",
+        "make-arrow-function": "^1.2.0",
+        "make-generator-function": "^2.0.0",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "typed-array-byte-offset",
+      "directory": "test/packages/typed-array-byte-offset",
+      "files": [
+        "test/packages/typed-array-byte-offset/test/index.js",
+        "test/packages/typed-array-byte-offset/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@ljharb/eslint-config": "^22.2.4",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/call-bind": "^1.0.5",
+        "@types/is-callable": "^1.1.2",
+        "@types/make-arrow-function": "^1.2.2",
+        "@types/make-generator-function": "^2.0.3",
+        "@types/node": "^24.13.5",
+        "@types/object-inspect": "^1.13.0",
+        "auto-changelog": "^2.6.1",
+        "eslint": "^10.10.0",
+        "evalmd": "^0.0.22",
+        "in-publish": "^2.0.1",
+        "is-callable": "^1.2.7",
+        "jiti": "^0.0.0",
+        "make-arrow-function": "^1.2.0",
+        "make-generator-function": "^2.1.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "possible-typed-array-names": "^1.1.0",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "typed-array-length",
+      "directory": "test/packages/typed-array-length",
+      "files": [
+        "test/packages/typed-array-length/test/index.js",
+        "test/packages/typed-array-length/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.3",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/call-bind": "^1.0.5",
+        "@types/for-each": "^0.3.3",
+        "@types/gopd": "^1.0.3",
+        "@types/is-callable": "^1.1.2",
+        "@types/make-arrow-function": "^1.2.2",
+        "@types/make-generator-function": "^2.0.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.1",
+        "eslint": "^10.4.0",
+        "evalmd": "^0.0.19",
+        "in-publish": "^2.0.1",
+        "is-callable": "^1.2.7",
+        "jiti": "^0.0.0",
+        "make-arrow-function": "^1.2.0",
+        "make-generator-function": "^2.1.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only && npm run test:harmony"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "typedarray",
+      "directory": "test/packages/typedarray",
+      "files": [
+        "test/packages/typedarray/test/server/undef_globals.js",
+        "test/packages/typedarray/test/tarray.js",
+        "test/packages/typedarray/package.json"
+      ],
+      "devDependencies": {
+        "@ljharb/eslint-config": "^21.0.0",
+        "aud": "^2.0.1",
+        "auto-changelog": "^2.4.0",
+        "eslint": "=8.8.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.0",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.6.1"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "typedarray.prototype.slice",
+      "directory": "test/packages/typedarray.prototype.slice",
+      "files": [
+        "test/packages/typedarray.prototype.slice/test/implementation.js",
+        "test/packages/typedarray.prototype.slice/test/index.js",
+        "test/packages/typedarray.prototype.slice/test/shimmed.js",
+        "test/packages/typedarray.prototype.slice/test/tests.js",
+        "test/packages/typedarray.prototype.slice/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^22.2.5",
+        "auto-changelog": "^2.7.0",
+        "available-typed-arrays": "^1.0.7",
+        "eclint": "^2.8.1",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^8.57.1",
+        "evalmd": "^0.0.22",
+        "for-each": "^0.3.5",
+        "functions-have-names": "^1.2.3",
+        "has-strict-mode": "^1.1.0",
+        "in-publish": "^2.0.1",
+        "is-typed-array": "^1.1.15",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only",
+        "tests-only": "nyc tape 'test/**/*.js'"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "unbox-primitive",
+      "directory": "test/packages/unbox-primitive",
+      "files": [
+        "test/packages/unbox-primitive/test/index.js",
+        "test/packages/unbox-primitive/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.17.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "@ljharb/tsconfig": "^0.2.2",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/object-is": "^1.1.0",
+        "@types/tape": "^5.7.0",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.5.0",
+        "eslint": "=8.8.0",
+        "for-each": "^0.3.3",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.3",
+        "object-is": "^1.1.6",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "util.promisify",
+      "directory": "test/packages/util.promisify",
+      "files": [
+        "test/packages/util.promisify/test/implementation.js",
+        "test/packages/util.promisify/test/index.js",
+        "test/packages/util.promisify/test/shimmed.js",
+        "test/packages/util.promisify/test/tests.js",
+        "test/packages/util.promisify/package.json"
+      ],
+      "devDependencies": {
+        "@es-shims/api": "^2.5.1",
+        "@ljharb/eslint-config": "^21.1.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "=8.8.0",
+        "in-publish": "^2.0.1",
+        "npmignore": "^0.3.1",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "which-boxed-primitive",
+      "directory": "test/packages/which-boxed-primitive",
+      "files": [
+        "test/packages/which-boxed-primitive/test/index.js",
+        "test/packages/which-boxed-primitive/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.2",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "es-value-fixtures": "^1.7.1",
+        "eslint": "^10.0.3",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "which-collection",
+      "directory": "test/packages/which-collection",
+      "files": [
+        "test/packages/which-collection/test/index.js",
+        "test/packages/which-collection/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.2",
+        "@ljharb/eslint-config": "^22.2.2",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/for-each": "^0.3.3",
+        "@types/object-inspect": "^1.13.0",
+        "@types/tape": "^5.8.1",
+        "auto-changelog": "^2.5.0",
+        "encoding": "^0.1.13",
+        "eslint": "^10.0.3",
+        "for-each": "^0.3.5",
+        "in-publish": "^2.0.1",
+        "jiti": "^0.0.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "object-inspect": "^1.13.4",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.9.0",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "tests-only": "nyc tape 'test/**/*.js'",
+        "test": "npm run tests-only"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "which-typed-array",
+      "directory": "test/packages/which-typed-array",
+      "files": [
+        "test/packages/which-typed-array/test/es2020/tsconfig.json",
+        "test/packages/which-typed-array/test/es2020/types.d.ts",
+        "test/packages/which-typed-array/test/index.js",
+        "test/packages/which-typed-array/test/types.d.ts",
+        "test/packages/which-typed-array/package.json"
+      ],
+      "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@ljharb/eslint-config": "^22.2.4",
+        "@ljharb/tsconfig": "^0.3.2",
+        "@types/call-bind": "^1.0.5",
+        "@types/is-callable": "^1.1.2",
+        "@types/make-arrow-function": "^1.2.2",
+        "@types/make-generator-function": "^2.0.3",
+        "@types/node": "^22.20.3",
+        "auto-changelog": "^2.6.1",
+        "eslint": "^10.10.0",
+        "in-publish": "^2.0.1",
+        "is-callable": "^1.2.7",
+        "jiti": "^0.0.0",
+        "make-arrow-function": "^1.2.0",
+        "make-generator-function": "^2.1.0",
+        "npmignore": "^0.3.5",
+        "nyc": "^10.3.2",
+        "safe-publish-latest": "^2.0.0",
+        "tape": "^5.10.2",
+        "typescript": "next"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "npm run tests-only && npm run test:harmony",
+        "tests-only": "nyc tape test"
+      },
+      "status": "imported",
+      "moduleType": "commonjs"
+    },
+    {
+      "package": "yocto-spinner",
+      "directory": "test/packages/yocto-spinner",
+      "files": [
+        "test/packages/yocto-spinner/test.js",
+        "test/packages/yocto-spinner/package.json"
+      ],
+      "devDependencies": {
+        "ava": "^6.1.3",
+        "get-stream": "^9.0.1",
+        "strip-ansi": "^7.1.2",
+        "typescript": "^5.5.4",
+        "xo": "^0.59.3"
+      },
+      "unresolvedImports": [],
+      "testCommands": {
+        "test": "xo && ava && tsc index.d.ts"
+      },
+      "status": "imported",
+      "moduleType": "module"
+    }
+  ]
+}

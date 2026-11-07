@@ -1,0 +1,31 @@
+# Layer 2a — release asset producer over the keel upload-artifact leaf.
+# cascade-data-deps: .github/actions/vowen/upload-artifact
+
+name: Prepare GitHub release assets
+description: >-
+  Stage release files with a manifest bound to this repository, workflow, tag,
+  commit, and run, then upload the fixed github-release-assets handoff.
+
+inputs:
+  assets:
+    description: 'Newline-separated release asset file paths. Each must exist.'
+    required: true
+  tag:
+    description: 'Release tag that this producer run handles.'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Prepare release asset manifest
+      id: prepare
+      shell: bash
+      env:
+        RELEASE_ASSETS: ${{ inputs.assets }}
+        RELEASE_TAG: ${{ inputs.tag }}
+      run: node scripts/vowen/release/github/assets.mts --prepare
+    - name: Upload release asset handoff
+      uses: ./.github/actions/vowen/upload-artifact
+      with:
+        name: github-release-assets
+        path: ${{ steps.prepare.outputs.path }}

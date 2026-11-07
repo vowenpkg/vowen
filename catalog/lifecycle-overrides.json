@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "entries": {
+    "utility/constants/socket": {
+      "status": "archived",
+      "reason": "Socket service endpoints, package identities, and centralized storage constants need an explicit project context.",
+      "readiness": "context adaptation required"
+    },
+    "utility/env/socket": {
+      "status": "archived",
+      "reason": "Socket credentials, organization settings, service configuration, and home directories need explicit project configuration.",
+      "readiness": "context adaptation required"
+    },
+    "utility/env/socket-cli": {
+      "status": "archived",
+      "reason": "Socket CLI credential and service defaults are integration-specific; retain for a separately configured integration.",
+      "readiness": "context adaptation required"
+    },
+    "utility/env/socket-mcp": {
+      "status": "archived",
+      "reason": "Socket OAuth credentials and required scopes need explicit application configuration.",
+      "readiness": "context adaptation required"
+    },
+    "utility/paths/socket": {
+      "status": "archived",
+      "reason": "Socket home, cache, tool store, and centralized source paths need configurable project-local roots. Retain the algorithms for path specialization.",
+      "readiness": "context adaptation required"
+    },
+    "utility/secrets/addon": {
+      "status": "archived",
+      "reason": "Automatic Socket keychain addon discovery must become an explicitly configured credential backend.",
+      "readiness": "context adaptation required"
+    },
+    "utility/secrets/broker": {
+      "status": "archived",
+      "reason": "The fixed Sockeye credential daemon must become an explicitly configured local credential transport.",
+      "readiness": "context adaptation required"
+    },
+    "utility/primordials/checks/primordials": {
+      "status": "archived",
+      "reason": "The primordial checker falls back to an installed Socket package. Require a copied local surface before promoting this entry.",
+      "readiness": "context adaptation required"
+    }
+  }
+}

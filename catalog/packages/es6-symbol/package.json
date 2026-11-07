@@ -1,0 +1,56 @@
+{
+  "name": "es6-symbol",
+  "version": "1.0.7",
+  "description": "Vowen local build replacement for es6-symbol",
+  "keywords": [
+    "vowen",
+    "local-build-replacement"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./implement": {
+      "types": "./implement.d.ts",
+      "default": "./implement.js"
+    },
+    "./polyfill": {
+      "types": "./polyfill.d.ts",
+      "default": "./polyfill.js"
+    },
+    "./package.json": "./package.json",
+    "./valid-symbol.js": {
+      "types": "./validate-symbol.d.ts",
+      "default": "./validate-symbol.js"
+    },
+    "./valid-symbol": {
+      "types": "./validate-symbol.d.ts",
+      "default": "./validate-symbol.js"
+    },
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "vowen": {
+    "replacementFor": "es6-symbol",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

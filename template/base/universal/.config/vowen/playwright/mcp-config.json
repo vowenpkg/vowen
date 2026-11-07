@@ -1,0 +1,10 @@
+{
+  "browser": {
+    "isolated": true,
+    "launchOptions": {
+      "channel": "chrome",
+      "chromiumSandbox": true,
+      "args": ["--enable-features=WebMCP"]
+    }
+  }
+}

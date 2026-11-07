@@ -1,0 +1,59 @@
+name: Release app token
+description: >-
+  Mint a short-lived GitHub App installation token for the Keel Release App
+  to write repository content. Org-wide when owner is set, so the token reaches
+  member repos. Keel-shared: authored in keel's keel-registry override,
+  cascaded into keel-registry, and consumed keel-wide via
+  `uses: ./.github/actions/vowen/github-release-app-token`.
+
+inputs:
+  client-id:
+    description: 'Release App client ID. Resolve secrets.KEEL_RELEASE_CLIENT_ID || vars.KEEL_RELEASE_CLIENT_ID in the caller.'
+    required: true
+  private-key:
+    description: 'Release App private key — pass secrets.KEEL_RELEASE_APP_PRIVATE_KEY.'
+    required: true
+  owner:
+    description: 'Org/owner to scope the token to (for cross-repo reach). Empty = the current repo owner.'
+    required: false
+    default: ''
+  repositories:
+    description: 'Newline/comma list of repos to scope the token to.'
+    required: true
+
+outputs:
+  token:
+    description: 'The minted installation token (pass as GH_TOKEN / checkout token).'
+    value: ${{ steps.app-token.outputs.token }}
+  contents-write:
+    description: 'The literal string true — the mint preflighted the installation grant and it covers the requested permissions.'
+    value: 'true'
+  slug:
+    description: 'The app slug — build the `<slug>[bot]` committer identity from it (an installation token cannot call `gh api /user`).'
+    value: ${{ steps.app-token.outputs.slug }}
+
+runs:
+  using: composite
+  steps:
+    # keel-owned, dep-0 minter co-located with this action — runs via
+    # $GITHUB_ACTION_PATH so it travels when a member consumes the action
+    # cross-repo, and as plain .mjs it needs no recent runner Node. Least-
+    # privilege: PERMISSIONS is the exact scope this app needs; zizmor doesn't
+    # inspect a run-step mint, so app-tokens-are-scoped.mts is the sole gate that
+    # PERMISSIONS is present + non-blank.
+    # Release consumers request only contents:write.
+    # Requesting a scope is not the same as HOLDING it: the minter preflights
+    # the installation's own grant against PERMISSIONS before it mints, and
+    # refuses with App registration guidance when the grant falls short, so a scope
+    # gap surfaces at the mint rather than deep inside a release.
+    - name: Create release app token
+      id: app-token
+      shell: bash
+      env:
+        APP_PRIVATE_KEY: ${{ inputs.private-key }}
+        CLIENT_ID: ${{ inputs.client-id }}
+        OWNER: ${{ inputs.owner || github.repository_owner }}
+        PERMISSIONS: '{"contents":"write"}'
+        REPOSITORIES: ${{ inputs.repositories }}
+        GITHUB_ACTION_PATH: ${{ github.action_path }}
+      run: node "${GITHUB_ACTION_PATH}/mint-app-installation-token.mjs"
