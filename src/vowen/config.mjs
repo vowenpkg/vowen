@@ -26,10 +26,10 @@ function validateContextPaths(config) {
         `Invalid Vowen config: contexts path must be a normalized repository-relative path: ${path}`,
       )
     }
-    const key = path.toLowerCase()
+    const key = `${path.toLowerCase()}\0${context.profile}`
     if (paths.has(key)) {
       throw new TypeError(
-        `Invalid Vowen config: contexts paths must be unique, including case-insensitive duplicates: ${path}`,
+        `Invalid Vowen config: profile contexts must be unique per path, including case-insensitive duplicates: ${path} (${context.profile})`,
       )
     }
     paths.add(key)

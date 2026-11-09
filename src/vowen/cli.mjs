@@ -25,6 +25,7 @@ import { startGuide, guideTasks } from './guide.mjs'
 import { agentsPlan, applyAgents } from './agents.mjs'
 import { mapLegacySettings } from './legacy-settings.mjs'
 import { callDaemon, daemonStatus, startDaemon, stopDaemon } from './daemon.mjs'
+import { discoverRepositoryContexts } from './context.mjs'
 const { object, or } = constructs
 const { command, constant, option, argument, flag } = primitives
 const { optional, multiple, withDefault } = modifiers
@@ -75,6 +76,9 @@ export function parser() {
       }),
       { description: message`List available snippets.` },
     ),
+    command('contexts', object({ task: constant('contexts'), ...common() }), {
+      description: message`Detect repository language contexts without writing files.`,
+    }),
     command('inspect', object({ task: constant('inspect'), ...common() }), {
       description: message`Inspect a repository without changing it.`,
     }),
@@ -325,6 +329,9 @@ export async function main(args = process.argv.slice(2)) {
     return runLocalTask(options)
   }
   const root = gitRoot(options.root)
+  if (options.task === 'contexts') {
+    return print(discoverRepositoryContexts(root), options.json)
+  }
   if (options.task === 'guide') {
     return guide(options, root)
   }

@@ -29,6 +29,7 @@ This storage holds discovery and usage metadata only. Every inline operation pro
 
 The tools are:
 
+- `discover_contexts`: scan for npm, Rust, Go, and C++ package markers, workspace roots, and nested repositories without writing config or files. It does not infer a multi-repository setup or choose assets for you.
 - `suggest_snippets`: search active and archived entries equally, including reference-only source and function snippets. Safe-delete and cleanup queries find the bounded Vowen adaptation.
 - `get_snippet`: inspect source, dependencies, lifecycle and context requirements.
 - `preview_inline`: inspect the repository plan without writing it. Use Vowen CLI to apply a reviewed plan.

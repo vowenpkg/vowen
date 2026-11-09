@@ -96,6 +96,8 @@ test('context rendering emits only reviewed canonical assets, not conditional so
     contexts: [
       { path: '.', profile: 'javascript', conditions: ['npm'] },
       { path: 'crates/core', profile: 'rust', conditions: ['codeql'] },
+      { path: 'packages/native', profile: 'cpp' },
+      { path: 'packages/service', profile: 'go' },
     ],
   })
   const rendered = render([], resolved)
@@ -104,6 +106,9 @@ test('context rendering emits only reviewed canonical assets, not conditional so
     '.editorconfig',
     'crates/core/rustfmt.toml',
     'crates/core/clippy.toml',
+    'packages/native/.clang-format',
+    'packages/native/.clang-tidy',
+    'packages/service/.golangci.yml',
     '.vowen/context.json',
   ]
   assert.deepEqual([...rendered.files.keys()].toSorted(), expected.toSorted())

@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { catalog, SOURCE } from '../catalog.mjs'
 import { codemods } from '../codemod.mjs'
 import { plan, summary } from '../plan.mjs'
+import { discoverRepositoryContexts } from '../context.mjs'
 const object = (properties, required = []) => ({
   type: 'object',
   properties,
@@ -11,6 +12,12 @@ const object = (properties, required = []) => ({
 })
 const string = { type: 'string', minLength: 1, maxLength: 1000 }
 export const tools = [
+  {
+    name: 'discover_contexts',
+    description:
+      'Read-only scan for package and language contexts, workspace roots, and nested repositories. Does not change project config or files.',
+    inputSchema: object({ root: string }, ['root']),
+  },
   {
     name: 'suggest_snippets',
     description:
@@ -75,7 +82,11 @@ export const tools = [
 ].map(t => ({
   ...t,
   annotations: {
-    readOnlyHint: ['usage_stats', 'review_lifecycle'].includes(t.name),
+    readOnlyHint: [
+      'discover_contexts',
+      'usage_stats',
+      'review_lifecycle',
+    ].includes(t.name),
     destructiveHint: false,
     idempotentHint: ['record_use', 'review_lifecycle'].includes(t.name),
     openWorldHint: false,
@@ -238,6 +249,18 @@ export function service(store, now = () => Date.now()) {
       validate(args, tool.inputSchema)
       const stats = store.stats()
       const handlers = {
+        discover_contexts: () => {
+          let root
+          try {
+            root = realpathSync(args.root)
+          } catch (error) {
+            throw new Error(`Cannot resolve repository root: ${error.message}`)
+          }
+          if (!statSync(root).isDirectory()) {
+            throw new Error('Context discovery root must be a directory')
+          }
+          return discoverRepositoryContexts(root)
+        },
         usage_stats: () => {
           return {
             trackingSince: store.startedAt,

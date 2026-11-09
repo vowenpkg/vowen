@@ -4,7 +4,7 @@ Vowen is an opinionated development toolkit for carrying agent guidance and repo
 
 Choose pieces as needed from the [catalog](catalog/manifest.json), reviewing dependencies and readiness before applying them. The compiled CLI and MCP share a local catalog cache through a per-user daemon; generated project files remain independent. Private `~/.vowen/` storage holds local state and caches.
 
-The [compiled distribution](docs/architecture.md) includes the CLI, MCP server, and runtime catalog under `dist/`. The [inherited template tree](template/README.md) is archived and cannot be selected or installed. Provider settings are reference material.
+The [compiled distribution](docs/architecture.md) includes the CLI, MCP server, and runtime catalog under `dist/`. Template outputs are delivered only when a reviewed inventory entry maps them to a selected project context; source files without that mapping are not installed.
 
 ## Repository toolkit
 
@@ -18,6 +18,7 @@ node dist/bin/vowen.mjs
 node dist/bin/vowen.mjs guide --root /path/to/repo
 node dist/bin/vowen.mjs setup --root /path/to/repo
 node dist/bin/vowen.mjs catalog
+node dist/bin/vowen.mjs contexts --root /path/to/repo --json
 node dist/bin/vowen.mjs inline utility/arrays/unique action/check --root /path/to/repo --dry-run
 node dist/bin/vowen.mjs inline utility/arrays/unique action/check --root /path/to/repo --apply
 node dist/bin/vowen.mjs inline action/debug settings/rustfmt settings/clippy settings/clang-format settings/clang-tidy settings/golangci --root /path/to/repo --dry-run
@@ -56,6 +57,7 @@ node dist/bin/vowen.mjs setup --root /path/to/repo --snippets utility/run,settin
 
 - Generated files belong to the repository. `.vowen/config.json` records selections; `.vowen/snippets.lock.json` records source and output hashes. Reapplying unchanged selections is a no-op. Local edits cause conflicts before writes. There is no force-overwrite switch.
 - `vowen inspect` and `vowen plan` are read-only. Ordinary catalog generation is offline. Jouet installation uses the existing pinned, verified downloader.
+- `vowen contexts` reports npm, Rust, Go, and C++ markers, declared workspace roots, and nested Git repositories without changing project files. Use `discover_contexts` through MCP for the same read-only report. An unclear repository shape or external multi-repository setup is not guessed.
 - `vowen install --apply` creates `~/.vowen/bin/vowen`; add that directory to `PATH`. The wrapper points to this checkout's `dist/`, which must remain available. Use `--home` or `VOWEN_HOME` to relocate machine storage.
 - CLI catalog requests and MCP share the lazy per-user daemon and its cached catalog. It stays running until `vowen daemon stop`.
 - `vowen snapshot --apply` builds a V8 snapshot and a native launcher under `~/.vowen/snapshots/`, keyed by runtime and source content. It prints the executable path. Invoke it as `<launcher> check scripts/check.mjs`. It executes the frozen generated dispatcher; rebuild after changing hook sources. It does not activate Git or agent hooks automatically.
@@ -160,7 +162,7 @@ Run `node --test test/vowen/*.test.mjs`. To include real Rolldown integration te
 - `catalog/`: Vowen-owned utilities, exact-name package replacements, codemods, readiness, and build metadata.
 - `src/vowen/` and `bin/`: CLI and MCP build inputs.
 - `dist/`: generated standalone CLI, MCP server, and runtime catalog assets.
-- `template/`: source material to decompose into universal and conditional repository contexts.
+- `template/inventory.json`: classification for reviewed template outputs; source directories alone are never install instructions.
 - `settings/`: a reference schema and example; no provider reconciler is active.
 - `bundles/agent-workflow/jouet/`: pinned upstream Jouet runtime metadata and explicit integration scopes.
 - `scripts/setup/jouet.mjs`: verify and install the selected Jouet release into a target repository.

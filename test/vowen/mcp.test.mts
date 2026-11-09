@@ -7,6 +7,7 @@ import {
   statSync,
   readFileSync,
   symlinkSync,
+  writeFileSync,
 } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -111,6 +112,24 @@ test('MCP preview has no repository writes and does not count use', t => {
   assert.ok(preview.changes.some(c => c.file.includes('.test.mts')))
   assert.deepEqual(readdirSync(repo), [])
   assert.equal(store.stats().get('utility/sha256').copied, 0)
+})
+test('MCP context discovery is read-only and reports mixed roots', t => {
+  const api = service(stateStore(dir(t))),
+    repo = dir(t)
+  writeFileSync(
+    path.join(repo, 'package.json'),
+    JSON.stringify({ packageManager: 'npm@11.0.0' }),
+  )
+  writeFileSync(path.join(repo, 'Cargo.toml'), '[package]\nname = "sample"\n')
+
+  const result = api.call('discover_contexts', { root: repo })
+  assert.deepEqual(result.contexts, [
+    { path: '.', profile: 'javascript', conditions: ['npm'] },
+    { path: '.', profile: 'rust', conditions: [] },
+  ])
+  assert.equal(result.topology.shape, 'solo')
+  assert.deepEqual(readdirSync(repo).toSorted(), ['Cargo.toml', 'package.json'])
+  assert.throws(() => api.call('discover_contexts', { root: 'missing' }))
 })
 test('state rejects symlinked private directories', t => {
   const home = dir(t),

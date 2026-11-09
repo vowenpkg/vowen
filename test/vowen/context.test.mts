@@ -13,7 +13,10 @@ import path from 'node:path'
 import test from 'node:test'
 
 import { parseConfig } from '../../src/vowen/config.mjs'
-import { resolveRepositoryContext } from '../../src/vowen/context.mjs'
+import {
+  discoverRepositoryContexts,
+  resolveRepositoryContext,
+} from '../../src/vowen/context.mjs'
 import { apply, plan } from '../../src/vowen/plan.mjs'
 
 test('resolves universal, path-scoped profile layers, optional conditions, and snippet dependencies deterministically', () => {
@@ -91,11 +94,37 @@ test('rejects invalid and colliding context paths', () => {
         snippets: [],
         contexts: [
           { path: 'packages/App', profile: 'rust' },
-          { path: 'packages/app', profile: 'cpp' },
+          { path: 'packages/app', profile: 'rust' },
         ],
       }),
     /case-insensitive duplicates/,
   )
+
+  assert.deepEqual(
+    resolveRepositoryContext({
+      schemaVersion: 2,
+      snippets: [],
+      contexts: [
+        { path: '.', profile: 'rust' },
+        { path: '.', profile: 'javascript' },
+      ],
+    }).contexts.map(({ path: contextPath, profile }) => ({
+      path: contextPath,
+      profile,
+    })),
+    [
+      { path: '.', profile: 'javascript' },
+      { path: '.', profile: 'rust' },
+    ],
+  )
+
+  const workspace = mkdtempSync(path.join(os.tmpdir(), 'vowen-workspace-'))
+  try {
+    writeFileSync(path.join(workspace, 'pnpm-workspace.yaml'), 'packages: []\n')
+    assert.equal(discoverRepositoryContexts(workspace).topology.shape, 'mono')
+  } finally {
+    rmSync(workspace, { recursive: true, force: true })
+  }
 })
 
 test('validates profile and condition identifiers with the ATA schema', () => {
@@ -113,6 +142,101 @@ test('validates profile and condition identifiers with the ATA schema', () => {
       /Invalid Vowen config/,
     )
   }
+})
+
+test('discovers npm, Rust, Go, and C++ contexts without scanning generated trees', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vowen-discovery-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  writeFileSync(
+    path.join(root, 'package.json'),
+    JSON.stringify({
+      packageManager: 'npm@11.0.0',
+      workspaces: ['packages/*'],
+    }),
+  )
+  writeFileSync(
+    path.join(root, 'Cargo.toml'),
+    '[workspace]\nmembers = ["crates/*"]\n',
+  )
+  mkdirSync(path.join(root, 'crates/core'), { recursive: true })
+  writeFileSync(
+    path.join(root, 'crates/core/Cargo.toml'),
+    '[package]\nname = "core"\n',
+  )
+  mkdirSync(path.join(root, 'packages/api'), { recursive: true })
+  writeFileSync(
+    path.join(root, 'packages/api/go.mod'),
+    'module example.test/api\n',
+  )
+  mkdirSync(path.join(root, 'packages/native'), { recursive: true })
+  writeFileSync(
+    path.join(root, 'packages/native/CMakeLists.txt'),
+    'project(native)\n',
+  )
+  mkdirSync(path.join(root, 'node_modules/ignored'), { recursive: true })
+  writeFileSync(
+    path.join(root, 'node_modules/ignored/package.json'),
+    JSON.stringify({}),
+  )
+  mkdirSync(path.join(root, 'target/ignored'), { recursive: true })
+  writeFileSync(
+    path.join(root, 'target/ignored/Cargo.toml'),
+    '[package]\nname = "ignored"\n',
+  )
+  mkdirSync(path.join(root, 'vendor/nested'), { recursive: true })
+  writeFileSync(
+    path.join(root, 'vendor/nested/go.mod'),
+    'module example.test/vendor\n',
+  )
+
+  assert.deepEqual(discoverRepositoryContexts(root), {
+    schemaVersion: 1,
+    contexts: [
+      { path: '.', profile: 'javascript', conditions: ['npm'] },
+      { path: '.', profile: 'rust', conditions: [] },
+      { path: 'crates/core', profile: 'rust', conditions: [] },
+      { path: 'packages/api', profile: 'go', conditions: [] },
+      { path: 'packages/native', profile: 'cpp', conditions: [] },
+    ],
+    topology: {
+      shape: 'mono',
+      workspaceRoots: ['.'],
+      nestedRepositories: [],
+      multiRepository: 'not-inferred',
+    },
+  })
+})
+
+test('does not infer npm from non-npm package managers or cross nested repositories', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vowen-discovery-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  writeFileSync(
+    path.join(root, 'package.json'),
+    JSON.stringify({ packageManager: 'pnpm@10.0.0' }),
+  )
+  mkdirSync(path.join(root, 'other/.git'), { recursive: true })
+  writeFileSync(path.join(root, 'other/go.mod'), 'module example.test/other\n')
+
+  assert.deepEqual(discoverRepositoryContexts(root), {
+    schemaVersion: 1,
+    contexts: [{ path: '.', profile: 'javascript', conditions: [] }],
+    topology: {
+      shape: 'unknown',
+      workspaceRoots: [],
+      nestedRepositories: ['other'],
+      multiRepository: 'nested-repositories-detected',
+    },
+  })
+})
+
+test('reports invalid package metadata instead of guessing', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vowen-discovery-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  writeFileSync(path.join(root, 'package.json'), '{')
+  assert.throws(
+    () => discoverRepositoryContexts(root),
+    /Cannot inspect .*package\.json/,
+  )
 })
 
 test('validates migrated project policy in the canonical v2 config', () => {
