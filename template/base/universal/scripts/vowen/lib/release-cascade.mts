@@ -119,7 +119,7 @@ export const RELEASE_CASCADE_GRAPH: Readonly<
     { kind: 'follow-up-release', repo: 'keel-packageurl-js' },
     { kind: 'follow-up-release', repo: 'keel-sdk-js' },
   ],
-  '@fleet/sdk': [
+  '@socketsecurity/sdk': [
     { kind: 'catalog-pin', repos: ['keel-cli', KEEL_CATALOG] },
     // Both repos ship zero runtime dependencies and bundle the sdk from
     // their devDependencies into dist, so an sdk bump changes their shipped

@@ -11,7 +11,7 @@
  *   summary fallback.
  *
  *   Intentional package exception: this full-scan uses the published Socket
- *   SDK (`@fleet/sdk-stable`) for `batchPackageFetch`. It is bundled as a
+ *   SDK (`@socketsecurity/sdk`) for `batchPackageFetch`. It is bundled as a
  *   tooling devDependency; it is not a shared Fleet utility import.
  *
  *   An upstream silently relicensing is exactly what poisons a derivation
@@ -40,7 +40,7 @@ import process from 'node:process'
 
 import { errorMessage, readKeelApiToken } from './_shared/utils.mts'
 // Intentional published Socket/full-scan SDK exception; bundled from tooling devDependencies.
-import { FleetSdk as KeelSdk } from '@fleet/sdk-stable'
+import { SocketSdk } from '@socketsecurity/sdk'
 
 import { COPYLEFT_UPSTREAMS } from '../../../.claude/hooks/vowen/_shared/copyleft-upstreams.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -181,7 +181,7 @@ export async function resolveLatestReleaseTag(
  * Probe one `<purl>@<version>` through Keel's license data.
  */
 export async function probeCopyleftLicense(
-  sdk: KeelSdk,
+  sdk: SocketSdk,
   upstream: CopyleftUpstream,
   version: string,
 ): Promise<LicenseProbeResult> {
@@ -231,7 +231,7 @@ export async function probeCopyleftLicense(
  * Probe every roster entry at its regression anchor and its newest release.
  */
 export async function probeAllCopyleftLicenses(
-  sdk: KeelSdk,
+  sdk: SocketSdk,
 ): Promise<LicenseProbeResult[]> {
   const results: LicenseProbeResult[] = []
   for (let i = 0, { length } = COPYLEFT_UPSTREAMS; i < length; i += 1) {
@@ -262,7 +262,7 @@ export async function main(): Promise<void> {
   }
   let results: LicenseProbeResult[]
   try {
-    results = await probeAllCopyleftLicenses(new KeelSdk(token))
+    results = await probeAllCopyleftLicenses(new SocketSdk(token))
   } catch (e) {
     logger.warn(
       `copyleft-licenses-are-current: SKIPPED — the Keel API was unreachable: ${errorMessage(e)}`,

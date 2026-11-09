@@ -11,7 +11,7 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@fleet/sdk-stable": "catalog:",
+    "@socketsecurity/sdk": "catalog:",
     "@types/node": "catalog:"
   }
 }

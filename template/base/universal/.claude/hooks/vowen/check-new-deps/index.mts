@@ -36,7 +36,7 @@ import { errorMessage } from '../_shared/runtime-util.mts'
 import { getDefaultLogger } from '../_shared/runtime-util.mts'
 import { normalizePath } from '../_shared/normalize-path.mts'
 import { httpRequest } from '../_shared/runtime-util.mts'
-import type { MalwareCheckPackage } from '@fleet/sdk-stable'
+import type { MalwareCheckPackage } from '@socketsecurity/sdk'
 
 import { recordCheckOutcome } from './audit.mts'
 import type { BatchOutcome, CheckResult, Dep, HookInput } from './types.mts'

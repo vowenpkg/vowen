@@ -50,8 +50,8 @@ export interface PinDowngrade {
 
 /**
  * The version a catalog value pins, or undefined when it pins no concrete
- * version. Handles the bare form (`4.1.3`) and the `-stable` alias form
- * (`npm:@fleet/sdk@4.1.3`), and skips `catalog:` / `false`.
+ * version. Handles both a bare version (`4.1.3`) and an npm alias
+ * (`npm:pkg@4.1.3`), and skips `catalog:` / `false`.
  */
 export function catalogPinnedVersion(value: string): string | undefined {
   const raw = value.trim().replace(/^['"]|['"]$/g, '')

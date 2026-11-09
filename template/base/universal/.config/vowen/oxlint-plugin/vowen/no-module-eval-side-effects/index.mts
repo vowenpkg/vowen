@@ -14,7 +14,7 @@
  *      `global handle not serialized: [Foreign]` (a fatal native abort, not a
  *      catchable JS error), and `WebAssembly` is `undefined` in the
  *      `--build-snapshot` builder context entirely. So a module-eval
- *      `new KeelSdk()` / `getDefaultSpinner()` / `new WebAssembly.Module()`
+ *      `new SocketSdk()` / `getDefaultSpinner()` / `new WebAssembly.Module()`
  *      silently EXCLUDES that module's whole graph from the snapshot. This rule
  *      keeps the snapshot-safety the keel bought from rotting back: it is the
  *      exact class four agents just fixed (`getDefaultSpinner()` /
@@ -29,7 +29,7 @@
  *   rule runs, snapshot-eligible or not, because the startup/handle cost is
  *   real everywhere):
  *   - `new` of a denylisted constructor (`DENYLISTED_CONSTRUCTORS`):
- *     AsyncLocalStorage, SignalExit, KeelSdk, Comparator (semver),
+ *     AsyncLocalStorage, SignalExit, SocketSdk, Comparator (semver),
  *     SharedArrayBuffer.
  *   - `WebAssembly.Module` / `.Instance` / `.Memory` via `new`, and
  *     `WebAssembly.compile` / `.instantiate` calls.
@@ -108,8 +108,8 @@ const DENYLISTED_CONSTRUCTORS = new Set<string>([
   'SharedArrayBuffer',
   // signal-exit handler — captures process signal [Foreign] handles.
   'SignalExit',
-  // @fleet/sdk client — captures HTTP/abort/timer [Foreign] handles.
-  'KeelSdk',
+  // @socketsecurity/sdk client — captures HTTP/abort/timer [Foreign] handles.
+  'SocketSdk',
 ])
 
 // Factory CALLS (`fn(...)`) at module scope that return a native handle. Matched

@@ -35,17 +35,12 @@ deferral of the module-eval native-handle captures:
    the WASM at deserialize-time and parses an AST correctly post-deserialize.
    (The bindgen edit is a refresh-clobbered PROTOTYPE; the permanent home is the
    ultrathink wasm-bindgen GENERATOR - a follow-up.)
-2. **check-new-deps (SDK).** The `@fleet/sdk` barrel registers native
-   async-hook + HTTP/abort/timer `[Foreign]` handles at module-eval (its inlined
-   `env/rewire` + `themes/context` build `new AsyncLocalStorage()`, plus the
-   `new KeelSdk()` client). A static `import` forced the bundler to eval the SDK
-   barrel on the build pass; the SDK is now loaded via a runtime
-   `await import('@fleet/sdk-stable')` inside `getSdk()` (the same lazy
-   pattern judgment-nudge uses for compromise). Its `audit.mts` also dragged in
-   the vendored cacache, whose module-eval constructs an `[[api object]]` +
-   `[Foreign]`; the snapshot config now stubs `cacache/_internal.js` so the
-   cacache require is deferred to first `getCacache()` call. Confirmed: the lazy
-   SDK import materializes the client + runs `checkMalware` at runtime.
+2. **check-new-deps (SDK types).** The hook imports only the
+   `MalwareCheckPackage` type from `@socketsecurity/sdk`; the import is erased
+   at runtime. PURL lookups use the hook's local HTTP request helper, so the
+   hook snapshot does not evaluate or instantiate the Socket SDK. Runtime
+   Socket API clients are created lazily by the full-scan and license-check
+   scripts, outside the snapshot bundle.
 3. **brew-supply-chain-is-hardened-at-edit (semver).** Reaches `versions/{compare,parse}`, whose
    `_internal.js` binds `impl = … ?? semver` and `compare.js` does
    `impl.eq.bind(impl)` at module-eval - those accesses loaded the vendored semver
@@ -140,7 +135,7 @@ The 66 then-excluded hooks split into three structural buckets:
 | eligible (bundled) | 124   | snapshot-clean module-eval graph             | → 180 (A)              |
 | acorn-WASM         | 8     | WASM parser instantiated at module-eval      | → bundle B             |
 | lib spawn-graph    | 57    | native `[Foreign]` handle at module-eval     | → bundle A (lib fixed) |
-| explicit marker    | 1→2   | eager `new KeelSdk()` / semver `[Foreign]` | → bundle B             |
+| explicit marker    | 1→2   | eager `new SocketSdk()` / semver `[Foreign]` | → bundle B             |
 
 What the two completed steps added vs the prior 97-hook state:
 
@@ -323,8 +318,8 @@ index.cjs, all PASS**, on five fixtures spanning:
   vendored acorn-wasm, confirming the WASM instantiates + parses an AST
   POST-deserialize from the frozen module → a `notify`), and
   `options-param-naming-guard` - an `opts`-named param → `block`, exit 2;
-- the **SDK** hook `check-new-deps` (the lazy `await import('@fleet/
-  sdk-stable')` path; offline allow-path fixture, hook present + runs identically);
+- the **SDK** hook `check-new-deps` (type-only import from
+  `@socketsecurity/sdk`; offline allow-path fixture, hook present + runs identically);
 - the **semver** hook `brew-supply-chain-is-hardened-at-edit` - verified BOTH branches: an allow
   on a hardened machine, and (with the `HOMEBREW_*` knobs unset) the unhardened
   **block** path, which runs the deferred-semver `gte()`/`coerceVersion()` from the

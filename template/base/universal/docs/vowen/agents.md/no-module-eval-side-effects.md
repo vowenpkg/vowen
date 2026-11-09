@@ -16,7 +16,7 @@ Two payoffs, one rule:
    serialized into the blob - V8's serializer aborts with
    `global handle not serialized: [Foreign]` (a fatal native abort, not a
    catchable error), and `WebAssembly` is `undefined` in the `--build-snapshot`
-   builder context entirely. A module-eval `new KeelSdk()` /
+   builder context entirely. A module-eval `new SocketSdk()` /
    `getDefaultSpinner()` / `new WebAssembly.Module()` silently excludes that
    module's whole graph from the snapshot. This rule keeps the snapshot-safety
    the keel bought from rotting back - the exact class four agents just fixed
@@ -34,7 +34,7 @@ matching the denylist. These cost startup time and break the snapshot
 everywhere, so they are flagged repo-wide:
 
 - **`new` of a denylisted constructor:** `AsyncLocalStorage`, `SignalExit`,
-  `KeelSdk`, `Comparator` (semver), `SharedArrayBuffer`.
+  `SocketSdk`, `Comparator` (semver), `SharedArrayBuffer`.
 - **WebAssembly:** `new WebAssembly.Module` / `.Instance` / `.Memory`, and
   `WebAssembly.compile` / `.instantiate` calls.
 - **Native-handle factory calls:** `getDefaultSpinner`, `getAbortSignal`,

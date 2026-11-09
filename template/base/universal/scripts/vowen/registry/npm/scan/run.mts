@@ -20,7 +20,7 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { FleetSdk as KeelSdk } from '@fleet/sdk-stable'
+import { SocketSdk } from '@socketsecurity/sdk'
 
 import { logger, rootPath, runCapture } from '../../shared.mts'
 import {
@@ -61,7 +61,7 @@ async function openKeelScanTokenPage<T>(
  */
 export interface KeelScanContext {
   orgSlug: string
-  sdk: KeelSdk
+  sdk: SocketSdk
 }
 
 /**
@@ -156,7 +156,7 @@ async function acquireKeelScanToken(config: {
  */
 async function resolveKeelScanOrgSlug(config: {
   env: NodeJS.ProcessEnv
-  sdk: KeelSdk
+  sdk: SocketSdk
 }): Promise<string | undefined> {
   const cfg = { __proto__: null, ...config } as typeof config
   const orgOverride = cfg.env['KEEL_ORG_SLUG']
@@ -204,7 +204,7 @@ export async function preflightKeelScanAuth(
         interactive?: boolean | undefined
         openUrl?: ((url: string) => void | Promise<void>) | undefined
         promptForToken?: (() => Promise<string>) | undefined
-        sdkFactory?: ((token: string) => KeelSdk) | undefined
+        sdkFactory?: ((token: string) => SocketSdk) | undefined
       }
     | undefined,
 ): Promise<KeelScanContext | undefined> {
@@ -215,7 +215,7 @@ export async function preflightKeelScanAuth(
     openUrl,
     promptForToken,
     sdkFactory = token =>
-      new KeelSdk(token, { timeout: FULL_SCAN_READ_TIMEOUT_MS }),
+      new SocketSdk(token, { timeout: FULL_SCAN_READ_TIMEOUT_MS }),
   } = opts
 
   const token = await acquireKeelScanToken({
@@ -627,7 +627,7 @@ export async function retryNpmScanRead(
 }
 
 export async function streamFullScanAttempt(
-  sdk: KeelSdk,
+  sdk: SocketSdk,
   orgSlug: string,
   scanId: string,
 ): Promise<FullScanAttempt> {

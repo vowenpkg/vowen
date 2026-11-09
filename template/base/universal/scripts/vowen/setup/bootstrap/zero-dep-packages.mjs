@@ -54,8 +54,7 @@ export const FOUNDATION_PACKAGES = Object.freeze([
   '@sinclair/typebox',
   '@fleet/lib',
   '@fleet/lib-stable',
-  '@fleet/sdk',
-  '@fleet/sdk-stable',
+  '@socketsecurity/sdk',
 ])
 
 function log(message) {

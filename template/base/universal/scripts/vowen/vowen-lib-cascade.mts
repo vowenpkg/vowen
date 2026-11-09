@@ -28,10 +28,10 @@
  *      release-pipeline. USER version + staged approve. Gates next on the
  *      published registry version.
  *   4. keel-sdk-js — update keel-lib + packageurl-js, release
- *      @fleet/sdk via its release-pipeline. USER version + staged
+ *      @socketsecurity/sdk via its release-pipeline. USER version + staged
  *      approve. Gates next on the published sdk version.
  *   5. keel-cli — for BOTH the v1.x and main branches, `pnpm run update` to
- *      pull the new @fleet/sdk, then push each branch. Push-only, no
+ *      pull the new @socketsecurity/sdk, then push each branch. Push-only, no
  *      release, no user gate.
  *
  *   The downstream DEPENDENCY GRAPH is not redefined here: this driver consumes

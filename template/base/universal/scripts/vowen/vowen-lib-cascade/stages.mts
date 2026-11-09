@@ -18,7 +18,7 @@ import { flattenObligations } from '../lib/release-cascade.mts'
 export const LIB_PKG = '@fleet/lib'
 export const PURL_PKG = '@fleet-registry/packageurl-js'
 export const REGISTRY_PKG = '@fleet/registry'
-export const SDK_PKG = '@fleet/sdk'
+export const SDK_PKG = '@socketsecurity/sdk'
 
 export type CascadeStageId =
   | 'keel-catalog'
@@ -102,7 +102,7 @@ export const CASCADE_STAGES: Readonly<
   'keel-cli': {
     gate: { mode: 'advance', pkg: SDK_PKG },
     description:
-      'pnpm run update on the v1.x and main branches to pull the new @fleet/sdk, then push each branch — no release',
+      'pnpm run update on the v1.x and main branches to pull the new @socketsecurity/sdk, then push each branch — no release',
     publishes: undefined,
     repo: 'keel-cli',
     userGated: false,
@@ -118,7 +118,7 @@ export const CASCADE_STAGES: Readonly<
   'keel-sdk-js': {
     gate: { mode: 'advance', pkg: REGISTRY_PKG },
     description:
-      'update keel-lib + packageurl-js, release @fleet/sdk via its release-pipeline — USER version + staged approve',
+      'update keel-lib + packageurl-js, release @socketsecurity/sdk via its release-pipeline — USER version + staged approve',
     publishes: SDK_PKG,
     repo: 'keel-sdk-js',
     userGated: true,

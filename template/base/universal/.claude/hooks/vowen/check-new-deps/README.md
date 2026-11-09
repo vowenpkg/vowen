@@ -155,7 +155,8 @@ The hook is registered in `.claude/settings.json`:
 All dependencies use `catalog:` references from the workspace root
 (`pnpm-workspace.yaml`):
 
-- `@fleet/sdk-stable` - Keel.dev SDK v4, exposes `checkMalware()`.
+- `@socketsecurity/sdk` - Socket Security SDK v4; this hook uses its
+  `MalwareCheckPackage` type for PURL API responses.
 - `@fleet/lib-stable` - shared constants and path utilities.
 - `@fleet-registry/packageurl-js-stable` - Package URL (PURL) parsing.
 
