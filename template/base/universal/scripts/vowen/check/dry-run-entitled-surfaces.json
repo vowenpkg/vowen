@@ -42,9 +42,6 @@
     "scripts/vowen/release/pipeline/release-runners/staging.mts",
     "scripts/vowen/release/pipeline/run.mts",
     "scripts/vowen/release/pipeline/stages.mts",
-    "scripts/vowen/vowen-lib-cascade.mts",
-    "scripts/vowen/vowen-lib-cascade/commands.mts",
-    "scripts/vowen/vowen-lib-cascade/state.mts",
     "scripts/vowen/util/multi-package-publish.mts",
     "scripts/vowen/workflow/runs/prune.mts"
   ]

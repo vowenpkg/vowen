@@ -506,17 +506,6 @@ export function buildReleaseAndDocsSteps(): CheckStep[] {
         'scripts/vowen/check/cascaded-vowen-trees-have-no-tests.mts',
         '--quiet',
       ]),
-    // The RELEASE CASCADE GRAPH's read side: every published keel package's
-    // downstream declarations — consumer catalog pins, the keel catalog,
-    // keel-registry's manifest.json purl entry — track its registry latest,
-    // with lag going red and the owed action named. Registry reads → release
-    // tier; sibling-clone/offline gaps skip honestly; keel-only in
-    // effect (members have no template/base/universal → vacuous pass). Graph:
-    // scripts/vowen/lib/release-cascade.mts.
-    advisoryReleaseStep([
-      'scripts/vowen/check/cascade-followups-are-settled.mts',
-      '--quiet',
-    ]),
     // A tracked release manifest records its template provenance as a bare,
     // lowercase 40-hex SHA. Mutable aliases resolve before metadata is written.
     () => run('node', ['scripts/vowen/check/release-pins-are-canonical.mts']),
