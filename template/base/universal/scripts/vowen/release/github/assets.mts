@@ -5,11 +5,9 @@ import { appendFileSync, mkdtempSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { sleep } from '@fleet/lib-stable/promises/timers'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-
+import { strictDeleteSync } from '../../fs/strict.mts'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { runCapture } from '../../registry/shared.mts'
 import {
   downloadGithubDispatchApi,
   requestGithubDispatchApi,
@@ -63,7 +61,7 @@ async function githubAssetApiBytes(endpoint: string): Promise<Buffer> {
     )
     return readFileSync(destination)
   } finally {
-    safeDeleteSync(directory)
+    strictDeleteSync(directory, { base: os.tmpdir() })
   }
 }
 
@@ -234,16 +232,16 @@ export async function collectGithubReleaseAssets(config: {
 
 async function gitRevision(): Promise<string> {
   return (
-    await spawn('git', ['rev-parse', '--verify', 'HEAD^{commit}'], {
-      shell: false,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: 60_000,
-    })
+    await runCapture(
+      'git',
+      ['rev-parse', '--verify', 'HEAD^{commit}'],
+      process.cwd(),
+    )
   ).stdout.trim()
 }
 
 function requiredEnv(name: string): string {
-  const value = getEnvValue(name)
+  const value = process.env[name]
   if (!value) {
     throw new Error(
       `GitHub release asset input is missing. Where: ${name}. Saw an empty value; wanted workflow-owned release metadata. Fix: run through the keel GitHub release asset action.`,

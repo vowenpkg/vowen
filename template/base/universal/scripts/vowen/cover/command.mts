@@ -1,6 +1,5 @@
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { spawn as spawnCoverageChild } from 'node:child_process'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 import { performance } from 'node:perf_hooks'
 import process from 'node:process'
 
@@ -67,7 +66,7 @@ export async function runCoverageCommand(
     const child = spawnCoverageChild(command, args, {
       cwd: config.cwd,
       env: config.env,
-      detached: !isWin32(),
+      detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
     })

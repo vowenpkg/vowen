@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../../objects/plain-object.mts'
 import { browserBridgeCompatibilityIsSupported } from '../compatibility.mts'
 import {
   BROWSER_BRIDGE_MAX_FRAME_BYTES,

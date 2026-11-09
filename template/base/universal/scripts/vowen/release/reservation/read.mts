@@ -1,9 +1,7 @@
 import crypto from 'node:crypto'
 
-import { ownerRepoFromRemoteUrl } from '@fleet/lib-stable/git/remote'
-import { httpBytes, httpJson } from '@fleet/lib-stable/http-request'
-
 import { resolveGitHubToken } from '../../github/token.mts'
+import { parseRemoteCiGitHubPushUrl } from '../../ci/gates/remote-target.mts'
 import { probeMembership } from '../../member/vowen-membership.mts'
 import type { ReservationAttestation } from './attestation.mts'
 import { isReservationSha, reservationRecord } from './attestation.mts'
@@ -25,6 +23,37 @@ import {
 export interface ReservationReadIo {
   readJson: (endpoint: string) => Promise<unknown>
   readAsset: (url: string) => Promise<Uint8Array>
+}
+
+async function readBoundedResponse(
+  response: Response,
+  maxBytes: number,
+): Promise<Uint8Array> {
+  const reader = response.body?.getReader()
+  if (!reader) {
+    return new Uint8Array()
+  }
+  const chunks: Uint8Array[] = []
+  let length = 0
+  for (;;) {
+    const result = await reader.read()
+    if (result.done) {
+      break
+    }
+    length += result.value.length
+    if (length > maxBytes) {
+      await reader.cancel()
+      throw new Error('GitHub response exceeded the size limit.')
+    }
+    chunks.push(result.value)
+  }
+  const bytes = new Uint8Array(length)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.length
+  }
+  return bytes
 }
 
 async function readReservationBlob(
@@ -339,7 +368,7 @@ export async function readReservationProvenance(
 ): Promise<ReservationResult> {
   const config = { __proto__: null, ...options }
   const origin = probeMembership(repo).originUrl
-  const repository = origin ? ownerRepoFromRemoteUrl(origin) : undefined
+  const repository = origin ? parseRemoteCiGitHubPushUrl(origin) : undefined
   if (!repository) {
     return {
       kind: 'rejected',
@@ -352,23 +381,33 @@ export async function readReservationProvenance(
     request,
     publishedTarball: config.publishedTarball,
     io: {
-      readJson: async endpoint =>
-        await httpJson('https://api.github.com/' + endpoint, {
+      readJson: async endpoint => {
+        const response = await fetch('https://api.github.com/' + endpoint, {
           headers: {
             accept: 'application/vnd.github+json',
             ...(token ? { authorization: 'Bearer ' + token } : {}),
           },
-          followRedirects: false,
-          maxResponseSize: 4 * 1024 * 1024,
-          timeout: 15_000,
-          retries: 0,
-        }),
-      readAsset: async url =>
-        await httpBytes(url, {
-          maxResponseSize: RESERVATION_ASSET_MAX_BYTES,
-          timeout: 15_000,
-          retries: 0,
-        }),
+          redirect: 'manual',
+          signal: AbortSignal.timeout(15_000),
+        })
+        if (!response.ok || response.redirected) {
+          throw new Error(`GitHub API returned HTTP ${response.status}.`)
+        }
+        const bytes = await readBoundedResponse(response, 4 * 1024 * 1024)
+        return JSON.parse(
+          new TextDecoder('utf-8', { fatal: true }).decode(bytes),
+        )
+      },
+      readAsset: async url => {
+        const response = await fetch(url, {
+          redirect: 'follow',
+          signal: AbortSignal.timeout(15_000),
+        })
+        if (!response.ok) {
+          throw new Error(`GitHub asset returned HTTP ${response.status}.`)
+        }
+        return await readBoundedResponse(response, RESERVATION_ASSET_MAX_BYTES)
+      },
     },
   })
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from './_shared/utils.mts'
 
 import { commentCandidateToFinding } from '../scanning-quality/comment-findings.mts'
 import { isMainModule } from '../process/is-main-module.mts'

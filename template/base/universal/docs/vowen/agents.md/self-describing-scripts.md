@@ -105,15 +105,14 @@ later:
 
 ## Agent output
 
-All keel and repository scripts use Keel-lib's `isAgent()` helper from
-`@fleet/lib-stable/env/agents` when selecting a compact reporter.
+Scripts should use the repository's agent-detection helper when selecting a
+compact reporter. Do not assume a shared helper exists.
 Agents determine success or failure from exit codes and errors, never from
 success banners. Successful checks and hooks stay silent. Emit requested data
 and actionable diagnostics. Compact coverage metrics remain useful output.
-Routine phase starts, elapsed times, clean-file rows, and successful child-step details
-use `debugNs` from `@fleet/lib-stable/debug/output` with a domain
-namespace. Enable details with `KEEL_DEBUG=1 DEBUG=<namespace>` and document
-the namespace in `--help`.
+Keep routine phase starts, elapsed times, clean-file rows, and successful
+child-step details out of normal output. Use the script's existing debug
+channel when one exists. Document its namespace in `--help`.
 
 Preserve warnings, failure diagnostics, exit codes, and artifact paths. Keep
 help, JSON, hashes, generated content, and formatted stdin intact on stdout.

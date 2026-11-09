@@ -24,7 +24,7 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { BREW_TAP_PINS } from '../constants/brew-tap-pins.mts'
 import { SOAK_DAYS } from '../constants/soak.mts'

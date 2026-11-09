@@ -3,17 +3,55 @@
  */
 
 import process from 'node:process'
-
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { sleep } from '@fleet/lib-stable/promises/timers'
-import type { SpawnOptions } from '@fleet/lib-stable/process/spawn/types'
 import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+  spawn as spawnChild,
+  spawnSync as spawnChildSync,
+} from 'node:child_process'
+import type { SpawnOptions as NodeSpawnOptions } from 'node:child_process'
+import os from 'node:os'
+import { setTimeout as delay } from 'node:timers/promises'
 
-const logger = getDefaultLogger()
+type SpawnOptions = NodeSpawnOptions & { silent?: boolean | undefined }
+
+function clearLine(): void {
+  process.stdout.write('\r\x1b[2K')
+}
+
+function spawn(
+  command: string,
+  args: readonly string[],
+  options: SpawnOptions & { stdioString?: boolean | undefined } = {},
+): Promise<{
+  code: number | null
+  stderr: string | Buffer
+  stdout: string | Buffer
+}> {
+  const { stdioString, ...spawnOptions } = options
+  const child = spawnChild(command, [...args], spawnOptions)
+  let stdout: string | Buffer = stdioString ? '' : Buffer.alloc(0)
+  let stderr: string | Buffer = stdioString ? '' : Buffer.alloc(0)
+  if (child.stdout)
+    child.stdout.on('data', chunk => {
+      stdout = appendOutput(stdout, chunk)
+    })
+  if (child.stderr)
+    child.stderr.on('data', chunk => {
+      stderr = appendOutput(stderr, chunk)
+    })
+  return new Promise((resolve, reject) => {
+    child.once('error', reject)
+    child.once('close', code => resolve({ code, stderr, stdout }))
+  })
+}
+
+function appendOutput(
+  current: string | Buffer,
+  chunk: Buffer,
+): string | Buffer {
+  return typeof current === 'string'
+    ? current + chunk.toString()
+    : Buffer.concat([current, chunk])
+}
 
 /**
  * Run a command and return a promise that resolves with the exit code.
@@ -35,14 +73,13 @@ export async function runCommand(
   // Clear any in-flight spinner/progress row so the child's first write
   // doesn't butt into it. Children inherit our stdio and have no idea
   // we left the cursor mid-line.
-  logger.clearLine()
+  clearLine()
   try {
     const result = await spawn(command, args, {
       stdio: 'inherit',
-      shell: isWin32(),
+      shell: os.platform() === 'win32',
       ...options,
     })
-    // @fleet/lib-stable/spawn reports null on signal termination.
     return result.code ?? 1
   } catch (e) {
     if (e !== null && typeof e === 'object' && 'code' in e) {
@@ -62,10 +99,10 @@ export function runCommandSync(
 ): number {
   const { args = [], ...spawnOptions } = { __proto__: null, ...options }
   // Clear any in-flight spinner/progress row — see runCommand() comment.
-  logger.clearLine()
-  const result = spawnSync(command, [...args], {
+  clearLine()
+  const result = spawnChildSync(command, [...args], {
     stdio: 'inherit',
-    shell: isWin32(),
+    shell: os.platform() === 'win32',
     ...spawnOptions,
   })
 
@@ -146,7 +183,7 @@ export async function waitForStdioFlush(
     }
 
     // eslint-disable-next-line no-await-in-loop
-    await sleep(DRAIN_POLL_MS)
+    await delay(DRAIN_POLL_MS)
   }
 }
 
@@ -181,13 +218,12 @@ export async function runCommandQuiet(
   try {
     const result = await spawn(command, [...args], {
       ...spawnOptions,
-      shell: isWin32(),
+      shell: os.platform() === 'win32',
       stdio: 'pipe',
       stdioString: true,
     })
 
     return {
-      // @fleet/lib-stable/spawn reports null on signal termination.
       exitCode: result.code ?? 1,
       stderr: result.stderr as string,
       stdout: result.stdout as string,
@@ -286,6 +322,6 @@ export async function logAndRun(
   options: LogAndRunOptions = {},
 ): Promise<number> {
   const { args = [], ...spawnOptions } = { __proto__: null, ...options }
-  logger.log(description)
+  console.log(description)
   return runCommand(command, [...args], spawnOptions)
 }

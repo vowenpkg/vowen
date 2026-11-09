@@ -6,9 +6,9 @@
 
 import process from 'node:process'
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { isWin32 } from '../../../paths/runtime.mts'
+import { safeProcessEnv } from '../../../process/safe-env.mts'
+import { spawnSync } from './child-process.mts'
 
 import { isMainModule } from '../../../process/is-main-module.mts'
 import { runMain } from '../../../process/main/run.mts'

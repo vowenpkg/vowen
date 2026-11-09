@@ -68,7 +68,6 @@ import {
 } from './stack-merge.mts'
 
 import type { ScriptMeta } from '../../../process/main/run.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 const logger = getScriptLogger()
 
@@ -100,7 +99,7 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
     }
   }
   return {
-    checkout: flags.get('checkout') ?? getEnvValue('PWD') ?? '.',
+    checkout: flags.get('checkout') ?? process.env['PWD'] ?? '.',
     flags,
     numbers,
     repo: flags.get('repo') ?? '',

@@ -23,7 +23,7 @@
 // Fail-open on hook bugs: notify, never blocks, so a bad deploy
 // can't suppress legitimate push errors.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { bashGuard, defineHook, notify, runHook } from '../_shared/guard.mts'
 import { findInvocation } from '../_shared/shell-command.mts'

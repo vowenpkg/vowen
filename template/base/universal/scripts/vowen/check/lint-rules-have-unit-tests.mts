@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { findRuleTests, hasBothRuleArms } from '../lib/unit-test-scan.mts'
 import { OWNS_RELOCATED_TESTS, REPO_ROOT } from '../paths.mts'

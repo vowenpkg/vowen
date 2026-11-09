@@ -3,7 +3,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { REPO_ROOT, TSCONFIG_CHECK_PATH } from '../paths.mts'
 import { sharedTypescriptBinTscPath } from '../paths/util.mts'

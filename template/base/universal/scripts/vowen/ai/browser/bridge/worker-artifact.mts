@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 
 export function browserExecutableArtifactFilename(
   name: 'background' | 'navigator-view' | 'launcher' | 'npm-visit',

@@ -16,14 +16,12 @@
  */
 
 import { getScriptArgs, scriptStdio } from '../../../process/script-output.mts'
+import { spawn } from 'node:child_process'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { sleep } from '@fleet/lib-stable/promises/timers'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-
+import { errorMessage, sleep } from '../vowen-helpers.mts'
 import { isMainModule } from '../../../process/is-main-module.mts'
 import { runMain } from '../../../process/main/run.mts'
 import { extractNpmAuthUrl } from '../../../npm/auth/run.mts'
@@ -202,7 +200,6 @@ async function reopenAuthWindow(anchorPkg: string): Promise<boolean> {
       [AUTH_WRAPPER, 'trust', 'list', anchorPkg],
       { cwd: npmScratchCwd(), stdio: scriptStdio(['ignore', 'pipe', 'pipe']) },
     )
-    void child.catch(() => undefined)
     let buffer = ''
     let announced = false
     const watch = (chunk: Buffer) => {
@@ -217,15 +214,15 @@ async function reopenAuthWindow(anchorPkg: string): Promise<boolean> {
         logger.log('Tick the cooldown box — the sweep resumes on approval.')
       }
     }
-    child.process.stdout?.on('data', watch)
-    child.process.stderr?.on('data', watch)
-    child.process.on('error', () => resolve(false))
+    child.stdout?.on('data', watch)
+    child.stderr?.on('data', watch)
+    child.on('error', () => resolve(false))
     // A reopen only happened if npm actually OFFERED the web-auth flow — a
     // dead token E401s immediately with no URL, and counting that exit as
     // success spun the reopen budget 12 times against a wall (2026-07-31).
     // No URL means no window: the fix is a LOGIN (the wrapper's pnpm lane +
     // token bridge), not another write.
-    child.process.on('exit', code => resolve(announced && code === 0))
+    child.on('close', code => resolve(announced && code === 0))
   })
 }
 
@@ -400,7 +397,7 @@ interface SweepInvocation {
   drive: boolean
   packages: string[]
   repoOverride: string | undefined
-  keel-registry: boolean
+  keelRegistry: boolean
 }
 
 // argv is the operator's whole instruction: which packages, whether to write,
@@ -413,7 +410,7 @@ function readSweepInvocation(argv: string[]): SweepInvocation {
       (a, i) => !a.startsWith('--') && i !== repoFlagAt + 1,
     ),
     repoOverride: repoFlagAt !== -1 ? argv[repoFlagAt + 1] : undefined,
-    keel-registry: argv.includes('--keel-registry'),
+    keelRegistry: argv.includes('--keel-registry'),
   }
 }
 
@@ -467,9 +464,9 @@ async function main(): Promise<void | ScriptResult> {
   if (argv[0] === 'permissions') {
     return await trustedPublisherBrowserMain()
   }
-  const { drive, packages, repoOverride, keel-registry } =
+  const { drive, packages, repoOverride, keelRegistry } =
     readSweepInvocation(argv)
-  if (keel-registry) {
+  if (keelRegistry) {
     packages.push(...(await expandKeelRegistryWorklist()))
   }
   if (packages.length === 0) {

@@ -20,7 +20,7 @@
  *   a Claude hook can import it on the operator's possibly-older Node.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 import {
   AI_AGENT_HANDLE_RE,

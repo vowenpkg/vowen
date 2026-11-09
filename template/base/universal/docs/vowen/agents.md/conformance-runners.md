@@ -115,7 +115,7 @@ A ~20-line `.test.mts` at `test/integration/<upstream>-<scope>.test.mts` that:
 // test/integration/<upstream>-<scope>.test.mts
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../scripts/vowen/process/child-process.mts'
 import { resolveFinalBinary } from '../helpers/binary.mts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -182,7 +182,7 @@ Use this checklist:
    declared in `.gitmodules`.
 2. Runner skeleton at `test/scripts/<upstream>-<scope>-runner.mts`
    that imports from `test/scripts/<upstream>/{parser,classifier,
-   harness,executor,report}.mts`.
+harness,executor,report}.mts`.
 3. Allowlist file at `<upstream>-config/<upstream>.allowlist` (path- or
    feature-keyed).
 4. Vitest integration wrapper at

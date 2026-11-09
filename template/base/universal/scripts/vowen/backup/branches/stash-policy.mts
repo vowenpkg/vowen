@@ -27,7 +27,7 @@
  *   stash is frequently the only copy of the work in it.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 // Files a script owns end to end, so the bytes in a stash are reproducible
 // rather than lost. Matched by EXACT basename: the keel's canonical catalog

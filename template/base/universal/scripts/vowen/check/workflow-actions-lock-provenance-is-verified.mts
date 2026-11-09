@@ -4,7 +4,7 @@ import crypto from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from './_shared/utils.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 import { gitSync } from '../git/exec.mts'
 import { REPO_ROOT } from '../paths.mts'

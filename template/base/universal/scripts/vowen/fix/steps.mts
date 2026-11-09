@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { applyClaudeMdTrim } from '../lib/claude-md-trim.mts'
 import { applyStableAliasReconcile } from '../lib/stable-alias.mts'

@@ -20,7 +20,7 @@
  *
  * @dispatch-snapshot-exclude — NOT bundled into the V8 hook-dispatch snapshot.
  *   This hook's `_shared/brew-supply-chain.mts` imports
- *   `@fleet/lib-stable/versions/{compare,parse}`, which pulls the lib's
+ *   local version utilities, which avoid pulling in the package catalog's
  *   `semver`; semver's index builds `subset`'s `new Comparator(...)` at
  *   MODULE-EVAL, throwing `SemVer is not a constructor` under V8's
  *   `--build-snapshot` builder. Until the version helpers are made lazy, this

@@ -26,7 +26,7 @@ import { sharedDocsKeelAgentsMdSkillModelRoutingMdPath } from '../paths/util.mts
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

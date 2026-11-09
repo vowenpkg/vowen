@@ -3,7 +3,7 @@
  *   request.
  */
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { selectBrowserBridgeId } from '../../ai/browser/bridge/browser-selection.mts'
 import { verifyBrowserBridgeInstallation } from '../../ai/browser/bridge/installation.mts'

@@ -35,13 +35,11 @@ import {
  */
 
 import { existsSync } from 'node:fs'
+import { spawn } from 'node:child_process'
 import os from 'node:os'
 import process from 'node:process'
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { sleep } from '@fleet/lib-stable/promises/timers'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { stripAnsi } from '@fleet/lib-stable/term/ansi/strip'
+import { isWin32, sleep, stripAnsi } from '../vowen-helpers.mts'
 import { getScriptLogger } from '../../../process/script-output.mts'
 
 import { isMainModule } from '../../../process/is-main-module.mts'
@@ -408,18 +406,17 @@ export async function runCaptureBoth(
     stdio: scriptStdio(['ignore', 'pipe', 'pipe']),
   })
   let output = ''
-  child.process.stdout?.on('data', (chunk: Buffer) => {
+  child.stdout?.on('data', (chunk: Buffer) => {
     output += chunk.toString('utf8')
   })
-  child.process.stderr?.on('data', (chunk: Buffer) => {
+  child.stderr?.on('data', (chunk: Buffer) => {
     output += chunk.toString('utf8')
   })
   const code = await new Promise<number>(resolve => {
-    child.process.on('close', (exitCode: number | null) => {
+    child.on('close', (exitCode: number | null) => {
       resolve(exitCode ?? 1)
     })
   })
-  void child.catch(() => undefined)
   return { code, output }
 }
 
@@ -464,7 +461,6 @@ export async function runNativeNpmOperation(
       shell: isWin32(),
       stdio: scriptStdio(['pipe', 'pipe', 'pipe']),
     })
-    void child.catch(() => undefined)
     let seen = ''
     let answered = false
     let opened = false
@@ -533,7 +529,7 @@ export async function runNativeNpmOperation(
           approvalFailed = true
           approvalFailure = error
           try {
-            child.process.kill()
+            child.kill()
           } catch {}
         })
       }
@@ -552,7 +548,7 @@ export async function runNativeNpmOperation(
       writeSafe(chunk, destination)
       if (!answered && /press enter/i.test(seen)) {
         answered = true
-        child.process.stdin?.write('\n')
+        child.stdin?.write('\n')
       }
       if (!opened) {
         const boundary = Math.max(
@@ -565,14 +561,10 @@ export async function runNativeNpmOperation(
         scheduleTrailingOpen()
       }
     }
-    child.process.stdout?.on('data', (chunk: Buffer) =>
-      onChunk(chunk, 'stdout'),
-    )
-    child.process.stderr?.on('data', (chunk: Buffer) =>
-      onChunk(chunk, 'stderr'),
-    )
+    child.stdout?.on('data', (chunk: Buffer) => onChunk(chunk, 'stdout'))
+    child.stderr?.on('data', (chunk: Buffer) => onChunk(chunk, 'stderr'))
     const code = await new Promise<number>(resolve => {
-      child.process.on('close', (exitCode: number | null) => {
+      child.on('close', (exitCode: number | null) => {
         if (openTimer) {
           clearTimeout(openTimer)
           openTimer = undefined

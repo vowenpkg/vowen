@@ -3,7 +3,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { isKeelTokenValue } from '../auth/one-password.mts'
 import { resolveKeelApiToken } from '../auth/vowen/token.mts'

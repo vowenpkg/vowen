@@ -1,4 +1,4 @@
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../paths/normalize.mts'
 import crypto from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
@@ -11,7 +11,7 @@ import {
   parseInventorySnapshot,
 } from './snapshot.mts'
 import type { InventoryPageChange, InventorySnapshot } from './snapshot.mts'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { safeDelete } from '../../vowen-helpers.mts'
 
 export interface InventoryOptions {
   compare?: string | undefined

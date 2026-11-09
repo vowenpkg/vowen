@@ -32,10 +32,11 @@
  */
 
 import { getScriptLogger } from '../process/script-output.mts'
+import { execFile } from 'node:child_process'
 import process from 'node:process'
+import { promisify } from 'node:util'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -49,6 +50,7 @@ import type { ScriptMeta } from '../process/main/run.mts'
 import type { UntrackAction } from '../checks/untrack-offenders.mts'
 
 const logger = getScriptLogger()
+const execFileAsync = promisify(execFile)
 
 /**
  * The tracked-yet-ignored paths in `git ls-files -ci --exclude-standard`
@@ -107,16 +109,16 @@ export function planFix(offenders: readonly string[]): UntrackAction[] {
  */
 async function detectOffenders(): Promise<string[] | undefined> {
   try {
-    const result = (await spawn(
+    const { stdout } = await execFileAsync(
       'git',
       ['ls-files', '-ci', '--exclude-standard'],
       {
         cwd: REPO_ROOT,
-        stdio: 'pipe',
-        stdioString: true,
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
       },
-    )) as { stdout?: string | undefined }
-    return findTrackedIgnoredFiles(String(result?.stdout ?? ''))
+    )
+    return findTrackedIgnoredFiles(stdout)
   } catch {
     return undefined
   }

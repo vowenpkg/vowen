@@ -7,11 +7,11 @@ import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import {
+  getDefaultLogger,
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
+} from './_shared/utils.mts'
 
 import { gitSync } from '../git/exec.mts'
 import {

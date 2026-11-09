@@ -18,8 +18,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
 
-import { isCI } from '@fleet/lib-stable/env/ci'
-import { isInEnv } from '@fleet/lib-stable/env/rewire'
+import { isCI, isInEnv } from './_shared/utils.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
@@ -169,11 +168,11 @@ function checkRosterExists(): CheckResult {
     }
   }
 
-  const example-org = stats.owners.find(
+  const exampleOrg = stats.owners.find(
     o => o.owner.toLowerCase() === KEEL_OWNER.toLowerCase(),
   )
 
-  if (!example-org) {
+  if (!exampleOrg) {
     return {
       name: `${KEEL_OWNER} in roster`,
       passed: false,
@@ -181,7 +180,7 @@ function checkRosterExists(): CheckResult {
     }
   }
 
-  if (example-org.privateCount === 0) {
+  if (exampleOrg.privateCount === 0) {
     return {
       name: `${KEEL_OWNER} has private repos`,
       passed: false,
@@ -192,7 +191,7 @@ function checkRosterExists(): CheckResult {
   return {
     name: `${KEEL_OWNER} roster entry valid`,
     passed: true,
-    message: `${example-org.privateCount} private repos, age ${Math.round(example-org.ageMs / 60_000)}m`,
+    message: `${exampleOrg.privateCount} private repos, age ${Math.round(exampleOrg.ageMs / 60_000)}m`,
   }
 }
 

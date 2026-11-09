@@ -2,7 +2,7 @@
 
 Local-only `chore(keel): cascade template@<sha>` commits and `chore/keel-<sha>` worktree branches whose template SHA has been **superseded** on origin. They accumulate when a cascade wave was interrupted (machine crash, push rejection followed by abandonment, parallel-session race) and a later wave pushed past the abandoned attempt.
 
-A real incident drove this rule: a keel repo ended up with 4 stranded local cascade commits behind 11 origin commits including a `@fleet/lib → lib-stable` migration. A trivial CLAUDE.md trim couldn't push without resolving ~50 keel-canonical hook merge conflicts. Auto-cleanup at the start of every cascade wave prevents that state from recurring.
+A real incident drove this rule: a repository had 4 stranded local cascade commits behind 11 origin commits, including a migration from a legacy shared package to its stable alias. A small instruction-file change could not push without resolving about 50 canonical hook conflicts. Auto-cleanup at the start of every cascade wave prevents that state from recurring.
 
 ## How auto-cleanup works
 

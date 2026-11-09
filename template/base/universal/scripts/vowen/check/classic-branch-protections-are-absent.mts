@@ -27,8 +27,9 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from './_shared/utils.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import {
@@ -139,9 +140,7 @@ function ghAuthed(): boolean {
 }
 
 // One repo's classic branch protection rules, or undefined when the read
-function ghClassicProtections(
-  repo: KeelRepo,
-): ClassicProtection[] | undefined {
+function ghClassicProtections(repo: KeelRepo): ClassicProtection[] | undefined {
   const out = gh([
     'api',
     'graphql',

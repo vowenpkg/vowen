@@ -1,3 +1,4 @@
+import process from 'node:process'
 /**
  * @file Parse coverage modes and preserve test-runner arguments.
  */
@@ -11,7 +12,6 @@ import { extractLane } from '../test-runner/cli-args.mts'
 import type { TestLane } from '../constants/test-budget.mts'
 import { hasRuntimeProfiling } from '../test/runtime/profiling.mts'
 import { MAX_CAPACITY_TIMEOUT_MS } from '../test/runtime/budget.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 export const COVERAGE_MODE_FLAGS = [
   '--code-only',
@@ -125,7 +125,7 @@ export function parseCoverageOptions(args: string[]) {
       coveragePassthroughArgs(args).length ||
       hasRuntimeProfiling([
         ...process.execArgv,
-        getEnvValue('NODE_OPTIONS') ?? '',
+        process.env['NODE_OPTIONS'] ?? '',
       ]))
   ) {
     throw new Error(

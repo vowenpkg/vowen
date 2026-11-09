@@ -8,9 +8,9 @@ import { parseArgs } from 'node:util'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
+} from '../vowen-helpers.mts'
 import { parse } from 'yaml'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 
 import {
   keelReposPath,

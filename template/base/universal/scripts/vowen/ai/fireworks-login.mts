@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 import { createServer } from 'node:http'
 import type { IncomingMessage } from 'node:http'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 import { mintFireworksKey } from './fireworks-keys.mts'
 import type { FireworksCredential } from './fireworks-keys.mts'

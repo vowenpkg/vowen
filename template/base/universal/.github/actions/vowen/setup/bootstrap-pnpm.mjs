@@ -225,7 +225,7 @@ function printLines(lines) {
 // IS unit-tested.
 async function fetchNpmDist(pkgName, version) {
   const url = npmVersionManifestUrl(pkgName, version)
-  // pre-install composite-action helper; @fleet/lib-stable is not on
+  // pre-install composite-action helper; the Vowen runtime is not on
   // disk yet, only built-in fetch is available.
   // oxlint-disable-next-line keel/no-fetch-prefer-http-request -- fetch only
   const res = await fetch(url, { redirect: 'follow' })
@@ -258,7 +258,7 @@ async function fetchNpmDist(pkgName, version) {
 // directly, whose data-shaping (resolveHighestSatisfying) IS unit-tested.
 async function fetchNpmPackument(pkgName) {
   const url = npmPackumentUrl(pkgName)
-  // pre-install composite-action helper; @fleet/lib-stable is not on
+  // pre-install composite-action helper; the Vowen runtime is not on
   // disk yet, only built-in fetch is available.
   // oxlint-disable-next-line keel/no-fetch-prefer-http-request -- fetch only
   const res = await fetch(url, {

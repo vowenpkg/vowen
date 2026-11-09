@@ -42,7 +42,7 @@
  * @type {import('eslint').Rule.RuleModule}
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
 import { isLockstepMirror } from '../../lib/lockstep-mirror.mts'
 

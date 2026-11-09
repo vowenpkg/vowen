@@ -23,14 +23,10 @@
  */
 
 import { joinAnd } from '@fleet/lib-stable/arrays/join'
+import { spawn, spawnSync } from 'node:child_process'
 import process from 'node:process'
 
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
-
 import {
   formatScopeGrantMismatch,
   readGhAuthState,

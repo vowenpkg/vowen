@@ -22,7 +22,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { KNOWN_MODELS, TIER_ALIASES } from '../lib/known-models.mts'
 import { REPO_ROOT } from '../paths.mts'

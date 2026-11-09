@@ -1,6 +1,6 @@
 import os from 'node:os'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 export const LEGACY_BROWSER_BRIDGE_PROFILE_IDENTIFIER =
   'dev.vowen.vowen.browser-bridge.chrome'

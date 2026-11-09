@@ -10,8 +10,8 @@ import { sharedGithubActionsPath } from '../paths/util.mts'
  *   single reference — the blessed "inlined at build" form of
  *   single-source-of-truth. A drifted copy means one action mints with stale
  *   logic while the others moved on. Scans the live `.github/actions/**` and
- *   the cascaded source under `template/base/universal/.github/actions/**` +
- *   `template/overrides/keel-registry/.github/actions/**`. Exit 0 = 0/1
+ *   the cascaded source under `template/base/universal/.github/actions/**`.
+ *   Exit 0 = 0/1
  *   copies, or all identical. Exit 1 = drift, listed with What / Where /
  *   Saw-vs-wanted / Fix. CI gate via `scripts/check.mts`. Usage: node
  *   scripts/vowen/check/app-token-minters-are-identical.mts.
@@ -35,20 +35,11 @@ export interface MinterCopy {
   relPath: string
 }
 
-// The action-hosting roots to scan: the live tree, the cascaded base, and the
-// keel-registry override (which hosts the shared github-release-/github-pr-app-token).
+// The action-hosting roots to scan: the live tree and universal template base.
 function actionRoots(repoRoot: string): string[] {
   return [
     sharedGithubActionsPath(repoRoot),
     path.join(repoRoot, 'template', 'base', 'universal', '.github', 'actions'),
-    path.join(
-      repoRoot,
-      'template',
-      'overrides',
-      'keel-registry',
-      '.github',
-      'actions',
-    ),
   ]
 }
 

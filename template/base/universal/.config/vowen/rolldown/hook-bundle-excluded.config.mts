@@ -53,8 +53,7 @@ const config: RolldownOptions = {
     // semver's circular comparator require breaks at module-eval; defer to
     // first access.
     createBundleStubPlugin({
-      stubPattern:
-        /@keel\/lib(?:-stable)?\/.*\/external\/semver\.js$/,
+      stubPattern: /@keel\/lib(?:-stable)?\/.*\/external\/semver\.js$/,
       stubCode:
         'let real;' +
         "const load = () => (real ??= require('semver'));" +

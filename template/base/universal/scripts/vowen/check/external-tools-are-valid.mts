@@ -24,9 +24,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './_shared/utils.mts'
 import { collectTrackedFiles } from '../fs/tracked-globs.mts'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { collectIssues, ToolsConfig } from '../lib/external-tools-schema.mts'
 import { REPO_ROOT } from '../paths.mts'

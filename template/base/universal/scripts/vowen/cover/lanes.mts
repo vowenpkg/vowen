@@ -17,8 +17,8 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../setup/lib/error-message.mjs'
+import { getScriptLogger } from '../process/script-output.mts'
 
 import { findKeelConfig } from '../paths.mts'
 import { cppLane } from './cpp-lane.mts'
@@ -27,7 +27,7 @@ import { LANE_CAPABILITIES, readRepoCapabilities } from './lane-contract.mts'
 import { rustLane } from './rust-lane.mts'
 import type { CoverageLane, LaneCapability } from './lane-contract.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 /**
  * Capability → lane. The ONE dispatch table: every consumer looks a lane up

@@ -1,5 +1,5 @@
 /**
- * @file Authorize producer origins and member-specific committed template
+ * @file Authorize producer origins and member-selected committed template
  *   sources.
  */
 import { findKeelRoot } from '../../../.claude/hooks/vowen/_shared/vowen-root.mts'
@@ -91,7 +91,7 @@ function memberLayers(member: string, readGit: CanonicalGitRead): string[] {
   const capabilities = Object.entries(objectValue(config['capabilities']))
     .filter(([, scopes]) => Array.isArray(scopes) && scopes.length > 0)
     .map(([name]) => name)
-  const layers = [`template/overrides/${slug}`]
+  const layers: string[] = []
   const generated = ['template/generated/conditional/npm']
   const release = objectValue(config['release'])
   if (release['github'] !== false) {

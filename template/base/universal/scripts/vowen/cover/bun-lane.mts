@@ -28,16 +28,12 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { strictDeleteSync } from '../fs/strict.mts'
 import { laneBudgetMs } from '../constants/test-budget.mts'
 import { readDeclaredLanes } from './lane-budget.mts'
 import type { TestLane } from '../constants/test-budget.mts'
 
-import {
-  getDefaultFormatting,
-  stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getScriptLogger } from '../process/script-output.mts'
 
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'
 import {
@@ -52,7 +48,7 @@ import type { LcovFileCoverage } from './runner.mts'
 import type { CoverConfig } from './discovery.mts'
 import type { AggregateCoverage } from '../util/coverage-merge.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 export interface BunLaneResult {
   notApplicable?: boolean | undefined
@@ -280,10 +276,8 @@ export async function runBunCoverageLane(config: {
   mkdirSync(cfg.coverageDir, { recursive: true })
   const lcovPath = path.join(cfg.coverageDir, 'lcov.info')
   // A successful process that emits nothing cannot reuse yesterday's coverage.
-  safeDeleteSync(lcovPath, { allowedDirs: [cfg.coverageDir] })
-  safeDeleteSync(cfg.summaryPath, {
-    allowedDirs: [path.dirname(cfg.summaryPath)],
-  })
+  strictDeleteSync(lcovPath, { base: cfg.coverageDir })
+  strictDeleteSync(cfg.summaryPath, { base: path.dirname(cfg.summaryPath) })
   const lane = cfg.lane ?? 'fast'
   const budgetMs = bunLaneBudget(lane, cfg)
   const selection = selectBunTests(cfg, lane, budgetMs)
@@ -307,7 +301,7 @@ export async function runBunCoverageLane(config: {
   const finish = (result: BunLaneResult): BunLaneResult => {
     writeThroughMirrorLock(
       path.join(cfg.coverageDir, 'bun-lane-timing.json'),
-      stringifyWithFormatting(
+      `${JSON.stringify(
         {
           schemaVersion: 1,
           lane,
@@ -321,8 +315,9 @@ export async function runBunCoverageLane(config: {
           tests,
           artifacts: { lcov: existsSync(lcovPath) ? lcovPath : undefined },
         },
-        getDefaultFormatting(),
-      ),
+        null,
+        2,
+      )}\n`,
     )
     return { ...result, budgetMs, wallMs, timedOut, tests }
   }

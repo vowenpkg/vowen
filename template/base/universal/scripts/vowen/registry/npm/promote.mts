@@ -5,16 +5,14 @@
  */
 
 import { getScriptArgs, scriptStdio } from '../../process/script-output.mts'
+import { execFile as execFileCallback, spawn } from 'node:child_process'
+import { promisify } from 'node:util'
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 
-import { isError } from '@fleet/lib-stable/errors/predicates'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { sleep } from '@fleet/lib-stable/promises/timers'
+import { isError, isWin32, sleep } from './vowen-helpers.mts'
 import { getScriptLogger } from '../../process/script-output.mts'
-
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 import { isMainModule } from '../../process/is-main-module.mts'
 import { runMain } from '../../process/main/run.mts'
@@ -30,6 +28,7 @@ const logger = getScriptLogger()
 // Polling registry TRUTH beats trusting the promote's exit code.
 const REGISTRY_POLL_ATTEMPTS = 20
 const REGISTRY_POLL_MS = 6000
+const execFile = promisify(execFileCallback)
 
 export function flag(
   argv: readonly string[],
@@ -73,8 +72,11 @@ export async function runInherit(
   args: readonly string[],
 ): Promise<number> {
   try {
-    await spawn(command, args, { stdio: scriptStdio('inherit') })
-    return 0
+    return await new Promise((resolve, reject) => {
+      const child = spawn(command, [...args], { stdio: scriptStdio('inherit') })
+      child.once('error', reject)
+      child.once('close', code => resolve(code ?? 1))
+    })
   } catch (e) {
     return exitCodeOf(e) ?? 1
   }
@@ -87,7 +89,7 @@ export async function runInherit(
  */
 export async function toolVersion(bin: string): Promise<string | undefined> {
   try {
-    const result = await spawn(bin, ['--version'], { stdioString: true })
+    const result = await execFile(bin, ['--version'])
     const text = String(result.stdout ?? '').trim()
     return /^\d+\.\d+/.test(text) ? text : undefined
   } catch {
@@ -103,13 +105,12 @@ export async function publishedVersion(
   pkg: string,
 ): Promise<string | undefined> {
   try {
-    const result = await spawn('npm', ['view', pkg, 'version'], {
+    const result = await execFile('npm', ['view', pkg, 'version'], {
       // Run outside the repo: npm reads the local manifest's `devEngines` and
       // refuses with EBADDEVENGINES when the running Node is off-pin, which has
       // nothing to do with a registry read.
       cwd: '/tmp',
       shell: isWin32(),
-      stdioString: true,
     })
     return String(result.stdout ?? '').trim() || undefined
   } catch {

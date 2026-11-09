@@ -22,8 +22,8 @@
 
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from './normalize-path.mts'
+import { spawnSync } from './child-process.mts'
 
 import { actedOnPath } from './vowen-context.mts'
 import { resolveDefaultBranch } from './git-branch.mts'

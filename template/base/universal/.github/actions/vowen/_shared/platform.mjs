@@ -22,7 +22,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
 // Composite-action helper runs on the raw runner before setup-node;
-// @fleet/lib-stable not installed yet.
+// the Vowen runtime is not installed yet.
 // oxlint-disable-next-line keel/no-console-prefer-logger -- no lib yet
 const fail = msg => console.error(msg)
 

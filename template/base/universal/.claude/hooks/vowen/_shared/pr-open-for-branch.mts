@@ -15,7 +15,7 @@
  *   repo, where no open PR confirms intent, still is.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 
 import { originOwnerRepo, ownerRepoFromRemoteUrl } from './vowen-repos.mts'
 import { currentBranch, gitOut } from './git-branch.mts'

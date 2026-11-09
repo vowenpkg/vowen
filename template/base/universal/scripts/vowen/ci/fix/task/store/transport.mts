@@ -1,7 +1,4 @@
-import { fetchGitHub } from '@fleet/lib-stable/github/request'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { httpRequest } from '@fleet/lib-stable/http-request'
-import type { HttpResponse } from '@fleet/lib-stable/http-request'
+import process from 'node:process'
 
 import { loadKeelConfig } from '../../../../paths.mts'
 import type {
@@ -49,16 +46,14 @@ export interface CiFixGithubRuntimeConfig {
 }
 
 export interface CiFixGithubRuntimeDependencies {
-  readonly fetch: typeof fetchGitHub
-  readonly request: typeof httpRequest
+  readonly fetch: typeof fetch
 }
 
 const API_BASE = 'https://api.github.com'
 const REQUEST_TIMEOUT_MS = 20_000
 
 const defaultDependencies: CiFixGithubRuntimeDependencies = {
-  fetch: fetchGitHub,
-  request: httpRequest,
+  fetch,
 }
 
 export function createCiFixGithubRuntime(
@@ -81,9 +76,8 @@ export function createCiFixGithubRuntime(
     endpoint: string,
     body?: unknown,
   ): Promise<CiFixGithubResponse> {
-    const response = await dependencies.request(`${API_BASE}${endpoint}`, {
+    const response = await dependencies.fetch(`${API_BASE}${endpoint}`, {
       body: body === undefined ? undefined : JSON.stringify(body),
-      followRedirects: false,
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${stableConfig.appToken}`,
@@ -91,10 +85,10 @@ export function createCiFixGithubRuntime(
         'Content-Type': 'application/json',
       },
       method,
-      retries: 0,
-      timeout: REQUEST_TIMEOUT_MS,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
-    return { data: responseData(response), status: response.status }
+    return { data: await responseData(response), status: response.status }
   }
 
   async function identity(): Promise<CiFixGithubIdentity> {
@@ -124,10 +118,17 @@ export function createCiFixGithubRuntime(
 
   async function read<T>(endpoint: string): Promise<T> {
     validateReadEndpoint(endpoint, stableConfig.repository)
-    return dependencies.fetch<T>(`${API_BASE}${endpoint}`, {
-      token: stableConfig.readToken,
-      timeout: REQUEST_TIMEOUT_MS,
+    const response = await dependencies.fetch(`${API_BASE}${endpoint}`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${stableConfig.readToken}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
+    if (!response.ok)
+      throw new Error(`GitHub API returned HTTP ${response.status}`)
+    return (await response.json()) as T
   }
 
   const transport: CiFixGithubRuntimeTransport = {
@@ -282,16 +283,16 @@ function validateStoreRequest(
   )
 }
 
-function responseData(response: HttpResponse): unknown {
-  if (response.body.length === 0) return undefined
-  return response.json<unknown>()
-}
-
 function objectRecord(value: unknown): Record<string, unknown> {
   if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
     return value as Record<string, unknown>
   }
   return Object.create(null) as Record<string, unknown>
+}
+
+async function responseData(response: Response): Promise<unknown> {
+  const body = await response.text()
+  return body.length === 0 ? undefined : JSON.parse(body)
 }
 
 function positiveInteger(value: unknown): value is number {
@@ -305,7 +306,7 @@ function validGitSha(value: unknown): value is string {
 }
 
 function requiredEnvironment(name: string): string {
-  const value = getEnvValue(name)
+  const value = process.env[name]
   if (!value) throw new Error(`CI fix observer requires ${name}`)
   return value
 }

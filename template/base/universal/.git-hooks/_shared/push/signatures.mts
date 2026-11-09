@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../runtime.mts'
 import { debugCheck } from '../check-output.mts'
 
 import { git, gitLines } from '../git.mts'

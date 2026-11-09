@@ -1,17 +1,19 @@
 // jactionlint is installed from a locked uv project. external-tools.json owns
 // the version; uv.lock pins the wheel bytes and the Python runtime closure.
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import {
+  ensureDlxDirSync,
+  errorMessage,
+  getKeelDlxDir,
+} from './local-helpers.mts'
+import { isWin32 } from '../../../paths/runtime.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { ensureDlxDirSync } from '@fleet/lib-stable/dlx/dir'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getFleetDlxDir as getKeelDlxDir } from '@fleet/lib-stable/paths/socket'
-import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { whichSync } from './executable.mts'
+import { spawn } from './child-process.mts'
 
 import { getScriptLogger } from '../../../../../scripts/vowen/process/script-output.mts'
 import { JACTIONLINT } from './tool-config.mts'

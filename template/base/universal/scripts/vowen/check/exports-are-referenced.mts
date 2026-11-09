@@ -38,11 +38,9 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { isPathWithinRoot } from '@fleet/lib-stable/paths/predicates'
+  getDefaultLogger,
+  isPathWithinRoot,
+} from './_shared/utils.mts'
 
 import { gitSync } from '../git/exec.mts'
 import { isMainModule } from '../process/is-main-module.mts'

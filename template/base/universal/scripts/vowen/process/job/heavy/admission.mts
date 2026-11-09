@@ -14,8 +14,7 @@ import {
 } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { isCI } from '@fleet/lib-stable/env/ci'
-import { getAbortController } from '@fleet/lib-stable/process/abort'
+import process from 'node:process'
 import {
   readLiveActiveRunPids,
   registerActiveRun,
@@ -52,6 +51,11 @@ interface HeavyJobScope {
 let heavyJobContext: AsyncLocalStorage<HeavyJobScope> | undefined
 let activeScope: HeavyJobScope | undefined
 let runtimeActive = false
+const abortController = new AbortController()
+
+function isCI(): boolean {
+  return process.env.CI === 'true' || process.env.CI === '1'
+}
 
 export function hasHeavyJobAdmission(): boolean {
   return (
@@ -382,7 +386,7 @@ async function runAdmittedJob<T>(
   let signal: NodeJS.Signals | undefined
   function stop(next: NodeJS.Signals): void {
     signal = next
-    getAbortController().abort()
+    abortController.abort()
   }
   function cleanup(): void {
     try {

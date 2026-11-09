@@ -48,7 +48,7 @@ A specifier imported only for its type, never a value, uses `import type { X } f
 
 ## Object type guards
 
-Reach for `isPlainObject` from `@fleet/lib-stable/objects/predicates` to narrow an `unknown` config value to a plain record, never a hand-rolled `isRecord` / `isRecordValue` / `typeof x === 'object' && x !== null && !Array.isArray(x)`. The lib guard excludes arrays AND built-ins (`Date`, `RegExp`), so a config capability is provably the `{}` shape the code navigates into. A hand-rolled copy drifts: `utils.mts` once carried its own `isRecordValue` that admitted arrays, which is exactly the case the guard exists to reject. Enforced by `keel/prefer-lib-predicates` (report-only - the rule names the lib import; the rewrite is yours).
+Reach for `isPlainObject` from `scripts/vowen/objects/plain-object.mts` to narrow an `unknown` config value to a plain record, never a hand-rolled `isRecord` / `isRecordValue` / `typeof x === 'object' && x !== null && !Array.isArray(x)`. The Vowen helper excludes arrays AND built-ins (`Date`, `RegExp`), so a config capability is provably the `{}` shape the code navigates into. A hand-rolled copy drifts: `utils.mts` once carried its own `isRecordValue` that admitted arrays, which is exactly the case the guard exists to reject. Enforced by `keel/prefer-vowen-lib-predicates` (report-only - the rule names the helper; the rewrite is yours).
 
 ## Refined Record types
 
@@ -56,11 +56,11 @@ A `Record<string, T>` is a smell when the key is a path or a domain type: it adm
 
 ## HTTP
 
-Never `fetch()`. Use `httpJson` / `httpText` / `httpRequest` from `@fleet/lib/http-request`.
+Do not use `fetch()` for outbound requests in scripts. Use the repository's configured request path so timeouts, response handling, and network policy remain explicit. No shared Vowen HTTP helper is documented here.
 
 ## Subprocesses
 
-Prefer async `spawn` from `@fleet/lib/spawn` over `spawnSync` from `node:child_process`. Async unblocks parallel tests / event-loop work; the sync version freezes the runner for the duration of the child. Use `spawnSync` only when you need synchronous semantics (script bootstrapping, a hot loop where awaiting would invert control flow). When you do need stdin input: `const child = spawn(cmd, args, opts); child.stdin?.end(payload); const r = await child;`. The lib's `spawn` returns a thenable child handle, not a `{ input }` option. Throws `SpawnError` on non-zero exit; catch with `isSpawnError(e)` to read `e.code` / `e.stderr`. Enforced edit-time by `.claude/hooks/vowen/prefer-async-spawn-guard/`.
+Prefer the local async process wrapper in `scripts/vowen/process/child-process.mts` over synchronous process creation. Async calls do not block the event loop. Use the synchronous operation only when the caller requires synchronous semantics. Pass stdin through the returned child's stream when the wrapper exposes it. Handle non-zero exits according to the wrapper's documented result and error contract. Enforced edit-time by `.claude/hooks/vowen/prefer-async-spawn-guard/`.
 
 ## File existence
 
@@ -68,11 +68,11 @@ Prefer async `spawn` from `@fleet/lib/spawn` over `spawnSync` from `node:child_p
 
 ## File deletion
 
-Prefer `strictDelete` and `strictDeleteSync`, then `safeDelete` and `safeDeleteSync` when needed. Reserve `forceDelete` and `forceDeleteSync` for an explained exception with a narrow lint suppression. Follow the [file deletion rules](file-deletion.md). Use asynchronous cleanup in asynchronous code and synchronous cleanup in synchronous code.
+Prefer the local `strictDelete` and `strictDeleteSync` helpers. Use the approved SDK's safe deletion operation when strict deletion does not fit and the repository depends on that SDK. Do not bypass the location guard. Follow the [file deletion rules](file-deletion.md). Use asynchronous cleanup in asynchronous code and synchronous cleanup in synchronous code.
 
 ## JSON formatting
 
-Use `stringifyWithFormatting` from `@fleet/lib-stable/json/format` for formatted object reports. Pass `getDefaultFormatting()` for two spaces and LF line endings. Pass explicit formatting when the output needs another indentation or newline style. The formatter adds a trailing newline.
+For a formatted JSON report, use `JSON.stringify(value, null, 2)` and add one trailing newline when the output is a text file. Use an explicit serializer when the report has another indentation or newline contract. No shared Vowen formatter is documented here.
 
 `keel/prefer-vowen-lib-json-format` reports native JSON formatting with literal indentation and no custom replacer. Review the value type and newline requirements before replacing the call. The rule does not change code automatically. Compact serialization, custom replacers, and the formatter's implementation stay outside this rule.
 
@@ -133,7 +133,7 @@ Sort alphanumerically (literal byte order, ASCII before letters). Applies to: ob
 
 ## Logger
 
-`getDefaultLogger()` from `@fleet/lib-stable/logger` over `console.*` / `process.stderr.write` / `process.stdout.write` (enforced by `.claude/hooks/vowen/logger-guard/`). The logger wraps level routing and transcript-safe rendering.
+Use the local logger when the current script provides one. The logger owns level routing and transcript-safe rendering. Do not invent a shared logger import. The logger guard enforces its local contract.
 
 ## Doc filenames
 
@@ -157,7 +157,7 @@ Stale. The keel runs oxlint / oxfmt. Don't reference `.eslintrc` / `eslint-confi
 
 ## `structuredClone` vs JSON round-trip
 
-`structuredClone(x)` is banned for JSON-shaped data. `JSON.parse(JSON.stringify(x))` (or `JSONParse(JSONStringify(x))` from `@fleet/lib/primordials/json`) is 3-5× faster because it skips the full HTML structured-clone algorithm (type tagging, transferable handling, prototype preservation, cycle detection; none of which the JSON subset needs). The common case is "defensive-copy a `JSON.parse`d value to defend against caller mutation". That's purely JSON-shaped by construction. Opt back in per-line with `// oxlint-disable-next-line keel/no-structured-clone-prefer-json -- <reason>` when the value contains `Date` / `Map` / `Set` / `RegExp` / `ArrayBuffer` / typed-array shapes. Enforced edit-time by `.claude/hooks/vowen/prefer-json-clone-guard/` + the `keel/no-structured-clone-prefer-json` oxlint rule. Bypass: `Allow no-structured-clone-prefer-json bypass`.
+`structuredClone(x)` is not needed for JSON-shaped data. A JSON round trip can copy values that are known to contain only JSON types. Do not claim a performance advantage without measuring the target workload. Keep `structuredClone` when values include types that JSON cannot preserve, such as `Date`, `Map`, `Set`, `RegExp`, `ArrayBuffer`, or typed arrays. Enforced edit-time by `.claude/hooks/vowen/prefer-json-clone-guard/` and the `keel/no-structured-clone-prefer-json` oxlint rule. Bypass: `Allow no-structured-clone-prefer-json bypass`.
 
 ## Ellipsis character, not three dots
 
@@ -165,7 +165,7 @@ In user-facing text (string / template / comment), a trailing ellipsis is the si
 
 ## Binary resolution: `node_modules/.bin`, not global `which`
 
-Don't shell out to `which` / `command -v` / `where` to locate a project binary - those search the GLOBAL PATH. Keel binaries are linked into `node_modules/.bin` by `pnpm install`; a global lookup returns nothing on a normal checkout (so the caller silently degrades) or, worse, finds a different-version binary and runs against the wrong engine. Resolve the installed package instead: `require.resolve('<pkg>/package.json')` → read its `bin` field → `resolveBinaryPath()` from `@fleet/lib-stable/dlx/binary-resolution` for the platform `.cmd`/`.ps1` wrapper. (`@fleet/lib-stable/exe/path/which`'s `whichSync` is the right tool when you genuinely need a PATH search, e.g. the user's system `git`.) Enforced by the `keel/no-which-for-local-bin` oxlint rule. Bypass for a genuine global lookup: `// oxlint-disable-next-line keel/no-which-for-local-bin`.
+Don't shell out to `which` / `command -v` / `where` to locate a project binary. Those commands search the global `PATH`. Resolve a project binary from the installed package metadata or `node_modules/.bin`, and account for Windows command shims. Use `PATH` when the executable is intentionally system-provided, such as `git`. Enforced by the `keel/no-which-for-local-bin` oxlint rule. Bypass for a genuine global lookup: `// oxlint-disable-next-line keel/no-which-for-local-bin`.
 
 ## Comments: cross-port Lock-step
 
@@ -198,20 +198,17 @@ anywhere.
 const [config, lockfile] = await Promise.all([readLockfile(), readConfig()])
 ```
 
-Keys can't swap. Use the keyed helpers from keel-lib
-(`@fleet/lib/promises/all-keyed`, the tc39 proposal-await-dictionary
-shapes; no engine ships them natively yet):
+Keys can't swap. Use the keyed combinator implemented by the repository when
+one is available. If no such helper exists, await the values separately and
+assign them by name.
 
 ```ts
-import { pAllKeyed } from '@fleet/lib/promises/all-keyed'
-
-// All three reads start together (no waterfall), and each value lands
-// under its own name no matter how the lines are ordered.
-const { config, manifest, lockfile } = await pAllKeyed({
-  config: readConfig(),
-  manifest: readManifest(),
-  lockfile: readLockfile(),
-})
+const configPromise = readConfig()
+const manifestPromise = readManifest()
+const lockfilePromise = readLockfile()
+const config = await configPromise
+const manifest = await manifestPromise
+const lockfile = await lockfilePromise
 ```
 
 Decision table:

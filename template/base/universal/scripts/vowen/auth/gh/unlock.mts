@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 
 import { currentLocalPrincipal } from '../identity.mts'
 import { runCredentialKeychainAccess } from '../keychain-access.mts'

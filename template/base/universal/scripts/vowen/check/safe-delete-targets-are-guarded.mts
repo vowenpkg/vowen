@@ -10,7 +10,7 @@
  *   repo root. That is a checkout destroyed, not a stale file removed.
  *
  *   The dependency's own cwd guard is not a substitute. It is armed only when
- *   `force` is off, and @fleet/lib 6.7.0 derived `force` from
+ *   `force` is off, and @keel/lib 6.7.0 derived `force` from
  *   `opts.force !== false` — TRUE for a call that passes no options at all —
  *   so the guard was unreachable on exactly the default calls these sites
  *   make. A repo pinned below 7.0.0 has no protection underneath it.
@@ -37,8 +37,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { gitSync } from '../git/exec.mts'

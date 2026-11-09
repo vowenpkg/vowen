@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getScriptLogger } from '../../process/script-output.mts'
 
 import {
   checkVersionLockstep,
@@ -21,7 +21,7 @@ import { writeThroughMirrorLock } from '../../fs/mirror-lock.mts'
 
 import type { NpmWorkspaceLayout } from '../../registry/npm/workspace.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 /**
  * Apply the multi-package LOCKSTEP bump: rewrite every publishable member

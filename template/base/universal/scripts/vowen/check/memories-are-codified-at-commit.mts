@@ -37,7 +37,7 @@ import { CLAUDE_HOME, REPO_ROOT } from '../paths.mts'
 import { runMain } from '../process/main/run.mts'
 
 import type { ScriptMeta } from '../process/main/run.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from './_shared/utils.mts'
 
 const logger = getScriptLogger()
 

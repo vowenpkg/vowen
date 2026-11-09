@@ -37,8 +37,8 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { isWin32 } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import {
@@ -309,8 +309,7 @@ export async function readTrustList(pkg: string): Promise<string> {
 export async function expectedRepositoryFor(
   pkg: string,
 ): Promise<string | undefined> {
-  const { spawn } =
-    await import('@fleet/lib-stable/process/spawn/child')
+  const { spawn } = await import('../process/child-process.mts')
   try {
     const result = await spawn('npm', ['view', pkg, 'repository.url'], {
       // A keel repo's devEngines pins pnpm and npm refuses to run inside one,
@@ -426,7 +425,7 @@ export default async function main(): Promise<void> {
       packages.push(own)
     } else {
       logger.fail(
-        `no packages: this repo publishes to npm, but its package.json names none. Pass the published name explicitly, e.g. @fleet-registry/packageurl-js — or, for a monorepo whose root manifest is private and cannot name it, declare \`${PUBLISHED_PACKAGES_CONFIG_KEY}\` in .config/repo/keel.json.`,
+        `no packages: this repo publishes to npm, but its package.json names none. Pass the published name explicitly, e.g. @keel-registry/packageurl-js — or, for a monorepo whose root manifest is private and cannot name it, declare \`${PUBLISHED_PACKAGES_CONFIG_KEY}\` in .config/repo/keel.json.`,
       )
       process.exitCode = 1
       return

@@ -10,7 +10,7 @@
  *   it as a legitimate accrual home.
  */
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getScriptLogger } from '../../process/script-output.mts'
 
 import { commitBumpedFiles, writeBumpedManifests } from './manifest-write.mts'
 import { changelogVersionHint } from '../../changelog/commits.mts'
@@ -18,7 +18,7 @@ import { hasChangelogVersionSection } from '../../changelog/sections.mts'
 
 import type { NpmWorkspaceLayout } from '../../registry/npm/workspace.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 /**
  * What the caller does next: `fresh` and `absorbed` both continue into the

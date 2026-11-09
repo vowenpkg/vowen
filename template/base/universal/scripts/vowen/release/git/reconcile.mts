@@ -1,6 +1,4 @@
 import process from 'node:process'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { getGhToken } from '@fleet/lib-stable/env/github'
 import { createTagRef } from '../../lib/github-git-refs.mts'
 import { logger, rootPath, runCapture } from '../../registry/shared.mts'
 
@@ -99,8 +97,12 @@ export async function pushTagToOrigin(tagName: string): Promise<boolean> {
     logger.log(`Tag ${tagName} already on origin; continuing.`)
     return true
   }
-  const apiRepo = getEnvValue('GITHUB_REPOSITORY')
-  const apiToken = getEnvValue('RELEASE_APP_TOKEN') || getGhToken() || ''
+  const apiRepo = process.env['GITHUB_REPOSITORY']
+  const apiToken =
+    process.env['RELEASE_APP_TOKEN'] ||
+    process.env['GH_TOKEN'] ||
+    process.env['GITHUB_TOKEN'] ||
+    ''
   const tagSha = await runCapture(
     'git',
     ['rev-parse', `refs/tags/${tagName}`],

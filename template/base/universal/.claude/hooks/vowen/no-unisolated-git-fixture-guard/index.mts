@@ -35,8 +35,8 @@
 
 import path from 'node:path'
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
 import { materializePostEditContent } from '../_shared/content/edit.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import { resolveProjectPath } from '../_shared/paths.mts'

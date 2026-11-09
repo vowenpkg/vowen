@@ -12,7 +12,7 @@ import path from 'node:path'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
+} from './_shared/utils.mts'
 
 import {
   BYTES_PER_TOKEN,

@@ -26,7 +26,7 @@
 //
 // Bypass: `Allow version-bump-pr bypass` in a recent user turn.
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
 
 import { ghPrCreateCommands } from '../_shared/gh-pr-command.mts'
 import { currentBranch } from '../_shared/git-branch.mts'

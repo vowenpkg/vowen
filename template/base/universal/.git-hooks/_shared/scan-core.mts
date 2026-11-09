@@ -6,8 +6,7 @@
 
 // Collapse a template archetype-layer path back to its flat repo-relative form:
 // `template/base/universal/.git-hooks/x` → `template/.git-hooks/x`, same for `solo/` /
-// `mono/` / `overrides/<repo>/`. The archetype move (template/* →
-// template/{base,solo,mono,overrides/<repo>}/*) inserts a layer segment that
+// `mono/`. Universal and conditional template layers insert path segments that
 // every `startsWith('template/.claude/hooks/')`-style exemption would otherwise
 // miss, re-flagging code that's intentionally raw where it actually runs. One
 // strip here lets all the prefix exemptions stay layer-agnostic (and keeps the
@@ -20,9 +19,8 @@ import {
 
 export const stripTemplateLayer = (p: string): string =>
   p
-    .replace(/^template\/base\/(?:conditional|universal)\//, 'template/')
+    .replace(/^template\/base\/(?:universal|conditional\/[^/]+)\//, 'template/')
     .replace(/^template\/(?:base|mono|solo)\//, 'template/')
-    .replace(/^template\/overrides\/[^/]+\//, 'template/')
 
 /**
  * Split text into lines, normalizing CRLF (`\r\n`) to LF (`\n`) first.

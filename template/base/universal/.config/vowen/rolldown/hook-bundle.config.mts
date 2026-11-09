@@ -2,7 +2,7 @@
  * @file Rolldown build for the keel hook dispatch bundle. Bundles the
  *   dispatcher entry (`_shared/dispatch-entry.mts`), the generated static
  *   dispatch table, every bundle-safe hook it imports, the `_shared/` helpers,
- *   and only the reachable slices of `@fleet/lib-stable` into a single
+ *   and only the reachable utility methods into a single
  *   CJS `_dist/keel-pack.generated.cjs`. Lives under `.config/vowen/rolldown/`
  *   mandatory tier, not `.config/repo/rolldown/`, opt-in tier:
  *   `scripts/vowen/build/hook-bundle.mts` is a mandatory `scripts/vowen` script
@@ -61,13 +61,13 @@ const config: RolldownOptions = {
   platform: 'node',
   plugins: [
     createBundleRegionsPlugin(),
-    // Drop heavy `@fleet/lib-stable` subgraphs the dispatch surface
+    // Drop heavy utility subgraphs the dispatch surface
     // never reaches. The hook bundle only touches the logger, the spawn
     // wrappers, and small string/path helpers; the glob (picomatch) and sort
     // (semver + npm-pack) subgraphs are statically reachable but never run.
     // Verify reachability before widening this pattern.
     createBundleStubPlugin({
-      // Matches @fleet/lib or lib-stable imports ending in /globs.js or /sorts.js.
+      // Matches package utility modules ending in /globs.js or /sorts.js.
       stubPattern: /@keel\/lib(?:-stable)?\/.*\/(?:globs|sorts)\.js$/,
     }),
     // Lazy-`semver` stub, mirrors the snapshot config. `alpha-sort-nudge` deep-
@@ -83,8 +83,7 @@ const config: RolldownOptions = {
     // never-accessed `new Comparator` never runs. Required since the codemod made
     // the dynamic-import hook eligible → `codeSplitting: false` → semver inlined.
     createBundleStubPlugin({
-      stubPattern:
-        /@keel\/lib(?:-stable)?\/.*\/external\/semver\.js$/,
+      stubPattern: /@keel\/lib(?:-stable)?\/.*\/external\/semver\.js$/,
       stubCode:
         'let real;' +
         "const load = () => (real ??= require('semver'));" +

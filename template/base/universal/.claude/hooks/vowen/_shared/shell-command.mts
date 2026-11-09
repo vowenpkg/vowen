@@ -27,7 +27,7 @@
  *     scripts remain out of scope for any static parser.
  */
 
-// Use the keel-canonical shell parser from @fleet/lib-stable
+// Use the Vowen-local shell parser.
 // built on shell-quote, instead of depending on the raw `shell-quote`
 // package directly. lib-stable is already a declared dep of every hook,
 // so this avoids a separate per-hook `shell-quote` dependency that
@@ -37,10 +37,10 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { parseShell } from '@fleet/lib-stable/shell/parse'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { parseShell } from './shell-parse.mts'
+import { normalizePath } from './normalize-path.mts'
 
-import type { ParseEntry } from '@fleet/lib-stable/shell/parse'
+import type { ParseEntry } from './shell-parse.mts'
 import { resolveProjectPath } from './paths.mts'
 
 // shell-quote emits operator objects ({ op }), comment objects ({ comment }),
@@ -681,7 +681,7 @@ export const GIT_VALUE_TAKING_GLOBAL_FLAGS: ReadonlySet<string> = new Set([
  * guard keyed on it waves the commit through. Measured — a spec caught exactly
  * that miss in detached-head-write-guard.
  *
- * Follow-up: revisit against `@fleet/lib` 7.0.2, which adds
+ * Follow-up: revisit against the next parser release, which adds
  * `exe/argv/*` (`parse`, `flag-predicates`, `flag-types`). Those land on
  * keel-lib main but are NOT in 7.0.1, so they are unusable until the release
  * and the catalog pin moves — the same gate as `killTreeOnTimeout`.

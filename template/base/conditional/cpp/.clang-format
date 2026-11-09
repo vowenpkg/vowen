@@ -1,7 +1,0 @@
-# Keel C++ format baseline — cascades to cpp-capability members and pairs
-# with the lint baseline in .clang-tidy. See .claude/rules/vowen/lint-parity-across-languages.md.
-BasedOnStyle: LLVM
-IndentWidth: 2
-ColumnLimit: 80
-PointerAlignment: Left
-SortIncludes: CaseSensitive

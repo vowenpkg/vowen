@@ -10,12 +10,12 @@ import {
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { strictDeleteSync } from '../../fs/strict.mts'
 import { documentHeadings } from '../../lib/markdown-ast.mts'
 import { logger, rootPath, runCapture } from '../../registry/shared.mts'
 import { resolveReleaseSubject } from '../subject.mts'
 import { resolveNpmPublishContext } from '../../registry/npm/publish-context.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import process from 'node:process'
 
 const SHA_RE = /^[a-f\d]{40}$/iu
 
@@ -376,7 +376,7 @@ async function verifyExistingAsset(
         localDigest
     )
   } finally {
-    safeDeleteSync(directory)
+    strictDeleteSync(directory, { base: os.tmpdir() })
   }
 }
 
@@ -384,7 +384,7 @@ function deleteChecksumAssets(assets: readonly string[]): void {
   for (let i = 0, { length } = assets; i < length; i += 1) {
     const asset = assets[i]!
     if (path.basename(asset) === 'checksums.txt') {
-      safeDeleteSync(asset)
+      strictDeleteSync(asset, { base: path.dirname(asset) })
     }
   }
 }
@@ -395,10 +395,10 @@ export async function reconcileGithubRelease(config: {
   packAssets: () => Promise<string[]>
 }): Promise<boolean> {
   const tagName = `v${config.version}`
-  const repository = getEnvValue('GITHUB_REPOSITORY')
+  const repository = process.env['GITHUB_REPOSITORY']
   const sourceSha =
-    getEnvValue('RELEASE_REVISION') ??
-    getEnvValue('GITHUB_SHA') ??
+    process.env['RELEASE_REVISION'] ??
+    process.env['GITHUB_SHA'] ??
     (
       await runCapture(
         'git',

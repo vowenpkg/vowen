@@ -11,7 +11,7 @@ import {
 } from 'node:fs/promises'
 import path from 'node:path'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../../objects/plain-object.mts'
 
 import { browserBridgePackagedFingerprint } from '../installation.mts'
 import {

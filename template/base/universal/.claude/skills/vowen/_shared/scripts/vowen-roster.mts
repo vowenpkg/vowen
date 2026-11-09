@@ -20,7 +20,7 @@ import path from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from './runtime.mts'
 
 const logger = getDefaultLogger()
 

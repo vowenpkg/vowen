@@ -1,12 +1,9 @@
 /*
- * @file keel-lib exports `compareStr` from `sorts/strings`, and the keel
- *   kept re-deriving it. Four scripts carried the same
- *   `a < b ? -1 : a > b ? 1 : 0` body, each written independently, and a
- *   comparator that drifts sorts a report or a generated file into a different
- *   order than its sibling does. Reports the inline ternary, report-only: the
- *   author adds the import, because the sort's call site decides whether it
- *   wants the ASCII `compareStr` or the locale-aware `localeCompare` /
- *   `naturalCompare` from `sorts/natural`.
+ * @file Vowen scripts should avoid independently re-deriving the same
+ *   three-way string comparison. A comparator that drifts sorts a report or a generated file into a different
+ *   order than its sibling does. Reports the inline ternary, report-only: a
+ *   Vowen-local comparator should be selected or added to match the ordering
+ *   semantics required by the call site.
  *
  *   Skips:
  *
@@ -15,7 +12,7 @@
  *     with no `node_modules` to resolve, so it reaches for
  *     `_shared/sorted-by.mts` instead. Flagging it there would teach an import
  *     that cannot resolve.
- *   - keel-lib's own `src/sorts/`, which DEFINES the helper.
+ *   - The helper's defining module.
  *   - a call site carrying
  *     `oxlint-disable-next-line keel/prefer-vowen-lib-compare-str`.
  *
@@ -27,7 +24,6 @@
 
 import { makeBypassChecker } from '../../lib/comment-markers.mts'
 import type { AstNode, RuleContext } from '../../lib/rule-types.mts'
-import { preferLibHelperMessage } from '../../lib/vowen-lib-messages.mts'
 
 /**
  * A numeric literal, counting the `-1` an author writes as a unary minus on
@@ -104,16 +100,13 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Use compareStr from @fleet/lib-stable/sorts/strings instead of an inline three-way string comparator.',
+        'Consolidate repeated three-way string comparisons in a Vowen-local helper.',
       category: 'Best Practices',
       recommended: true,
     },
     messages: {
-      banned: preferLibHelperMessage({
-        helpers: 'compareStr',
-        saw: 'Inline three-way string comparator',
-        subpath: 'sorts/strings',
-      }),
+      banned:
+        'Avoid duplicating this three-way string comparator; consolidate it in a Vowen-local helper with matching ordering semantics.',
     },
     schema: [],
   },

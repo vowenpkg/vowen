@@ -10,7 +10,7 @@
 import os from 'node:os'
 import path from 'node:path'
 
-import { getFleetAppDir as getKeelAppDir } from '@fleet/lib-stable/paths/socket'
+import { getKeelAppDir } from './runtime.mts'
 
 // `~/.vowen/_keel/hooks` — the umbrella for keel-automation runtime data.
 export function keelHooksDir(): string {

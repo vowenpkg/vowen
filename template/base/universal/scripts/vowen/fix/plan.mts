@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { resolveExplicitFiles, resolveScopeMode } from '../lint/scope-flags.mts'
 import type { ScopeMode } from '../lint/scope-flags.mts'

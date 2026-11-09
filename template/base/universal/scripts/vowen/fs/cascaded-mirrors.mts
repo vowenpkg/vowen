@@ -21,10 +21,6 @@
 
 import { writeFileSync } from 'node:fs'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-
-const logger = getDefaultLogger()
-
 /**
  * Write `content` to `absolutePath`, treating an unwritable target as a
  * cascaded mirror to skip rather than an error to throw.
@@ -59,10 +55,10 @@ export function reportSkippedMirrors(
   if (!skipped.length) {
     return
   }
-  logger.warn(
+  console.warn(
     `[${checkName}] --fix skipped ${skipped.length} read-only mirror(s). Fix these under template/base/universal/ and cascade:`,
   )
   for (let i = 0, { length } = skipped; i < length; i += 1) {
-    logger.warn(`  ${skipped[i]!}`)
+    console.warn(`  ${skipped[i]!}`)
   }
 }

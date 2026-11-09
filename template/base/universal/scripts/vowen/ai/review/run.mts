@@ -4,9 +4,9 @@ import crypto from 'node:crypto'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { normalizePath } from '../../paths/normalize.mts'
+import { spawn } from '../../process/child-process.mts'
+import { getScriptLogger } from '../../process/script-output.mts'
 
 import {
   applyFindingVerifications,
@@ -37,7 +37,7 @@ import { runMain } from '../../process/main/run.mts'
 
 import type { ScriptMeta } from '../../process/main/run.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 const TIMEOUT_REVIEW_MS = 20 * 60 * 1000
 export const REVIEW_PIPELINE_STAGES = [
   'jev',

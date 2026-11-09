@@ -9,7 +9,7 @@
 
 import process from 'node:process'
 
-import { checkbox } from '@fleet/lib-stable/stdio/prompts'
+import { checkbox } from './vowen-helpers.mts'
 
 import { logger, rootPath } from '../shared.mts'
 import type { runInheritTty } from '../shared.mts'

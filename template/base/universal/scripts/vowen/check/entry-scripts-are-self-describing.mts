@@ -54,7 +54,7 @@
  */
 
 import { getScriptLogger } from '../process/script-output.mts'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import {
   guardVerdict,

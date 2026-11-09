@@ -32,7 +32,7 @@
 // Bypass: user types `Allow platform-http-import bypass` in a recent turn,
 // OR add `// no-platform-http-import: <reason>` on the preceding line.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import { verdictLine } from '../_shared/verdict.mts'
 

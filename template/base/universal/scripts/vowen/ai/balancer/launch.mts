@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { getScriptArgs, scriptStdio } from '../../process/script-output.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 import { getScriptLogger } from '../../process/script-output.mts'
 import os from 'node:os'
 import path from 'node:path'

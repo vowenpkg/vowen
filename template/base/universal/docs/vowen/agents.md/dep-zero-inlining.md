@@ -1,9 +1,9 @@
 # dep-zero-inlining
 
-A dep-0 file runs before `pnpm install`, so it cannot import
-`@fleet/lib`. It still must satisfy the lint rules that steer toward the
-lib, and it does so by inlining a faithful copy of the helper, never by a
-disable comment.
+A dep-0 file runs before `pnpm install`, so it cannot import installed
+packages. It still must satisfy the lint rules that steer toward shared
+behavior, and it does so by inlining a faithful copy of the required helper,
+never by a disable comment.
 
 ## The rule
 
@@ -19,7 +19,7 @@ disable comment.
 
 ## errorMessage
 
-The canonical inline copy of `@fleet/lib-stable/errors/message`:
+The local inline error formatter:
 
 ```js
 function errorMessage(value) {
@@ -37,8 +37,8 @@ function errorMessage(value) {
 }
 ```
 
-It drops the lib's pony-cause cause-chain walk, which a dep-0 file has no
-dependency for, and keeps every other branch.
+It omits cause-chain traversal, which a dep-0 file cannot import, and keeps
+the other listed branches.
 
 ## DRY
 

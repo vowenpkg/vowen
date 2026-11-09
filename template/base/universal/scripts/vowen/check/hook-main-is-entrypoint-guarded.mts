@@ -53,7 +53,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { HOOK_TEST_DIRS, OWNS_RELOCATED_TESTS, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

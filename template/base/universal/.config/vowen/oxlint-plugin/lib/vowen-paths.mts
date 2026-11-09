@@ -20,7 +20,7 @@
  * is load-bearing for code review. Anything keyed on per-file behavior that
  * recognizes `paths.mts` should match by suffix.
  */
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../scripts/vowen/paths/normalize.mts'
 
 export const PATHS_FILE = 'scripts/vowen/paths.mts'
 
@@ -43,8 +43,7 @@ export const PLUGIN_REPO_DIR = '.config/repo/oxlint-plugin/'
 export function isPluginInternalPath(filename: string): boolean {
   const normalized = normalizePath(filename)
   return (
-    normalized.includes(PLUGIN_KEEL_DIR) ||
-    normalized.includes(PLUGIN_REPO_DIR)
+    normalized.includes(PLUGIN_KEEL_DIR) || normalized.includes(PLUGIN_REPO_DIR)
   )
 }
 

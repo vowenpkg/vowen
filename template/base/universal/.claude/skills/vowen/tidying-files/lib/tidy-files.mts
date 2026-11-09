@@ -23,9 +23,9 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
+import { safeDelete } from '../../_shared/scripts/safe-delete.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 // 1 path, 1 reference: the roster + its reader live in one shared owner.
 import { readRoster } from '../../_shared/scripts/vowen-roster.mts'
@@ -188,7 +188,7 @@ export async function tidyRepoFiles(
       continue
     }
     if (cfg.fix) {
-      const ok = await safeDelete(candidate).then(
+      const ok = await safeDelete(candidate, repoDir).then(
         () => true,
         () => false,
       )
@@ -248,7 +248,7 @@ async function sweepStrayTmpScratch(config: {
   for (let i = 0, { length } = stray; i < length; i += 1) {
     const target = stray[i]!
     if (cfg.fix) {
-      await safeDelete(target).catch(() => undefined)
+      await safeDelete(target, cfg.tmpDir).catch(() => undefined)
     }
     logger.info(`  - ${cfg.fix ? 'deleted' : 'would delete'} ${target}`)
   }

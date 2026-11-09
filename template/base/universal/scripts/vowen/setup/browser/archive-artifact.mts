@@ -3,8 +3,8 @@ import { constants } from 'node:fs'
 import { lstat, open } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { isPlainObject } from '../../objects/plain-object.mts'
+import { spawn } from './process.mts'
 import {
   browserBridgeExtensionFiles,
   browserBridgePackagedFingerprint,

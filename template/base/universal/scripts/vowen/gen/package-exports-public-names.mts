@@ -1,4 +1,4 @@
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import type { ExportConditions } from './package-exports.mts'
 
 export function applyPublicNames(

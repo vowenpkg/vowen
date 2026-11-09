@@ -25,8 +25,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { escapeRegExp } from '@fleet/lib-stable/regexps/escape'
+import { debugNs } from './debug.mts'
+import { escapeRegExp } from './_shared/utils.mts'
 
 import { collectTrackedFiles } from '../fs/tracked-globs.mts'
 

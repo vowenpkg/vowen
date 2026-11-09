@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import path from 'node:path'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../runtime.mts'
 
 // Git remotes end in `/name` or `:name`; capture the name and drop optional `.git`.
 export const REMOTE_REPO_RE = /[/:](?<repo>[^/:]+?)(?:\.git)?$/

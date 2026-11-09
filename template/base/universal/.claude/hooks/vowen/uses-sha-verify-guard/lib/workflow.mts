@@ -5,7 +5,7 @@ import type { Cache } from './cache.mts'
 import type { UsesIssue } from './issue-types.mts'
 import { USES_RE } from './regexes.mts'
 import { validateRefReachable, validateRefShape } from './validate-ref.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../_shared/normalize-path.mts'
 
 export function findUsesIssues(content: string, cache: Cache): UsesIssue[] {
   const issues: UsesIssue[] = []

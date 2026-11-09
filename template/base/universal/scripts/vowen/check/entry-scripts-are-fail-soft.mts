@@ -27,7 +27,7 @@ import type { EntryScript } from '../entry-scripts/discovery.mts'
 
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

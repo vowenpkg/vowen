@@ -38,7 +38,7 @@
 
 import path from 'node:path'
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
 
 import {
   collectDependencySpecFindings,

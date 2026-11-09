@@ -9,12 +9,9 @@
   "scripts": {
     "test": "node --test test/*.test.mts"
   },
-  "dependencies": {
-    "@fleet-registry/packageurl-js-stable": "catalog:",
-    "@fleet/lib-stable": "catalog:",
-    "@fleet/sdk-stable": "catalog:"
-  },
+  "dependencies": {},
   "devDependencies": {
+    "@fleet/sdk-stable": "catalog:",
     "@types/node": "catalog:"
   }
 }

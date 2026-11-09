@@ -6,7 +6,7 @@
  *   the bundle-only cutover) because the check runs in members.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 // Basename ends with `.expected.json`, case-insensitive extension.
 const EXPECTED_JSON_RE = /\.expected\.json$/i

@@ -34,8 +34,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from '../_shared/runtime-util.mts'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { defineHook, notify, runHook } from '../_shared/guard.mts'
 import type { ToolCallPayload } from '../_shared/payload.mts'

@@ -119,7 +119,7 @@ phrase (where one exists):
   without a Keel score check.
 - **cross-repo-guard** - PreToolUse(Edit|Write) refusing path references to another
   keel repo (`../<keel-repo>/…` or `…/projects/<keel-repo>/…`); import via
-  `@fleet/lib/<subpath>` instead.
+  a Vowen-local helper when the required operation is implemented locally.
 - **gitmodules-comment-guard** - PreToolUse(Edit|Write) reminder ensuring each
   `[submodule]` has a `# name-version` annotation.
 - **lock-step-ref-nudge** - PreToolUse(Edit|Write) breadcrumb for malformed

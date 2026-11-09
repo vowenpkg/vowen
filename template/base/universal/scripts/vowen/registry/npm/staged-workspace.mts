@@ -15,7 +15,7 @@
  *   this module — staged.mts delegates here only for `kind: 'multi'` layouts.
  */
 
-import { joinAnd } from '@fleet/lib-stable/arrays/join'
+import { joinAnd, safeDelete } from './vowen-helpers.mts'
 import crypto from 'node:crypto'
 import { existsSync, promises as fs, readFileSync, statSync } from 'node:fs'
 import os from 'node:os'
@@ -23,8 +23,6 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { hashTarball } from '../../lib/verify-release-hashes.mts'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-
 import { releaseBehindLiveGate } from '../release.mts'
 import { logger, runCapture } from '../shared.mts'
 import { withPinnedReadme } from '../pin-readme.mts'

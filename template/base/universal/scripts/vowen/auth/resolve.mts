@@ -1,5 +1,5 @@
 import { clearCache, readSecret } from './keychain/store.mts'
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import { safeProcessEnv } from '../process/safe-env.mts'
 import { assertCredentialProfileIdentityGroups } from './group.mts'
 import { persistManagedCredentialValue } from './managed-value.mts'
 

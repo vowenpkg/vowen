@@ -3,7 +3,7 @@ import { isBuiltin } from 'node:module'
 import path from 'node:path'
 import type { Plugin } from 'rolldown'
 import type { ESTree } from 'rolldown/utils'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../paths/normalize.mts'
 import { REPO_ROOT } from '../../../paths.mts'
 
 function nativeDependencyBindingsPlugin(): Plugin {

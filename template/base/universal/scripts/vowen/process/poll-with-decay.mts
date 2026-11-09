@@ -18,7 +18,9 @@
  *   is injected, so specs run instantly with no timers.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
 
 /**
  * How long to wait before the next probe, given how many have already run.

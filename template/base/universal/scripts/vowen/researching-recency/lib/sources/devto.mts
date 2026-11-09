@@ -5,15 +5,13 @@
  *   SourceItem with reaction + comment engagement. Keyless, best-effort.
  */
 
-import { httpJson } from '@fleet/lib-stable/http-request'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-
 import type {
   FetchContext,
   SourceAdapter,
   SourceItem,
   SourceResult,
 } from '../types.mts'
+import { errorMessage, httpJson } from './http.mts'
 
 // A dev.to article from the Forem articles API. Subset of fields.
 export interface DevtoArticle {

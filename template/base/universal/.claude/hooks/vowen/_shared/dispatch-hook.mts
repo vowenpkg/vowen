@@ -22,9 +22,9 @@
 import process from 'node:process'
 import { performance } from 'node:perf_hooks'
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { errorStack } from '@fleet/lib-stable/errors/stack'
+import { getEnvValue } from './runtime-util.mts'
+import { errorMessage } from './runtime-util.mts'
+import { errorStack } from './runtime-util.mts'
 
 import { parseCommands } from '../_shared/shell-command.mts'
 import { readStdin } from '../_shared/transcript.mts'

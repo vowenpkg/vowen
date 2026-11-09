@@ -2,8 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { fastForwardPreservingEdits } from '../../git/fast-forward.mts'
 import {
@@ -25,6 +24,10 @@ import {
 import type { LocalWorktreeTarget } from '../target.mts'
 
 const MAX_LANDING_COMMITS = 200
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
 
 class WorktreeLandingConflict extends Error {}
 

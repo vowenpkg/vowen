@@ -39,9 +39,8 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { parseArgs } from 'node:util'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 
+import { errorMessage } from '../../setup/lib/error-message.mjs'
 import {
   keelReposPath,
   parseKeelRepos,
@@ -57,8 +56,6 @@ import {
   precedesHistoryRoot,
   uniqueContentDiffArgs,
 } from './unique-content.mts'
-
-const logger = getDefaultLogger()
 
 /**
  * A git runner, injected so every function below is testable without a fixture
@@ -349,7 +346,7 @@ export async function pruneRepo(
     // oxlint-disable-next-line no-await-in-loop -- see above
     const push = await exec(['push', REMOTE, '--delete', name])
     if (push.code !== 0) {
-      logger.warn(`  failed to delete ${name} (exit ${String(push.code)})`)
+      console.warn(`  failed to delete ${name} (exit ${String(push.code)})`)
       continue
     }
     deleted.push(name)
@@ -437,12 +434,12 @@ export async function runPrune(argv: readonly string[]): Promise<void> {
         }
       }
     } catch (e) {
-      logger.error(`${dir}: ${errorMessage(e)}`)
+      console.error(`${dir}: ${errorMessage(e)}`)
       process.exitCode = 1
     }
   }
   if (vetoTotal > 0) {
-    logger.warn(
+    console.warn(
       `\n${String(vetoTotal)} backup branch(es) held back — each carries a ` +
         `file its default branch lacks. Review before deleting by hand.` +
         (preRootTotal > 0

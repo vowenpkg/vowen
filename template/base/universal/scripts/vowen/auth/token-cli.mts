@@ -8,14 +8,13 @@ import {
   findApiToken,
   probeApiTokenResolution,
 } from '../setup/security/lib/api-token.mts'
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import { safeProcessEnv } from '../process/safe-env.mts'
 import process from 'node:process'
 import { scriptStdio } from '../process/script-output.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 import { getScriptLogger } from '../process/script-output.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { spawn } from '../process/child-process.mts'
 import { REPO_ROOT } from '../paths.mts'
 import { secretResolversFromSetting } from './resolvers.mts'
 
@@ -74,7 +73,7 @@ export async function main(
         KEEL_API_TOKEN: lookup.token,
         KEEL_API_KEY: lookup.token,
       },
-      shell: isWin32(),
+      shell: process.platform === 'win32',
       stdio: scriptStdio('inherit', { argv: wrapperArgs }),
       throws: false,
     })

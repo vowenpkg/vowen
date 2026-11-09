@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { gitSync } from '../git/exec.mts'
 import { PACKAGE_JSON, REPO_ROOT } from '../paths.mts'
@@ -104,6 +104,7 @@ export async function runProductionBuild(): Promise<number> {
       cwd: REPO_ROOT,
       shell: isWin32(),
       stdio: scriptStdio('inherit'),
+      throws: false,
     })
     const code = result.code ?? 1
     if (code !== 0) {

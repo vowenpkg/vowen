@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs'
+import { statSync } from 'node:fs'
 import path from 'node:path'
 
-import { globSync } from '@fleet/lib-stable/globs/match'
+import { globSync } from 'node:fs'
 
 import { resolveCoverageConfig } from '../../../../.config/vowen/vitest.coverage.vowen.config.mts'
 
@@ -23,8 +24,13 @@ export function resolveShardCoverageSources(root: string): string[] {
   const exclude = coverage.exclude ?? []
   const sources = globSync(include, {
     cwd: root,
-    ignore: exclude,
-    onlyFiles: true,
+    exclude: file => exclude.some(pattern => path.matchesGlob(file, pattern)),
+  }).filter(file => {
+    try {
+      return statSync(path.join(root, file)).isFile()
+    } catch {
+      return false
+    }
   })
   if (sources.length === 0) {
     const settingsLabel = settingsFile ?? COVERAGE_SETTINGS_FILES[0]

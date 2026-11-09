@@ -1,4 +1,4 @@
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 export const STAGING_BRANCH_PREFIX = 'staging/'
 export const STAGING_BRANCH_MAX_LENGTH = 200

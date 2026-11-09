@@ -31,7 +31,7 @@
 
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import { PIN_LABEL_RE } from '../../../../scripts/vowen/git/modules-pin-contract.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 const ALLOW_MARKER =
   '# oxlint-disable-next-line keel/gitmodules-entry-has-comment'

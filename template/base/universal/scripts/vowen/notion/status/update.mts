@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { buildPlanningPageUpdate } from '../planning/edits.mts'
 import { getScriptArgs, getScriptLogger } from '../../process/script-output.mts'

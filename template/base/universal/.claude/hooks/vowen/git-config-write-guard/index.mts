@@ -44,7 +44,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { KEEL_REPO_NAMES } from '../_shared/vowen-repos.mts'
 import { block, defineHook, runHook } from '../_shared/guard.mts'

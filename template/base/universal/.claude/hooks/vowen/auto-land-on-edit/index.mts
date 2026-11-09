@@ -24,7 +24,7 @@ import { sharedScriptsKeelLandWorkMtsPath } from '../../../../scripts/vowen/path
 
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { defineHook, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'
@@ -62,9 +62,7 @@ export function anotherRunnerOwnsCommits(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   return Boolean(
-    env['KEEL_SYNC'] ||
-    env['SQUASH_HISTORY'] ||
-    env['KEEL_LAND_WORK_ACTIVE'],
+    env['KEEL_SYNC'] || env['SQUASH_HISTORY'] || env['KEEL_LAND_WORK_ACTIVE'],
   )
 }
 

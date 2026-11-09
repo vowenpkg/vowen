@@ -2,8 +2,7 @@ import crypto from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { compareStr } from '@fleet/lib-stable/sorts/strings'
+import { normalizePath } from '../../../paths/normalize.mts'
 
 export function browserBridgeBuildInputLabel(
   target: string,
@@ -50,8 +49,7 @@ export async function browserBridgeBundleInputFingerprint(
   }
   const chunks: Buffer[] = []
   const sortedFiles = [...files].toSorted((left, right) =>
-    compareStr(
-      browserBridgeBuildInputLabel(left, repoRoot),
+    browserBridgeBuildInputLabel(left, repoRoot).localeCompare(
       browserBridgeBuildInputLabel(right, repoRoot),
     ),
   )

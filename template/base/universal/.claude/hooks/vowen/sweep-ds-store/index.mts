@@ -30,7 +30,7 @@ import type { Dirent } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { safeDelete } from '../_shared/runtime-util.mts'
 
 import { defineHook, notify, runHook } from '../_shared/guard.mts'
 

@@ -16,7 +16,7 @@
 // prefer-async-spawn: sync-required — sequential CLI gates, exit-code
 // aggregation.
 import { scriptStdio } from './process/script-output.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 import path from 'node:path'
 import process from 'node:process'
 

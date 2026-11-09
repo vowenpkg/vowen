@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { realpathSync } from 'node:fs'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from './runtime-util.mts'
 
 import { resolveRepoRoot } from './repo-root.mts'
 

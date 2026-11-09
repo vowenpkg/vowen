@@ -16,7 +16,7 @@ import {
   releaseWorktreeReservation,
   worktreePathFor,
 } from '../../../../scripts/vowen/git/worktree.mts'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
 
 import { resolveDefaultBranch } from '../_shared/scripts/git-default-branch.mts'
 import { header, run } from '../_shared/scripts/util.mts'
@@ -193,8 +193,8 @@ export async function squashWorktreeMode(config: {
     `pushing remote backup ref: refs/heads/${backup} -> ${origHead}`,
   )
   // --no-verify: the worktree is freshly added off origin/base with no
-  // node_modules, so the repo's git pre-push hook (which imports
-  // @fleet/lib-stable) cannot load. A backup ref carries only the
+  // node_modules, so the repo's git pre-push hook cannot load its host
+  // runtime. A backup ref carries only the
   // existing, already-validated history; nothing new exists to verify.
   await run(
     'git',

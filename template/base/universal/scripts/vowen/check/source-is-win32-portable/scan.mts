@@ -12,7 +12,7 @@
  *     2. `new URL(…).pathname` — yields `/D:/…` on Win32; any resolve
  *        doubles the drive. Use `fileURLToPath(new URL(…))`.
  *     3. `process.platform === 'win32'`, either operand order — use the
- *        canonical `isWin32` from `@fleet/lib-stable/constants/platform`.
+ *        canonical `isWin32` from the check-local Vowen helper module.
  *     4. A short raw `timeout: <ms>` (≤ 15000) on a `spawn`/`spawnSync` for a
  *        LOCAL process — Win32 process creation (a `.cmd`/`.bat` shim via
  *        cmd.exe, no cheap fork) spikes under CI load and blows a POSIX-fine
@@ -30,7 +30,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/paths.mts'
 import { parseSync } from 'rolldown/utils'
 
 import { REPO_ROOT } from '../../paths.mts'

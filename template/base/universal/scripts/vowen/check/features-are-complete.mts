@@ -16,8 +16,8 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { globSync } from '@fleet/lib-stable/globs/match'
+  globSync,
+} from './_shared/utils.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { isReadOnlyMirror } from '../fs/mirror/registry.mts'
@@ -245,12 +245,7 @@ function checkSharedModulesHaveTests(): CheckResult {
 }
 
 function checkCheckScriptsInPreflight(): CheckResult {
-  const preflightPath = path.join(
-    REPO_ROOT,
-    'scripts',
-    'keel',
-    'preflight.mts',
-  )
+  const preflightPath = path.join(REPO_ROOT, 'scripts', 'keel', 'preflight.mts')
   const templatePreflightPath = path.join(
     REPO_ROOT,
     'template',

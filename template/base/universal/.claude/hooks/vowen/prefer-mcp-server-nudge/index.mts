@@ -27,7 +27,7 @@
  *   - a host that merely starts with a target host (`notionfake.com`).
  */
 
-import { toUnixPath } from '@fleet/lib-stable/paths/normalize'
+import { toUnixPath } from '../_shared/normalize-path.mts'
 
 import { MCP_RECOMMENDATIONS } from '../../../../scripts/vowen/mcp/recommendation-catalog.mts'
 import { defineHook, notify, runHook } from '../_shared/guard.mts'

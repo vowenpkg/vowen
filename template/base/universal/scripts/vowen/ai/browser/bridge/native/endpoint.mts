@@ -1,11 +1,10 @@
-import { chmod, lstat, readdir } from 'node:fs/promises'
+import { chmod, lstat, readdir, rm } from 'node:fs/promises'
 import type { Stats } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import process from 'node:process'
 
 import { BROWSER_BRIDGE_RUNTIME_DIR } from '../../../../paths/ai/browser/bridge/runtime.mts'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import {
   browserBridgeEndpointRecoveryPath,
   withBrowserBridgeEndpointLock,
@@ -80,7 +79,7 @@ async function removeAbandonedBrowserEndpoint(
   ) {
     return 'unknown'
   }
-  await safeDelete(endpoint)
+  await rm(endpoint, { force: true, recursive: true })
   return 'removed'
 }
 

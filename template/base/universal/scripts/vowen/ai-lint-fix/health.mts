@@ -20,11 +20,9 @@
 import crypto from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-import { discoverAiAgents } from '@fleet/lib-stable/ai/discover'
+import { discoverAiAgents, type AiAgentName } from './runtime.mts'
 
 import { runCommandQuiet } from '../util/run-command.mts'
-
-import type { AiAgentName } from '@fleet/lib-stable/ai/types'
 
 export type CliFailureKind =
   | 'launcher-broken'
@@ -72,7 +70,7 @@ export const FAILURE_REMEDY: Readonly<Record<CliFailureKind, string>> = {
   'silent-exit':
     'the subprocess produced no output before exiting — the common cause is an interactive prompt (workspace trust) hanging until the timeout; open `claude` interactively once in this repo to record trust, then re-run `pnpm run fix`.',
   'tool-policy':
-    'the spawn profile names a tool this claude CLI version does not recognize — compare `claude --version` against AI_PROFILE in @fleet/lib-stable and update whichever is stale.',
+    'the spawn profile names a tool this claude CLI version does not recognize — compare `claude --version` against the AI_PROFILE in ai-lint-fix/runtime.mts and update whichever is stale.',
   'workspace-trust':
     'headless spawns cannot answer the workspace-trust dialog — open `claude` interactively once in this repo to record trust, then re-run `pnpm run fix`.',
 }
@@ -254,7 +252,7 @@ export function fileDigest(filePath: string): string | undefined {
  * discovery found none at all.
  */
 export async function probeAiCli(cwd: string): Promise<AiCliProbe> {
-  const discovered = await discoverAiAgents({ repoRoot: cwd })
+  const discovered = discoverAiAgents()
   const entries = Object.entries(discovered) as Array<[AiAgentName, string]>
   const tried = entries.map(([agent]) => agent)
   if (entries.length === 0) {

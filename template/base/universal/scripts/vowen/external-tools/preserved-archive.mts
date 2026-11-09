@@ -16,11 +16,8 @@ import path from 'node:path'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { httpDownload } from '@fleet/lib-stable/http-request/download'
-import {
-  normalizePath,
-  splitPath,
-} from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath, splitPath } from '../paths/normalize.mts'
+import { spawn } from './child-process.mts'
 import { toolDownloadIntegrity } from './download-integrity.mts'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 

@@ -15,7 +15,7 @@
  *   on the same rule.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../scripts/vowen/paths/normalize.mts'
 
 import type { MarkdownlintRule } from './_shared/rule-types.mts'
 

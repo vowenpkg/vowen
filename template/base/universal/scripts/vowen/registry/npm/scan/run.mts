@@ -1,6 +1,6 @@
 /**
  * @file Pre-approve Keel full-scan gate, CLI-free: everything runs through
- *   `@fleet/sdk` against the Keel API directly — no `socket` binary.
+ *   the Keel SDK against the Keel API directly — no `socket` binary.
  *   Approval supplies the staged download and its registry-recorded shasum. The
  *   scan refuses before contacting Keel when those bytes differ. Each
  *   verified entry is submitted as a `tmp` full scan (hidden from the dashboard
@@ -33,12 +33,14 @@ export type { FullScanArtifact } from './ndjson.mts'
 import { defaultPackTarball } from '../staged.mts'
 import { collectThreatFailures, runLocalThreatScan } from '../threat-scan.mts'
 import type { ThreatManifest } from '../threat-scan.mts'
-import { getFleetApiToken as getKeelApiToken } from '@fleet/lib-stable/env/socket'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { sleep } from '@fleet/lib-stable/promises/timers'
-import { pRetry } from '@fleet/lib-stable/promises/retry'
-import { password } from '@fleet/lib-stable/stdio/prompts'
+import {
+  errorMessage,
+  getFleetApiToken as getKeelApiToken,
+  password,
+  pRetry,
+  safeDelete,
+  sleep,
+} from '../vowen-helpers.mts'
 
 export const KEEL_TOKEN_ENV_VAR = 'KEEL_API_TOKEN'
 

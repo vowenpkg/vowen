@@ -1,4 +1,3 @@
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import crypto from 'node:crypto'
 import { constants } from 'node:fs'
 import {
@@ -13,12 +12,12 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { getCACertificates } from 'node:tls'
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from '../objects/is-object.mts'
 import {
   getSfwCaCertPath,
   SFW_CA_COMMON_NAME,
 } from '../../../.claude/hooks/vowen/_shared/sfw-ca.mts'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { strictDelete } from '../fs/strict.mts'
 import { isSfwTlsWrapperEnvironment } from '../setup/tls-trust-wrapper.mts'
 import { filterTlsCertificates, inspectTlsEnvironment } from './tls-policy.mts'
 import {
@@ -174,7 +173,7 @@ function applyCargoTrust(
     return
   }
   childEnv['CARGO_HTTP_CAINFO'] ??= defaultBundle
-  if (isWin32() && config.hasSfwBin && config.hasSfwCa) {
+  if (process.platform === 'win32' && config.hasSfwBin && config.hasSfwCa) {
     childEnv['CARGO_HTTP_CHECK_REVOKE'] ??= 'false'
   }
 }
@@ -389,7 +388,7 @@ async function createChildEnvironment(
     })
     return { childEnv, directory, bundle, hasSfwCa }
   } catch (error) {
-    await safeDelete(directory)
+    await strictDelete(directory, { base: path.dirname(directory) })
     throw error
   }
 }
@@ -421,7 +420,7 @@ export async function withSfwChildEnv<T>(
     throw error
   } finally {
     if (directory) {
-      await safeDelete(directory)
+      await strictDelete(directory, { base: path.dirname(directory) })
     }
   }
 }

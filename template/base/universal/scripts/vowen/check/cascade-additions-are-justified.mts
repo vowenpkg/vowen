@@ -41,7 +41,7 @@ import { getScriptArgs, getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

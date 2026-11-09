@@ -17,7 +17,7 @@
  *   judgment call about which function, so the rewrite stays the author's.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 import { SNAPSHOT_HOSTILE_BUILTINS } from '../../../../../.claude/hooks/vowen/_shared/snapshot-hostile-builtins.mts'
 
 import type { AstNode, RuleContext } from '../../lib/rule-types.mts'

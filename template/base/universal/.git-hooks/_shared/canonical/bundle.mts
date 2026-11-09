@@ -3,7 +3,7 @@ import crypto from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../runtime.mts'
 import { canonicalPathIsSafe } from './git.mts'
 import type { CanonicalIndexEntry } from './git.mts'
 

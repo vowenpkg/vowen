@@ -44,7 +44,7 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { loadManifestTree, resolveManifestRoot } from '../lockstep/manifest.mts'
 import { REPO_ROOT } from '../paths.mts'

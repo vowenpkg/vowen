@@ -7,10 +7,10 @@
  *   source of truth so the two paths can't drift.
  */
 
-// Hook + sync runner need sync stdin/stdout + typed string return; v5 lib
-// spawnSync omits 'encoding'.
+// Hook + sync runner need sync stdin/stdout + typed string return; Node's
+// spawnSync defaults to Buffer output.
 // oxlint-disable-next-line keel/prefer-async-spawn -- hook + sync runner
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../child-process.mts'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 

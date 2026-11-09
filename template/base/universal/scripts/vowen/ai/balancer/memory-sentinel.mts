@@ -26,10 +26,7 @@
  */
 
 import { debugNs } from '@fleet/lib-stable/debug/output'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { spawn, spawnSync } from '../../process/child-process.mts'
 
 import {
   advanceGrowthStreaks,

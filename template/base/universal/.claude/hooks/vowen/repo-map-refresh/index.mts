@@ -18,12 +18,12 @@
 // session latency and any error, no git, missing script, spawn failure, is
 // swallowed — the session proceeds with a possibly-staler cache, never a break.
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
+import { spawnDetached } from '../_shared/child-process.mts'
 import { defineHook, runHook } from '../_shared/guard.mts'
 
 const REPO_MAP_DIR = '.repo-map'
@@ -42,15 +42,11 @@ const DEFAULT_REPO_ROOT = path.join(HERE, '..', '..', '..', '..')
  */
 /* c8 ignore start - spawnRefresh runs the real generator in a child; requires the script on disk + a git repo, and is only called from the c8-ignored main() */
 export function spawnRefresh(repoRoot: string, args: readonly string[]): void {
-  const result = spawn(
+  spawnDetached(
     process.execPath,
     [path.join(repoRoot, GEN_REPO_MAP), '--write', ...args],
-    { cwd: repoRoot, detached: true, stdio: 'ignore' },
+    { cwd: repoRoot },
   )
-  // Best-effort: swallow the spawn promise rejection (missing binary / script)
-  // so a failure fails OPEN instead of crashing the SessionStart hook.
-  result.catch(() => undefined)
-  result.process.unref()
 }
 /* c8 ignore stop */
 

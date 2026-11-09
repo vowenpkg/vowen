@@ -41,7 +41,7 @@ export const VERSIONS_CONTEXT_OBSERVATION =
  *
  * A structural mirror of keel-lib's `NpmVersionStatus`, which is confirmed:
  * it backs the token-only `/-/package/<name>/version/<v>/status` read. Mirrored
- * rather than imported because the installed `@fleet/lib` does not
+ * rather than imported because the installed utilities package does not
  * export `npm/registry/stage` yet, the same reason `staged-cross-check.mts`
  * mirrors its registry row type.
  */

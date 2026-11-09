@@ -1,10 +1,11 @@
 import crypto from 'node:crypto'
-import path from 'node:path'
 
-import { safeGet } from '@fleet/lib-stable/cacache/read'
-import { put, remove } from '@fleet/lib-stable/cacache/write'
-import { getFleetCacacheDir as getKeelCacacheDir } from '@fleet/lib-stable/paths/socket'
-import { processLock } from '@fleet/lib-stable/process/lock-instance'
+import {
+  acquireBotRequestLock,
+  readBotState,
+  removeBotState,
+  writeBotState,
+} from './bot-state.mts'
 
 import { ghRestJson, runGh } from './gh.mts'
 
@@ -257,22 +258,14 @@ export async function requestCursorReview(
       }),
     )
     .digest('hex')
-  const lockPath = path.join(
-    getKeelCacacheDir(),
-    'keel-pr-care-locks',
-    `${lockId}.lock`,
-  )
-  let release: (() => void) | undefined
+  let release: (() => Promise<void>) | undefined
   try {
-    release = await processLock.acquire(lockPath, {
-      retries: 0,
-      staleMs: 10 * 60 * 1000,
-    })
+    release = await acquireBotRequestLock(lockId)
   } catch {
-    const busy = await safeGet(requestKey(input))
+    const busy = await readBotState(requestKey(input))
     if (busy) {
       try {
-        const receipt: unknown = JSON.parse(busy.data.toString('utf8'))
+        const receipt: unknown = JSON.parse(busy.toString('utf8'))
         if (isBotRequestReceipt(receipt, input)) {
           return receipt.baseSha !== input.baseSha ||
             receipt.mergeBaseSha !== input.mergeBaseSha
@@ -295,7 +288,7 @@ export async function requestCursorReview(
   try {
     return await requestCursorReviewLocked(input, gh)
   } finally {
-    release()
+    await release()
   }
 }
 
@@ -335,7 +328,7 @@ async function createBotRequest(
     return base
   }
   if (state !== 'unknown') {
-    await put(key, JSON.stringify(base))
+    await writeBotState(key, JSON.stringify(base))
     return base
   }
   if (!canRequestCursorReview(input) || input.dryRun) {
@@ -360,7 +353,7 @@ async function postCursorReviewRequest(
   gh: GhRunner,
 ): Promise<BotRequest> {
   const reserved: BotRequest = { ...base, state: 'requested' }
-  await put(key, JSON.stringify(reserved))
+  await writeBotState(key, JSON.stringify(reserved))
   const revision = await verifyCurrentBotRevision(input, gh)
   if (revision !== 'current') {
     if (revision === 'stale') {
@@ -369,10 +362,10 @@ async function postCursorReviewRequest(
         state: 'stale',
         observedAt: Date.now(),
       }
-      await put(key, JSON.stringify(stale))
+      await writeBotState(key, JSON.stringify(stale))
       return stale
     }
-    await remove(key).catch(() => undefined)
+    await removeBotState(key).catch(() => undefined)
     return { ...base, state: 'unknown' }
   }
   const result = await gh([
@@ -391,7 +384,7 @@ async function postCursorReviewRequest(
           : reconciled,
       observedAt: Date.now(),
     }
-    await put(key, JSON.stringify(uncertain))
+    await writeBotState(key, JSON.stringify(uncertain))
     return uncertain
   }
   const reconciled = await readCurrentBotEvidence(input, gh)
@@ -415,7 +408,7 @@ async function postCursorReviewRequest(
     observedAt: Date.now(),
     ...(triggerCommentId === undefined ? {} : { triggerCommentId }),
   }
-  await put(key, JSON.stringify(updated))
+  await writeBotState(key, JSON.stringify(updated))
   return updated
 }
 
@@ -424,18 +417,18 @@ async function readSavedBotRequest(
   input: CursorRequestInput,
   gh: GhRunner,
 ): Promise<BotRequest | undefined> {
-  const saved = await safeGet(key)
+  const saved = await readBotState(key)
   if (!saved) {
     return undefined
   }
   let value: unknown
   try {
-    value = JSON.parse(saved.data.toString('utf8'))
+    value = JSON.parse(saved.toString('utf8'))
   } catch {
     value = undefined
   }
   if (!isBotRequestReceipt(value, input)) {
-    await remove(key).catch(() => undefined)
+    await removeBotState(key).catch(() => undefined)
     return undefined
   }
   return reconcileSavedBotRequest(key, value, input, gh)
@@ -457,7 +450,7 @@ async function reconcileSavedBotRequest(
       state: 'stale',
       observedAt: Date.now(),
     }
-    await put(key, JSON.stringify(stale))
+    await writeBotState(key, JSON.stringify(stale))
     return stale
   }
   if (receipt.state === 'stale') {
@@ -502,6 +495,6 @@ async function refreshSavedBotRequest(
     }
   }
   const updated = { ...receipt, state, observedAt: Date.now() }
-  await put(key, JSON.stringify(updated))
+  await writeBotState(key, JSON.stringify(updated))
   return updated
 }

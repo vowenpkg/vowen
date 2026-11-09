@@ -29,8 +29,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { globSync } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
 
 import { AGENT_ROUTES, routeForAgent } from '../ai/agent-offload.mts'
 import { isMainModule } from '../process/is-main-module.mts'

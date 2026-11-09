@@ -25,23 +25,19 @@ import { sharedScriptsKeelFormatMtsPath } from '../paths/util.mts'
  */
 
 import { writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import process from 'node:process'
 
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+  globSync,
+} from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
-import {
-  findKeelConfig,
-  loadKeelConfig,
-  REPO_ROOT,
-} from '../paths.mts'
+import { findKeelConfig, loadKeelConfig, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 import { discoverEntryScripts } from '../entry-scripts/discovery.mts'

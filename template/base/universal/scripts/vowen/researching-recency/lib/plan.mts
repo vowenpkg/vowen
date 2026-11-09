@@ -7,7 +7,7 @@
  */
 
 import { joinOr } from '@fleet/lib-stable/arrays/join'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import type {
   FreshnessMode,

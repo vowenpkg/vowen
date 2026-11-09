@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { BROWSER_BRIDGE_EXTENSION_ID } from '../../ai/browser/bridge/policy.mts'
 import { withExistingBrowserSessionPage } from '../../mcp/chrome/session/run.mts'

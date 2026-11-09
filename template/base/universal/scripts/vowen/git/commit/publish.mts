@@ -1,4 +1,4 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 import { gitSync } from '../exec.mts'
 import {
   parseAdminPushDestination,

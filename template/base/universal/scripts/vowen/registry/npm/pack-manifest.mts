@@ -20,7 +20,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from './vowen-helpers.mts'
 import path from 'node:path'
 
 import { findDanglingLifecycleScripts } from '../../registry/npm/lifecycle-scripts.mts'

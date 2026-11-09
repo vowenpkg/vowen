@@ -11,13 +11,15 @@ import os from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { isObject } from '@fleet/lib-stable/objects/predicates'
-
 import { isMainModule } from '../../process/is-main-module.mts'
 import { runMain } from '../../process/main/run.mts'
 import type { ScriptMeta } from '../../process/main/run.mts'
 import { getScriptArgs } from '../../process/script-output.mts'
 import type { ScriptResult } from '../../process/script-result.mts'
+
+function isObject(value: unknown): value is { [key: PropertyKey]: unknown } {
+  return value !== null && typeof value === 'object'
+}
 
 const MAX_STATE_BYTES = 4_194_304
 const MIN_CPU_COUNT = 4

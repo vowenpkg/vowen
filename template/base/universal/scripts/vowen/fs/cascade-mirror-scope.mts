@@ -18,7 +18,7 @@
  *   mirror findings; the fix is made at the template source and cascaded.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 // Keep in lock-step with the `<keel>` ignore block in
 // `.config/vowen/oxlintrc.json` — these are that block's mirror entries with

@@ -35,7 +35,7 @@
 // itself stay tracked for the same class of reason: something must exist
 // before the payload arrives.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 /**
  * Repo-relative path prefixes the keel-pack owns. A consumer fetches these;

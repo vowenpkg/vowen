@@ -1,4 +1,4 @@
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../../setup/lib/error-message.mjs'
 import { extensionChrome } from './chrome.mts'
 import type { BrowserBridgeChrome } from './chrome.mts'
 import {

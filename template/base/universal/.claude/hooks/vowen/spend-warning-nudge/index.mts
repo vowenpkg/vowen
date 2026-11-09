@@ -66,7 +66,7 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from '../_shared/runtime-util.mts'
 
 import pricingJson from '../../../../scripts/vowen/constants/model-pricing.json' with { type: 'json' }
 import {

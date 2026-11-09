@@ -1,7 +1,7 @@
 # Normalize path before match
 
 A path-like variable must be normalized via `normalizePath()` (from
-`@fleet/lib/paths/normalize`) or `toUnixPath()` before any
+`scripts/vowen/paths/normalize.mts`) or `toUnixPath()` before any
 separator-sensitive operation is applied to it. Operating on an un-normalized
 path with `/` literals or dual-separator regexes produces different results
 across darwin/linux (`/`) and win32 (`\`) and is a latent cross-platform bug.

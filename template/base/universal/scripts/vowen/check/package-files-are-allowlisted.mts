@@ -21,20 +21,17 @@
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+// prefer-async-spawn: sync-required -- package validation returns synchronously
+import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import process from 'node:process'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-// Sync stdin/stdout + typed string return matches the
-// read-stdout-then-parse-JSON shape; v5 lib spawnSync omits 'encoding' from
-// SpawnSyncOptions and returns string-or-Buffer.
-// oxlint-disable-next-line keel/prefer-async-spawn -- sync stdin/stdout
 import {
+  isWin32,
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+} from './_shared/utils.mts'
+import { normalizePath } from '_shared/paths.mts'
+import { debugNs } from './debug.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import { REPO_ROOT } from '../paths.mts'

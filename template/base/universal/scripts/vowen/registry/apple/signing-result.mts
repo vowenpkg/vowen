@@ -5,7 +5,7 @@ import path from 'node:path'
 
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { extractZipArchive } from '../../artifact/zip.mts'
 import { getScriptArgs } from '../../process/script-output.mts'

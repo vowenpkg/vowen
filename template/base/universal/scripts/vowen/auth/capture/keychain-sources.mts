@@ -4,7 +4,7 @@
  *   slot). See docs/vowen/agents.md/gh-token-hygiene.md.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 import {
   CredentialKeychainReadError,
   credentialKeychainReadKey,

@@ -1,7 +1,7 @@
 /**
  * @file Rolldown plugin: apply targeted, BEHAVIOR-PRESERVING lazy transforms to
- *   the handful of `@fleet/lib` dist modules that capture a native
- *   `[Foreign]` handle at MODULE-EVAL, so the snapshot build
+ *   package dist modules that capture a native `[Foreign]` handle at
+ *   MODULE-EVAL, so the snapshot build
  *   (`--build-snapshot`) does not abort with `global handle not serialized:
  *   [Foreign]` → `CheckGlobalAndEternalHandles failed`. SPIKE
  *   (spike/snapshot-hooks) — the LOCAL-PROTOTYPE wiring of the upstream lib
@@ -20,15 +20,9 @@
  *   source for the matched file and rewrites just the eager `const X = new
  *   AsyncLocalStorage()` binding into a lazily-initialized accessor — leaving
  *   every other line, export, and behavior untouched. Build-time only; the real
- *   path is the upstream lib release deferring these two constructions, plus a
- *   version bump, after which this plugin goes away. The SDK
- *   (`@fleet/sdk`) inlines its OWN bundled copies of these two lib
- *   modules under `__commonJS` wrappers; those copies are only evaluated when
- *   the SDK calls `require_rewire()` / `require_context()`, which it does NOT
- *   at barrel module-eval — so they stay deferred without this plugin. This
- *   plugin only needs to cover the lib-stable ESM import path that a hook pulls
- *   directly. The lazy SDK client construction (`check-new-deps`) is handled in
- *   the hook itself.
+ *   path is the package release deferring these two constructions, plus a
+ *   version bump, after which this plugin goes away. Bundled CommonJS copies
+ *   stay deferred until their owning package calls them.
  */
 
 import { readFileSync } from 'node:fs'
@@ -44,7 +38,7 @@ import type { Plugin } from 'rolldown'
 const ASYNC_LOCAL_STORAGE_REL = ['env/rewire.js', 'themes/context.js'] as const
 
 /**
- * Rewrite an `@fleet/lib` dist module so its module-eval `const <name>
+ * Rewrite a package dist module so its module-eval `const <name>
  * = new AsyncLocalStorage()` becomes a lazily-constructed accessor. Every read
  * site already goes through a function body, so swapping the eager binding for
  * a first-use getter is behavior-preserving. The transform is a targeted
@@ -85,16 +79,17 @@ function deferAsyncLocalStorage(src: string): string {
 }
 
 /**
- * The lib snapshot-fix plugin: rewrites @fleet/lib(-stable) imports
- * whose module state cannot survive V8 snapshot serialization.
+ * The snapshot-fix plugin rewrites package modules whose module state cannot
+ * survive V8 snapshot serialization.
  */
 export function createLibSnapshotFixPlugin(): Plugin {
-  // Match any resolved id under a @fleet/lib(-stable) dist ending in one
-  // of the AsyncLocalStorage-bearing relative paths — store, nested per-hook
-  // node_modules, or overlay alike.
+  // Match package modules under node_modules ending in one of the
+  // AsyncLocalStorage-bearing relative paths.
   const matchers = ASYNC_LOCAL_STORAGE_REL.map(rel => ({
     __proto__: null,
-    re: new RegExp(`@fleet[/+]lib[^/]*[\\s\\S]*?/dist/${rel}$`),
+    re: new RegExp(
+      `[\\\\/]node_modules[\\\\/].*[\\\\/]dist[\\\\/]${rel.replaceAll('/', '[\\\\/]')}$`,
+    ),
   }))
   return {
     name: 'lib-snapshot-fix',

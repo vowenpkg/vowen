@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { gitSync } from '../git/exec.mts'
 import { classifyModulePath } from '../naming/module.mts'

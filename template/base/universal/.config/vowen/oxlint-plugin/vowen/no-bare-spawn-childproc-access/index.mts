@@ -1,5 +1,5 @@
 /*
- * @file The keel `spawn` (`@fleet/lib-stable/process/spawn/child`)
+ * @file The keel `spawn` (`scripts/vowen/process/child-process.mts`)
  *   does NOT return a bare `ChildProcess`. It returns `{ process: ChildProcess
  *   } & Promise<{ code, stdout, stderr, … }>` — an enriched Promise that ALSO
  *   rejects on a non-zero exit. So the ChildProcess surface (`.stdin` /

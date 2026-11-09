@@ -1,5 +1,5 @@
 import { isGeneratedArtifactName } from '../../../../scripts/vowen/constants/generated-globs.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 // Tracked-but-generated paths that live inside source areas yet are never
 // hand-authored — a formatter/build/lockfile step writes them. Neither the

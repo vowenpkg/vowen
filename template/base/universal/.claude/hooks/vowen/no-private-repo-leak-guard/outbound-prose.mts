@@ -21,8 +21,8 @@
 
 import path from 'node:path'
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
-import { GH_VALUE_FLAGS } from '@fleet/lib-stable/shell/command-args'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
+import { GH_VALUE_FLAGS } from '../_shared/positional-args.mts'
 
 import { positionalArgs } from '../_shared/positional-args.mts'
 

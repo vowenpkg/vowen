@@ -1,4 +1,4 @@
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import { safeProcessEnv } from '../../process/safe-env.mts'
 import { readSecret } from '../keychain/store.mts'
 import { buildCredentialAddress } from '../binding.mts'
 import {
@@ -286,8 +286,7 @@ async function secretManagerFallback(
   const opts = { __proto__: null, ...config } as KeelTokenOptions
   const lookup: OnePasswordFieldLookup = {
     tags: DISCOVERY_TAGS,
-    fieldLabels:
-      KEEL_TOKEN_ONE_PASSWORD?.fieldLabels ?? DISCOVERY_FIELD_LABELS,
+    fieldLabels: KEEL_TOKEN_ONE_PASSWORD?.fieldLabels ?? DISCOVERY_FIELD_LABELS,
     ...(KEEL_TOKEN_ONE_PASSWORD === undefined
       ? {}
       : {

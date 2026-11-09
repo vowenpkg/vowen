@@ -27,16 +27,13 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+} from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
-import {
-  findKeelConfig,
-  loadKeelConfig,
-  REPO_ROOT,
-} from '../paths.mts'
+import { findKeelConfig, loadKeelConfig, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { parseGitmodules } from '../git/modules.mts'
 import { runMain } from '../process/main/run.mts'

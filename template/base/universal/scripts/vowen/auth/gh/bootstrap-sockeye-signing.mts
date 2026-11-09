@@ -1,7 +1,7 @@
 import process from 'node:process'
 
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { safeProcessEnv } from '../../process/safe-env.mts'
+import { spawnSync } from '../../process/child-process.mts'
 
 import { GH_TOKEN_PASSTHROUGH_ENV } from './sockeye.mts'
 

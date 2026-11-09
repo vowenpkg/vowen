@@ -15,9 +15,7 @@ import os from 'node:os'
 import process from 'node:process'
 import readline from 'node:readline'
 
-import { isCI } from '@fleet/lib-stable/env/ci'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import type { Logger } from '@fleet/lib-stable/logger/logger'
+import { getDefaultLogger, isCI } from './local-helpers.mts'
 
 import {
   detectSparkle,
@@ -35,7 +33,7 @@ import { writeKeelManagedCredential } from '../../../../../scripts/vowen/auth/vo
 
 export type PromptLogger = {
   [Method in 'error' | 'log' | 'success' | 'warn']: (
-    ...args: Parameters<Logger[Method]>
+    ...args: [message: unknown, ...args: unknown[]]
   ) => void
 }
 

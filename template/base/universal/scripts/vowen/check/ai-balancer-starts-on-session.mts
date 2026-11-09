@@ -21,7 +21,7 @@
  */
 
 import { getScriptLogger } from '../process/script-output.mts'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 

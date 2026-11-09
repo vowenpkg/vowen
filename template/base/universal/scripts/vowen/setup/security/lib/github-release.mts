@@ -4,17 +4,16 @@
 // shipped as a GitHub release asset" domain, used by every binary-release
 // tool, opengrep, trivy, trufflehog, uv.
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { downloadBinary, errorMessage } from './local-helpers.mts'
+import { isWin32 } from '../../../paths/runtime.mts'
+import { safeDelete } from '../../../registry/npm/vowen-helpers.mts'
 import { existsSync, promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { downloadBinary } from '@fleet/lib-stable/dlx/binary'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import { getScriptLogger } from '../../../../../scripts/vowen/process/script-output.mts'
-import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { whichSync } from './executable.mts'
+import { spawn } from './child-process.mts'
 
 import { releaseTag, resolvePlatformEntry } from './installers.mts'
 import { integrityValue } from '../../../../../scripts/vowen/external-tools/integrity.mts'

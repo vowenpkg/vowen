@@ -3,7 +3,7 @@
 
 /**
  * @file Ban status-symbol emoji literals (✓ ✔ ❌ ✗ ⚠ ⚠️ ❗ ✅ ❎ ☑) inside string
- *   literals. The `@fleet/lib-stable/logger/default` package owns the
+ *   literals. Vowen script output uses plain text through
  *   visual prefix via `logger.success()` / `logger.fail()` / `logger.warn()`
  *   etc. Hand-rolling the symbols fragments the visual style and bypasses
  *   theme-aware color. Autofix: when the literal is the FIRST argument to
@@ -89,7 +89,7 @@ const rule = {
     fixable: 'code',
     messages: {
       banned:
-        'Status-symbol emoji "{{emoji}}" — use logger.{{method}}() from @fleet/lib-stable/logger/default.',
+        'Status-symbol emoji "{{emoji}}" — use plain text and route script output through getScriptLogger() from scripts/vowen/process/script-output.mts.',
       bannedAmbiguous:
         'Status-symbol emoji "{{emoji}}" — use a logger method (success/fail/warn/info) instead of an inline symbol.',
       bannedDecorative:

@@ -1,6 +1,6 @@
 import { StringDecoder } from 'node:string_decoder'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import {
   CLAUDE_NATIVE_CALLBACK_ID,

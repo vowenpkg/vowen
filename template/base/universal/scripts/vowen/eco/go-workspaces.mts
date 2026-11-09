@@ -12,7 +12,7 @@
 import { readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 // Directories whose Go is not ours to lint or format: vendored/upstream drops,
 // package-manager output, build output, and per-checkout caches. Mirrors

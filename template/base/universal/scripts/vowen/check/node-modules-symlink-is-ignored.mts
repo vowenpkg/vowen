@@ -44,8 +44,8 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { safeDeleteSync } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
 
 import { runGit } from '../../../.claude/hooks/vowen/_shared/git-runner.mts'
 import { isMainModule } from '../process/is-main-module.mts'

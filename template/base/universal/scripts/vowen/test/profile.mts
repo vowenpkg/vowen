@@ -26,7 +26,7 @@ import {
   stringifyWithFormatting,
 } from '@fleet/lib-stable/json/format'
 import { getScriptLogger } from '../process/script-output.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 import { gitSync } from '../git/exec.mts'

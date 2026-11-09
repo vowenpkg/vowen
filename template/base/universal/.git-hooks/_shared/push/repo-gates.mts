@@ -12,11 +12,11 @@ import path from 'node:path'
 
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../runtime.mts'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../runtime.mts'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../runtime.mts'
 
 import { gitLines } from '../git.mts'
 import {

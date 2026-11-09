@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import path from 'node:path'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import { runCapture } from '../../registry/shared.mts'
 import { runNpmApprove } from '../../registry/npm/approve.mts'
 import { ensureNpmIdentity } from '../../registry/npm/auth-identity.mts'

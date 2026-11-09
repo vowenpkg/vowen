@@ -45,11 +45,8 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from './_shared/utils.mts'
+import { spawn, spawnSync } from '../process/child-process.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import {

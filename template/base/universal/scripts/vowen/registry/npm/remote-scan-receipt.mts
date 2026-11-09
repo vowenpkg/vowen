@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from './vowen-helpers.mts'
 
 import { extractZipArchive } from '../../artifact/zip.mts'
 import {

@@ -29,17 +29,10 @@
 import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
+// prefer-async-spawn: sync-required -- the check performs synchronous probes
+import { spawnSync } from 'node:child_process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-
-import { isMainModule } from '../process/is-main-module.mts'
-import { OWNS_RELOCATED_TESTS, REPO_ROOT } from '../paths.mts'
-import { runMain } from '../process/main/run.mts'
-
-import type { ScriptMeta } from '../process/main/run.mts'
-import { sharedClaudeSkillsKeelCascadingKeelLibKeelReposJsonPath } from '../paths/util.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { errorMessage, getEnvValue } from './_shared/utils.mts'
 
 const logger = getScriptLogger()
 

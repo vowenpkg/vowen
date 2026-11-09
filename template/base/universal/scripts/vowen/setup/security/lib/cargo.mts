@@ -16,10 +16,10 @@
 
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../errors/message.mts'
 import { getScriptLogger } from '../../../../../scripts/vowen/process/script-output.mts'
-import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { whichSync } from './executable.mts'
+import { spawn } from './child-process.mts'
 
 import type { ToolEntry } from './tool-config.mts'
 

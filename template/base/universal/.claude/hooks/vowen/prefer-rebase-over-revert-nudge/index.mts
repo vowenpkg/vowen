@@ -32,7 +32,7 @@
 //
 // Fails open on any internal error (exit 0 + stderr log).
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { bashGuard, defineHook, notify, runHook } from '../_shared/guard.mts'
 import { commandsFor } from '../_shared/shell-command.mts'

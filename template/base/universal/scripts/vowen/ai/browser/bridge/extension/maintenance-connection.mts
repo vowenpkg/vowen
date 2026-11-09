@@ -1,5 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { isPlainObject } from '../../../../objects/plain-object.mts'
 import {
   BROWSER_MAINTENANCE_MAX_FRAME_BYTES,
   BROWSER_MAINTENANCE_NATIVE_HOST,
@@ -19,7 +18,7 @@ export const BROWSER_MAINTENANCE_RECONNECT_ALARM =
   'keelBrowserMaintenanceReconnect'
 const heartbeatIntervalMs = 10_000
 const heartbeatTimeoutMs = 5000
-const logger = getDefaultLogger()
+const logger = console
 
 export function browserMaintenanceReconnectDelay(attempt: number): number {
   return attempt > 6

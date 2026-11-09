@@ -26,7 +26,7 @@
 
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 import { sortedStrings } from './sorted-by.mts'
 import { DEP_FIELDS as DEPENDENCY_BLOCKS } from './dependency-spec-forms.mts'

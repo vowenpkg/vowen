@@ -24,7 +24,7 @@ import process from 'node:process'
 
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import { findOwnFiles } from './_shared.mts'
 import { parseCliArgs, selectOwnCargoManifests } from './cargo/cli.mts'
@@ -85,9 +85,7 @@ export interface KeelLockEntry {
  * sourced from crates.io. Pure: workspace PATH members carry no `source` line
  * and never match - only registry-pulled Keel crates soak-gate.
  */
-export function findKeelRegistryPackages(
-  lockToml: string,
-): KeelLockEntry[] {
+export function findKeelRegistryPackages(lockToml: string): KeelLockEntry[] {
   const out: KeelLockEntry[] = []
   const blocks = lockToml.split('[[package]]')
   for (let i = 1, { length } = blocks; i < length; i += 1) {

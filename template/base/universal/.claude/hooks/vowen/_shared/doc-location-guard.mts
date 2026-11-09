@@ -10,7 +10,7 @@
 
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 import { block, editGuard } from './guard.mts'
 import { bypassPhrasePresent } from './transcript.mts'

@@ -20,7 +20,7 @@
  */
 
 import { sortedStrings } from './sorted-by.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 /**
  * One artifact kind and the gates that own it.

@@ -10,7 +10,7 @@
 // NUDGE, not a guard: whether a block is "logic to extract" vs a documentation
 // "example" is a judgment call, so this surfaces the smell rather than gating.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 
 const HEAVY_LINES = 12

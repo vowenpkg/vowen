@@ -26,8 +26,8 @@
 
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '../_shared/normalize-path.mts'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { isGitCommit } from '../_shared/commit-command.mts'
 import { bashGuard, defineHook, notify, runHook } from '../_shared/guard.mts'

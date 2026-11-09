@@ -117,11 +117,9 @@ const DENYLISTED_CONSTRUCTORS = new Set<string>([
 const DENYLISTED_FACTORIES = new Set<string>([
   // shared AbortSignal — captures an abort [Foreign] handle.
   'getAbortSignal',
-  // @fleet/lib spawn default spinner — a yocto-spinner TTY/stdout
-  // [Foreign] handle. THE blocker that excluded 57 hooks from the snapshot.
+  // Default spinner factory — captures a TTY/stdout [Foreign] handle.
   'getDefaultSpinner',
-  // yocto-spinner factory — same TTY/stdout handle, called directly. (The lib
-  // imports the default export as `yoctoSpinner`.)
+  // yocto-spinner factory — the same TTY/stdout handle, called directly.
   'yoctoSpinner',
 ])
 

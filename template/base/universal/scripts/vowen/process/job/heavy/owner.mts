@@ -1,5 +1,5 @@
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { execFile } from 'node:child_process'
+import process from 'node:process'
 import { promisify } from 'node:util'
 
 const readHeavyJobTable = promisify(execFile)
@@ -54,7 +54,7 @@ export function isHeavyJobAncestor(
 }
 
 export async function readHeavyJobProcesses(): Promise<HeavyJobProcess[]> {
-  const windows = isWin32()
+  const windows = process.platform === 'win32'
   const result = await readHeavyJobTable(
     windows ? 'powershell.exe' : 'ps',
     windows

@@ -15,7 +15,7 @@
  *   and the weekly schedule filed it as a fuzz crash for weeks.
  */
 
-import { isAgent } from '@fleet/lib-stable/env/agents'
+import { isAgentEnvironment } from './lib/agent-env.mts'
 import type { TestUserConfig } from 'vitest/config'
 
 /**
@@ -70,7 +70,9 @@ export function keelFuzzTestConfig(): TestUserConfig {
     include: [...KEEL_FUZZ_INCLUDE],
     passWithNoTests: true,
     reporters: [
-      isAgent() && process.env['FUZZ_VERBOSE'] !== '1' ? 'minimal' : 'default',
+      isAgentEnvironment() && process.env['FUZZ_VERBOSE'] !== '1'
+        ? 'minimal'
+        : 'default',
       ...(process.env['GITHUB_ACTIONS'] ? ['github-actions' as const] : []),
     ],
     testTimeout: resolveFuzzTimeMs() + KEEL_FUZZ_TIMEOUT_HEADROOM_MS,
@@ -116,7 +118,7 @@ export function keelVitiatePluginOptions(
     fuzz: {
       detectors: { prototypePollution: true },
       fuzzTimeMs: resolveFuzzTimeMs(),
-      quiet: isAgent() && process.env['FUZZ_VERBOSE'] !== '1',
+      quiet: isAgentEnvironment() && process.env['FUZZ_VERBOSE'] !== '1',
       stopOnCrash: true,
     },
     instrument: { include: [...instrumentInclude] },

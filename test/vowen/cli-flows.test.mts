@@ -15,14 +15,20 @@ import {
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { daemonStatus, stopDaemon } from '../../src/vowen/daemon.mjs'
 
-const entry = fileURLToPath(new URL('../../bin/vowen.mjs', import.meta.url))
+const entry = fileURLToPath(
+  new URL('../../dist/bin/vowen.mjs', import.meta.url),
+)
 
 function fixture(t) {
   const base = realpathSync(
     mkdtempSync(path.join(os.tmpdir(), 'vowen-cli-flows-')),
   )
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(async () => {
+    await stopDaemon(state)
+    rmSync(base, { recursive: true, force: true })
+  })
   const root = path.join(base, 'repository with spaces')
   const home = path.join(base, 'user home')
   const state = path.join(base, "user's selected state")
@@ -62,7 +68,7 @@ function fixture(t) {
   return { base, root, home, state, env, run, value }
 }
 
-test('CLI catalogs and codemods expose filtered JSON and corresponding readable lists', t => {
+test('CLI catalogs and codemods expose filtered JSON and corresponding readable lists', async t => {
   const f = fixture(t)
   const active = f.value(['catalog', '--json'])
   const explicitActive = f.value(['catalog', '--status', 'active', '--json'])
@@ -96,7 +102,7 @@ test('CLI catalogs and codemods expose filtered JSON and corresponding readable 
   assert.equal(text.status, 0, text.stderr)
   assert.deepEqual(text.stdout.trimEnd().split('\n'), codemods)
   assert.deepEqual(readdirSync(f.root), ['.git'])
-  assert.equal(existsSync(f.state), false)
+  assert.equal((await daemonStatus(f.state)).running, true)
 })
 
 test('CLI inspect resolves the Git root, reports dirty files and leaves the repository unchanged', t => {
@@ -129,6 +135,105 @@ test('CLI inspect resolves the Git root, reports dirty files and leaves the repo
   assert.equal(invalid.status, 1)
   assert.equal(invalid.stderr, 'Vowen: Choose a Git working tree with --root\n')
   assert.deepEqual(readdirSync(outside), [])
+})
+
+test('settings import previews and writes only the canonical v2 config', t => {
+  const f = fixture(t)
+  const source = path.join(f.base, 'member-settings.json')
+  writeFileSync(
+    source,
+    JSON.stringify({
+      repoName: 'sample-repo',
+      repo: { type: 'solo' },
+      capabilities: { cargo: ['.'], cpp: [], go: [], swift: [] },
+      codexSkills: { default: true },
+    }),
+  )
+
+  const preview = f.value([
+    'migrate-settings',
+    '--source',
+    source,
+    '--dry-run',
+    '--json',
+  ])
+  assert.equal(preview.target, '.vowen/config.json')
+  assert.equal(preview.applied, false)
+  assert.deepEqual(preview.unresolved, ['codexSkills'])
+  assert.equal(existsSync(path.join(f.root, '.vowen/config.json')), false)
+
+  const applied = f.value([
+    'migrate-settings',
+    '--source',
+    source,
+    '--apply',
+    '--json',
+  ])
+  assert.equal(applied.applied, true)
+  assert.equal(applied.schemaTarget, '.vowen/config.schema.json')
+  const config = JSON.parse(
+    readFileSync(path.join(f.root, '.vowen/config.json'), 'utf8'),
+  )
+  assert.equal(config.$schema, './config.schema.json')
+  assert.equal(config.schemaVersion, 2)
+  assert.deepEqual(config.contexts, [{ path: '.', profile: 'rust' }])
+  assert.deepEqual(config.project.repository, {
+    name: 'sample-repo',
+    shape: 'solo',
+  })
+  assert.equal(
+    statSync(path.join(f.root, '.vowen/config.schema.json')).mode & 0o222,
+    0,
+  )
+  const rerun = f.run([
+    'migrate-settings',
+    '--source',
+    source,
+    '--apply',
+    '--json',
+  ])
+  assert.notEqual(rerun.status, 0)
+  assert.match(rerun.stderr, /Refusing to overwrite .vowen\/config.json/)
+})
+
+test('CLI inspect preserves repository-owned lint, bot and Vowen configuration', t => {
+  const f = fixture(t)
+  const files = new Map([
+    ['eslint.config.mjs', 'export default [{ rules: { semi: "error" } }]\n'],
+    ['.github/copilot-instructions.md', '# Repository bot rules\n'],
+    [
+      '.vowen/config.json',
+      JSON.stringify(
+        {
+          $schema: './config.schema.json',
+          schemaVersion: 2,
+          snippets: [],
+          contexts: [],
+        },
+        null,
+        2,
+      ) + '\n',
+    ],
+    [
+      '.vowen/snippets.lock.json',
+      JSON.stringify({ schemaVersion: 1, sources: {}, files: {} }, null, 2) +
+        '\n',
+    ],
+  ])
+  for (const [file, contents] of files) {
+    const target = path.join(f.root, file)
+    mkdirSync(path.dirname(target), { recursive: true })
+    writeFileSync(target, contents)
+  }
+
+  const result = f.value(['inspect', '--json'])
+
+  assert.equal(result.root, f.root)
+  for (const [file, contents] of files) {
+    assert.equal(readFileSync(path.join(f.root, file), 'utf8'), contents)
+  }
+  assert.equal(existsSync(path.join(f.root, 'scripts')), false)
+  assert.equal(existsSync(f.state), false)
 })
 
 test('CLI rejects noninteractive setup and conflicting write flags without writes', t => {
@@ -516,5 +621,86 @@ test('CLI inline applies a project-owned copy without creating setup progress or
     f
       .value(['plan', '--json'])
       .changes.every(change => change.status === 'unchanged'),
+  )
+})
+
+test('agent-generic personal instructions export to .vowen with an optional AGENTS.md pointer', t => {
+  const f = fixture(t)
+  const source = path.join(f.base, 'personal AGENTS.md')
+  const original = '# Maintainer guidance\n\nKeep this project welcoming.\n'
+  writeFileSync(
+    source,
+    '# Personal working preferences\n\nPrefer concise changes.\n',
+  )
+  writeFileSync(path.join(f.root, 'AGENTS.md'), original)
+  const preview = f.value(['agents', '--source', source, '--dry-run', '--json'])
+  assert.equal(preview.applied, false)
+  const projectInstructions = preview.changes.find(
+    change => change.file === '.vowen/AGENTS.md',
+  )
+  const discoveryNote = preview.changes.find(
+    change => change.file === 'AGENTS.md',
+  )
+  assert.equal(projectInstructions.status, 'create')
+  assert.equal(discoveryNote.status, 'update')
+  assert.equal(readFileSync(path.join(f.root, 'AGENTS.md'), 'utf8'), original)
+  assert.equal(existsSync(path.join(f.root, '.vowen/AGENTS.md')), false)
+  assert.match(projectInstructions.after, /Prefer concise changes/)
+  assert.match(
+    discoveryNote.after,
+    /If `\.vowen\/AGENTS\.md` exists, read and apply its optional Vowen guidance/,
+  )
+  assert.match(discoveryNote.after, /Keep this project welcoming/)
+  const applied = f.value(['agents', '--source', source, '--apply', '--json'])
+  assert.equal(applied.applied, true)
+  assert.equal(
+    readFileSync(path.join(f.root, '.vowen/AGENTS.md'), 'utf8'),
+    projectInstructions.after,
+  )
+  assert.match(
+    readFileSync(path.join(f.root, 'AGENTS.md'), 'utf8'),
+    /Keep this project welcoming/,
+  )
+  assert.equal(
+    f
+      .value(['agents', '--source', source, '--dry-run', '--json'])
+      .changes.every(change => change.status === 'unchanged'),
+    true,
+  )
+  writeFileSync(
+    path.join(f.root, '.vowen/AGENTS.md'),
+    readFileSync(path.join(f.root, '.vowen/AGENTS.md'), 'utf8').replace(
+      'Prefer concise',
+      'Prefer very concise',
+    ),
+  )
+  const conflict = f.run(['agents', '--source', source, '--apply', '--json'])
+  assert.equal(conflict.status, 1)
+  assert.match(conflict.stderr, /locally edited/)
+})
+
+test('agent-generic export routes detail docs into the Vowen namespace', t => {
+  const f = fixture(t)
+  const source = path.join(f.base, 'personal profile')
+  mkdirSync(path.join(source, 'docs', 'agents.md'), { recursive: true })
+  writeFileSync(
+    path.join(source, 'AGENTS.md'),
+    '# Personal working preferences\n\nSee `.vowen/docs/agents.md/style.md`.\n',
+  )
+  writeFileSync(
+    path.join(source, 'docs', 'agents.md', 'style.md'),
+    '# Style\n\nPrefer concise changes.\n',
+  )
+  const preview = f.value(['agents', '--source', source, '--dry-run', '--json'])
+  const detail = preview.changes.find(
+    change => change.file === '.vowen/docs/agents.md/style.md',
+  )
+  assert.equal(detail.status, 'create')
+  assert.equal(existsSync(path.join(f.root, '.vowen')), false)
+  f.value(['agents', '--source', source, '--apply', '--json'])
+  assert.equal(existsSync(path.join(f.root, 'AGENTS.md')), false)
+  assert.match(
+    readFileSync(path.join(f.root, '.vowen/docs/agents.md/style.md'), 'utf8'),
+    /Prefer concise changes/,
   )
 })

@@ -34,9 +34,9 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { SOURCE_EXTENSIONS } from '../constants/source-extensions.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { REPO_ROOT } from '../paths.mts'

@@ -24,8 +24,6 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-
 import { strictDeleteSync } from '../fs/strict.mts'
 
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'
@@ -82,7 +80,7 @@ export function unregisterActiveRun(options?: MarkerOptions | undefined): void {
     // that refusal threw from a caller's `finally` — replacing the real error
     // with a delete message and leaking the marker, which then broke the next
     // run's prune.
-    safeDeleteSync(file, { allowedDirs: [dir] })
+    strictDeleteSync(file, { base: dir })
   }
 }
 

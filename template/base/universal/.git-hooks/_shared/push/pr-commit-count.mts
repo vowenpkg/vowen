@@ -1,4 +1,4 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../runtime.mts'
 
 interface OpenPr {
   baseRefName?: string | undefined

@@ -1,4 +1,4 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 import { fastForwardPreservingEdits } from '../../../../../scripts/vowen/git/fast-forward.mts'
 import { isGitObjectId } from '../../../../../scripts/vowen/git/object-id.mts'
@@ -19,6 +19,24 @@ export async function finishLocalLand(
     queueSweep?: boolean | undefined
   },
 ): Promise<void> {
+  const holder = await localBaseWorktree(repoDir, base)
+  if (holder) {
+    await fastForwardHolder(holder.path, base, tip, options)
+    if (options?.queueSweep !== false) {
+      await queueLocalSweep(holder.path, base)
+    }
+    return
+  }
+  await updateLocalBaseRef(repoDir, base, tip, options?.expectedBaseSha)
+  if (options?.queueSweep !== false) {
+    await queueLocalSweep(repoDir, base)
+  }
+}
+
+async function localBaseWorktree(
+  repoDir: string,
+  base: string,
+): Promise<{ path: string } | undefined> {
   const listed = await spawn('git', [...WORKTREE_LIST_ARGS], {
     cwd: repoDir,
     stdioString: true,
@@ -28,20 +46,33 @@ export async function finishLocalLand(
       'Landing checkout lookup failed. Where: git worktree list. Saw: command failure; wanted a complete checkout list. Fix: resolve the Git error before retrying.',
     )
   }
-  const holder = [...parseWorktreePorcelain(String(listed.stdout))].find(
+  return [...parseWorktreePorcelain(String(listed.stdout))].find(
     worktree => worktree.branch === base,
   )
-  if (holder) {
-    await fastForwardPreservingEdits(holder.path, tip, {
-      expectedBranch: base,
-      expectedHead: options?.expectedBaseSha,
-      requireClean: options?.requireCleanTarget,
-    })
-    if (options?.queueSweep !== false) {
-      await queueLocalSweep(holder.path, base)
-    }
-    return
-  }
+}
+
+async function fastForwardHolder(
+  worktreePath: string,
+  base: string,
+  tip: string,
+  options?: {
+    expectedBaseSha?: string | undefined
+    requireCleanTarget?: boolean | undefined
+  },
+): Promise<void> {
+  await fastForwardPreservingEdits(worktreePath, tip, {
+    expectedBranch: base,
+    expectedHead: options?.expectedBaseSha,
+    requireClean: options?.requireCleanTarget,
+  })
+}
+
+async function updateLocalBaseRef(
+  repoDir: string,
+  base: string,
+  tip: string,
+  expectedBaseSha?: string | undefined,
+): Promise<void> {
   const resolved = await spawn(
     'git',
     ['rev-parse', '--verify', `refs/heads/${base}`],
@@ -53,7 +84,7 @@ export async function finishLocalLand(
       'Landing base lookup failed. Where: local target ref. Saw: no commit identity; wanted a full Git object ID. Fix: repair the target ref before retrying.',
     )
   }
-  if (options?.expectedBaseSha && oldTip !== options.expectedBaseSha) {
+  if (expectedBaseSha && oldTip !== expectedBaseSha) {
     throw new Error('Local landing target changed before ref update.')
   }
   if (!(await gitOk(repoDir, ['merge-base', '--is-ancestor', oldTip, tip]))) {
@@ -66,15 +97,12 @@ export async function finishLocalLand(
       'update-ref',
       `refs/heads/${base}`,
       tip,
-      options?.expectedBaseSha ?? oldTip,
+      expectedBaseSha ?? oldTip,
     ]))
   ) {
     throw new Error(
       `land: local ${base} moved while landing — not updating it out from under the writer.\n  Fix: re-run land.`,
     )
-  }
-  if (options?.queueSweep !== false) {
-    await queueLocalSweep(repoDir, base)
   }
 }
 

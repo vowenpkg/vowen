@@ -1,7 +1,7 @@
 import os from 'node:os'
 import path from 'node:path'
 
-import { getFleetWheelhouseDir as getKeelDir } from '@fleet/lib-stable/paths/socket'
+import { getKeelDir } from '../../../runtime.mts'
 
 export function resolveGoogleChromeUserDataDir(homeDir: string): string {
   return path.join(

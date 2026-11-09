@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { isPlainObject } from '../../../objects/plain-object.mts'
+import { spawn } from '../../../process/child-process.mts'
 
 import {
   BROWSER_BRIDGE_AUTHORIZATION_TIMEOUT_MS,

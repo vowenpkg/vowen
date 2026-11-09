@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- setup applies these Git settings inline
+import { spawnSync } from 'node:child_process'
 import { getScriptArgs } from '../process/script-output.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

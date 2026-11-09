@@ -1,8 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-
 import { REPO_CACHE_DIR, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
@@ -15,6 +13,19 @@ import {
 } from './util.mts'
 
 import type { ScriptMeta } from '../process/main/run.mts'
+
+function fallowErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message || 'Unknown error'
+  }
+  if (error === null || error === undefined) {
+    return 'Unknown error'
+  }
+  const message = String(error)
+  return message === '' || message === '[object Object]'
+    ? 'Unknown error'
+    : message
+}
 
 export function parseFallowCheck(
   stdout: string,
@@ -76,7 +87,7 @@ export function runFallowCheck(argv: readonly string[]) {
     return {
       __proto__: null,
       exitCode: 2,
-      error: `${errorMessage(error)} ${result.stderr}`.trim(),
+      error: `${fallowErrorMessage(error)} ${result.stderr}`.trim(),
     }
   }
 }

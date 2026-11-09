@@ -5,7 +5,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { getUserHomeDir } from '@fleet/lib-stable/paths/socket'
+import { getUserHomeDir } from '../runtime.mts'
 
 export const ITERM2_SPEC_PATH = path.join(
   path.dirname(fileURLToPath(import.meta.url)),

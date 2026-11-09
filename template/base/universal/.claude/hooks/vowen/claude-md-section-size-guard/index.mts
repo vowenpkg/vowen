@@ -73,7 +73,7 @@ import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'
 import type { ToolCallPayload } from '../_shared/payload.mts'
 import { verdictLine } from '../_shared/verdict.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 export { extractKeelBlock, extractPerRepo }
 

@@ -16,7 +16,7 @@ Enforced by `.claude/hooks/vowen/token-spend-guard/`.
 
 ## Programmatic spawns pin both dials at the floor
 
-The `token-spend-guard` hook governs the model and effort you pick interactively. Code that spawns an agent pins those dials in source, so the gate moves into a check. The two spawn shapes are `spawnAiAgent({…})` from `@fleet/lib/ai/spawn` and a Workflow `agent({…})`.
+The `token-spend-guard` hook governs the model and effort you pick interactively. Code that spawns an agent pins those dials in source, so the gate moves into a check. Apply the same rule to every local agent-spawn function and Workflow `agent({…})` call.
 
 Every such call must name BOTH `model` and `effort`. A spread profile like `...AI_PROFILE.edit` carries neither, so the call itself has to set them. Leaving either off accepts whatever the CLI defaults to, which can be a premium model on high effort. That is the cost leak the dials exist to prevent.
 

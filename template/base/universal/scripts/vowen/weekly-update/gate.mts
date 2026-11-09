@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import { scan } from '../check/soak-excludes-have-dates.mts'
 import { scriptStdio } from '../process/script-output.mts'

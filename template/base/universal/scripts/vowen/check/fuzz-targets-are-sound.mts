@@ -25,10 +25,10 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+  getDefaultLogger,
+} from './_shared/utils.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

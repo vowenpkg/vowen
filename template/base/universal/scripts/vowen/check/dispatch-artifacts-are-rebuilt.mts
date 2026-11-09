@@ -13,8 +13,8 @@ import path from 'node:path'
 import process from 'node:process'
 import { parseSync } from 'rolldown/utils'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { computeSourceHash } from '../build/hook-snapshot.mts'
 import {

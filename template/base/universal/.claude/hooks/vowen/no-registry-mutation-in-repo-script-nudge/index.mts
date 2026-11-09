@@ -18,7 +18,7 @@
 //
 // Bypass: no phrase — a nudge never blocks, always exits 0.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 import { verdictLine } from '../_shared/verdict.mts'

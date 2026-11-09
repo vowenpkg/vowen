@@ -28,8 +28,8 @@
 // PostToolUse, not PreToolUse: we react to a lockfile that is already
 // dirty; we don't predict it. Never blocks (notify, exit 0).
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '../_shared/normalize-path.mts'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { actedOnPath } from '../_shared/vowen-context.mts'
 import { bashGuard, defineHook, notify, runHook } from '../_shared/guard.mts'

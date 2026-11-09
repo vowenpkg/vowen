@@ -1,8 +1,7 @@
 # prefer-async-spawn-guard
 
 PreToolUse Edit/Write hook that blocks importing from `node:child_process` (or
-bare `child_process`). The keel routes every subprocess through
-`@fleet/lib-stable/process/spawn/child`.
+bare `child_process`). The hook rejects direct `node:child_process` imports in ordinary source files.
 
 ## What it blocks
 
@@ -17,21 +16,21 @@ Only `.ts/.tsx/.mts/.cts/.js/.jsx/.mjs/.cjs` files are policed.
 ## Why
 
 `spawnSync` freezes the runner; `execSync` runs through a shell (injection
-surface). The lib `spawn` is async, ships a typed `SpawnError` +
-`isSpawnError` guard, and takes an array-of-args contract. Mirrors the
+surface). Prefer asynchronous `spawn` with an argument array. Mirrors the
 commit-time `keel/prefer-async-spawn` + `keel/prefer-spawn-over-execsync`
 oxlint rules - this hook catches the import at edit time so the wrong shape is
 never written - the rules would only fire at commit. Defense in depth: rule +
 hook + CLAUDE.md "Code style" invariant.
 
-## Use the wrapper
+## Choose a process API
 
 ```ts
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 ```
 
-Reach for `spawnSync` only when sync semantics are genuinely required - still
-from the lib, not the builtin.
+Use an approved asynchronous process API for routine subprocesses. Use the
+Vowen `spawnSync` helper only when sync semantics are genuinely required; it
+normalizes output consistently.
 
 ## Bypass
 

@@ -26,8 +26,8 @@ import {
   writePrivateRepoRoster,
 } from '../../../../scripts/vowen/state/db.mts'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from '../_shared/runtime-util.mts'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { sortedStrings } from '../_shared/sorted-by.mts'
 

@@ -6,15 +6,13 @@
  *   discussion. No credentials — always available.
  */
 
-import { httpJson } from '@fleet/lib-stable/http-request'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-
 import type {
   FetchContext,
   SourceAdapter,
   SourceItem,
   SourceResult,
 } from '../types.mts'
+import { errorMessage, httpJson } from './http.mts'
 
 const ALGOLIA_SEARCH_URL = 'https://hn.algolia.com/api/v1/search'
 

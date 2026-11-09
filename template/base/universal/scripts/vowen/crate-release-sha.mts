@@ -17,7 +17,7 @@ import process from 'node:process'
 import { gunzipSync } from 'node:zlib'
 
 import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from './objects/plain-object.mts'
 
 import { isMainModule } from './process/is-main-module.mts'
 import type { ScriptMeta } from './process/main/run.mts'

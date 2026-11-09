@@ -1,4 +1,4 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 
 import { spawnTimeoutMs } from './spawn-timeout.mts'
 

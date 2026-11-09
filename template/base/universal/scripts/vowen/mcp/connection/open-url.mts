@@ -1,16 +1,15 @@
 import process from 'node:process'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import type {
-  PromiseSpawnResult,
-  SpawnOptions,
-} from '@fleet/lib-stable/process/spawn/types'
+import { spawn } from '../../process/child-process.mts'
 
 export type McpAuthorizationUrlSpawn = (
   command: string,
   args: readonly string[],
-  options: SpawnOptions & { stdio: 'ignore'; stdioString?: true | undefined },
-) => PromiseSpawnResult<string>
+  options: Parameters<typeof spawn>[2] & {
+    stdio: 'ignore'
+    stdioString?: true | undefined
+  },
+) => ReturnType<typeof spawn>
 
 export interface UrlOpenerDependencies {
   platform?: NodeJS.Platform | undefined

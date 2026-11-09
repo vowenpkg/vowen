@@ -61,7 +61,7 @@ import { getGitHubToken } from '@fleet/lib-stable/github/token'
 import { httpDownload } from '@fleet/lib-stable/http-request/download'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './paths/normalize.mts'
 import {
   getFleetAppDir as getKeelAppDir,
   getUserHomeDir,

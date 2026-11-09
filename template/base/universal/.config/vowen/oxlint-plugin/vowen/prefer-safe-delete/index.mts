@@ -9,7 +9,7 @@
  *   - `fs.rmdir(...)` / `fs.rmdirSync(...)` with options. Empty-only single
  *     path calls are allowed. Autofix: rewrites the call to
  *     `safeDelete(path)` / `safeDeleteSync(path)` AND injects `import {
- *     safeDelete } from '@fleet/lib-stable/fs/safe'` (or
+ *     safeDelete } from 'scripts/vowen/fs/strict.mts'` (or
  *     `safeDeleteSync`) when missing. The autofix is conservative — it only
  *     fires when the call shape is "obviously equivalent" to safeDelete:
  *   - The first argument is a single expression, the path.
@@ -26,16 +26,8 @@
  *     side.
  */
 
-import {
-  appendImportFixes,
-  summarizeImportTarget,
-} from '../../_shared/inject-import.mts'
-
-import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
-import {
-  preferLibHelperMessage,
-  stableLibSpecifier,
-} from '../../lib/vowen-lib-messages.mts'
+import type { AstNode, RuleContext } from '../../lib/rule-types.mts'
+import { preferLibHelperMessage } from '../../lib/vowen-lib-messages.mts'
 
 const DELETE_METHODS = new Set([
   'rm',
@@ -45,8 +37,6 @@ const DELETE_METHODS = new Set([
   'unlink',
   'unlinkSync',
 ])
-
-const SYNC_METHODS = new Set(['rmdirSync', 'rmSync', 'unlinkSync'])
 
 const FS_SOURCES = new Set(['fs', 'fs/promises', 'node:fs', 'node:fs/promises'])
 
@@ -101,10 +91,6 @@ function collectFsDeleteLocals(
   return fsDeleteLocals
 }
 
-// The module the replacements come from. Named once so the injected import line
-// and the merge lookup cannot drift apart.
-const SAFE_MODULE = '@fleet/lib-stable/fs/safe'
-
 /**
  * @type {import('eslint').Rule.RuleModule}
  */
@@ -117,13 +103,12 @@ const rule = {
       category: 'Best Practices',
       recommended: true,
     },
-    fixable: 'code',
     messages: {
       banned: `${preferLibHelperMessage({
         helpers: 'strictDelete / strictDeleteSync',
         saw: '`{{method}}()`',
         subpath: 'fs/strict',
-      })} Use safeDelete / safeDeleteSync from ${stableLibSpecifier('fs/safe')} when strict deletion does not fit. The autofix uses the safe helpers.`,
+      })} Import from scripts/vowen/fs/strict.mts using a relative path from this file.`,
     },
     schema: [],
   },
@@ -134,60 +119,6 @@ const rule = {
       : context.sourceCode
 
     const fsDeleteLocals = collectFsDeleteLocals(sourceCode.ast)
-
-    // One summary per replacement target — async (safeDelete) and
-    // sync (safeDeleteSync) are separate import names from the same
-    // specifier, so each gets its own summary cache.
-    const summaryCache = new Map<
-      string,
-      ReturnType<typeof summarizeImportTarget>
-    >()
-
-    function ensureSummary(importName: string) {
-      let s = summaryCache.get(importName)
-      if (s) {
-        return s
-      }
-      s = summarizeImportTarget(
-        sourceCode.ast,
-        importName,
-        undefined,
-        SAFE_MODULE,
-      )
-      summaryCache.set(importName, s)
-      return s
-    }
-
-    /**
-     * The autofix only fires when the call shape is unambiguous: fs.rm(path)
-     * fs.rm(path, { ...opts }) fs.rmSync(path) fs.rmSync(path, { ...opts })
-     *
-     * Bail on: - 0 args (malformed; skip) - 3+ args (callback-style fs.rm —
-     * semantics differ) - 2nd arg is a function expression (callback-style) -
-     * any spread argument (...args; can't reason about arity)
-     */
-    function isFixable(node: AstNode<'CallExpression'>) {
-      const args = node.arguments
-      if (args.length === 0 || args.length > 2) {
-        return false
-      }
-      for (let i = 0, { length } = args; i < length; i += 1) {
-        const a = args[i]!
-        if (a.type === 'SpreadElement') {
-          return false
-        }
-      }
-      if (args.length === 2) {
-        const second = args[1]!
-        if (
-          second.type === 'ArrowFunctionExpression' ||
-          second.type === 'FunctionExpression'
-        ) {
-          return false
-        }
-      }
-      return true
-    }
 
     // Resolve the fs delete method this call invokes, or undefined if it isn't
     // one. Covers `fs.rm` / `fs.promises.rm` / `promises.rm` / `fsPromises.rm`
@@ -234,38 +165,10 @@ const rule = {
         ) {
           return
         }
-        const isSync = SYNC_METHODS.has(method)
-        const replacement = isSync ? 'safeDeleteSync' : 'safeDelete'
-
-        if (!isFixable(node)) {
-          context.report({
-            node,
-            messageId: 'banned',
-            data: { method },
-          })
-          return
-        }
-
-        const s = ensureSummary(replacement)
-        const pathArg = node.arguments[0]
-        const pathText = sourceCode.getText(pathArg)
-
         context.report({
           node,
           messageId: 'banned',
           data: { method },
-          fix(fixer: RuleFixer) {
-            return [
-              fixer.replaceText(node, `${replacement}(${pathText})`),
-              ...appendImportFixes(
-                s,
-                fixer,
-                `import { ${replacement} } from '${SAFE_MODULE}'`,
-                undefined,
-                replacement,
-              ),
-            ]
-          },
         })
       },
     }

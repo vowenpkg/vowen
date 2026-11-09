@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
 import {
+  errorMessage,
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+  getDefaultLogger,
+} from './_shared/utils.mts'
 
 import { parseDuration } from '../test/budget/balance/options.mts'
 

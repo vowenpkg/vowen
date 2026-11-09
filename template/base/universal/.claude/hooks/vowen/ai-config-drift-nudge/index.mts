@@ -18,7 +18,7 @@
  *   poison-shaped writes at edit time.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { isAiConfigSurface } from '../_shared/ai-config-surfaces.mts'
 import { defineHook, notify, runHook } from '../_shared/guard.mts'

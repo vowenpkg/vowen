@@ -4,7 +4,7 @@
  *   coercion via `!!`, `Boolean(...)`, or `=== 'true'` / `== '1'` is wrong — CI
  *   commonly exports `KEEL_DEBUG=0` (the string `'0'`) to mean OFF, but
  *   `!!'0'` is `true`. Use `envAsBoolean(v)` from
- *   `@fleet/lib-stable/env/boolean` which treats only `1` / `true` /
+ *   `scripts/vowen/paths/runtime.mts` which treats only `1` / `true` /
  *   `yes` (case-insensitive) as true. Detects:
  *
  *   - `!!getKeel<X>()`
@@ -12,7 +12,7 @@
  *   - `getKeel<X>() === 'true'` / `=== '1'` / `== 'true'` / `== '1'` …where
  *     `getKeel<X>` is any identifier whose name starts with `getKeel` and
  *     follows the `getKeel<Pascal>` convention used by
- *     `@fleet/lib/env/*`. Name-pattern-based; doesn't follow types.
+ *     the Vowen environment API. Name-pattern-based; doesn't follow types.
  *     False-positive rate is low because the keel doesn't name local getters
  *     `getKeel*`. Autofix: rewrites to `envAsBoolean(<call>)` and adds the
  *     import when missing. Allowed (skip):
@@ -24,11 +24,12 @@
 import {
   appendImportFixes,
   summarizeImportTarget,
+  vowenSourceSpecifier,
 } from '../../_shared/inject-import.mts'
 
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
 
-const TRUTHY_LITERALS = new Set(['1', 'true'])
+const TRUTHY_LITERALS = new Set(['1', 'true', 'yes'])
 
 function isKeelGetterCall(node: AstNode): boolean {
   if (node.type !== 'CallExpression') {
@@ -58,7 +59,7 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Use envAsBoolean from @fleet/lib-stable/env/boolean for KEEL_* env coercion. Truthy coercion misclassifies the string "0" as true.',
+        'Use envAsBoolean from scripts/vowen/paths/runtime.mts for KEEL_* environment coercion. Truthy coercion misclassifies the string "0" as true.',
       category: 'Possible Errors',
       recommended: true,
     },
@@ -74,6 +75,10 @@ const rule = {
     const sourceCode = context.getSourceCode
       ? context.getSourceCode()
       : context.sourceCode
+    const module = vowenSourceSpecifier(
+      context.filename ?? context.getFilename?.() ?? '',
+      'scripts/vowen/paths/runtime.mts',
+    )
 
     let summary: ReturnType<typeof summarizeImportTarget> | undefined
 
@@ -84,6 +89,7 @@ const rule = {
           sourceCode.ast,
           'envAsBoolean',
           'envAsBoolean',
+          module,
         )
       }
       return summary
@@ -116,7 +122,7 @@ const rule = {
             ...appendImportFixes(
               s,
               fixer,
-              `import { envAsBoolean } from '@fleet/lib-stable/env/boolean'`,
+              `import { envAsBoolean } from '${module}'`,
               undefined,
             ),
           ]

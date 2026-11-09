@@ -1,5 +1,5 @@
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { safeProcessEnv } from '../process/safe-env.mts'
+import { spawn } from '../process/child-process.mts'
 
 import { resolveSockeyeExecutable } from '../ci/local/credentials.mts'
 import { LOCAL_CI_PASSTHROUGH_ENV } from '../ci/local/credential-contract.mts'

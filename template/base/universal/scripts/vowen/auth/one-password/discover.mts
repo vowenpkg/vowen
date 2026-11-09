@@ -1,3 +1,4 @@
+import process from 'node:process'
 /**
  * @file The ONE 1Password discovery surface for the keel's credential
  *   scripts. The vault's items are findable by their TAGS — the keel's
@@ -11,8 +12,7 @@
  *   into a variable (captured, never printed).
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { spawnSync } from '../../process/child-process.mts'
 import { CredentialOperationError } from '../operation-error.mts'
 import { withOnePasswordRead } from './request.mts'
 
@@ -22,7 +22,7 @@ let keelAccount: string | undefined
 let keelAccountResolved = false
 
 export async function onePasswordAccountArgs(): Promise<string[]> {
-  const override = getEnvValue('ONE_PASSWORD_ACCOUNT')
+  const override = process.env['ONE_PASSWORD_ACCOUNT']
   if (override) {
     return ['--account', override]
   }

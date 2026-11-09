@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { findGitRoot } from '@fleet/lib-stable/git/repo'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { findGitRoot } from '../_shared/runtime-util.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { block, defineHook, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'

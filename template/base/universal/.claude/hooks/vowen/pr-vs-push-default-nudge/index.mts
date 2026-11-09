@@ -24,7 +24,7 @@
 // Non-keel feature branches are left alone (PR is the right default for
 // repos outside the keel, e.g. firewall).
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import { readFileSync } from 'node:fs'
 
 import { isKeelRepo, originSlug } from '../_shared/vowen-repos.mts'

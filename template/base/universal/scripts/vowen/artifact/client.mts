@@ -37,7 +37,7 @@ import { httpDownload } from '@fleet/lib-stable/http-request/download'
 import {
   normalizePath,
   splitPath,
-} from '@fleet/lib-stable/paths/normalize'
+} from '../paths/normalize.mts'
 
 import {
   artifactTwirpPost,

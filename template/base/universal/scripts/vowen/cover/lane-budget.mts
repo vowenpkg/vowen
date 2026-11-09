@@ -15,7 +15,7 @@ import type { TestLane } from '../constants/test-budget.mts'
 import { mergeFileFinal } from '../util/coverage-merge.mts'
 import type { CoverageFileFinal } from '../util/coverage-merge.mts'
 import type { SuiteResult } from './run.mts'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { strictDeleteSync } from '../fs/strict.mts'
 import { captureCoverageSuiteReport } from './lane-report.mts'
 import type { CoveragePartition } from './shard/partitions.mts'
 
@@ -162,10 +162,7 @@ export function mergeLaneReports(
 export function readDeclaredLanes(
   root: string,
 ): Partial<Record<TestLane, string[]>> {
-  for (const file of [
-    '.config/repo/keel.json',
-    '.vowen.json',
-  ]) {
+  for (const file of ['.config/repo/keel.json', '.vowen.json']) {
     const filename = path.join(root, file)
     if (existsSync(filename)) {
       const settings = JSON.parse(readFileSync(filename, 'utf8')) as {
@@ -348,7 +345,7 @@ function collectReporterArguments(
 function clearInstrumentedOutputs(paths: readonly string[]): void {
   for (const old of paths) {
     if (existsSync(old)) {
-      safeDeleteSync(old)
+      strictDeleteSync(old, { base: path.dirname(old) })
     }
   }
 }

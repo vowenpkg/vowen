@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { sourceStem } from './source.mts'
 
 export type TestPathTier = 'unit' | 'integration' | 'e2e'
@@ -55,7 +55,7 @@ export function summarizeTestPaths(
 
 export function normalizeTestSourcePath(source: string): string {
   return normalizePath(source).replace(
-    /^template\/(?:(?:base|generated|preset)\/(?:universal|conditional\/[^/]+)|overrides\/[^/]+)\//,
+    /^template\/(?:base|generated|preset)\/(?:universal|conditional\/[^/]+)\//,
     '',
   )
 }

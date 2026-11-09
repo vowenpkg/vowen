@@ -17,9 +17,9 @@ mirror is an output, and editing an output is how a file forks.
 - **A `--fix` that meets a mirror skips it and says so.** Use
   `_shared/cascaded-mirrors.mts` (`writeUnlessMirrored`/
   `reportSkippedMirrors`) rather than re-deriving the skip-loudly behavior.
-- **A keel-only file still has a canonical source** - one scoped to one
-  member under `template/overrides/<member>/`, canonical but not cascaded to
-  everyone. "Not in `template/base/universal/`" doesn't make the live copy editable.
+- **Repo-specific configuration belongs to the repo.** Put it in that
+  repository's `.vowen/` configuration. Do not create a central
+  `template/overrides/<repo>/` source for it.
 - **A skipped mirror means the job isn't done** until the template source is
   fixed and the cascade has run.
 

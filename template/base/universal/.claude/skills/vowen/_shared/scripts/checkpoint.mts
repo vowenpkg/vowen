@@ -40,8 +40,8 @@
  *   Usage: node .claude/skills/vowen/_shared/scripts/checkpoint.mts <cmd> ...
  *
  *   Runs from a keel repo (cwd = the repo invoking the skill; the `*-state`
- *   dir lives there, never in the read-only `--repo` being scanned), so
- *   `@fleet/lib` is resolvable and status/diagnostic lines go through
+ *   dir lives there, never in the read-only `--repo` being scanned), so the
+ *   shared Vowen runtime is available and status/diagnostic lines go through
  *   the keel logger. The ONE exception is `load`, which writes raw
  *   `progress.json` to stdout: that is the resume protocol the calling skill
  *   parses back, and a logger prefix would corrupt it. `reset` confines its
@@ -57,10 +57,10 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from './safe-delete.mts'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getDefaultLogger } from './runtime.mts'
+import { getEnvValue } from '../../../../../scripts/vowen/paths/runtime.mts'
 
 const logger = getDefaultLogger()
 
@@ -281,7 +281,7 @@ export function cmdReset(argv: readonly string[]): number {
   }
   const dir = confinePath(argv[0]!, '-state')
   if (existsSync(dir)) {
-    safeDeleteSync(dir)
+    safeDeleteSync(dir, ROOT)
     logger.log(`checkpoint: removed ${dir}/`)
   }
   return 0

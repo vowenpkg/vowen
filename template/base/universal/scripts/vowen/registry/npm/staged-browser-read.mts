@@ -3,8 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { errorMessage, safeDelete } from './vowen-helpers.mts'
 
 import { startBrowserTask } from '../../ai/browser/bridge.mts'
 import type { BrowserTask } from '../../ai/browser/bridge.mts'
@@ -208,7 +207,5 @@ export function browserStagedRequested(
   argv: readonly string[] = process.argv.slice(2),
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-  return (
-    argv.includes('--staged-browser') || env['KEEL_STAGED_BROWSER'] === '1'
-  )
+  return argv.includes('--staged-browser') || env['KEEL_STAGED_BROWSER'] === '1'
 }

@@ -1,13 +1,9 @@
 import crypto from 'node:crypto'
 import path from 'node:path'
 
-import { getFleetWheelhouseDir as getKeelDir } from '@fleet/lib-stable/paths/socket'
+import { getKeelDir } from '../../../runtime.mts'
 
-const ADMIN_PUSH_LOCK_DIR = path.join(
-  getKeelDir(),
-  'run',
-  'admin-push',
-)
+const ADMIN_PUSH_LOCK_DIR = path.join(getKeelDir(), 'run', 'admin-push')
 
 export function adminPushLockPath(config: {
   host: string

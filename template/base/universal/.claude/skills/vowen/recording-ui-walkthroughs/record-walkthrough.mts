@@ -22,14 +22,14 @@
  *   Exit codes: 0 — recording written, path printed; 1 — recording failed.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../../../scripts/vowen/process/child-process.mts'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
 
 import type { Page } from 'playwright-core'
 
@@ -37,7 +37,7 @@ import { openScratchRenderer } from '../../../../scripts/vowen/ai/browser/scratc
 import { isMainModule } from '../../../../scripts/vowen/process/is-main-module.mts'
 import { runMain } from '../../../../scripts/vowen/process/main/run.mts'
 import type { ScriptMeta } from '../../../../scripts/vowen/process/main/run.mts'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from '../_shared/scripts/safe-delete.mts'
 
 const logger = getDefaultLogger()
 
@@ -618,7 +618,7 @@ export async function recordWalkthrough(config: {
     os.tmpdir(),
     `ui-walkthrough-${path.basename(profilePath, '.json')}`,
   )
-  safeDeleteSync(framesDir)
+  safeDeleteSync(framesDir, os.tmpdir())
   mkdirSync(framesDir, { recursive: true })
 
   const session = await openScratchRenderer({ headless: false })
@@ -672,7 +672,7 @@ export async function recordWalkthrough(config: {
   } finally {
     await session.close()
     if (!keepFrames) {
-      safeDeleteSync(framesDir)
+      safeDeleteSync(framesDir, os.tmpdir())
     } else {
       writeFileSync(
         path.join(framesDir, 'README'),

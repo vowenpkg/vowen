@@ -23,7 +23,7 @@ import path from 'node:path'
 
 import { strictDeleteSync } from '../fs/strict.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 

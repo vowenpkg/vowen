@@ -51,9 +51,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { getFleetWheelhouseBinDir as getKeelBinDir } from '@fleet/lib-stable/paths/socket'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
+import { getKeelWheelhouseBinDir } from './_shared/utils.mts'
 
 import { buildBlockBody } from '../setup/security/lib/shell-rc-bridge.mts'
 import {
@@ -205,7 +205,7 @@ export async function main(): Promise<void> {
   const failures = findSourceWiringFailures()
   const skips: string[] = []
 
-  const binDir = getKeelBinDir()
+  const binDir = getKeelWheelhouseBinDir()
   if (existsSync(binDir)) {
     const stale = findWrappersMissingCaEnv(binDir)
     if (stale.length > 0) {

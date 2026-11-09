@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from './vowen-helpers.mts'
 
 import { hashTarball } from '../../lib/verify-release-hashes.mts'
 import type { NpmRemoteScanReceipt } from '../../npm/scan/receipt.mts'

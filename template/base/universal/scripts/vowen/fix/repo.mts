@@ -2,7 +2,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { defaultIgnore } from '@fleet/lib-stable/globs/defaults'
 import { parseSync } from 'rolldown/utils'
 import { findRepoFixPreviewInitializer } from './preview.mts'

@@ -9,10 +9,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../process/child-process.mts'
 
 import { buildCiGatePlan, runCiGatePlan } from '../gates/run.mts'
 import { runFix } from '../../fix/run.mts'
@@ -147,7 +144,7 @@ function saveCiFixReceipt(receipt: CiFixReceipt): void {
   const temporary = `${destination}.${process.pid}.tmp`
   writeFileSync(temporary, `${JSON.stringify(receipt)}\n`, { mode: 0o600 })
   renameSync(temporary, destination)
-  const output = getEnvValue('GITHUB_OUTPUT')
+  const output = process.env['GITHUB_OUTPUT']
   if (output) {
     appendFileSync(output, `diagnostics-path=${receipt.diagnosticsPath}\n`)
   }
@@ -199,7 +196,7 @@ const defaultRunner: CiFixRunner = {
   async test() {
     const result = await spawn('pnpm', ['test', '--ci'], {
       cwd: REPO_ROOT,
-      shell: isWin32(),
+      shell: process.platform === 'win32',
       stdio: 'inherit',
       throws: false,
     })
@@ -228,7 +225,7 @@ async function deliverVerifiedCiFix(
   } catch (error) {
     const deliveryFailed = {
       ...receipt,
-      deliveryError: errorMessage(error),
+      deliveryError: error instanceof Error ? error.message : String(error),
       exitCode: 1,
     }
     save(deliveryFailed)
@@ -256,7 +253,7 @@ async function preflightCiFixDelivery(
       ...(config.branch ? { branch: config.branch } : {}),
       changedFiles: [],
       delivered: false,
-      deliveryError: errorMessage(error),
+      deliveryError: error instanceof Error ? error.message : String(error),
       diagnosticsPath,
       exitCode: 1,
       phases: [],

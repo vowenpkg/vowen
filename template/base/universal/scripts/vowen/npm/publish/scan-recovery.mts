@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import type { runCapture } from '../../registry/shared.mts'
 import { writeNpmPublishJournal } from './journal.mts'
 import type { NpmPublishJournal } from './journal.mts'

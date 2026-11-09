@@ -27,9 +27,9 @@
 // Convention: docs/vowen/agents.md/lockstep.md + docs/vowen/agents.md/drift-watch.md.
 // Bypass: `Allow latest-release-pin bypass`.
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { isKeelTarget } from '../_shared/vowen-context.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'

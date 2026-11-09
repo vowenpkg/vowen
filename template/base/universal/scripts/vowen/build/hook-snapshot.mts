@@ -38,7 +38,8 @@ import {
   snapshotFailureExitCode,
 } from '../hooks/snapshot-build-result.mts'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- snapshot build runs synchronously
+import { spawnSync } from 'node:child_process'
 import crypto from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'

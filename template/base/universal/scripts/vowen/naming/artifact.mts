@@ -1,4 +1,4 @@
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from '@fleet/lib-stable/objects/is-object'
 import { isNapiTarget } from '../util/napi-targets.mts'
 import { isPackAppTriplet } from '../util/pack-app-triplets.mts'
 

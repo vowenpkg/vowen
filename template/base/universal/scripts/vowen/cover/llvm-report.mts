@@ -1,6 +1,6 @@
 import { realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { defaultLaneCommandRunner } from './native-lanes.mts'
 import { parseLcov } from './runner.mts'
 import { validateLineCounts } from './line-totals.mts'

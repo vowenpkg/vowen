@@ -32,8 +32,8 @@ import {
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeDeleteSync } from './runtime-util.mts'
+import { normalizePath } from './normalize-path.mts'
 
 import { resolveRepoRoot } from './repo-root.mts'
 

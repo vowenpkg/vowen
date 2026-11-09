@@ -6,7 +6,7 @@ import { isGitObjectId } from '../../../../scripts/vowen/git/object-id.mts'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { gitPorcelain } from '../../../../scripts/vowen/git/porcelain.mts'
 import { listWorktrees } from '../../../../scripts/vowen/git/worktree.mts'

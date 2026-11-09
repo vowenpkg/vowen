@@ -2,12 +2,8 @@ import crypto from 'node:crypto'
 import { accessSync, constants, realpathSync } from 'node:fs'
 import path from 'node:path'
 
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { getCwd } from '@fleet/lib-stable/git/repo'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { safeProcessEnv } from '../../process/safe-env.mts'
+import { spawn, spawnSync } from '../../process/child-process.mts'
 
 import { resolveSockeyeExecutable } from '../../ci/local/credentials.mts'
 import { REPO_ROOT } from '../../paths.mts'
@@ -210,11 +206,12 @@ export async function importGhTokenIntoSockeye(
         throws: false,
       },
     )
-    if (child.stdin === null) {
+    const stdin = child.process.stdin
+    if (stdin === null) {
       child.process.kill()
       return { ok: false, reason: 'sockeye-import-failed' }
     }
-    child.stdin.end(token)
+    stdin.end(token)
     const result = await child
     return result.code === 0
       ? { ok: true }
@@ -287,7 +284,7 @@ export function buildGhSockeyeInvocation(
       args: buildGhSockeyeRunArguments(
         [childExecutable, ...command.slice(1)],
         environment,
-        options.cwd ?? getCwd(),
+        options.cwd ?? process.cwd(),
         options.principal ?? currentLocalPrincipal(),
       ),
       env: environment,

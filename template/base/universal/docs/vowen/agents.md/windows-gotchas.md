@@ -3,8 +3,8 @@
 Every entry below shipped a real windows-only CI failure in this repo; several
 were invisible for the code's whole life because they fail OPEN (a guard
 allows, a gate skips) rather than loud. When touching spawn/path/URL code,
-check this list first, and reach for the `@fleet/lib-stable` helper,
-never a hand-rolled platform test.
+check this list first. Use a Vowen-local helper when one exists, and avoid
+hand-rolled platform tests.
 
 Enforced by `scripts/vowen/check/source-is-win32-portable.mts` (in `check --all`).
 
@@ -14,8 +14,8 @@ Enforced by `scripts/vowen/check/source-is-win32-portable.mts` (in `check --all`
 `pnpm.cmd` there, and an unshelled spawn cannot execute a `.cmd`. Any script
 that invokes pnpm through spawn must use the platform shell option.
 
-Fix: `shell: WIN32` with
-`import { WIN32 } from '@fleet/lib-stable/constants/platform'`.
+Fix: use the local `isWin32()` helper from
+`scripts/vowen/paths/runtime.mts` to set the shell option.
 Native executables (`git`, `node`) do NOT need it.
 
 ## 2. Drive doubling: `new URL(…).pathname` yields `/D:/…`
@@ -44,22 +44,23 @@ the only working path on windows.
 `startsWith('/')`, `.split('/')`, and path regexes silently mismatch
 windows-form paths (`D:\…`). This is the standing
 [`paths-are-normalized-before-match-at-edit`](paths-are-normalized-before-match-at-edit.md) rule: run
-`normalizePath` from `@fleet/lib-stable/paths/normalize` (or
-`toUnixPath`) BEFORE any separator-sensitive operation, and prefer
+`normalizePath` from `scripts/vowen/paths/normalize.mts` (or the local
+`toUnixPath` helper before scripts are available) BEFORE any separator-sensitive operation, and prefer
 `path.join`/`path.sep` for construction.
 
 ## 5. CRLF on process output
 
-Raw `child_process` output carries `\r\n` on windows; an exact compare or a
-`$`-anchored regex against an un-trimmed line fails. The lib-stable `spawnSync`
-wrapper already trims stdout. Prefer it over `node:child_process`, and
-`.trim()` any raw line before comparing.
+Raw child-process output carries `\r\n` on windows; an exact compare or a
+`$`-anchored regex against an un-trimmed line fails. Trim raw output before
+comparing it. Use the local process wrapper at
+`scripts/vowen/process/child-process.mts` in authored scripts.
 
 ## 6. Platform tests: `WIN32`, not `process.platform`
 
-Hand-rolled `process.platform === 'win32'` scatters the platform decision and
-drifts. The canonical constants are `WIN32` / `DARWIN` from
-`@fleet/lib-stable/constants/platform`.
+Hand-rolled platform checks scatter the decision and drift. Use
+`isWin32()` from `scripts/vowen/paths/runtime.mts` for Windows-specific
+branches. Use `process.platform` for other platform checks unless a local
+helper exists.
 
 ## The shape of the failure
 
@@ -106,16 +107,15 @@ out fails loud, not open).
 ## 9. Hardcoded POSIX dirs: use the keel-lib path helpers
 
 A literal `/tmp`, `~`, `/home/USER`, or `~/.config` has no meaning on windows
-(temp is `%TEMP%`, home is `%USERPROFILE%`, config is `%APPDATA%`). Reach for
-the `@fleet/lib-stable/env/*` helpers (`getHome()`,
-`getXdgCacheHome()`, `getXdgConfigHome()`, `getXdgDataHome()`,
-`getXdgRuntimeDir()`) plus `os.tmpdir()`, which resolve to the right
-per-platform location. Never build a path from a hardcoded POSIX absolute.
+(temp is `%TEMP%`, home is `%USERPROFILE%`, config is `%APPDATA%`). Use
+`os.tmpdir()` and `os.homedir()` from `node:os` for temporary and home
+directories. Use the platform's documented configuration location when one is
+required. Never build a path from a hardcoded POSIX absolute.
 
 ## Watch-list: classes not yet observed here
 
 No scanner yet (nothing has shipped a failure in this repo), but they follow the
-same "reach for the keel-lib helper, not a hand-rolled platform test" rule:
+same portability rule:
 
 - A case-insensitive filesystem makes `Foo.mts` and `foo.mts` collide; a
   case-sensitive path compare can double-count or miss a match.

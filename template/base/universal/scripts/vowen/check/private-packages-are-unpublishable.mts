@@ -76,9 +76,9 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+} from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 import { gitSync } from '../git/exec.mts'
 import { REPO_ROOT } from '../paths.mts'
 import {

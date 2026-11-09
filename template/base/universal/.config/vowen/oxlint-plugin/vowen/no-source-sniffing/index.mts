@@ -18,7 +18,7 @@
  *   classifier + `hook-names-are-accurate`.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 
 import { makeBypassChecker } from '../../lib/comment-markers.mts'
 
@@ -73,10 +73,7 @@ const rule = {
   },
 
   create(context: RuleContext) {
-    const isScannerLine = makeBypassChecker(
-      context,
-      'keel/no-source-sniffing',
-    )
+    const isScannerLine = makeBypassChecker(context, 'keel/no-source-sniffing')
     const filename = normalizePath(
       context.filename ?? context.getFilename?.() ?? '',
     )

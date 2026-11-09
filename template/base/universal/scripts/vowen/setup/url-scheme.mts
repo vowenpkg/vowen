@@ -24,7 +24,8 @@ import process from 'node:process'
 
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- synchronous URL registration
+import { spawnSync } from 'node:child_process'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { REPO_ROOT } from '../paths.mts'
@@ -36,12 +37,7 @@ const logger = getScriptLogger()
 
 const SCHEME = 'x-keel-security--keel'
 const BUNDLE_ID = 'dev.vowen.vowen-url-handler'
-const APP_DIR = path.join(
-  os.homedir(),
-  '.vowen',
-  'app',
-  'keel-url-handler.app',
-)
+const APP_DIR = path.join(os.homedir(), '.vowen', 'app', 'keel-url-handler.app')
 
 /**
  * The shell script that the .app bundle runs. Resolves `keel-url-action.mts`

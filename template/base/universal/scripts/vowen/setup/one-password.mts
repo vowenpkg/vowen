@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 
 import { authorizeOnePasswordTerminal } from '@fleet/lib-stable/secrets/one-password'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 import { withOnePasswordRead } from '../auth/one-password/request.mts'
 import { CredentialOperationError } from '../auth/operation-error.mts'
 

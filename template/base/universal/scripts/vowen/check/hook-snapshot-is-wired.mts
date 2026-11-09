@@ -35,11 +35,11 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { isCI } from '@fleet/lib-stable/env/ci'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { isCI, safeDeleteSync } from './_shared/utils.mts'
 // A check main() is a sync CLI gate; build + boot run inline in sequence.
 // oxlint-disable-next-line keel/prefer-async-spawn -- a check main()
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { DISPATCH_DIR, KEEL_HOOK_INDEX_PATH, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -174,10 +174,7 @@ export function main(): number {
   // Member without the snapshot infra: nothing to verify (the fast path isn't
   // shipped here — the portable compile-cache baseline is the only dispatch
   // path). Keeps the check from red-lighting a bare member checkout.
-  if (
-    !existsSync(BUILD_SNAPSHOT_SCRIPT) ||
-    !existsSync(KEEL_HOOK_INDEX_PATH)
-  ) {
+  if (!existsSync(BUILD_SNAPSHOT_SCRIPT) || !existsSync(KEEL_HOOK_INDEX_PATH)) {
     logger.log('[hook-snapshot-is-wired] no snapshot infra here — skipping.')
     return 0
   }

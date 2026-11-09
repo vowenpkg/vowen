@@ -24,7 +24,7 @@ import type { DefaultTreeAdapterMap } from 'parse5'
 
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { httpText } from '@fleet/lib-stable/http-request'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import {
   FRESHNESS_BY_SERVICE,

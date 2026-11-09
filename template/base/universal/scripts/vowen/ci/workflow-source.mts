@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import process from 'node:process'
+import { spawnSync } from '../process/child-process.mts'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 import { parseCiWorkflowPolicy } from './workflow-policy.mts'
 import type { CiWorkflowPolicy } from './workflow-policy.mts'
@@ -14,7 +14,7 @@ interface CiWorkflowRepository {
 function runGh(args: readonly string[]): string {
   const result = spawnSync('gh', [...args], {
     encoding: 'utf8',
-    env: { ...safeProcessEnv(), GH_PROMPT_DISABLED: '1' },
+    env: { ...process.env, GH_PROMPT_DISABLED: '1' },
   })
   if (result.status !== 0) {
     throw new Error(

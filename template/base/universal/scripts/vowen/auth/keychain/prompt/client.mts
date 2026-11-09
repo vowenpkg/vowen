@@ -1,7 +1,7 @@
+import process from 'node:process'
 import crypto from 'node:crypto'
 import { Worker } from 'node:worker_threads'
 import path from 'node:path'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 import { CREDENTIAL_PROMPT_FAILURE } from './protocol.mts'
 import { credentialKeychainPromptKeelPath } from '../../../paths/auth.mts'
@@ -60,7 +60,7 @@ export async function coordinateCredentialKeychainOperation<T>(
   options: CredentialPromptCoordinatorOptions = {},
 ): Promise<T> {
   if (
-    (getEnvValue('VITEST') || getEnvValue('VITEST_WORKER_ID')) &&
+    (process.env['VITEST'] || process.env['VITEST_WORKER_ID']) &&
     options.vowenPath === undefined
   ) {
     throw new Error(

@@ -63,6 +63,6 @@ document with each check's exit code and captured diagnostics.
 
 - **Recomputing a sibling's build dir.** Import from the sibling's `paths.mts` instead.
 - **Hard-coding `build/dev/` or `build/prod/`.** Use `getBuildPaths(mode, ...)` so a future `--mode=staging` doesn't require N edits.
-- **Constructing the same `~/.vowen/...` cache dir in 3 places.** Either it belongs in the package's `paths.mts` or in `@fleet/lib`'s `paths/` module if it's truly cross-package.
+- **Constructing the same `~/.vowen/...` cache dir in 3 places.** Put it in the package's `paths.mts` when one package owns it. Put shared path behavior in the existing Vowen path module when multiple packages need it.
 
 When in doubt: find the canonical owner and import from it.

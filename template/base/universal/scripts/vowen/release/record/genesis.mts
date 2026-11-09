@@ -11,7 +11,7 @@ import {
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import { rootPath, runCapture } from '../../registry/shared.mts'
 import { RELEASE_LEDGER_GENESIS_MESSAGE_PREFIX } from './genesis-contract.mts'
 import { parseUtcTimestampInterval } from './initialization-timestamp.mts'

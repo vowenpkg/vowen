@@ -41,7 +41,7 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import {

@@ -12,8 +12,7 @@ const REPO_REF_RE = /\b(?<owner>[A-Za-z0-9_.-]+)\/(?<repo>[A-Za-z0-9_.-]+)\b/gu
 // A claim uses "is/as", with an optional article, before "keel member".
 const MEMBER_CLAIM_RE = /\b(?:as|is)\s+(?:a\s+)?keel\s+member\b/iu
 // Negation between "is/as" and the optional article identifies a correction.
-const NEGATED_MEMBER_CLAIM_RE =
-  /\b(?:as|is)\s+not\s+(?:a\s+)?keel\s+member\b/iu
+const NEGATED_MEMBER_CLAIM_RE = /\b(?:as|is)\s+not\s+(?:a\s+)?keel\s+member\b/iu
 
 export interface MembershipClaim {
   readonly ownerRepo: string

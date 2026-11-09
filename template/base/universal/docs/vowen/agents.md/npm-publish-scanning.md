@@ -4,11 +4,11 @@ Since 2026-07-28, npm scans every publish before it goes fully live ([changelog]
 
 ## The split-brain state a hold produces
 
-A HELD package is live on the registry and invisible on the website at the same time: dist-tags resolve, the tarball downloads, `npm install` works, while `https://www.npmjs.com/package/<name>` answers 403. A human browsing npm concludes "not published"; an agent that only checks one side chases phantom causes. This cost a real diagnosis session on `@fleet/odai@0.1.0` (2026-07-31), where the missing page and missing provenance badge were both mis-attributed, first to repo privacy, then to a broken publish setup.
+A HELD package is live on the registry and invisible on the website at the same time: dist-tags resolve, the tarball downloads, `npm install` works, while `https://www.npmjs.com/package/<name>` answers 403. A human browsing npm concludes "not published"; an agent that only checks one side chases phantom causes. This caused a diagnosis error for a version in the legacy package scope (2026-07-31). The missing page and provenance badge were first attributed to repository privacy, then to a broken publish setup.
 
 **The rule: judge publish state from BOTH surfaces.** Registry (`npm view <pkg> dist-tags` + a tarball probe) answers "installable?"; the website page answers "visible?". Registry-yes + page-withheld is a review hold, not a failed publish.
 
-**The page half is NOT scriptable anonymously.** npmjs.com bot-filters non-browser clients: a curl of a definitely-visible package (`@fleet/lib`, probed 2026-07-31) answers the SAME 403 a held page would, browser user-agent or not - so a scripted probe can never distinguish "held" from "healthy", in either direction. A check built on that probe was added and retired the same day. Verify page state in a real browser, either the operator's or the sanctioned browser session, and treat any scripted 403 from npmjs.com as "no evidence", never as a verdict.
+**The page half is NOT scriptable anonymously.** npmjs.com bot-filters non-browser clients: a curl of a known-visible package (probed 2026-07-31) answers the same 403 as a held page, even with a browser user-agent. A scripted probe cannot distinguish "held" from "healthy". A check built on that probe was added and retired the same day. Verify page state in a real browser or the sanctioned browser session. Treat any scripted 403 from npmjs.com as "no evidence", never as a verdict.
 
 ## What clears a hold, what prevents one
 

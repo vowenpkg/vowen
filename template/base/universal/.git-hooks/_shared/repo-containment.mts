@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './runtime.mts'
 
 function repositoryPathSeparators(value: string): string {
   return normalizePath(value)

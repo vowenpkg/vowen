@@ -14,7 +14,7 @@
  *   file tells a reader nothing.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 export interface RedundancyCandidate {
   readonly bulletBytes: number

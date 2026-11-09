@@ -16,8 +16,8 @@
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../_shared/runtime-util.mts'
+import { getDefaultLogger } from '../_shared/runtime-util.mts'
 
 import {
   installExitCode,

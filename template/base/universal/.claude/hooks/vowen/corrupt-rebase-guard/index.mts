@@ -22,7 +22,7 @@
 // commit the rebase stopped on. `--abort` is never blocked — it is the
 // recovery path out of exactly the state this guard reports.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import {
   bashGuard,

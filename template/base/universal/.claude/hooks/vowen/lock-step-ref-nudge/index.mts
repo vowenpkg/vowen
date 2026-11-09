@@ -47,7 +47,7 @@ import { sharedConfigRepoKeelJsonPath } from '../../../../scripts/vowen/paths/ut
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 import { resolveProjectPath } from '../_shared/paths.mts'

@@ -3,8 +3,6 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-
 import {
   claimState,
   claimStoreRoot,
@@ -18,6 +16,7 @@ import {
   MAX_RESOURCE_PROBE_COUNT,
   MAX_RESOURCE_PROCESS_COUNT,
 } from './resource-types.mts'
+import { spawnSync } from './child-process.mts'
 
 import type {
   ResourceClaims,
@@ -445,13 +444,7 @@ export function resourceRoleForProcess(entry: ResourceProcess): ResourceRole {
 }
 
 function isRackedFffExecutable(executable: string): boolean {
-  const rackRoot = path.join(
-    os.homedir(),
-    '.vowen',
-    '_keel',
-    'rack',
-    'fff',
-  )
+  const rackRoot = path.join(os.homedir(), '.vowen', '_keel', 'rack', 'fff')
   const relative = path.relative(rackRoot, executable)
   const segments = relative.split(path.sep)
   const version = segments[0] ?? ''

@@ -51,7 +51,6 @@ import {
   readCommentVoiceProfile,
   writeCommentVoiceProfile,
 } from './state/db.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 const DEFAULT_BANNED_PHRASES = [
   // Commanding the author's scope: "keep it/that/this out (of ...)".
@@ -309,8 +308,7 @@ async function copyLine(body: string): Promise<string> {
 }
 
 async function resolveUserIdentity(): Promise<string> {
-  const { spawnSync } =
-    await import('@fleet/lib-stable/process/spawn/child')
+  const { spawnSync } = await import('./process/child-process.mts')
   const result = spawnSync('gh', ['auth', 'status'], {
     stdio: scriptStdio(['ignore', 'pipe', 'ignore']),
     stdioString: true,
@@ -340,7 +338,7 @@ async function loadProfile(
     const { readFileSync } = await import('node:fs')
     return JSON.parse(readFileSync(explicitProfilePath, 'utf8')) as VoiceProfile
   }
-  const envProfile = getEnvValue('VOICE_PROFILE_JSON')
+  const envProfile = process.env['VOICE_PROFILE_JSON']
   if (envProfile) {
     return JSON.parse(envProfile) as VoiceProfile
   }

@@ -32,7 +32,7 @@
 // PreToolUse hook needs a sync git read to gate the command before it runs;
 // typed string return.
 // oxlint-disable-next-line keel/prefer-async-spawn -- PreToolUse hook
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { isSquashOptIn } from '../_shared/vowen-roster.mts'
 import { bashGuard, block, defineHook, runHook } from '../_shared/guard.mts'

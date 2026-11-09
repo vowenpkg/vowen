@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { OPENCODE_SPEC_PATH as SPEC_PATH } from '../../paths/setup/opencode.mts'
 

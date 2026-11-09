@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { sleep } from '@fleet/lib-stable/promises/timers'
+import { setTimeout as sleep } from 'node:timers/promises'
 
 import { resolveReleaseSubject } from '../subject.mts'
 import { npmIdentityFor } from '../../registry/npm/auth-identity.mts'

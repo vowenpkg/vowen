@@ -61,7 +61,7 @@
  *   `logPublishAuthPosture` touches the logger.
  */
 
-import { joinAnd } from '@fleet/lib-stable/arrays/join'
+import { joinAnd } from './vowen-helpers.mts'
 import { logger } from '../shared.mts'
 
 import type { NpmUploadMode } from './publish-command.mts'

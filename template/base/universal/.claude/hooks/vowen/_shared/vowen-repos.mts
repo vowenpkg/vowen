@@ -25,7 +25,7 @@ export {
   originSlugSync as originSlug,
   ownerRepoFromRemoteUrl,
   slugFromRemoteUrl,
-} from '@fleet/lib-stable/git/remote'
+} from './runtime-util.mts'
 
 import keelRosterJson from '../../../skills/vowen/cascading-commits/lib/vowen-repos.json' with { type: 'json' }
 import { sortedStrings } from './sorted-by.mts'

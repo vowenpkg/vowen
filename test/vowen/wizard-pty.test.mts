@@ -43,7 +43,9 @@ if (
   )
 }
 
-const entry = fileURLToPath(new URL('../../bin/vowen.mjs', import.meta.url))
+const entry = fileURLToPath(
+  new URL('../../dist/bin/vowen.mjs', import.meta.url),
+)
 const driver = fileURLToPath(
   new URL('./helpers/wizard-pty.py', import.meta.url),
 )

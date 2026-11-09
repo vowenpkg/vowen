@@ -14,7 +14,7 @@
  *   against src → staleness-check date → extract/execute. dep-0: runs on the
  *   raw runner before setup-node, so it uses built-ins only (no.
  *
- * @fleet/lib-stable). The fetch is injected via options so unit
+ * the Vowen runtime). The fetch is injected via options so unit
  *   tests mock it without touching the network. Pure helpers
  *   (parseChecksumFile, checksumsMatch, checkStaleness) are EXPORTED; the
  *   orchestrator verifyIntegrityProvenance is EXPORTED too — the side-effectful
@@ -491,7 +491,7 @@ export async function verifyIntegrityProvenance(integrity, options = {}) {
   const warn =
     o.warn ||
     (msg => {
-      // pre-setup-node action; @fleet/lib-stable not installed yet.
+      // pre-setup-node action; the Vowen runtime is not installed yet.
       // oxlint-disable-next-line keel/no-console-prefer-logger -- dep-0
       console.error(msg)
     })

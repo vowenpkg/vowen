@@ -23,7 +23,7 @@
 // Fail-open: any error, no git, no oxfmt, spawn failure, exits 0 silently — a
 // reminder must never block a commit on its own bug.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { actedOnPath } from '../_shared/vowen-context.mts'
 import { gitSubcommand } from '../_shared/git-subcommand.mts'

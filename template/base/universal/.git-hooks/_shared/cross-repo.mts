@@ -2,7 +2,7 @@ import { repositorySourceRoot } from './repository-source-root.mts'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './runtime.mts'
 import {
   offsetToLineCol,
   tryParse,

@@ -21,7 +21,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 /**
  * Result of a resolver. `args` is the full argv passed to `pnpm exec`,
@@ -161,11 +161,7 @@ const DEFAULT_CWD = resolveRepoRoot()
 export function resolveLinter(
   options: ResolveLinterOptions = {},
 ): ResolvedTool {
-  const {
-    config = KEEL_LINTER_CONFIG,
-    mode = 'check',
-    paths = ['.'],
-  } = options
+  const { config = KEEL_LINTER_CONFIG, mode = 'check', paths = ['.'] } = options
   const args: string[] = ['oxlint', '--config', config]
   if (mode === 'fix') {
     args.push('--fix')
@@ -264,6 +260,7 @@ export async function runResolved(
     cwd,
     env,
     stdioString: true,
+    throws: !capture,
     ...(capture ? {} : { stdio: 'inherit' as const }),
   })
 

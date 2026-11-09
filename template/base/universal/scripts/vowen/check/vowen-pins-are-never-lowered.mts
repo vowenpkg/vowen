@@ -39,7 +39,7 @@
 import { getScriptLogger } from '../process/script-output.mts'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { catalogsForDowngradeCheck } from '../lib/catalog-diff.mts'
 import { findKeelPinDowngrades } from '../lib/catalog-pin-floor.mts'

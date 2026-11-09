@@ -13,14 +13,14 @@ import { sharedConfigKeelPath, sharedConfigRepoPath } from '../paths/util.mts'
  *      tree classifies whether a given family is collapsible; this gate just
  *      surfaces the family so it can't silently re-accumulate.
  *   2. UN-REDIRECTED DROP-INS — a package that has a known
- *      `@fleet-registry/<name>` hardened drop-in yet still resolves from npm
+ *      `@keel-registry/<name>` hardened drop-in yet still resolves from npm
  *      under its own bare name. The drop-in universe is learned from the
- *      RESOLVED world: every `@fleet-registry/*` name the lockfile mentions
+ *      RESOLVED world: every `@keel-registry/*` name the lockfile mentions
  *      override values, resolved package keys, importer specifiers, plus the
  *      cascaded keel catalog (`.config/vowen/pnpm-workspace.vowen.yaml`).
  *      pnpm rewrites every matching resolution when a redirect override is
  *      present, so a surviving bare package key IS a missing redirect — ranged
- *      overrides that let an old major escape included. A `@fleet-registry/*`
+ *      overrides that let an old major escape included. A `@keel-registry/*`
  *      drop-in is keel-published + audited + API-transparent and
  *      soak-exempt, so an un-redirected copy is a free hardening + dedup win
  *      left on the table.
@@ -69,9 +69,9 @@ import type { ScriptMeta } from '../process/main/run.mts'
 
 export { collectProductionClosure } from '../eco/pnpm-lockfile.mts'
 
-// Every `@fleet-registry/<name>` mention in a text — override values
-// (`npm:@fleet-registry/x@1`), resolved package keys
-// (`'@fleet-registry/x@1.0.0':`), importer specifiers, catalog entries. The
+// Every `@keel-registry/<name>` mention in a text — override values
+// (`npm:@keel-registry/x@1`), resolved package keys
+// (`'@keel-registry/x@1.0.0':`), importer specifiers, catalog entries. The
 // captured <name> is the drop-in's basename; keel-registry publishes each
 // drop-in under its upstream package's name (a scoped upstream `@scope/pkg`
 // is encoded `scope__pkg`).
@@ -170,11 +170,11 @@ function upstreamNameOf(dropIn: string): string {
   return dropIn
 }
 
-// Harvest the drop-in universe — every `@fleet-registry/<name>` mentioned in
+// Harvest the drop-in universe — every `@keel-registry/<name>` mentioned in
 // the given texts. Textual on purpose: the lockfile mentions drop-ins in
 // override values, resolved package keys, and importer specifiers, and the
 // keel catalog in entry keys and npm: alias values; all of them attest that
-// `@fleet-registry/<name>` exists as a published hardened package.
+// `@keel-registry/<name>` exists as a published hardened package.
 function collectDropInUniverse(texts: readonly string[]): Set<string> {
   const universe = new Set<string>()
   for (const text of texts) {
@@ -216,7 +216,7 @@ function computeDuplicateFamilies(
 export interface ScanOptions {
   // Text of the cascaded keel catalog
   // (`.config/vowen/pnpm-workspace.vowen.yaml`) when present — its
-  // `@fleet-registry/*` entries extend the drop-in universe beyond what the
+  // `@keel-registry/*` entries extend the drop-in universe beyond what the
   // lockfile already resolves.
   keelCatalogText?: string | undefined
 }
@@ -245,7 +245,7 @@ export function scanLockfileGraph(
   // every matching resolution when a redirect override is present, so a
   // surviving bare package key IS the missing redirect (a version-pin
   // override keeps the bare resolution and so still flags; only the
-  // npm:@fleet-registry/... alias redirect clears it).
+  // npm:@keel-registry/... alias redirect clears it).
   const universe = collectDropInUniverse([
     graph.text,
     opts.vowenCatalogText ?? '',

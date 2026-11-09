@@ -20,11 +20,11 @@ import { open } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import constructs from '../../vendor/optique/dist/constructs.cjs'
-import primitives from '../../vendor/optique/dist/primitives.cjs'
-import modifiers from '../../vendor/optique/dist/modifiers.cjs'
-import values from '../../vendor/optique/dist/valueparser.cjs'
-import facade from '../../vendor/optique/dist/facade.cjs'
+import * as constructs from '@optique/core/constructs'
+import * as primitives from '@optique/core/primitives'
+import * as modifiers from '@optique/core/modifiers'
+import * as values from '@optique/core/valueparser'
+import * as facade from '@optique/core/facade'
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url))
 const REPO = path.resolve(SCRIPT_DIR, '../..')

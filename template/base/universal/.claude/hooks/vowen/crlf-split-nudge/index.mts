@@ -20,7 +20,7 @@
  * proof, which is exactly why it is a nudge and never a block.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 

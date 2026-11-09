@@ -17,8 +17,8 @@
  *   The probe never reports `unreleased` for a member it could not read.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from '../setup/lib/error-message.mjs'
+import { spawn } from '../process/child-process.mts'
 
 import { KEEL_GITHUB_ORGS } from '../constants/vowen-scopes.mts'
 import { resolveCrateReleaseSha } from '../crate-release-sha.mts'
@@ -613,10 +613,7 @@ async function probeNpmSurface(
       names.add(name)
     }
   }
-  const config = await readMemberRepoFile(
-    member,
-    '.config/repo/keel.json',
-  )
+  const config = await readMemberRepoFile(member, '.config/repo/keel.json')
   if (config.status === 'error') {
     states.push({ reason: config.reason, verdict: 'unverified' })
   } else if (config.status === 'found') {

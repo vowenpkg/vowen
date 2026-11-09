@@ -22,7 +22,7 @@ import process from 'node:process'
 
 import { safeDelete, safeMkdir } from '@fleet/lib-stable/fs/safe'
 import { getScriptLogger } from '../process/script-output.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './child-process.mts'
 
 import { getKeelHomePath } from '../paths.mts'
 import { cloneAtPinnedSha, installerEnv } from './clone-install.mts'

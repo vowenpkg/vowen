@@ -27,7 +27,7 @@
 //
 // Exit codes: 0 — pass; 2 — block. Fails open on any hook error.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import type { DeniedDomain } from '../_shared/denied-domains.mts'
 import {

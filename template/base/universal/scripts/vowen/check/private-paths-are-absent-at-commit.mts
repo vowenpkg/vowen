@@ -35,7 +35,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { walkComments } from '../../../.claude/hooks/vowen/_shared/ast/comments.mts'
 import { splitLines } from '../../../.claude/hooks/vowen/_shared/ast/core.mts'

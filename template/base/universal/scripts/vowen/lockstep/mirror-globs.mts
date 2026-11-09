@@ -13,7 +13,7 @@
  *   non-verbatim adapter shims that SHOULD be keel-formatted).
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { loadManifestTree } from './manifest.mts'
 import type { FileForkRow } from './schema.mts'

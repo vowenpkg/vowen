@@ -49,7 +49,7 @@
 // Bypass (strict): `Allow authorization-relay bypass` — for the rare
 // operator-driven need to write a phrase somewhere non-exempt.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import {
   isVitestSpecPath,

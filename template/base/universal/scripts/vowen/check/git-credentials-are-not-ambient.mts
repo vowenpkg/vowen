@@ -32,15 +32,16 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 
 import type { ScriptMeta } from '../process/main/run.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from './_shared/utils.mts'
 
 const logger = getScriptLogger()
 

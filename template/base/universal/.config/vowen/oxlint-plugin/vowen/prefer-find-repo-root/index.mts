@@ -10,7 +10,7 @@
  *   `REPO_ROOT` (the constructed value in `scripts/vowen/paths.mts`, which
  *   walks to the nearest `package.json` via `resolveRepoRoot()`), or
  *   `findRepoRoot(import.meta)` from
- *   `@fleet/lib-stable/paths/repo-root` once the lib export lands
+ *   `scripts/vowen/paths.mts` once the lib export lands
  *   keel-wide. Either way the ascent count is computed at runtime, so a file
  *   moving directory depth doesn't break it. Scope: only flags chains of TWO OR
  *   MORE `'..'` segments inside a `path.join`/`path.resolve` call whose FIRST

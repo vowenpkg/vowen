@@ -46,8 +46,8 @@ import {
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeDeleteSync } from '../_shared/runtime-util.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import {
   CHILD_LIVE_WINDOW_MS,

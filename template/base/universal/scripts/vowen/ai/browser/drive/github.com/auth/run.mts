@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
-import { sleep } from '@fleet/lib-stable/promises/timers'
+import { setTimeout as sleep } from 'node:timers/promises'
 
 import { submitBoundOtpOrAttend, withBrowserTask } from '../../../bridge.mts'
 import type { BrowserTask } from '../../../bridge.mts'

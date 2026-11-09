@@ -5,7 +5,7 @@
 // correctness gap on master-default repos. Single source so the fallback order
 // can't drift.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 
 import { spawnTimeoutMs } from './spawn-timeout.mts'
 

@@ -5,9 +5,9 @@ literals or `new RegExp(...)` calls that try to match both path separators
 inline - patterns like `[/\\]`, `[\\\\/]`, or `\\\\` in a regex that also
 mentions path-flavored segments (`.cache`, `node_modules`, `build`, etc.).
 
-Suggests normalizing the path first with `normalizePath` (or `toUnixPath`)
-from `@fleet/lib-stable/paths/normalize`, then writing the regex against
-`/` only.
+Suggests normalizing the path first with `normalizePath` from
+`scripts/vowen/paths/normalize.mts` (or `toUnixPath` before scripts are
+available), then writing the regex against `/` only.
 
 ## Why
 

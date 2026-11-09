@@ -1,32 +1,32 @@
 [
   {
     "file": "catalog/rolldown/reference/bundle-stub.mts",
-    "source": "template/base/universal/.config/fleet/rolldown/bundle-stub.mts",
+    "source": "template/base/universal/.config/vowen/rolldown/bundle-stub.mts",
     "status": "reference-only"
   },
   {
     "file": "catalog/rolldown/reference/bundle-regions.mts",
-    "source": "template/base/universal/.config/fleet/rolldown/bundle-regions.mts",
+    "source": "template/base/universal/.config/vowen/rolldown/bundle-regions.mts",
     "status": "reference-only"
   },
   {
     "file": "catalog/rolldown/reference/lib-snapshot-fix.mts",
-    "source": "template/base/universal/.config/fleet/rolldown/lib-snapshot-fix.mts",
+    "source": "template/base/universal/.config/vowen/rolldown/lib-snapshot-fix.mts",
     "status": "reference-only"
   },
   {
     "file": "catalog/rolldown/reference/define-guarded.mts",
-    "source": "template/base/conditional/bundles-vendored-deps/.config/fleet/rolldown/define-guarded.mts",
+    "source": "template/base/conditional/bundles-vendored-deps/.config/vowen/rolldown/define-guarded.mts",
     "status": "reference-only"
   },
   {
     "file": "catalog/rolldown/reference/factory-collision.mts",
-    "source": "template/base/conditional/bundles-vendored-deps/.config/fleet/rolldown/factory-collision.mts",
+    "source": "template/base/conditional/bundles-vendored-deps/.config/vowen/rolldown/factory-collision.mts",
     "status": "reference-only"
   },
   {
     "file": "catalog/rolldown/reference/engine-gate-fold.mts",
-    "source": "template/base/conditional/bundles-vendored-deps/.config/fleet/rolldown/engine-gate-fold.mts",
+    "source": "template/base/conditional/bundles-vendored-deps/.config/vowen/rolldown/engine-gate-fold.mts",
     "status": "reference-only"
   }
 ]

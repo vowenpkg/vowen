@@ -4,16 +4,14 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { httpDownload } from '@fleet/lib-stable/http-request/download'
-import { httpRequest } from '@fleet/lib-stable/http-request/request'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage, getDefaultLogger } from './local-helpers.mts'
+import { safeDelete } from '../../../registry/npm/vowen-helpers.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './child-process.mts'
 
 import { SECURITY_TOOLS_CONFIG_PATH } from './tool-config.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from '../../../paths/runtime.mts'
+import { httpDownload, httpRequest } from './http.mts'
 import { getUpdateSoakDays } from '../../../update/categories.mts'
 
 const logger = getDefaultLogger()

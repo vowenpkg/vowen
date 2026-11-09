@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { strictDeleteSync } from '../fs/strict.mts'
+import { getScriptLogger } from '../process/script-output.mts'
 
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'
 import { runBunCoverageLane } from './bun-lane.mts'
@@ -18,7 +18,7 @@ import type { BunLaneResult } from './bun-lane.mts'
 import type { LaneTiming, SuiteBudget } from './lane-budget.mts'
 import type { TestLane } from '../constants/test-budget.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 export type BunCoverageLanesConfig = Omit<
   Parameters<typeof runBunCoverageLane>[0],
@@ -66,9 +66,9 @@ export async function runBunCoverageLanes(
   const combined = selected.length > 1
   const lcovPath = path.join(config.coverageDir, 'lcov.info')
   mkdirSync(config.coverageDir, { recursive: true })
-  safeDeleteSync(lcovPath, { allowedDirs: [config.coverageDir] })
-  safeDeleteSync(config.summaryPath, {
-    allowedDirs: [path.dirname(config.summaryPath)],
+  strictDeleteSync(lcovPath, { base: config.coverageDir })
+  strictDeleteSync(config.summaryPath, {
+    base: path.dirname(config.summaryPath),
   })
   const lanes: LaneTiming[] = []
   const reports: string[] = []

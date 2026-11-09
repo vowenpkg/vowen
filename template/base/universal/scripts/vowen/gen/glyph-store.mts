@@ -2,7 +2,7 @@ import { lstatSync, promises as fs } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
 
 import type { GlyphPart, RepoGlyph } from './glyph-types.mts'

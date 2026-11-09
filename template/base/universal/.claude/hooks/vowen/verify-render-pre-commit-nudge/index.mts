@@ -18,7 +18,7 @@
 //
 // No-op when the staged set is purely non-UI source.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import { readFileSync } from 'node:fs'
 
 import { isGitCommit } from '../_shared/commit-command.mts'

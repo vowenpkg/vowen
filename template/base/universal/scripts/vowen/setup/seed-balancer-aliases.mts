@@ -25,7 +25,7 @@ import process from 'node:process'
 import { envAsBoolean } from '@fleet/lib-stable/env/boolean'
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 import {
   idealSeedEnv,

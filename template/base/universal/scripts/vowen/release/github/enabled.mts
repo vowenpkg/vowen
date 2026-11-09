@@ -27,7 +27,7 @@ import { loadKeelConfig, REPO_ROOT } from '../../paths.mts'
 import { runMain } from '../../process/main/run.mts'
 
 import type { ScriptMeta } from '../../process/main/run.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import process from 'node:process'
 
 const logger = getScriptLogger()
 
@@ -47,7 +47,7 @@ function main(): void {
   const assetWorkflow = githubReleaseAssetWorkflow(loaded?.value)
   const value = enabled ? 'true' : 'false'
   logger.log(value)
-  const out = getEnvValue('GITHUB_OUTPUT')
+  const out = process.env['GITHUB_OUTPUT']
   if (out) {
     appendFileSync(out, `enabled=${value}\n`)
     appendFileSync(out, `asset_workflow=${assetWorkflow ?? ''}\n`)

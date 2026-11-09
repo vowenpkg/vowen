@@ -5,11 +5,8 @@
 
 import process from 'node:process'
 
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { safeProcessEnv } from '../../process/safe-env.mts'
+import { spawn, spawnSync } from '../../process/child-process.mts'
 
 import { isMainModule } from '../../process/is-main-module.mts'
 import { runMain } from '../../process/main/run.mts'

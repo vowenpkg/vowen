@@ -17,7 +17,8 @@ import path from 'node:path'
 
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- repo setup steps run synchronously
+import { spawnSync } from 'node:child_process'
 
 import { discoverRepoSetup } from '../member/repo-setup.mts'
 import { isMainModule } from '../process/is-main-module.mts'

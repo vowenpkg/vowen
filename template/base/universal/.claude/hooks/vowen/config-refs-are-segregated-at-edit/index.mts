@@ -15,7 +15,7 @@
 //
 // Rule: docs/vowen/agents.md/config-segregation.md.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { isKeelTarget } from '../_shared/vowen-context.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'

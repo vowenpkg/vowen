@@ -10,6 +10,10 @@
  *   and an `errorData` field, with the artifact's top-level `license` as the
  *   summary fallback.
  *
+ *   Intentional package exception: this full-scan uses the published Socket
+ *   SDK (`@fleet/sdk-stable`) for `batchPackageFetch`. It is bundled as a
+ *   tooling devDependency; it is not a shared Fleet utility import.
+ *
  *   An upstream silently relicensing is exactly what poisons a derivation
  *   months later: trufflehog itself moved GPL-2.0 to AGPL-3.0 at v3.0. Two
  *   versions are probed per entry — the recorded `verifiedVersion` as a
@@ -30,11 +34,12 @@
  */
 
 import { getScriptLogger } from '../process/script-output.mts'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { readFleetApiToken as readKeelApiToken } from '@fleet/lib-stable/secrets/fleet-api-token'
+import { errorMessage, readKeelApiToken } from './_shared/utils.mts'
+// Intentional published Socket/full-scan SDK exception; bundled from tooling devDependencies.
 import { FleetSdk as KeelSdk } from '@fleet/sdk-stable'
 
 import { COPYLEFT_UPSTREAMS } from '../../../.claude/hooks/vowen/_shared/copyleft-upstreams.mts'
@@ -143,7 +148,7 @@ export async function resolveLatestReleaseTag(
   upstream: CopyleftUpstream,
 ): Promise<string | undefined> {
   try {
-    const result = (await spawn(
+    const child = spawn(
       'gh',
       [
         'api',
@@ -151,9 +156,21 @@ export async function resolveLatestReleaseTag(
         '--jq',
         '.tag_name',
       ],
-      { stdio: 'pipe', stdioString: true },
-    )) as { stdout?: string | undefined }
-    const tag = String(result?.stdout ?? '').trim()
+      { stdio: 'pipe' },
+    )
+    let stdout = ''
+    child.stdout?.setEncoding('utf8')
+    child.stdout?.on('data', chunk => {
+      stdout += chunk
+    })
+    const [code, signal] = (await once(child, 'close')) as [
+      number | null,
+      NodeJS.Signals | null,
+    ]
+    if (code !== 0 || signal !== null) {
+      return undefined
+    }
+    const tag = stdout.trim()
     return tag === '' ? undefined : tag
   } catch {
     return undefined
@@ -292,9 +309,10 @@ export async function main(): Promise<void> {
 
 const SCRIPT_META: ScriptMeta = {
   describe:
-    "checks each copyleft upstream's pinned SPDX id still matches the Keel API",
+    "checks each copyleft upstream's pinned SPDX id against Keel via the Socket full-scan SDK",
   help: `Usage: node scripts/vowen/check/copyleft-licenses-are-current.mts [flags]
 
+  Uses the published Socket full-scan SDK as a bundled tooling devDependency.
   --quiet  suppress the pass message`,
   json: 'result',
 }

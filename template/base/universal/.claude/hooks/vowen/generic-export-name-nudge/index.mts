@@ -21,7 +21,7 @@
 
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { isGenericExportName } from '../../../../.config/vowen/oxlint-plugin/lib/generic-name-tokens.mts'
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'

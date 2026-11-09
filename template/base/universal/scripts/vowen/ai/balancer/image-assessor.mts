@@ -34,7 +34,7 @@ import path from 'node:path'
 
 import { stripAnsi } from '@fleet/lib-stable/term/ansi/strip'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 
 import { offloadCommand } from '../agent-offload.mts'
 import { IMAGE_ASSESSOR_MODEL, modelReadsImages } from '../model-choices.mts'

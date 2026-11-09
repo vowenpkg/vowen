@@ -1,4 +1,4 @@
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import process from 'node:process'
 /*
  * Instrumented Go coverage: compile each test binary separately, execute without
  * the Go test result cache, and merge unique statement blocks across binaries.
@@ -17,7 +17,7 @@ import type {
   LaneResult,
   LineCoverage,
 } from './lane-contract.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../setup/lib/error-message.mjs'
 
 type GoLaneRepoConfig = Parameters<CoverageLane['appliesTo']>[0]
 type GoLaneContext = Parameters<CoverageLane['run']>[0]
@@ -260,7 +260,11 @@ async function runGoPackage(
 ) {
   const binary = path.join(
     ctx.scratchDir,
-    'go-' + i + '-' + j + (isWin32() ? '.test.exe' : '.test'),
+    'go-' +
+      i +
+      '-' +
+      j +
+      (process.platform === 'win32' ? '.test.exe' : '.test'),
   )
   const outPath = path.join(ctx.scratchDir, 'go-' + i + '-' + j + '.out')
   const built = await phases.run(

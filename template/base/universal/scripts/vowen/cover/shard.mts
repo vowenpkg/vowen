@@ -14,7 +14,7 @@ import {
   unregisterActiveRun,
 } from '../process/active-run-marker.mts'
 import { COVERAGE_SCRATCH_DIR, REPO_ROOT } from '../paths.mts'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { strictDeleteSync } from '../fs/strict.mts'
 import { assertWorkspaceDependenciesInstalled } from '../lib/workspace-installation.mts'
 
 const logger = getScriptLogger()
@@ -47,7 +47,9 @@ if (isMainModule(import.meta.url)) {
     } finally {
       unregisterActiveRun()
       if (completed && (process.exitCode ?? 0) === 0) {
-        safeDeleteSync(COVERAGE_SCRATCH_DIR, { recursive: true })
+        strictDeleteSync(COVERAGE_SCRATCH_DIR, {
+          base: path.dirname(COVERAGE_SCRATCH_DIR),
+        })
       }
     }
   }, SCRIPT_META)

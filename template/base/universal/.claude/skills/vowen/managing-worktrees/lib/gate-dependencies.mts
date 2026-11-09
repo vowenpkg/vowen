@@ -1,7 +1,7 @@
 import { existsSync, symlinkSync } from 'node:fs'
 import path from 'node:path'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 import { withHeavyJob } from '../../../../../scripts/vowen/process/job/heavy/admission.mts'
 import { resolvePnpmCommand } from '../../../../../scripts/vowen/process/pnpm-command.mts'

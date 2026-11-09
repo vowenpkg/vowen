@@ -28,9 +28,9 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+  getDefaultLogger,
+} from './_shared/utils.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { LOOSE_CONFIG_PATTERNS } from '../../../.claude/hooks/vowen/config-refs-are-segregated-at-edit/index.mts'
 import { gitSync } from '../git/exec.mts'

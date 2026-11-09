@@ -17,8 +17,8 @@ import {
  *   `.github/aw/actions-lock.json`). An unclassified file reaches no member and
  *   no release bundle — a defect. Sets `process.exitCode = 1`. B (REPORT-ONLY)
  *   — for THIS repo, every present byte-controlled root copy (mirror + optional
- *   file entries) must byte-match its resolved template source (base + kind +
- *   overrides, via the cascade resolver). Drift is logged but does not yet fail
+ *   file entries) must byte-match its resolved universal and selected
+ *   conditional template sources. Drift is logged but does not yet fail
  *   the gate. Keel-only in effect: `scripts/repo/` is not cascaded, so a
  *   member (no `template/base/universal`) is a vacuous pass — same shape as
  *   bundle-is-installable. Detail:
@@ -30,9 +30,10 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 // The write-time guard OWNS the native-handler set; the belt scan imports it so
 // the two can never disagree (importing the hook is a no-op — its runHook is
@@ -289,10 +290,7 @@ export async function main(): Promise<void> {
     path.join(REPO_ROOT, 'scripts/repo/commit-cascade/template-layers.mts'),
   ).href
   const configUrl = pathToFileURL(
-    path.join(
-      REPO_ROOT,
-      'scripts/repo/commit-cascade/keel-config.mts',
-    ),
+    path.join(REPO_ROOT, 'scripts/repo/commit-cascade/keel-config.mts'),
   ).href
   const manifest = (await import(manifestUrl)) as {
     IDENTICAL_FILES: readonly string[]

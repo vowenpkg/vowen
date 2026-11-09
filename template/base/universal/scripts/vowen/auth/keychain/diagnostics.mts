@@ -1,5 +1,5 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { spawnSync } from '../../process/child-process.mts'
+import { normalizePath } from '../../paths/normalize.mts'
 
 export type KeychainDiagnosticStatus =
   | 'authorization-denied'

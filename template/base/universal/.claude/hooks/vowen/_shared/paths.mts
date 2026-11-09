@@ -8,17 +8,14 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { getFleetWheelhouseDir as getKeelDir } from '@fleet/lib-stable/paths/socket'
+import { getKeelDir } from './runtime-util.mts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const FALLBACK_PROJECT_PATH = path.join(HERE, '..', '..', '..', '..')
 
 // Notion page backups before any notion-update-page call. 1 path, 1 reference:
 // the notion-backup-nudge hook imports this, not a hand-joined literal.
-export const NOTION_BACKUPS_DIR = path.join(
-  getKeelDir(),
-  'notion-backups',
-)
+export const NOTION_BACKUPS_DIR = path.join(getKeelDir(), 'notion-backups')
 
 const KEEL_ROSTER_RELATIVE_PATHS: readonly string[] = [
   'template/base/universal/.claude/skills/vowen/cascading-commits/lib/vowen-repos.json',

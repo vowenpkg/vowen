@@ -70,9 +70,7 @@ const LOGGER_METHODS = new Set([
 // This rule defines the emoji→method table it scans for.
 
 /* oxlint-disable keel/no-status-emoji -- emoji table data */
-// Mirrors @fleet/lib-stable/logger/default's LOG_SYMBOLS (built by
-// `symbols-builder.ts`). Each method has a Unicode form + an ASCII
-// fallback, plus variants authors commonly hand-type:
+// The rule recognizes Unicode and ASCII status symbols plus common variants:
 //   fail ✖/× (✗✘❌❎✖️)   info ℹ/i (ℹ️)   progress ∴/:.   skip ↻/@   step →/>
 //   success ✔/√ (✓✅☑☑️✔️)   warn ⚠/‼ (⚠️❗❕🚨⛔)
 //

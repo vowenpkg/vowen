@@ -7,7 +7,7 @@
  *   members.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 /**
  * A repo-relative POSIX path is a NESTED `.gitignore`, a violation, when its

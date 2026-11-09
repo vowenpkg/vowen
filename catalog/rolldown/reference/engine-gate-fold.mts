@@ -34,7 +34,6 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import MagicString from 'magic-string'
 import { parseAst } from 'rolldown/parseAst'
 // The fold verdicts are range ALGEBRA.
@@ -46,8 +45,6 @@ import semver from 'semver'
 import { langForId, matchesChain, memberPropName } from './define-guarded.mts'
 
 import type { Plugin } from 'rolldown'
-
-const logger = getDefaultLogger()
 
 type AstNode = Record<string, unknown>
 
@@ -920,7 +917,7 @@ export function createEngineGateFoldPlugin(
         folded = true
         // Silent transforms are banned: every folded gate is visible in the
         // build output.
-        logger.info(
+        console.info(
           `engine-gate-fold: ${id}: ${code.slice(site.start, site.end)} → ${verdict} (engines.node "${engines}")`,
         )
       }

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import {
   getCurrentPlatform,
   installTool,

@@ -11,13 +11,13 @@
  */
 
 import process from 'node:process'
+import { format } from 'node:util'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
-const logger = getDefaultLogger()
+const logger = {
+  info: (...args: unknown[]) => console.error(`ℹ ${format(...args)}`),
+}
 
 export function header(label: string, value: string): void {
   logger.info(`  ${label}: ${value}`)
@@ -69,6 +69,31 @@ export async function run(
     }
     throw e
   }
+}
+
+function isSpawnError(
+  error: unknown,
+): error is { code?: number | null; stdout?: unknown; stderr?: unknown } {
+  return (
+    error instanceof Error &&
+    'code' in error &&
+    (typeof error.code === 'number' || error.code === null) &&
+    'stdout' in error &&
+    'stderr' in error
+  )
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message || 'Unknown error'
+  }
+  if (error === null || error === undefined) {
+    return 'Unknown error'
+  }
+  const message = String(error)
+  return message === '' || message === '[object Object]'
+    ? 'Unknown error'
+    : message
 }
 
 /**

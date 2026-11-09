@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { extractBashWriteDestinations } from '../_shared/vowen-fork.mts'
 import { splitGitSubcommand } from '../_shared/git-subcommand.mts'

@@ -18,8 +18,9 @@
  *   backend.
  */
 
-// Dependency-free by design for the hook bundle, so the lib import
-// the rule wants would break the bundle contract — the local guard stays.
+// Dependency-free by design for the hook bundle, so importing the
+// Vowen-owned predicate helper would break the bundle contract — the local
+// guard stays.
 // oxlint-disable-next-line keel/prefer-vowen-lib-predicates -- dep-free bundle
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)

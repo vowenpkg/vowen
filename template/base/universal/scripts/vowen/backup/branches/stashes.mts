@@ -35,10 +35,9 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { parseArgs } from 'node:util'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 
 import { REPO_ROOT } from '../../paths.mts'
+import { errorMessage } from '../../setup/lib/error-message.mjs'
 import { formatStashArchiveRef } from './naming.mts'
 import { resolveTargetDirs } from './prune.mts'
 import { reportStashOutcome } from './report.mts'
@@ -51,8 +50,6 @@ import {
 import type { StashEntry, StashGitExec } from './stash-git.mts'
 import { classifyStashEvidence } from './stash-policy.mts'
 import type { StashVerdict } from './stash-policy.mts'
-
-const logger = getDefaultLogger()
 
 export type StashArchiveState = 'created' | 'existing' | 'failed' | 'pending'
 
@@ -107,7 +104,7 @@ export async function archiveStash(
   }
   const written = await exec(['update-ref', archiveRef, entry.sha])
   if (written.code !== 0) {
-    logger.warn(
+    console.warn(
       `  could not write ${archiveRef} for stash@{${String(entry.index)}} ` +
         `(exit ${String(written.code)}: ` +
         `${written.stderr.trim() || 'no stderr'}); the stash will be KEPT`,
@@ -182,7 +179,7 @@ export async function dropSupersededStashes(
     // The archive ref MUST exist first. Without it, the stash is the only place
     // this work lives.
     if (record.archiveState === 'failed') {
-      logger.warn(
+      console.warn(
         `  refusing to drop stash@{${String(record.entry.index)}}: its ` +
           `archive ref ${record.archiveRef} could not be written`,
       )
@@ -194,7 +191,7 @@ export async function dropSupersededStashes(
     // oxlint-disable-next-line no-await-in-loop -- serial by design
     const resolved = await exec(['rev-parse', ref])
     if (resolved.stdout.trim() !== record.entry.sha) {
-      logger.warn(
+      console.warn(
         `  refusing to drop ${ref}: it now resolves to ` +
           `${resolved.stdout.trim() || '<nothing>'}, not ` +
           `${record.entry.sha}. Another session changed the stash list.`,
@@ -204,7 +201,7 @@ export async function dropSupersededStashes(
     // oxlint-disable-next-line no-await-in-loop -- see above
     const drop = await exec(['stash', 'drop', ref])
     if (drop.code !== 0) {
-      logger.warn(
+      console.warn(
         `  failed to drop ${ref} (exit ${String(drop.code)}: ` +
           `${drop.stderr.trim() || 'no stderr'}); its archive ref ` +
           `${record.archiveRef} still holds the content`,
@@ -431,7 +428,7 @@ export async function runStashes(argv: readonly string[]): Promise<void> {
     fix: values['fix'] === true,
   })
   if (values['fix'] === true && values['dry-run'] === true) {
-    logger.warn(
+    console.warn(
       '--dry-run and --fix were both given; running the dry run and mutating ' +
         'nothing.',
     )
@@ -457,12 +454,12 @@ export async function runStashes(argv: readonly string[]): Promise<void> {
         }
       }
     } catch (e) {
-      logger.error(`${dir}: ${errorMessage(e)}`)
+      console.error(`${dir}: ${errorMessage(e)}`)
       process.exitCode = 1
     }
   }
   if (keptTotal > 0) {
-    logger.warn(
+    console.warn(
       `\n${String(keptTotal)} stash(es) kept — each holds content this run ` +
         `could not prove superseded. Review before dropping by hand.`,
     )

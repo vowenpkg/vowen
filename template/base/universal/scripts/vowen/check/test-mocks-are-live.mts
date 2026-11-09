@@ -5,7 +5,7 @@
  *   not fail - it simply stops intercepting, and the assertions around it run
  *   against the real code path and pass for the wrong reason.
  *
- *   Measured: the check-new-deps suite kept mocking `@fleet/sdk` after
+ *   Measured: the check-new-deps suite kept mocking `@keel/sdk` after
  *   the hook moved to `httpRequest`. Every malware-blocking assertion ran with
  *   no interception at all. The suite stayed green, and the hook's whole
  *   blocking path was untested until a transport change happened to break it
@@ -16,7 +16,7 @@
  *   cap. Every bare specifier seen along the way is reachable. A mocked
  *   specifier outside that set is dead.
  *
- *   Alias tolerance: the keel imports `@fleet/lib-stable`, a pnpm
+ *   Alias tolerance: the keel imports `@keel/lib-stable`, a pnpm
  *   alias, while a mock may name the real package. Comparison strips a
  *   `-stable` segment from both sides, so the alias and its target match.
  *
@@ -35,7 +35,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -141,10 +141,9 @@ export function importedSpecifiers(source: string): string[] {
 /**
  * A specifier reduced to the form two spellings of the same package share.
  *
- * `@fleet/lib-stable/http-request` and
- * `@fleet/lib/http-request` normalize alike, so a mock naming the real
- * package matches an import of its pnpm alias. Without this the gate would fire
- * on every correctly-aliased mock in the keel.
+ * A stable-suffixed package path and its unsuffixed form normalize alike, so
+ * a mock naming the real package matches an import of its package alias.
+ * Without this the gate would fire on correctly-aliased mocks.
  */
 export function normalizeSpecifier(specifier: string): string {
   return specifier.replace(/-stable(?=\/|$)/g, '')

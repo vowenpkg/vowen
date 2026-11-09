@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- mise setup reports inline status
+import { spawnSync } from 'node:child_process'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 
 import { getScriptArgs } from '../process/script-output.mts'

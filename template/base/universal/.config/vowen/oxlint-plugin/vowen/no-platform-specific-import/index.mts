@@ -14,12 +14,12 @@
  *   - Importing the barrel itself (`from '...http-request'` or `from
  *     '../http-request/http-request'`) — the platform-agnostic path. Flagged:
  *   - `import { httpJson } from '../http-request/node'`
- *   - `import { httpJson } from '@fleet/lib/http-request/node'`
+ *   - `import { httpJson } from 'Vowen runtime helpers/http-request/node'`
  *   - `import { httpJson } from '../http-request/browser'` Autofix: rewrites the
  *     specifier to the canonical barrel path.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
 

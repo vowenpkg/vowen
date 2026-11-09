@@ -23,10 +23,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import {
-  getFleetWheelhouseDir as getKeelDir,
-  getUserHomeDir,
-} from '@fleet/lib-stable/paths/socket'
+import { getKeelDir, getUserHomeDir } from './runtime-util.mts'
 
 /**
  * The certificate common name matches Keel Firewall's CA generator.

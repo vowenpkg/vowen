@@ -5,10 +5,10 @@
 // agent to run `pnpm i` in the MAIN checkout. Why: creating a worktree
 // (and running pnpm there, or pnpm relinking the shared store while it
 // exists) can leave the main repo's `node_modules` symlinks — e.g.
-// `@fleet/lib-stable` — pointing INTO the worktree dir. Removing
+// `../_shared/runtime-util` — pointing INTO the worktree dir. Removing
 // the worktree then dangles those links, and every lib-importing keel
 // hook dies with `ERR_MODULE_NOT_FOUND: Cannot find package
-// '@fleet/lib-stable'`. ``pnpm install`` rebuilds the links from
+// '../_shared/runtime-util.mts'`. ``pnpm install`` rebuilds the links from
 // the lockfile.
 //
 // Detects:

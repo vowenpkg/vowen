@@ -15,8 +15,8 @@
  *     worse than a loud failure.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from '../_shared/utils.mts'
+import { spawn } from '../../process/child-process.mts'
 
 import { normalizeBranchName } from '../../../../.claude/hooks/vowen/_shared/ai-attribution.mts'
 import { resolveReleaseBoundary } from './release-boundary.mts'

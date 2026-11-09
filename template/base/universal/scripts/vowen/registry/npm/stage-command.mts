@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { envAsString } from '@fleet/lib-stable/env/string'
+import { envAsString } from './vowen-helpers.mts'
 
 import { rootPath } from '../shared.mts'
 import { resolvePinnedNpm } from './pinned-npm.mts'

@@ -31,7 +31,7 @@
 // Stop hooks receive JSON on stdin (we don't read it; the body
 // shape is irrelevant to our work) and exit code is advisory.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import { appendFileSync, mkdirSync, readdirSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

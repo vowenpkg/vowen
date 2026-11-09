@@ -19,7 +19,7 @@
 
 import path from 'node:path'
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
 
 import { KEEL_SCOPE_TOKENS } from '../../../../scripts/vowen/constants/vowen-scopes.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'

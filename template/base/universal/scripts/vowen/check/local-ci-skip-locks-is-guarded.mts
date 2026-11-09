@@ -19,7 +19,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 import { runMain } from '../process/main/run.mts'
 import { isMainModule } from '../process/is-main-module.mts'

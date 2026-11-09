@@ -37,7 +37,7 @@ import { workflowNameFiles } from './lint/workflow-names.mts'
 
 import { getScriptArgs } from './process/script-output.mts'
 import { isAgent } from '@fleet/lib-stable/env/agents'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './paths/normalize.mts'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'

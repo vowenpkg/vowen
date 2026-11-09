@@ -1,7 +1,7 @@
 // Keel check — a dep-0 file inlines errorMessage, it never disables the rule.
 //
 // The keel rule (CLAUDE.md "dep-zero-inlining"): a file that runs before
-// `pnpm install` cannot import `@fleet/lib`, but it must not answer the
+// `pnpm install` cannot import `@keel/lib`, but it must not answer the
 // `keel/prefer-vowen-lib-error-message` rule with a disable comment. It
 // inlines the faithful `if`-form copy of the helper instead, so the rule is
 // satisfied by real equivalence rather than suppressed. A disable rots: the day
@@ -23,8 +23,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

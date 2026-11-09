@@ -29,8 +29,9 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { safeDeleteSync } from './_shared/utils.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

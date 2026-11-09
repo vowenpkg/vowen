@@ -24,7 +24,7 @@
  *     contain the raw token, the producer's stray-carrier class check.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 // Assembled from parts so this module never contains the raw sentinel byte
 // sequence itself: member-side placement machinery that predates the path

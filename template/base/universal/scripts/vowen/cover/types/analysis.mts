@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import { createScanner } from 'typescript/ast/scanner'
 import {
   API,
@@ -68,9 +68,7 @@ const KEEL_INFRASTRUCTURE_PATHS = [
 
 function isKeelInfrastructureSource(file: string): boolean {
   const normalized = normalizePath(path.resolve(file))
-  return KEEL_INFRASTRUCTURE_PATHS.some(segment =>
-    normalized.includes(segment),
-  )
+  return KEEL_INFRASTRUCTURE_PATHS.some(segment => normalized.includes(segment))
 }
 
 function reportUncoveredIdentifier(

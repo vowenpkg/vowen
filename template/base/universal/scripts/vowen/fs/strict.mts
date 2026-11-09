@@ -8,32 +8,21 @@
  *   found nothing, and `existsSync` says TRUE for a repo root, so an
  *   existence check waves it through. The result is a checkout deleted with
  *   its `.git` directory.
- *   The underlying `safeDelete` carries its own cwd guard, but that guard is
- *   only armed when `force` is off, and a caller passing no options at all can
- *   arm nothing — @fleet/lib 6.7.0 computed `force` as
- *   `opts.force !== false`, which is TRUE for an absent option, so the guard
- *   was unreachable on every default call. Depending on a dependency's
- *   internal default is what made this reachable; refusing here does not.
+ *   The allowed-directory check and cwd/ancestor check below remain explicit;
+ *   no deletion is forced merely because it has passed the root refusal.
  *   Four refusals, all cheap and all before any I/O: an empty or dot target, a
  *   filesystem root, the current working directory or any ancestor of it, and
  *   any directory that looks like a repository root (it holds `.git`).
  *   Everything else deletes normally.
- *   Those four ARE the boundary, so the delegated call names the base as an
- *   allowed root rather than forcing. The dependency's own cwd guard refuses
- *   any target outside the process cwd, which is most of what this wrapper
- *   legitimately deletes: a per-user marker under `~/.claude`, a scratch tree
- *   in the temp dir, a sibling checkout. Naming the base keeps that guard
- *   live for every OTHER path, so a target that escapes the base still
- *   refuses - which a blanket `force` would have waved through.
+ *   The delegated operation names the base as an allowed root. Targets not
+ *   contained by it remain subject to the cwd boundary.
  */
 
-import { existsSync } from 'node:fs'
+import { existsSync, rm, rmSync } from 'node:fs'
 import path from 'node:path'
 
-import { safeDelete, safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-
 import { REPO_ROOT } from '../paths.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from '../paths/runtime.mts'
 
 /**
  * The checkout root at or above `from`, or undefined when there is none.
@@ -197,7 +186,17 @@ export async function strictDelete(
 ): Promise<void> {
   const opts = { __proto__: null, ...options } as NonNullable<typeof options>
   assertDeletableTarget(target, opts)
-  await safeDelete(target, { allowedDirs: allowedDirsFor(opts.base) })
+  const resolved = path.resolve(target)
+  const cwd = path.resolve()
+  if (isWithin(resolved, cwd)) {
+    throw new Error(
+      `Refusing to delete the current working directory or an ancestor: ${target}`,
+    )
+  }
+  if (!allowedDirsFor(opts.base).some(root => isWithin(root, resolved))) {
+    throw new Error(`Refusing to delete outside allowed directories: ${target}`)
+  }
+  await removeWithRetry(target)
 }
 
 /**
@@ -212,5 +211,59 @@ export function strictDeleteSync(
 ): void {
   const opts = { __proto__: null, ...options } as NonNullable<typeof options>
   assertDeletableTarget(target, opts)
-  safeDeleteSync(target, { allowedDirs: allowedDirsFor(opts.base) })
+  const resolved = path.resolve(target)
+  const cwd = path.resolve()
+  if (isWithin(resolved, cwd)) {
+    throw new Error(
+      `Refusing to delete the current working directory or an ancestor: ${target}`,
+    )
+  }
+  if (!allowedDirsFor(opts.base).some(root => isWithin(root, resolved))) {
+    throw new Error(`Refusing to delete outside allowed directories: ${target}`)
+  }
+  removeWithRetrySync(target)
+}
+
+function isWithin(root: string, target: string): boolean {
+  const relative = path.relative(root, target)
+  return (
+    relative === '' ||
+    (!path.isAbsolute(relative) &&
+      relative !== '..' &&
+      !relative.startsWith(`..${path.sep}`))
+  )
+}
+
+async function removeWithRetry(target: string): Promise<void> {
+  let delay = 200
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await rm(target, { recursive: true, force: true, maxRetries: 0 })
+      return
+    } catch (error) {
+      if (attempt >= 3) {
+        throw error
+      }
+      await new Promise(resolve => setTimeout(resolve, delay))
+      delay *= 2
+    }
+  }
+}
+
+function removeWithRetrySync(target: string): void {
+  let delay = 200
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      rmSync(target, { recursive: true, force: true, maxRetries: 0 })
+      return
+    } catch (error) {
+      if (attempt >= 3) {
+        throw error
+      }
+      if (typeof SharedArrayBuffer !== 'undefined') {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delay)
+      }
+      delay *= 2
+    }
+  }
 }

@@ -22,7 +22,7 @@ import { sharedGithubActionsPath } from '../paths/util.mts'
 import { existsSync, readdirSync } from 'node:fs'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -65,10 +65,7 @@ export function main(): void {
   const violations = findUnsegmentedEntries(actionsDir)
   if (violations.length === 0) {
     if (!quiet) {
-      debugNs(
-        'keel:check',
-        '.github/actions/ is segmented into keel/ + repo/.',
-      )
+      debugNs('keel:check', '.github/actions/ is segmented into keel/ + repo/.')
     }
     return
   }

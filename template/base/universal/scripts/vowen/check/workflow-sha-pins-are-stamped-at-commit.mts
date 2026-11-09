@@ -17,8 +17,8 @@
  *   Scope, and why it is wider than the cascade's own check:
  *
  *   - Workflows at ANY depth: `**`/`.github/workflows/*.{yml,yaml}` — the root
- *     tree AND every keel template layer (`template/base/universal`,
- *     `template/presets`, `template/base/conditional/*`, `template/overrides/*`). A
+ *     tree AND every template layer (`template/preset/universal`,
+ *     `template/base/conditional/*`). A
  *     preset is SEEDED into a member as its initial file, so an unstamped pin
  *     there propagates keel-wide.
  *   - Composite actions at ANY depth:
@@ -46,8 +46,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 import { gitSync } from '../git/exec.mts'
 
 import { isNeverGated } from '../lint/format-scope.mts'

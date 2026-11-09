@@ -1,5 +1,5 @@
 /**
- * @file Centralized git command runner for keel scripts. Wraps the lib-stable
+ * @file Centralized git command runner for keel scripts. Wraps Vowen's
  *   spawn with consistent defaults: the git binary, a 30s timeout, string
  *   stdio, and index.lock handling.
  *   A locked index is RETRIED here, not handed back for the caller to retry.
@@ -16,18 +16,13 @@
  *   satisfy keel callers that need contention recovery or large git output.
  */
 
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { mkdtempSync } from 'node:fs'
+import { spawn, spawnSync } from '../process/child-process.mts'
+import { mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import type { SpawnSyncReturns } from '@fleet/lib-stable/process/spawn/types'
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import type { SpawnSyncReturns } from 'node:child_process'
 
 export const GIT_DEFAULT_TIMEOUT_MS = 30_000
 
@@ -199,6 +194,7 @@ export async function gitSpawn(
         env,
         timeout: timeout ?? GIT_DEFAULT_TIMEOUT_MS,
         stdioString: stdioString ?? true,
+        throws: false,
       }),
     spawned => spawned.stderr,
     { budgetMs: lockRetryBudgetMs },
@@ -255,7 +251,7 @@ export function stderrText(stderr: string | Buffer | undefined): string {
 export function withIsolatedIndex<T>(fn: () => T): T {
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), 'git-isolated-index-'))
   const indexPath = path.join(tmpDir, 'index')
-  const prevIndexFile = safeProcessEnv()!['GIT_INDEX_FILE']
+  const prevIndexFile = process.env['GIT_INDEX_FILE']
   process.env['GIT_INDEX_FILE'] = indexPath
   try {
     return fn()
@@ -265,6 +261,11 @@ export function withIsolatedIndex<T>(fn: () => T): T {
     } else {
       process.env['GIT_INDEX_FILE'] = prevIndexFile
     }
-    safeDeleteSync(tmpDir, { recursive: true })
+    rmSync(tmpDir, {
+      force: true,
+      maxRetries: 3,
+      recursive: true,
+      retryDelay: 200,
+    })
   }
 }

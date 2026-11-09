@@ -1,8 +1,11 @@
-import { isObject } from '@fleet/lib-stable/objects/predicates'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/paths.mts'
 import { isMap, isScalar, isSeq } from 'yaml'
 
 import type { YAMLMap } from 'yaml'
+
+function isObject(value: unknown): value is Record<PropertyKey, unknown> {
+  return value !== null && typeof value === 'object'
+}
 
 export const CANONICAL_MINTER_COMMAND =
   'node "${GITHUB_ACTION_PATH}/mint-app-installation-token.mjs"'

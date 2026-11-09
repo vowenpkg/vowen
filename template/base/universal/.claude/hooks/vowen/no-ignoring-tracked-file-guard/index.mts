@@ -27,7 +27,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { isKeelTarget } from '../_shared/vowen-context.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'

@@ -63,10 +63,7 @@ import { globSync } from '@fleet/lib-stable/globs/match'
 import { getScriptLogger } from './process/script-output.mts'
 
 import { getFleetDlxDir as getKeelDlxDir } from '@fleet/lib-stable/paths/socket'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { spawn, spawnSync } from './process/child-process.mts'
 import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
 
 import { SOAK_DAYS } from './constants/soak.mts'
@@ -642,9 +639,7 @@ export async function main(
     path.join(cwd, 'pnpm-workspace.vowen.yaml'),
   ]
   const keelYamlPath = keelYamlCandidates.find(p => existsSync(p))
-  const keelYaml = keelYamlPath
-    ? readFileSync(keelYamlPath, 'utf8')
-    : undefined
+  const keelYaml = keelYamlPath ? readFileSync(keelYamlPath, 'utf8') : undefined
 
   // Enumerate workspace package.jsons.
   const pkgPaths = discoverPackageJsonPaths({ cwd, workspaceYaml })

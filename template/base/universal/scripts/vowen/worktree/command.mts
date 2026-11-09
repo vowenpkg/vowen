@@ -1,5 +1,5 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { spawn } from 'node:child_process'
+import process from 'node:process'
 
 import type { WorktreeCommand, WorktreeCommandResult } from './safety.mts'
 
@@ -16,6 +16,10 @@ const GIT_ENV = {
   GIT_NO_LAZY_FETCH: '1'
   GIT_OPTIONAL_LOCKS: '0'
   GIT_TERMINAL_PROMPT: '0'
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
 function isRemovalCommand(args: readonly string[]): boolean {
@@ -88,21 +92,58 @@ async function executeWorktreeCommand(
     } as WorktreeCommandResult
   }
   try {
-    const running = spawn(command, [...args], {
-      cwd,
-      env: command === 'git' ? GIT_ENV : undefined,
-      timeout: worktreeCommandTimeout(args, command, remaining),
-      stdioString: false,
+    const timeout = worktreeCommandTimeout(args, command, remaining)
+    const running = await new Promise<{
+      code: number | null
+      stderr: Buffer
+      stdout: Buffer
+    }>((resolve, reject) => {
+      const child = spawn(command, [...args], {
+        cwd,
+        env: command === 'git' ? { ...process.env, ...GIT_ENV } : undefined,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      })
+      const stdout: Buffer[] = []
+      const stderr: Buffer[] = []
+      let timedOut = false
+      child.stdout?.on('data', chunk => stdout.push(Buffer.from(chunk)))
+      child.stderr?.on('data', chunk => stderr.push(Buffer.from(chunk)))
+      const timer = setTimeout(() => {
+        timedOut = true
+        child.kill('SIGTERM')
+      }, timeout)
+      child.once('error', error => {
+        clearTimeout(timer)
+        reject(error)
+      })
+      child.once('close', code => {
+        clearTimeout(timer)
+        if (timedOut) {
+          reject(
+            Object.assign(new Error('Process timed out'), {
+              code: 'ETIMEDOUT',
+              stderr: Buffer.concat(stderr),
+            }),
+          )
+          return
+        }
+        resolve({
+          code,
+          stderr: Buffer.concat(stderr),
+          stdout: Buffer.concat(stdout),
+        })
+      })
+      if (input !== undefined) {
+        child.stdin?.end(input)
+      } else {
+        child.stdin?.end()
+      }
     })
-    if (input !== undefined) {
-      running.process.stdin?.end(input)
-    }
-    const result = await running
     return {
       __proto__: null,
-      code: result.code ?? 1,
-      stderr: String(result.stderr ?? ''),
-      stdout: String(result.stdout ?? ''),
+      code: running.code ?? 1,
+      stderr: String(running.stderr),
+      stdout: String(running.stdout),
     } as WorktreeCommandResult
   } catch (error) {
     return worktreeCommandFailure(error)

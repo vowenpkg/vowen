@@ -15,7 +15,7 @@ import { getScriptLogger } from '../process/script-output.mts'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { gitSync } from '../git/exec.mts'
 
 import { classifyMarkdownPath } from '../../../.claude/hooks/vowen/_shared/markdown-path.mts'

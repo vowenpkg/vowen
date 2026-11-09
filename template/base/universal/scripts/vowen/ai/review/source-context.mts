@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 
 import { sanitizeReviewText, truncateReviewText } from './jev/extraction.mts'
 import { reviewSnapshotEntries } from './snapshot.mts'

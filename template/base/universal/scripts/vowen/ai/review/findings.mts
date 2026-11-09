@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 export type ReviewSeverity = 'critical' | 'high' | 'medium' | 'low'
 

@@ -8,7 +8,7 @@
  *   cross-platform path matching.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/paths.mts'
 
 // File-path patterns that legitimately enumerate path segments.
 // Match against `normalizePath(filePath)` only — never raw paths.

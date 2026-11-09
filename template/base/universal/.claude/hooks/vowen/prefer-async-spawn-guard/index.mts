@@ -2,13 +2,10 @@
 // Claude Code PreToolUse hook — prefer-async-spawn-guard.
 //
 // Blocks Edit/Write tool calls that import from `node:child_process`
-// (or bare `child_process`). The keel routes every subprocess through
-// `@fleet/lib-stable/process/spawn/child`:
+// (or bare `child_process`). Subprocess calls should use asynchronous APIs where possible:
 //
 //   - async `spawn` over `spawnSync`, sync freezes the runner,
-//   - a typed `SpawnError` + `isSpawnError` guard,
-//   - an array-of-args contract that avoids `execSync`'s shell-injection
-//     surface.
+//   - an argument array that avoids `execSync`'s shell-injection surface.
 //
 // Mirrors the commit-time `keel/prefer-async-spawn` +
 // `keel/prefer-spawn-over-execsync` oxlint rules, catching the import at
@@ -24,7 +21,7 @@
 //
 // Bypass, per call: user types `Allow async-spawn bypass`.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import { bypassPhrasePresent } from '../_shared/transcript.mts'
@@ -48,12 +45,13 @@ const CHILD_PROCESS_REQUIRE_RE =
 
 /**
  * Files where importing `node:child_process` is legitimate: this hook's own
- * files, the oxlint rules that match the banned shapes, the markdownlint
- * self-skip shim (a `.mjs` rule loaded by markdownlint-cli2, which can't await
- * the async lib wrapper, so its documented fallback is the sync builtin), and
+ * files, the oxlint rules that match the banned shapes, the Vowen child-process
+ * helper, the markdownlint self-skip shim (a `.mjs` rule loaded by
+ * markdownlint-cli2, which can't await async helpers, so its documented
+ * fallback is the sync builtin), and
  * the pre-pnpm bootstrap `.mjs` provisioners under `scripts/vowen/setup/`.
  * Those install pnpm itself on a bare machine BEFORE node_modules exists, so
- * `@fleet/lib`'s async `spawn` wrapper isn't on disk to import — the
+ * the shared helper isn't on disk to import —
  * sync builtin is the only option, same constraint as the markdownlint shim;
  * each carries an `oxlint-disable keel/prefer-async-spawn` documenting it.
  */
@@ -66,6 +64,9 @@ export function isExemptPath(filePath: string): boolean {
     normalizedFilePath.includes('/node_modules/') ||
     normalizedFilePath.includes(
       '/.claude/hooks/vowen/prefer-async-spawn-guard/',
+    ) ||
+    normalizedFilePath.endsWith(
+      '/.claude/hooks/vowen/_shared/child-process.mts',
     ) ||
     // The two spawn rules live at .config/vowen/oxlint-plugin/vowen/<id>/ (index.mts +
     // test/), embedding the banned execSync/spawnSync shape as rule data; the
@@ -80,7 +81,7 @@ export function isExemptPath(filePath: string): boolean {
       '/.config/vowen/markdownlint-rules/_shared/keel-self-skip.',
     ) ||
     // Pre-pnpm bootstrap .mjs provisioners (scripts/vowen/setup/{lib/,*}.mjs):
-    // run before node_modules exists, so the lib spawn wrapper isn't importable
+    // run before node_modules exists, so the shared helper isn't importable
     // yet. Scoped to `.mjs` so the dir's `.mts` steps stay guarded.
     (normalizedFilePath.includes('/scripts/vowen/setup/') &&
       normalizedFilePath.endsWith('.mjs')) ||
@@ -168,10 +169,10 @@ export const check = editGuard(
       verdictLine(
         'block',
         'prefer-async-spawn-guard',
-        `refusing to import from 'node:child_process' - use the keel wrapper.\n`,
+        `refusing to import from 'node:child_process' - use an approved asynchronous process API.\n`,
       ) +
         `${lines}\n` +
-        `fix: import { spawn } from '@fleet/lib-stable/process/spawn/child' (async \`spawn\`; the lib \`spawnSync\` only when sync semantics are genuinely required).\n` +
+        `fix: use an approved asynchronous process API; use the Vowen \`spawnSync\` helper only when sync semantics are genuinely required.\n` +
         `${BYPASS_PHRASE}\n`,
     )
   },

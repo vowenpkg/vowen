@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { sharedGithubWorkflowsPath } from '../paths/util.mts'
 /*
  * @file Path-hygiene gate. Mantra: 1 path, 1 reference. A path is constructed
@@ -43,7 +43,7 @@ import { parseArgs } from 'node:util'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
+} from './_shared/utils.mts'
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import {
@@ -63,7 +63,7 @@ import { runMain } from '../process/main/run.mts'
 import type { ScriptMeta } from '../process/main/run.mts'
 import type { Finding } from './paths/types.mts'
 
-// Plain stderr/stdout output — no @fleet/lib-stable dependency so
+// Plain stderr/stdout output — no @keel/lib-stable dependency so
 // the gate is self-contained and works in keel-lib itself (which
 // would otherwise import itself). Exported so the unit suite can drive each
 // output arm directly.

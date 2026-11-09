@@ -59,7 +59,7 @@ import {
 // isBotLogin is the keel's single review-bot classifier — imported, never
 // forked, so a bot login added there is honored here too.
 import { isBotLogin } from '../bot-comment-collapse-guard/index.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 const BYPASS_PHRASE = 'Allow review-feedback bypass'
 

@@ -1,10 +1,9 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { spawn } from '../../../process/child-process.mts'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 
 import { buildGhSockeyeInvocation } from '../../../auth/gh/sockeye.mts'
 import { getScriptLogger } from '../../../process/script-output.mts'
@@ -450,7 +449,7 @@ async function submitStackMerge(params: {
       input,
     ])
   } finally {
-    safeDeleteSync(directory)
+    rmSync(directory, { force: true, recursive: true })
   }
 }
 

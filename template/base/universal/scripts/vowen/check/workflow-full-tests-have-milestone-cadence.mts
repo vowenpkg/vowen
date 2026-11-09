@@ -11,8 +11,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { debugNs } from './debug.mts'
+import { isPlainObject } from '../objects/plain-object.mts'
 import { parse } from 'yaml'
 
 import { getScriptLogger } from '../process/script-output.mts'

@@ -26,7 +26,7 @@ import process from 'node:process'
 
 import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 
 import { spawnTimeoutMs } from '../../../../.claude/hooks/vowen/_shared/spawn-timeout.mts'
 import { isMainModule } from '../../process/is-main-module.mts'

@@ -16,18 +16,20 @@
 //
 // Lives in its own file because installers.mts is at the 500-line soft cap.
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { ensureDlxDirSync } from '@fleet/lib-stable/dlx/dir'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { whichSync } from './executable.mts'
+import {
+  ensureDlxDirSync,
+  errorMessage,
+  getKeelDlxDir,
+} from './local-helpers.mts'
+import { isWin32 } from '../../../paths/runtime.mts'
 import { getScriptLogger } from '../../../../../scripts/vowen/process/script-output.mts'
-import { getFleetDlxDir as getKeelDlxDir } from '@fleet/lib-stable/paths/socket'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './child-process.mts'
 
 import { SKILLSPECTOR } from './tool-config.mts'
 import { checkPinnedUvVersion } from './uv.mts'

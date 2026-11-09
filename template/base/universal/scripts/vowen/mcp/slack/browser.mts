@@ -6,7 +6,7 @@ import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { readFile } from 'node:fs/promises'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { httpJson } from '@fleet/lib-stable/http-request'
 
@@ -249,10 +249,7 @@ async function callBrowserTool(
 }
 
 export async function socketKeelBrowserDevToolsEndpoint(): Promise<string> {
-  const content = await readFile(
-    KEEL_BROWSER_DEVTOOLS_ACTIVE_PORT_PATH,
-    'utf8',
-  )
+  const content = await readFile(KEEL_BROWSER_DEVTOOLS_ACTIVE_PORT_PATH, 'utf8')
   const port = Number(content.split(/\r?\n/u)[0])
   if (!Number.isSafeInteger(port) || port < 1 || port > 65_535) {
     throw new Error('Keel Chrome has no valid DevTools port')

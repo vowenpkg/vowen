@@ -26,8 +26,7 @@ import {
   SLOP_ALLOW_LINE,
 } from '../../../../../.claude/hooks/vowen/_shared/ai-slop-patterns.mts'
 
-import { joinAnd } from '@fleet/lib-stable/arrays/join'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 
 import type { AstComment, AstNode, RuleContext } from '../../lib/rule-types.mts'
 
@@ -160,7 +159,11 @@ const rule = {
         const grouped = groupSlopHits(hits)
         for (let i = 0, { length } = grouped; i < length; i += 1) {
           const group = grouped[i]!
-          const phrases = joinAnd(group.phrases.map(phrase => `"${phrase}"`))
+          const listed = group.phrases.map(phrase => `"${phrase}"`)
+          const phrases =
+            listed.length < 2
+              ? (listed[0] ?? '')
+              : `${listed.slice(0, -1).join(', ')} and ${listed.at(-1)}`
           context.report({
             node: anchor,
             message: `${group.label} ${phrases} — ${group.why} Escape with \`${SLOP_ALLOW_LINE}\` on the line.`,

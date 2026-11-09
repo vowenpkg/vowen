@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 
 import { TONE_SETTINGS_PATH } from '../../paths.mts'
 

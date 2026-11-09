@@ -26,11 +26,11 @@
  */
 
 import { existsSync, lstatSync, readFileSync } from 'node:fs'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { parseShell } from '@fleet/lib-stable/shell/parse'
+import { normalizePath } from './normalize-path.mts'
+import { parseShell } from './shell-parse.mts'
 import {
   containsKeelBeginMarker,
   textHasKeelBlockMarkers,
@@ -42,7 +42,7 @@ import {
 } from './shell-command.mts'
 import { bypassPhrasePresent } from './transcript.mts'
 import { isKeelRoot } from './vowen-root.mts'
-import type { ParseEntry } from '@fleet/lib-stable/shell/parse'
+import type { ParseEntry } from './shell-parse.mts'
 import type { GuardResult } from './guard.mts'
 import type { ToolCallPayload } from './payload.mts'
 
@@ -56,10 +56,7 @@ const BYPASS_PHRASE = 'Allow keel-fork bypass'
 // (e.g. /Users/<user>/projects/vowen/template/...).
 // `repo-template/template/` covers any rename / mirror / fork that
 // keeps the trailing component.
-const TEMPLATE_PATH_TOKENS = [
-  '/vowen/template/',
-  '/repo-template/template/',
-]
+const TEMPLATE_PATH_TOKENS = ['/vowen/template/', '/repo-template/template/']
 
 /**
  * Find the keel repo root for an absolute file path by walking up until we hit

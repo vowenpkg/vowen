@@ -41,17 +41,7 @@
  */
 
 import { getScriptLogger } from '../process/script-output.mts'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { parse } from 'yaml'
-import { hasVersioningGroups } from '../lib/workspace-yaml.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import path from 'node:path'
-import process from 'node:process'
-
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { gitSync } from '../git/exec.mts'
-import { compare } from '@fleet/lib-stable/versions/compare'
+import { isWin32, compare } from './_shared/utils.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

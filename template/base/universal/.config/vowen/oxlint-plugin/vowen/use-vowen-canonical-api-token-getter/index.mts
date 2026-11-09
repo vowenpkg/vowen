@@ -1,9 +1,7 @@
 /*
- * @file Per CLAUDE.md "Token hygiene → Keel API token env var" + the v6
- *   `secrets/keel-api-token` helper: reading the Keel API token directly
- *   from `process.env` misses the keychain fallback and the legacy-alias chain.
- *   Use `readKeelApiToken()` / `readKeelApiTokenSync()` from
- *   `@fleet/lib-stable/secrets/fleet-api-token`. Detects direct env
+ * @file Reading the Vowen API token directly from `process.env` misses the
+ *   keychain fallback and the legacy-alias chain. Use `resolveKeelApiToken()`
+ *   from `scripts/vowen/auth/socket/token.mts` in async code. Detects direct env
  *   reads:
  *
  *   - `process.env.KEEL_API_TOKEN`
@@ -22,7 +20,7 @@
  *     caller is async-capable. Reporting only.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 
 import { makeLineMatcher } from '../../lib/comment-markers.mts'
 import type { AstNode, RuleContext } from '../../lib/rule-types.mts'
@@ -65,13 +63,13 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Use readKeelApiToken / readKeelApiTokenSync from @fleet/lib-stable/secrets/fleet-api-token instead of process.env reads of KEEL_API_TOKEN / KEEL_API_KEY.',
+        'Use resolveKeelApiToken from scripts/vowen/auth/socket/token.mts in async code; make synchronous callers async to preserve keychain fallback.',
       category: 'Best Practices',
       recommended: true,
     },
     messages: {
       directEnv:
-        'Use `readKeelApiToken()` / `readKeelApiTokenSync()` from @fleet/lib-stable/secrets/fleet-api-token.',
+        'Use `resolveKeelApiToken()` from `scripts/vowen/auth/socket/token.mts`; make this caller async to preserve keychain fallback.',
     },
     schema: [],
   },

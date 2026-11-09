@@ -5,7 +5,7 @@
  */
 
 import { pushFinding } from './state.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/paths.mts'
 
 const CACHE_TOKEN = '.cache'
 const CACHE_OWNERS = new Set(['keel', 'repo'])

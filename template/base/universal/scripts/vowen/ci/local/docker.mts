@@ -3,10 +3,8 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { MILLISECONDS_PER_SECOND } from '@fleet/lib-stable/constants/time'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { debugNs } from '../../cover/debug.mts'
+import { spawn } from '../../process/child-process.mts'
 
 function configRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -137,7 +135,7 @@ export async function withLocalDockerBuilder<T>(
         const result = await spawn('docker', args, {
           env: childEnv,
           stdioString: true,
-          timeout: 10 * MILLISECONDS_PER_SECOND,
+          timeout: 10_000,
         })
         return result.stdout
       })
@@ -163,6 +161,11 @@ export async function withLocalDockerBuilder<T>(
     )
     return await action(isolatedEnv)
   } finally {
-    await safeDelete(scratch)
+    await fs.rm(scratch, {
+      force: true,
+      maxRetries: 3,
+      recursive: true,
+      retryDelay: 200,
+    })
   }
 }

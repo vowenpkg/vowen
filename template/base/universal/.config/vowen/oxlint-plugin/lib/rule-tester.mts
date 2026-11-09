@@ -12,8 +12,7 @@
  *   3. Spawn oxlint once for all fixtures, then once more for every autofix
  *      fixture. Group JSON diagnostics back to their source fixture.
  *   4. Compare each fixture's findings against its test case's `errors` array.
- *   5. Clean up via `safeDeleteSync` (keel rule: never `fs.rm` / `fs.unlink` /
- *      `rm -rf` directly). Cleanup runs in a try/finally so a failing assertion
+ *   5. Clean up its owned fixture dir. Cleanup runs in a try/finally so a failing assertion
  *      doesn't leak tmp dirs.
  *
  * @example
@@ -35,14 +34,16 @@
  *   })
  */
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
-
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 
 import {
   buildConfig,
@@ -52,7 +53,7 @@ import {
   runOxlintFiles,
 } from './rule-tester-oxlint-runner.mts'
 
-const logger = getDefaultLogger()
+const logger = console
 
 export interface ValidTestCase {
   /**
@@ -174,7 +175,7 @@ export function groupDiagnosticsByFixture(
   const result = new Map<string, OxlintDiagnostic[]>()
   const toKey = (filename: string): string => {
     const normalized = path.normalize(path.resolve(filename))
-    return isWin32() ? normalized.toLowerCase() : normalized
+    return process.platform === 'win32' ? normalized.toLowerCase() : normalized
   }
   for (const fixturePath of fixturePaths) {
     originalByKey.set(toKey(fixturePath), fixturePath)
@@ -379,11 +380,8 @@ export class RuleTester {
         }
       }
     } finally {
-      // Keel rule: safeDeleteSync from @fleet/lib-stable/fs, never
-      // fs.rm / fs.unlink / rm -rf. The Sync flavor matches the
-      // tester's sync-style API + lets a thrown assertion still trigger
-      // cleanup via the finally block.
-      safeDeleteSync(tmpdir, { recursive: true })
+      // The test harness owns this OS-temp directory.
+      rmSync(tmpdir, { recursive: true, force: true })
     }
   }
 }

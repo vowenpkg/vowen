@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * @file Drift gate between the subagent return-status contract in code and its
- *   documentation. `@fleet/lib/ai/subagent-status` defines the
+ *   documentation. `@keel/lib/ai/subagent-status` defines the
  *   `SubagentStatus` union, the source of truth an orchestrator routes on, and
  *   `docs/vowen/agents.md/agent-delegation.md` documents the same four states
  *   in a table. If the doc and the code disagree — a state renamed in code but
@@ -23,8 +23,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { joinAnd } from '@fleet/lib-stable/arrays/join'
+import { debugNs } from './debug.mts'
+import { joinAnd } from './_shared/utils.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -35,7 +35,7 @@ import type { ScriptMeta } from '../process/main/run.mts'
 const logger = getScriptLogger()
 
 // The canonical four-state vocabulary. Origin of truth: the `SubagentStatus`
-// union in `@fleet/lib/ai/subagent-status`. Kept in sync by this
+// union in `@keel/lib/ai/subagent-status`. Kept in sync by this
 // check; bump all three, lib union, doc table, this list, together.
 const CANONICAL_STATUSES = [
   'blocked',

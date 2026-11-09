@@ -1,6 +1,6 @@
 /*
  * @file Per the keel "Subprocesses" rule: prefer `spawn` from
- *   `@fleet/lib-stable/process/spawn/child` over `execSync` /
+ *   `scripts/vowen/process/child-process.mts` over `execSync` /
  *   `execFileSync` from `node:child_process`. Two reasons:
  *
  *   1. Command-injection surface — `execSync(cmd)` runs `cmd` through a shell; any
@@ -24,7 +24,7 @@
  *   - Adjacent comment with `prefer-spawn-over-execsync: required` — for callers
  *     who genuinely need shell expansion (e.g. expanding env vars mid-command).
  *     Rare; document why.
- *   - Files inside `@fleet/lib-stable/process/spawn/child` itself —
+ *   - Files inside `scripts/vowen/process/child-process.mts` itself —
  *     handled at the .config/vowen/oxlintrc.json ignorePatterns level.
  */
 
@@ -51,16 +51,16 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Use `spawn` from @fleet/lib-stable/process/spawn/child instead of `execSync` / `execFileSync` from node:child_process.',
+        'Use `spawn` from scripts/vowen/process/child-process.mts instead of `execSync` / `execFileSync` from node:child_process.',
       category: 'Best Practices',
       recommended: true,
     },
     fixable: undefined,
     messages: {
       importBanned:
-        'Importing `{{name}}` from {{specifier}}; use `spawn` from @fleet/lib-stable/process/spawn/child.',
+        'Importing `{{name}}` from {{specifier}}; use `spawn` from scripts/vowen/process/child-process.mts.',
       callBanned:
-        'Calling `{{obj}}.{{name}}(...)`; use `spawn` from @fleet/lib-stable/process/spawn/child.',
+        'Calling `{{obj}}.{{name}}(...)`; use `spawn` from scripts/vowen/process/child-process.mts.',
     },
     schema: [],
   },

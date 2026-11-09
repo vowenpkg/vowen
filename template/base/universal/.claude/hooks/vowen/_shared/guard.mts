@@ -26,8 +26,8 @@ import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import v8 from 'node:v8'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from './runtime-util.mts'
+import { getDefaultLogger } from './runtime-util.mts'
 
 import {
   bypassFooter,
@@ -54,7 +54,7 @@ import { resolveRepoRoot } from './repo-root.mts'
 import { resolveGuardEventsDir } from '../../../../scripts/vowen/paths.mts'
 
 // Lazily resolved, NOT eagerly at module-eval. The shared logger graph
-// (`@fleet/lib`'s logger → primordials/globals) captures `SharedArray
+// (the logger → primordials/globals) captures `SharedArray
 // Buffer` and touches `node:console`/`node:tty` at construction — both are
 // absent / snapshot-hostile in V8's `--build-snapshot` builder context, so a
 // top-level `getDefaultLogger()` makes the hook-dispatch bundle un-snapshottable.

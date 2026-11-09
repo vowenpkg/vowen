@@ -6,7 +6,7 @@ import type {
   ActionsLockDependency,
   ActionsLockVersion,
 } from './types.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 const supportedVersions = new Set(['v0.0.2', 'v0.0.3'])
 const maximumLockBytes = 8 * 1024 * 1024

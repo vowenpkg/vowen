@@ -12,12 +12,11 @@
  *   2FA-fresh window meant none of them needed a click at all.
  */
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { spawn } from 'node:child_process'
+import { isWin32 } from './vowen-helpers.mts'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 const AUTH_WRAPPER = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -92,22 +91,18 @@ export async function runWebAuthTool(
   cwd: string,
 ): Promise<{ code: number; stdout: string }> {
   return await new Promise((resolve, reject) => {
-    const childPromise = spawn(process.execPath, [AUTH_WRAPPER, ...args], {
+    const child = spawn(process.execPath, [AUTH_WRAPPER, ...args], {
       cwd,
       env: batchAuthEnv(),
       shell: isWin32(),
       stdio: ['ignore', 'pipe', 'inherit'],
     })
-    // The enriched spawn promise rejects on non-zero exit; the exit handler
-    // below resolves with the code regardless, so swallow the rejection.
-    void childPromise.catch(() => undefined)
-    const child = childPromise.process
     let stdout = ''
     child.stdout?.on('data', (chunk: Buffer) => {
       stdout += chunk.toString('utf8')
     })
     child.on('error', reject)
-    child.on('exit', code => {
+    child.on('close', code => {
       resolve({ code: code ?? 0, stdout })
     })
   })

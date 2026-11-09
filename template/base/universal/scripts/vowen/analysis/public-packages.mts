@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { globSync } from '@fleet/lib-stable/globs/match'
+import fastGlob from 'fast-glob'
 
 import { parseListBlock } from '../lib/workspace-yaml.mts'
 
@@ -17,7 +17,7 @@ export function fallowPublicPackages(root: string): string[] {
   if (!includes.length) {
     return []
   }
-  const directories = globSync(includes, {
+  const directories = fastGlob.sync(includes, {
     cwd: root,
     dot: true,
     onlyDirectories: true,
@@ -25,7 +25,12 @@ export function fallowPublicPackages(root: string): string[] {
       '**/node_modules/**',
       ...patterns
         .filter(pattern => pattern.startsWith('!'))
-        .map(pattern => pattern.slice(1)),
+        .map(pattern => {
+          const exclusion = pattern.slice(1)
+          return exclusion.length > 1 && exclusion.endsWith('/')
+            ? exclusion.slice(0, -1)
+            : exclusion
+        }),
     ],
   })
   const names: string[] = []

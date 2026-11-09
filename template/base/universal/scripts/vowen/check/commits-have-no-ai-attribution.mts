@@ -50,7 +50,7 @@
  */
 
 import { getScriptArgs, getScriptLogger } from '../process/script-output.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from './_shared/utils.mts'
 
 import { parseArgs } from 'node:util'
 

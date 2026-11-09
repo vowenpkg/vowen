@@ -6,12 +6,12 @@ import {
 } from '../paths/util.mts'
 /**
  * @file Enforce that every `-stable` catalog alias tracks its base version. A
- *   Keel package carries a floating base entry (`@fleet/lib:
- *   6.0.10`) and a pinned alias (`@fleet/lib-stable:
- *   'npm:@fleet/lib@6.0.10'`) that code imports for a version-locked
+ *   Keel package carries a floating base entry (`@keel/lib:
+ *   6.0.10`) and a pinned alias (`@keel/lib-stable:
+ *   'npm:@keel/lib@6.0.10'`) that code imports for a version-locked
  *   surface. "Update <socket-pkg> = its -stable alias too" (CLAUDE.md
  *   vocabulary) — when a dep bump moves the base and leaves the alias behind,
- *   every `import … from '@fleet/lib-stable'` resolves an OLDER build
+ *   every `import … from '@keel/lib-stable'` resolves an OLDER build
  *   than the catalog ships, a silent version skew across the keel. Scans both
  *   catalog surfaces: the live `pnpm-workspace.yaml`, what pnpm resolves, and
  *   the keel catalog source `.config/vowen/pnpm-workspace.vowen.yaml` (the
@@ -24,11 +24,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import {
-  KEEL_CATALOG_YAML,
-  PNPM_WORKSPACE_YAML,
-  REPO_ROOT,
-} from '../paths.mts'
+import { KEEL_CATALOG_YAML, PNPM_WORKSPACE_YAML, REPO_ROOT } from '../paths.mts'
 import { findStableAliasDesyncs } from '../lib/stable-alias.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

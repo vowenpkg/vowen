@@ -20,7 +20,7 @@
  *     that cannot run.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import type { PackedManifest, PackListingEntry } from './inspect.mts'
 

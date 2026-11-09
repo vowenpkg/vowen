@@ -35,7 +35,7 @@ import { bashGuard, block, defineHook, runHook } from '../_shared/guard.mts'
 import { findInvocation } from '../_shared/shell-command.mts'
 import { sortedStrings } from '../_shared/sorted-by.mts'
 import { bypassPhrasePresent } from '../_shared/transcript.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 // Dispatcher pre-flight: only a git command can stage or commit anything.
 export const triggers: readonly string[] = ['git']

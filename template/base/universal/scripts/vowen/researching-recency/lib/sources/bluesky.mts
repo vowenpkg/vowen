@@ -6,16 +6,14 @@
  *   sources still carry the run.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { httpJson } from '@fleet/lib-stable/http-request'
-
 import type {
   FetchContext,
   SourceAdapter,
   SourceItem,
   SourceResult,
 } from '../types.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { errorMessage, httpJson } from './http.mts'
+import { safeProcessEnv } from '../../../process/safe-env.mts'
 
 const PDS = 'https://bsky.social'
 const SEARCH_HOST = 'https://public.api.bsky.app'
@@ -107,8 +105,9 @@ async function createSession(
 }
 
 function credentials(): { handle: string; appPassword: string } | undefined {
-  const handle = getEnvValue('BSKY_HANDLE')
-  const appPassword = getEnvValue('BSKY_APP_PASSWORD')
+  const env = safeProcessEnv()
+  const handle = env?.['BSKY_HANDLE']
+  const appPassword = env?.['BSKY_APP_PASSWORD']
   return handle && appPassword ? { handle, appPassword } : undefined
 }
 

@@ -117,7 +117,7 @@ export const check = editGuard((filePath, content): GuardResult => {
       offenses.map(o => `    line ${o.line}: ${o.text}`).join('\n') +
       '\n' +
       'fix: `JSON.parse(JSON.stringify(x))` or `JSONParse(JSONStringify(x))` from ' +
-      '`@fleet/lib/primordials/json` for JSON-roundtrippable data (3-5x faster); ' +
+      '`structuredClone` for supported structured data; ' +
       'when Date / Map / Set / RegExp / ArrayBuffer shapes need preserving, add ' +
       '`// oxlint-disable-next-line keel/no-structured-clone-prefer-json -- <reason>` above the line.\n',
   )

@@ -133,10 +133,7 @@ const rule = {
   },
 
   create(context: RuleContext) {
-    const hasStatBypass = makeBypassChecker(
-      context,
-      'keel/prefer-exists-sync',
-    )
+    const hasStatBypass = makeBypassChecker(context, 'keel/prefer-exists-sync')
     const sourceCode = context.getSourceCode
       ? context.getSourceCode()
       : context.sourceCode

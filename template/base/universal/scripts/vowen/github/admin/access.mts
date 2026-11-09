@@ -1,9 +1,6 @@
 import crypto from 'node:crypto'
-import {
-  getEnvValue,
-  safeProcessEnv,
-} from '@fleet/lib-stable/env/rewire'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { getEnvValue, safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import { spawnSync } from '../../process/child-process.mts'
 import { openKeelState, PUSH_PERMISSION_TTL_MS } from '../../state/db.mts'
 
 export interface RepositoryAdminAccess {

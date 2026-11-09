@@ -19,7 +19,7 @@
 //
 // Stderr reminder; never blocks.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 
 // A test file path: a `test/`, `tests/`, or `__tests__/` directory segment at

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  chmodSync,
   mkdtempSync,
   readFileSync,
   writeFileSync,
@@ -24,7 +25,7 @@ function fixture(t) {
 function cli(root, ...args) {
   return spawnSync(
     process.execPath,
-    [path.join(SOURCE, 'bin/vowen.mjs'), ...args, '--root', root],
+    [path.join(SOURCE, 'dist/bin/vowen.mjs'), ...args, '--root', root],
     { encoding: 'utf8' },
   )
 }
@@ -43,7 +44,9 @@ test('planning is read-only; selected dependencies are generated; repeat apply i
 test('local edits and edits after preview are protected before any writes', t => {
   const root = fixture(t)
   apply(plan(root, ['utility/sha256']))
-  writeFileSync(path.join(root, 'scripts/vowen/lib/sha256.mjs'), 'local edits')
+  const managedFile = path.join(root, 'scripts/vowen/lib/sha256.mjs')
+  chmodSync(managedFile, 0o644)
+  writeFileSync(managedFile, 'local edits')
   const conflict = plan(root, ['utility/read-json'])
   assert.throws(() => apply(conflict), /conflict/)
   assert.equal(readdirSync(path.join(root, 'scripts/vowen/lib')).length, 1)

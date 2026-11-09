@@ -3,14 +3,11 @@
 // actual logic: the scanning kernel (scan-core), the secret / convention /
 // comment / commit-message / supply-chain scanners, file + git IO, and the
 // staged-state gates. Each hook imports `getDefaultLogger` from
-// `@fleet/lib-stable/logger/default` directly for output; this module
+// the Vowen-owned logger adapter directly for output; this module
 // stays import-light so the cost of `import '../_shared/util.mts'` is bounded.
 //
 // Requires Node 24+ for default-on native .mts type-stripping, no flag needed.
 import './node-version.mts'
-//
-// Hooks run *after* `pnpm install`, so `@fleet/lib-stable` is on the
-// resolution path for any caller that imports it.
 
 // Canonical path normalization, re-exported so git-hooks share the one
 // implementation (backslash → slash, slash-collapse, `.`/`..` resolution, UNC /
@@ -18,7 +15,7 @@ import './node-version.mts'
 // and `git rev-parse --show-toplevel` can carry Windows backslashes; downstream
 // `startsWith('.git-hooks/')` / `includes('/external/')` matching assumes
 // forward slashes.
-export { normalizePath } from '@fleet/lib-stable/paths/normalize'
+export { normalizePath } from './runtime.mts'
 
 // Personal-path matcher lives in the gate-free _shared/personal-path.mts so the
 // edit-time personal-path-guard shares THIS code (single source for both hook

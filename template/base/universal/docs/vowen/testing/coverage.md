@@ -98,7 +98,7 @@ Tests must not contact third-party services. Block unexpected external connectio
 
 Use the existing environment getters instead of reading `process.env` throughout application logic. Helpers such as `isCI()` give tests a controlled point for changing the observed environment. Add a getter at the environment boundary when none exists.
 
-Repositories using `@fleet/lib` can use its `env/rewire` helpers, including `setEnv()`, `clearEnv()`, and `resetEnv()`. Use the dependency variant already selected by the repository. Reset overrides after each test. Overrides can still be shared module state, so tests changing the same override must not overlap in one worker.
+Use the repository's existing environment test seam when one exists. Reset its overrides after each test. Treat overrides as shared module state, so tests that change the same override must not overlap in one worker. If no seam exists, describe the needed test contract and keep direct environment access at the process boundary.
 
 Keep direct environment access inside the environment helper or process-launch boundary. For subprocess tests, pass a private environment object to the child. Do not change the parent process's environment to configure an independent child. Avoid reading environment values at module load when tests or callers need later changes to take effect.
 

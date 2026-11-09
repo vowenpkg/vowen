@@ -1,7 +1,7 @@
 import { StringDecoder } from 'node:string_decoder'
 import { once } from 'node:events'
-import { service, tools } from './tools.mjs'
-import { stateStore } from './state.mjs'
+import { tools } from './tools.mjs'
+import { callDaemon } from '../daemon.mjs'
 function invalidRequest(message) {
   return (
     !message ||
@@ -113,7 +113,9 @@ export async function serve({
   input = process.stdin,
   output = process.stdout,
 } = {}) {
-  const handle = handler(service(stateStore(home))),
+  const handle = handler({
+      call: (name, args) => callDaemon(home, name, args),
+    }),
     decoder = new StringDecoder('utf8')
   let buffer = ''
   const write = async response => {

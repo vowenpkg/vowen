@@ -1,8 +1,7 @@
-import { mkdtemp } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import { chromium } from 'playwright-core'
 import type { BrowserContext, Page } from 'playwright-core'
 
@@ -41,14 +40,14 @@ export async function openScratchRenderer(
         try {
           await context?.close()
         } finally {
-          await safeDelete(profileDir)
+          await rm(profileDir, { force: true, recursive: true })
         }
       },
       page,
     }
   } catch (error) {
     await context?.close().catch(() => undefined)
-    await safeDelete(profileDir)
+    await rm(profileDir, { force: true, recursive: true })
     throw error
   }
 }

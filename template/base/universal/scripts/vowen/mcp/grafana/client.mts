@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer'
 
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 import { httpRequest } from '@fleet/lib-stable/http-request'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { GRAFANA_MAX_METRIC_RESULTS } from './tools.mts'
 import { buildGrafanaRequest, parseGrafanaConfig } from './requests.mts'

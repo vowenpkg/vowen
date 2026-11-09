@@ -1,7 +1,7 @@
-import { PackageURL } from '@fleet-registry/packageurl-js-stable'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { httpRequest } from '@fleet/lib-stable/http-request/request'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage, getDefaultLogger } from './local-helpers.mts'
+import { parsePackageUrl } from './package-url.mts'
+
+import { httpRequest } from './http.mts'
 
 const logger = getDefaultLogger()
 
@@ -165,7 +165,7 @@ export async function updateNpmRegistryTool(
       updated: false,
     }
   }
-  const purl = PackageURL.fromString(toolConfig.purl)
+  const purl = parsePackageUrl(toolConfig.purl)
   if (purl.type !== 'npm') {
     return {
       reason: 'not an npm purl',
@@ -243,7 +243,7 @@ export async function updatePypiRegistryTool(
       updated: false,
     }
   }
-  const purl = PackageURL.fromString(toolConfig.purl)
+  const purl = parsePackageUrl(toolConfig.purl)
   const skipReason = getPypiRegistrySkipReason(toolConfig, purl.type ?? '')
   if (skipReason) {
     return {

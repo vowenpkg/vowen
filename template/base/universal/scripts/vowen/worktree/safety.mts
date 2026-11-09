@@ -3,11 +3,6 @@ import path from 'node:path'
 import process from 'node:process'
 
 import {
-  getDefaultFormatting,
-  stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-
-import {
   idealSeedEnv,
   modelPickerRows,
   repoSettingsLocalPath,
@@ -16,7 +11,7 @@ import { SETTINGS_LOCAL_RELATIVE_PATH } from '../paths.mts'
 import { resolveWorktreePath } from '../git/worktree.mts'
 import { isGeneratedPath } from '../constants/generated-globs.mts'
 import { inspectWorktreeDependencies } from './dependency-safety.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 export {
   inspectWorktreeDependencies,
@@ -314,10 +309,11 @@ async function hasGeneratedWorktreeSettings(
   }
   try {
     const file = repoSettingsLocalPath(config.candidatePath)
-    const expected = stringifyWithFormatting(
+    const expected = `${JSON.stringify(
       { modelPicker: { options: modelPickerRows() }, env: idealSeedEnv() },
-      getDefaultFormatting(),
-    )
+      null,
+      2,
+    )}\n`
     const stat = await fs.lstat(file)
     return (
       stat.isFile() &&

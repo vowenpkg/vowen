@@ -1,7 +1,7 @@
 /*
  * @file Child-teardown wiring for keel CLI entrypoints that spawn children
  *   (fix.mts, ai-lint-fix.mts). Every spawn via
- *   `@fleet/lib-stable/process/spawn/child` (and `spawnAiAgent`,
+ *   The child-process helpers (and `spawnAiAgent`,
  *   which spawns through the same helper) threads the lib's process-scoped
  *   `AbortSignal` into the underlying `child_process` call, so aborting that
  *   one controller sends the kill signal to every in-flight child of THIS
@@ -20,7 +20,7 @@
 
 import process from 'node:process'
 
-import { getAbortController } from '@fleet/lib-stable/process/abort'
+const controller = new AbortController()
 
 let installed = false
 
@@ -32,9 +32,9 @@ let installed = false
  * process-wide instance every other spawn in the test run shares.
  */
 export function teardownChildren(
-  controller: Pick<AbortController, 'abort'> = getAbortController(),
+  target: Pick<AbortController, 'abort'> = controller,
 ): void {
-  controller.abort()
+  target.abort()
 }
 
 export interface TeardownDeps {

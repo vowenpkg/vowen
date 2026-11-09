@@ -11,7 +11,7 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { strictDeleteSync } from '../../fs/strict.mts'
 
 import { writeThroughMirrorLock } from '../../fs/mirror-lock.mts'
 
@@ -269,5 +269,5 @@ export function saveState(filePath: string, state: PipelineState): void {
  * Clear the state file (`--reset`). Tolerates a missing file.
  */
 export function resetState(filePath: string): void {
-  safeDeleteSync(filePath)
+  strictDeleteSync(filePath, { base: path.dirname(filePath) })
 }

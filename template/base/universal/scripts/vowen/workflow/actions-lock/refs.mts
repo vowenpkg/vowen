@@ -1,5 +1,5 @@
 import type { ActionsReference } from './types.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 const validName = /^[A-Za-z0-9_.-]+$/
 // Digest text is `<algorithm>-<hex>`; each accepted algorithm has a fixed width.

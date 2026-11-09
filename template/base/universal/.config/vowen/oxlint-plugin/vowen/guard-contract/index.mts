@@ -20,7 +20,7 @@
  *     rewrite.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 
 import type { AstNode, RuleContext } from '../../lib/rule-types.mts'
 

@@ -4,9 +4,8 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '../../paths/normalize.mts'
+import { spawn } from '../../process/child-process.mts'
 
 type RunnerImageCommand = (
   args: string[],
@@ -118,7 +117,12 @@ export async function prepareLocalCiRunnerImage(
         )
       }
     } finally {
-      await safeDelete(scratch)
+      await fs.rm(scratch, {
+        force: true,
+        maxRetries: 3,
+        recursive: true,
+        retryDelay: 200,
+      })
     }
   }
   const environment = { ...env, LOCAL_CI_RUNNER_IMAGE: image }

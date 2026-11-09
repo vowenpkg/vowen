@@ -1,4 +1,4 @@
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from './object-predicates.mts'
 /**
  * @file GitHub-release path of the external-tools updater: fetch the newest
  *   soak-cleared GitHub release for a tool and plan the version plus

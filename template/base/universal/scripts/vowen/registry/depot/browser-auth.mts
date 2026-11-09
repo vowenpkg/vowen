@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from 'node:child_process'
 import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
 
 import { withBrowserTask } from '../../ai/browser/bridge.mts'
@@ -53,16 +53,38 @@ const DEPOT_ORIGIN = 'https://depot.dev'
 const DEPOT_ORGS_URL = `${DEPOT_ORIGIN}/orgs`
 const DEPOT_AUTH_SUCCESS_BUDGET_MS = 300_000
 
+async function runDepotCommand(
+  spawnCommand: typeof spawn,
+  timeoutMs: number | undefined,
+): Promise<{ code: number | null }> {
+  return await new Promise((resolve, reject) => {
+    const child = spawnCommand('depot', ['login'], {
+      stdio: scriptStdio('inherit'),
+    })
+    const timer = setTimeout(
+      () => child.kill('SIGTERM'),
+      timeoutMs ?? DEPOT_AUTH_SUCCESS_BUDGET_MS,
+    )
+    child.once('error', error => {
+      clearTimeout(timer)
+      reject(error)
+    })
+    child.once('close', code => {
+      clearTimeout(timer)
+      resolve({ code })
+    })
+  })
+}
+
 export async function runDepotCliLogin(
   options: DepotCliLoginOptions = {},
 ): Promise<DepotCliLoginResult> {
   const config = { __proto__: null, ...options } as DepotCliLoginOptions
   try {
-    const result = await (config.spawnCommand ?? spawn)('depot', ['login'], {
-      stdio: scriptStdio('inherit'),
-      timeout: config.timeoutMs ?? DEPOT_AUTH_SUCCESS_BUDGET_MS,
-      throws: false,
-    })
+    const result = await runDepotCommand(
+      config.spawnCommand ?? spawn,
+      config.timeoutMs,
+    )
     return {
       code: result.code ?? 1,
       status: 'completed',

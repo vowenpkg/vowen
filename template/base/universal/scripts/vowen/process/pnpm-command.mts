@@ -2,12 +2,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import {
-  getEnvValue,
-  safeProcessEnv,
-} from '@fleet/lib-stable/env/rewire'
-import { resolveSanitizedExecutable } from '@fleet/lib-stable/exe/path/sanitize'
 import { rackedBinFor } from '../setup/lib/bootstrap-common.mjs'
+import { resolveTrustedExecutable } from './executable-path.mts'
+
+function getEnvValue(key: string): string | undefined {
+  const value = process.env[key]
+  return typeof value === 'string' && value.trim() !== '' ? value : undefined
+}
 
 export function resolvePnpmEntry(entry: string): string {
   if (existsSync(entry)) {
@@ -63,14 +64,5 @@ export function resolvePnpmCommand(
 }
 
 function resolvePinnedPathPnpm(): string {
-  const environment = safeProcessEnv()
-  const resolved = resolveSanitizedExecutable('pnpm', {
-    env: environment,
-  })
-  const entry = resolved.binPath
-  if (!entry || !resolved.trusted) {
-    return ''
-  }
-
-  return entry
+  return resolveTrustedExecutable('pnpm').binPath ?? ''
 }

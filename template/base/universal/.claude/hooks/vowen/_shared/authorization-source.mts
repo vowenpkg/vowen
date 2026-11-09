@@ -14,7 +14,7 @@ import { StringDecoder } from 'node:string_decoder'
 
 import type { Dirent } from 'node:fs'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 import { authorizationProvenance } from './authorization-provenance.mts'
 import { resolveTranscriptPath } from './authorization-path.mts'

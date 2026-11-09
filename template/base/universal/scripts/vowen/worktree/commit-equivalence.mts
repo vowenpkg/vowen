@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import process from 'node:process'
 
 import type { WorktreeCommand } from './safety.mts'
 
@@ -153,7 +152,7 @@ async function repositoryAllowsEquivalence(
   if (Date.now() >= config.deadline) {
     return false
   }
-  if (getEnvValue('GIT_GRAFT_FILE')) {
+  if (process.env['GIT_GRAFT_FILE']) {
     return false
   }
   const shallow = await config.run(

@@ -6,7 +6,7 @@ import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 import type { ScriptMeta } from '../process/main/run.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 type JobKind = NonNullable<ScriptMeta['heavyJob']>
 

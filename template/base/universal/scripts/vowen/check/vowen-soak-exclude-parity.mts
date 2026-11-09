@@ -11,7 +11,7 @@
  *   `[ERR_PNPM_NO_MATURE_MATCHING_VERSION]`. The invariant: **anything
  *   keel needs to install, its own soak-exclude block, must be in
  *   `EXPECTED_RELEASE_AGE_EXCLUDE` so it propagates to every keel repo via the
- *   cascade**. Bare names (`@fleet/*` etc.) are already in the
+ *   cascade**. Bare names (`@keel/*` etc.) are already in the
  *   KEEL_PACKAGE_PATTERNS spread; this check focuses on the versioned entries
  *   (`name@version`) that drift case-by-case. Exit 0 = parity. Exit 1 = drift;
  *   lists the diffs. CI gate via `scripts/check.mts`. Keel-only — keel
@@ -129,7 +129,7 @@ export function missingKeelPatterns(keel: readonly string[]): string[] {
  * but missing from `canonical` — the drift the cascade would leave behind.
  * Filters out entries that are transitively covered:
  *
- * - Glob entries in canonical (`@fleet/*`) cover any matching name.
+ * - Glob entries in canonical (`@keel/*`) cover any matching name.
  * - Bare-name `rolldown` is covered by a versioned `rolldown@<version>` in
  *   canonical (the cascade upgrades bare→pinned). Same for `@scope/name`.
  *
@@ -152,7 +152,7 @@ export function diffSoakExclude(
       canonicalBareNames.add(c.slice(0, at))
     }
   }
-  // Glob entries in canonical (e.g. `@fleet/*`) cover any name
+  // Glob entries in canonical (e.g. `@keel/*`) cover any name
   // that matches them. Pre-build a tester so the diff is O(n + g).
   const globRes = canonical
     .filter(e => e.includes('*'))
@@ -406,10 +406,7 @@ export async function main(): Promise<void> {
     return
   }
 
-  const missing = diffSoakExclude(
-    keelEntries,
-    EXPECTED_RELEASE_AGE_EXCLUDE,
-  )
+  const missing = diffSoakExclude(keelEntries, EXPECTED_RELEASE_AGE_EXCLUDE)
   if (missing.length === 0) {
     return
   }

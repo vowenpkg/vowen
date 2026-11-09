@@ -17,12 +17,12 @@
  *   persistence failed.
  */
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { safeDeleteSync } from '../../../registry/npm/vowen-helpers.mts'
+import { spawnSync } from './child-process.mts'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from '../../../paths/runtime.mts'
 import {
   deleteSecret,
   readSecret,
@@ -98,7 +98,9 @@ export function deleteWindows(
   const filePath = getWindowsDpapiFilePath()
   if (existsSync(filePath)) {
     try {
-      safeDeleteSync(filePath)
+      safeDeleteSync(filePath, {
+        allowedDirs: [path.dirname(filePath)],
+      })
     } catch {
       // best-effort
     }

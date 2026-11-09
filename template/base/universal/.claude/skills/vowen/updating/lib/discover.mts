@@ -29,10 +29,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
+import { errorMessage } from '../../../../../scripts/vowen/errors/message.mts'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
+import { isSpawnError } from '../../_shared/scripts/errors.mts'
 
 import { resolveDefaultBranch } from '../../_shared/scripts/git-default-branch.mts'
 

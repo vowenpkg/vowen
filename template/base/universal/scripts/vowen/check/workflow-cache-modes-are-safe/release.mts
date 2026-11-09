@@ -1,7 +1,7 @@
 import path from 'node:path'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/paths.mts'
+import { isPlainObject } from './util.mts'
 
 const PUBLISHED_ROLES = new Map<string, string>([
   ['publish-cargo.yml', 'publish'],

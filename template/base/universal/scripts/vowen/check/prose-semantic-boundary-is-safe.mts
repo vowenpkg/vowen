@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from './_shared/utils.mts'
 
 import { evaluateTone } from '../prose/tone/evaluate.mts'
 import { isMainModule } from '../process/is-main-module.mts'

@@ -8,7 +8,7 @@ Create fixtures under `os.tmpdir()` instead of the checkout or a hard-coded `/tm
 
 ```ts
 import { promises as fs } from 'node:fs'
-import { strictDelete } from '@fleet/lib/fs/strict'
+import { strictDelete } from '../../../scripts/vowen/fs/strict.mts'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -20,11 +20,11 @@ try {
 }
 ```
 
-This example targets `@fleet/lib` 7.0.2. The `base` option requires the target to be strictly inside the temporary directory. It prevents cleanup from deleting that base directory itself. A repository can use its `@fleet/lib-stable` alias when that alias provides the same API.
+The local `strictDelete` helper requires the target to be strictly inside the temporary directory. It prevents cleanup from deleting that base directory itself.
 
 For synchronous cleanup, import `strictDeleteSync` and call `strictDeleteSync(fixtureRoot, { base: os.tmpdir() })`. Prefer awaited asynchronous cleanup in asynchronous tests.
 
-Follow the [file deletion rules](../agents.md/file-deletion.md): prefer strict deletion, then safe deletion when the strict helper does not fit. In `@fleet/lib` 7.0.2, a safe fallback can name its allowed roots with `safeDelete(fixtureRoot, { allowedDirs: [os.tmpdir()] })`. This option adds to the built-in roots. Force deletion requires an explained lint suppression and must not be an automatic retry after a refusal.
+Follow the [file deletion rules](../agents.md/file-deletion.md): prefer strict deletion, then safe deletion when the strict helper does not fit. Name the allowed roots when using safe deletion. Do not retry a refusal with unguarded deletion.
 
 Use the repository's existing fixture helper when it provides the same ownership and cleanup. Register per-test cleanup as soon as setup allocates the directory. For suite-wide read-only seeds, register cleanup after the suite instead.
 

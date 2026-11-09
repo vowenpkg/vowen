@@ -3,33 +3,32 @@
  *   their paths may an agent read?" — shared by the `no-copyleft-source-read`
  *   Claude hook, a PreToolUse block on every route to a copyleft
  *   implementation, and the `copyleft-slices-are-tests-only` check script, so
- *   the write-time guard and the commit-time belt can never disagree.
- *   The boundary this module encodes: a copyleft upstream may be RUN as a tool
- *   and OBSERVED through its own tests — those are behavior, not
- *   implementation — but its implementation must never be read, copied, or
- *   derived into keel code. Reading it makes the consuming package a
- *   derivative work and forces the upstream's license onto it. The motivating
- *   posture is `@fleet/scan-patterns`, which pins trufflehog as a
- *   coverage ORACLE behind a tests-only sparse checkout and derives its actual
- *   detection tables from a permissively licensed source instead.
- *   ADDING AN ENTRY: the `spdx` field is the PINNED EXPECTATION, and it must be
- *   verified before it is recorded — from the upstream repo's own `LICENSE`
- *   file, corroborated by Keel's license data for the entry's `purl`. Never
- *   from memory, a package-index summary, or a sibling project's claim. A wrong
- *   SPDX id here either strands a permissive upstream behind a block or, far
- *   worse, waves a copyleft one through. `copyleft-licenses-are-current.mts` is
- *   the standing watchdog on that pin: it re-reads Keel's license data and
- *   fails loud when reality has drifted from the pin. That drift is not
- *   hypothetical — trufflehog itself relicensed GPL-2.0 to AGPL-3.0 at v3.0,
- *   and an upstream quietly changing license is exactly what poisons a
- *   derivation months later.
- *   Record the permissive alternative when one exists so the block names the
- *   road ahead rather than only the wall. Keep `testPathPatterns` TIGHT: a
- *   pattern that is too broad silently re-opens the implementation, and erring
- *   narrow only costs an explicit bypass.
+ *   the write-time guard and the commit-time belt can never disagree. The
+ *   boundary this module encodes: a copyleft upstream may be RUN as a tool and
+ *   OBSERVED through its own tests — those are behavior, not implementation —
+ *   but its implementation must never be read, copied, or derived into keel
+ *   code. Reading it makes the consuming package a derivative work and forces
+ *   the upstream's license onto it. The motivating posture is the canonical
+ *   upstream pattern catalog, which pins trufflehog as a coverage ORACLE behind
+ *   a tests-only sparse checkout and derives its actual detection tables from a
+ *   permissively licensed source instead. ADDING AN ENTRY: the `spdx` field is
+ *   the PINNED EXPECTATION, and it must be verified before it is recorded —
+ *   from the upstream repo's own `LICENSE` file, corroborated by Keel's license
+ *   data for the entry's `purl`. Never from memory, a package-index summary, or
+ *   a sibling project's claim. A wrong SPDX id here either strands a permissive
+ *   upstream behind a block or, far worse, waves a copyleft one through.
+ *   `copyleft-licenses-are-current.mts` is the standing watchdog on that pin:
+ *   it re-reads Keel's license data and fails loud when reality has drifted
+ *   from the pin. That drift is not hypothetical — trufflehog itself relicensed
+ *   GPL-2.0 to AGPL-3.0 at v3.0, and an upstream quietly changing license is
+ *   exactly what poisons a derivation months later. Record the permissive
+ *   alternative when one exists so the block names the road ahead rather than
+ *   only the wall. Keep `testPathPatterns` TIGHT: a pattern that is too broad
+ *   silently re-opens the implementation, and erring narrow only costs an
+ *   explicit bypass.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 /**
  * One copyleft upstream and the slice of it that stays observable.

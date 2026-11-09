@@ -122,7 +122,7 @@ runs:
         # published, so the export step below and this action's cache-hit
         # output read them unchanged. This step runs BEFORE pnpm install by
         # design; the client's one package dependency,
-        # @fleet/lib-stable, arrives via the dep-0 bootstrap the
+        # the Vowen runtime, arrives via the dep-0 bootstrap the
         # keel setup composite runs first.
         # PNPM_STORE_PATH / PNPM_STORE_CACHE_KEY are job env, exported by
         # the resolve step above; the restore-key prefixes are composed

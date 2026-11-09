@@ -27,7 +27,7 @@ import { getScriptArgs, scriptStdio } from '../process/script-output.mts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from './object-predicates.mts'
 import { parseToolsConfig } from '../lib/external-tools-schema.mts'
 import { httpRequest } from '@fleet/lib-stable/http-request'
 import { getScriptLogger } from '../process/script-output.mts'
@@ -694,8 +694,7 @@ async function main(argv: string[]): Promise<number> {
 
   // Commit. The job is a scheduled sweep; the commit is the audit trail that
   // the pin was re-verified on this date.
-  const { spawnSync } =
-    await import('@fleet/lib-stable/process/spawn/child')
+  const { spawnSync } = await import('node:child_process')
   const msg = `chore(integrity): refresh provenance dates (${result.dateBumps.join(', ')})`
   spawnSync('git', ['add', toolsFile], { stdio: scriptStdio('inherit') })
   const r = spawnSync('git', ['commit', '-m', msg], {

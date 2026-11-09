@@ -24,8 +24,8 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -99,8 +99,7 @@ export function main(): void {
 }
 
 const SCRIPT_META: ScriptMeta = {
-  describe:
-    'checks the coverage overlay lives only in .config/repo/keel.json',
+  describe: 'checks the coverage overlay lives only in .config/repo/keel.json',
   help: `Usage: node scripts/vowen/check/coverage-config-is-consolidated.mts [flags]
 
   --quiet  suppress the pass message`,

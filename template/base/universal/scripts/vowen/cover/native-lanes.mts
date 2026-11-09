@@ -1,7 +1,6 @@
 import { formatCoveragePct, validateLineCounts } from './line-totals.mts'
 import type { CoverageComponent, LaneCoverageTotals } from './line-totals.mts'
 import type { CoverageBudgetPolicy } from './budget-allowances.mts'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
 /*
  * @file Native-lane orchestration for the keel coverage runner. `cover/run.mts`
  *   calls exactly one function here, `runNativeLanes`, and reports what it
@@ -28,15 +27,12 @@ import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { spawn as spawnNative } from 'node:child_process'
 import process from 'node:process'
 
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'
-import {
-  readKeelConfigObject,
-  resolveActiveLanes,
-} from './lanes.mts'
+import { readKeelConfigObject, resolveActiveLanes } from './lanes.mts'
 import type { ActiveLane } from './lanes.mts'
 import type {
   LaneCapability,
@@ -124,7 +120,7 @@ export function terminateNativeTree(
   if (!Number.isInteger(pid) || pid <= 1) {
     return
   }
-  if (isWin32()) {
+  if (process.platform === 'win32') {
     // Windows has no POSIX process groups; taskkill /T owns tree termination.
     spawnNative('taskkill', ['/pid', String(pid), '/T', '/F'], {
       stdio: 'ignore',
@@ -152,7 +148,7 @@ export const defaultLaneCommandRunner: LaneCommandRunner = (
     const child = spawnNative(cmd, args, {
       cwd: config.cwd,
       env: { ...process.env, ...config.env },
-      detached: !isWin32(),
+      detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let stdout = ''
@@ -407,8 +403,7 @@ export async function runNativeLanes(config: {
   scratchDir: string
 }): Promise<NativeLanesOutcome> {
   const cfg = { __proto__: null, ...config } as typeof config
-  const repoConfig =
-    cfg.repoConfig ?? readKeelConfigObject(cfg.repoRoot)
+  const repoConfig = cfg.repoConfig ?? readKeelConfigObject(cfg.repoRoot)
   return await runLanesSequentially(resolveActiveLanes(repoConfig), {
     budgetPolicy: cfg.budgetPolicy,
     speedLane: cfg.speedLane,

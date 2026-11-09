@@ -13,7 +13,7 @@
  *   not slip it past the patterns.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { normalizeForScan } from '../_shared/evasion-normalize.mts'
 import { findHoneypotTokens } from '../_shared/untrusted/honeypot-token.mts'

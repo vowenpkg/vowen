@@ -10,11 +10,11 @@
  *   centralizes the knob + how to read it so the three consumers never diverge.
  */
 
-import { getHome } from '@fleet/lib-stable/env/home'
+import { getHome } from './runtime-util.mts'
 // Detection runs in a sync hook + sync audit script; needs typed string stdout,
 // no async.
 // oxlint-disable-next-line keel/prefer-async-spawn -- detection runs
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

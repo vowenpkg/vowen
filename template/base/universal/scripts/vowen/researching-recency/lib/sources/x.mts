@@ -11,16 +11,14 @@
  *   reference for the keychain how-to.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { httpJson } from '@fleet/lib-stable/http-request'
-
 import type {
   FetchContext,
   SourceAdapter,
   SourceItem,
   SourceResult,
 } from '../types.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { errorMessage, httpJson } from './http.mts'
+import { safeProcessEnv } from '../../../process/safe-env.mts'
 
 const RESPONSES_URL = 'https://api.x.ai/v1/responses'
 
@@ -93,7 +91,7 @@ export interface XPost {
 // adapter then skips). Never reads the keychain directly — the key is loaded
 // into env at session start.
 export function resolveKey(): string | undefined {
-  return getEnvValue('XAI_API_KEY') || undefined
+  return safeProcessEnv()?.['XAI_API_KEY'] || undefined
 }
 
 // Build the Responses-API payload: the x_search tool with the date window
@@ -128,7 +126,7 @@ export function buildPayload(
       ? ` from these accounts only: ${allowed.map(h => `@${h}`).join(', ')}`
       : ''
   return {
-    model: getEnvValue('XAI_MODEL') || DEFAULT_MODEL,
+    model: safeProcessEnv()?.['XAI_MODEL'] || DEFAULT_MODEL,
     tools: [xSearch],
     input: [
       {

@@ -1,14 +1,13 @@
 /**
  * @file Keel-canonical output normalization for tests: strip ANSI color/style
  *   escapes and trim, so assertions match the plain text a user reads rather
- *   than the styled bytes a TTY renders. Wraps the single-source-of-truth
- *   `stripAnsi` from `@fleet/lib-stable/term/ansi/strip` (the same
- *   helper keel-cli's test utils use) so there's one ANSI definition
- *   keel-wide. Pairs with `./platform.mts`, path normalization — reach for
- *   `cleanOutput` instead of hand-rolling an ANSI regex at each call site.
+ *   than the styled bytes a TTY renders. Uses Node's ANSI control-sequence
+ *   stripper so there's one normalization path for test output. Pairs with
+ *   `./platform.mts`, path normalization — reach for `cleanOutput` instead of
+ *   hand-rolling an ANSI regex at each call site.
  */
 
-import { stripAnsi } from '@fleet/lib-stable/term/ansi/strip'
+import { stripVTControlCharacters as stripAnsi } from 'node:util'
 
 // Decorative glyphs the keel loggers prefix (⚡ banner, ✧ sparkle, and the
 // bare variation-selector that can trail an emoji) — stripped alongside ANSI so

@@ -3,7 +3,7 @@
 import process from 'node:process'
 
 import { classifierRegistryErrors } from '../ai/classifiers/validation.mts'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

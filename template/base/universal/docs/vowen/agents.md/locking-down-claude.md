@@ -18,33 +18,32 @@ exploit.
 `default` (falls through to a missing `canUseTool`, undefined behavior) and
 never `bypassPermissions` (skips every check).
 
-## Prefer the lib helper over hand-rolling
+## Use the local agent-spawn helper
 
-For Node scripts and hooks, use `spawnAiAgent` from
-`@fleet/lib-stable/ai/spawn` with a tier from the `AI_PROFILE`
-ladder (`@fleet/lib-stable/ai/profiles`). It enforces the four
-flags at the type level, translates them per-agent (claude / codex / gemini
-/ opencode), and owns the retry + session-isolation plumbing a hand-rolled
-`spawn('claude', [...])` would have to reimplement:
+For Node scripts and hooks, use the local `spawnAiAgent` implementation in
+`scripts/vowen/ai-lint-fix/runtime.mts`. It accepts explicit model, effort,
+prompt, working directory, environment, and timeout values. Its local
+`AI_PROFILE` currently defines the `edit` profile. Do not assume other
+profiles exist. This import example is from a caller in
+`scripts/vowen/ai-lint-fix/`.
 
 ```ts
-import { AI_PROFILE } from '@fleet/lib-stable/ai/profiles'
-import { spawnAiAgent } from '@fleet/lib-stable/ai/spawn'
+import { AI_PROFILE, spawnAiAgent } from './runtime.mts'
 
 const { exitCode, stdout } = await spawnAiAgent({
-  ...AI_PROFILE.read, // or .edit / .create / .full
+  ...AI_PROFILE.edit,
+  model: 'claude-haiku-4-5',
+  effort: 'low',
   prompt: '…',
   cwd: repoRoot,
+  env: {},
   timeoutMs: 10 * 60 * 1000,
 })
 ```
 
-`AI_PROFILE` tiers run least to most capable - pick the narrowest one that
-works: `.read` (Read/Grep/Glob/WebFetch/WebSearch, no Edit/Write/Bash),
-`.edit` (adds Edit, still no Write/Bash), `.create` (adds Write/MultiEdit,
-still no Bash), `.full` (adds Bash allowlisted to git/pnpm/node). Every
-tier denies `Agent` too, so a spawned agent can't escape through a
-sub-agent.
+The local `edit` profile allows `Edit`, `Glob`, `Grep`, and `Read`. It denies
+`Agent`, `Bash`, `WebFetch`, `WebSearch`, and `Write`. The local implementation
+does not define `read`, `create`, or `full` profiles.
 
 ## Why
 

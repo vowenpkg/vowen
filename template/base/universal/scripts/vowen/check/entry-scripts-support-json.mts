@@ -5,7 +5,7 @@ import {
   isEntryScriptSource,
 } from '../entry-scripts/discovery.mts'
 import type { EntryScript } from '../entry-scripts/discovery.mts'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { tryParse } from '../../../.claude/hooks/vowen/_shared/ast/core.mts'
 import type { AcornNode } from '../../../.claude/hooks/vowen/_shared/ast/core.mts'
 import { REPO_ROOT } from '../paths.mts'

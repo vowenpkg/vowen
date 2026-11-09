@@ -35,9 +35,9 @@ import { getScriptLogger } from '../process/script-output.mts'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
+import { spawn } from '../process/child-process.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

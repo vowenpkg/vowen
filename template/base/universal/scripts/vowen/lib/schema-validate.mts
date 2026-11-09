@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 import { ATA_VALIDATORS_PATH } from '../paths.mts'
 import { loadAtaModule } from './ata-loader.mts'

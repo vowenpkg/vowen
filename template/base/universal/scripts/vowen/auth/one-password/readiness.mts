@@ -2,8 +2,8 @@
  * @file Probe desktop-backed 1Password CLI readiness within a bounded wait.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { getOnePasswordRuntime } from '@fleet/lib-stable/secrets/one-password'
+import { spawnSync } from '../../process/child-process.mts'
+import { safeProcessEnv } from '../../process/safe-env.mts'
 import { CredentialOperationError } from '../operation-error.mts'
 import { withOnePasswordRead } from './request.mts'
 
@@ -32,7 +32,7 @@ export interface OnePasswordReadinessRuntime {
 export async function probeOnePasswordReadiness(
   account: string,
   runtime: OnePasswordReadinessRuntime = {
-    env: getOnePasswordRuntime().env,
+    env: safeProcessEnv() ?? {},
     spawn: spawnSync,
   },
 ): Promise<OnePasswordReadiness> {

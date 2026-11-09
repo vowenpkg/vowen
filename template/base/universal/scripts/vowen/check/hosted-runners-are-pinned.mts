@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 import { parse } from 'yaml'
 import { REPO_ROOT } from '../paths.mts'
 import { RUNNER_IMAGE_POLICY } from '../github/runner-images.mts'

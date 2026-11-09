@@ -25,12 +25,10 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawn, spawnSync } from '../process/child-process.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

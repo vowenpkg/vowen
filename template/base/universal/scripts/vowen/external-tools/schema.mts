@@ -20,8 +20,7 @@ import process from 'node:process'
 import { getScriptLogger } from '../process/script-output.mts'
 // Generator main() is sync (writeThroughMirrorLock); the in-place oxfmt pass
 // below must run before main returns.
-// oxlint-disable-next-line keel/prefer-async-spawn -- generator main()
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from 'node:child_process'
 
 import { ToolsConfig } from '../lib/external-tools-schema.mts'
 import { REPO_ROOT } from '../paths.mts'

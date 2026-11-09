@@ -15,7 +15,7 @@
 //
 // Bypass: `Allow notion-replace-content bypass`.
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../../scripts/vowen/objects/plain-object.mts'
 
 import { block, defineHook, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'

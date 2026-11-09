@@ -1,5 +1,5 @@
-import { MILLISECONDS_PER_SECOND } from '@fleet/lib-stable/constants/time'
-import { sleep } from '@fleet/lib-stable/promises/timers'
+import { setTimeout as sleep } from 'node:timers/promises'
+const MILLISECONDS_PER_SECOND = 1000
 import { extensionChrome } from '../chrome.mts'
 import { stopNpmOtpGuidance } from '../npm/otp-guidance.mts'
 import { waitForBrowserSessionActions } from './actions.mts'

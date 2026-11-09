@@ -1,21 +1,30 @@
-import constructs from '../../vendor/optique/dist/constructs.cjs'
-import primitives from '../../vendor/optique/dist/primitives.cjs'
-import modifiers from '../../vendor/optique/dist/modifiers.cjs'
-import values from '../../vendor/optique/dist/valueparser.cjs'
-import facade from '../../vendor/optique/dist/facade.cjs'
-import messages from '../../vendor/optique/dist/message.cjs'
+import * as constructs from '@optique/core/constructs'
+import * as primitives from '@optique/core/primitives'
+import * as modifiers from '@optique/core/modifiers'
+import * as values from '@optique/core/valueparser'
+import * as facade from '@optique/core/facade'
+import * as messages from '@optique/core/message'
 import { detectAgent } from '../../catalog/utilities/detect-agent.mjs'
 import { createInterface } from 'node:readline/promises'
-import { mkdirSync, chmodSync, realpathSync } from 'node:fs'
+import {
+  chmodSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+} from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
-import { catalog, SOURCE } from './catalog.mjs'
+import { configSchema, DISTRIBUTION, SOURCE } from './catalog.mjs'
 import { plan, apply, summary } from './plan.mjs'
 import { snapshotPlan, buildSnapshot } from './snapshot.mjs'
-import { codemodPlan, applyCodemod, codemods } from './codemod.mjs'
-import { atomicWrite, json } from './files.mjs'
+import { codemodPlan, applyCodemod } from './codemod.mjs'
+import { atomicWrite, contents, json } from './files.mjs'
 import { startGuide, guideTasks } from './guide.mjs'
+import { agentsPlan, applyAgents } from './agents.mjs'
+import { mapLegacySettings } from './legacy-settings.mjs'
+import { callDaemon, daemonStatus, startDaemon, stopDaemon } from './daemon.mjs'
 const { object, or } = constructs
 const { command, constant, option, argument, flag } = primitives
 const { optional, multiple, withDefault } = modifiers
@@ -72,6 +81,30 @@ export function parser() {
     command('guide', object({ task: constant('guide'), ...common() }), {
       description: message`Open the guided Vowen task menu.`,
     }),
+    command(
+      'agents',
+      object({
+        task: constant('agents'),
+        ...common(),
+        ...writing(),
+        source: optional(option('--source', string())),
+      }),
+      {
+        description: message`Preview or export personal instructions to .vowen with an optional AGENTS.md pointer.`,
+      },
+    ),
+    command(
+      'migrate-settings',
+      object({
+        task: constant('migrate-settings'),
+        ...common(),
+        ...writing(),
+        source: option('--source', string()),
+      }),
+      {
+        description: message`Preview or import validated settings into .vowen/config.json.`,
+      },
+    ),
     command(
       'inline',
       object({
@@ -131,6 +164,18 @@ export function parser() {
         json: withDefault(flag('--json'), false),
       }),
       { description: message`Create a user-local Vowen command.` },
+    ),
+    command(
+      'daemon',
+      object({
+        task: constant('daemon'),
+        action: argument(choice(['start', 'status', 'stop'])),
+        home: optional(option('--home', string())),
+        json: withDefault(flag('--json'), false),
+      }),
+      {
+        description: message`Start, inspect, or stop the shared local runtime.`,
+      },
     ),
   )
 }
@@ -276,25 +321,21 @@ export async function main(args = process.argv.slice(2)) {
   if (options.apply && options.dryRun) {
     throw new Error('Choose either --apply or --dry-run')
   }
-  if (options.task === 'codemods') {
-    return listCodemods(options)
-  }
-  if (options.task === 'catalog') {
-    return listCatalog(options)
-  }
-  if (options.task === 'install') {
-    return install(options)
+  if (['codemods', 'daemon', 'catalog', 'install'].includes(options.task)) {
+    return runLocalTask(options)
   }
   const root = gitRoot(options.root)
   if (options.task === 'guide') {
     return guide(options, root)
   }
+  if (options.task === 'agents') {
+    return exportAgents(options, root)
+  }
+  if (options.task === 'migrate-settings') {
+    return migrateSettings(options, root)
+  }
   if (options.task === 'codemod') {
-    const proposal = codemodPlan(root, options.name, options.file)
-    if (options.apply) {
-      applyCodemod(root, proposal)
-    }
-    return print({ ...proposal, applied: Boolean(options.apply) }, options.json)
+    return runCodemod(options, root)
   }
   if (options.task === 'inspect') {
     const dirty = spawnSync('git', ['-C', root, 'status', '--short'], {
@@ -320,6 +361,88 @@ export async function main(args = process.argv.slice(2)) {
     return jouet(root, options.agent, !options.apply, options.json)
   }
   return await setup(options, root)
+}
+
+function runLocalTask(options) {
+  if (options.task === 'codemods') {
+    return listCodemods(options)
+  }
+  if (options.task === 'daemon') {
+    return runDaemon(options)
+  }
+  if (options.task === 'catalog') {
+    return listCatalog(options)
+  }
+  return install(options)
+}
+
+function runCodemod(options, root) {
+  const proposal = codemodPlan(root, options.name, options.file)
+  if (options.apply) {
+    applyCodemod(root, proposal)
+  }
+  return print({ ...proposal, applied: Boolean(options.apply) }, options.json)
+}
+function exportAgents(options, root) {
+  const source =
+    options.source ||
+    path.join(
+      process.env.VOWEN_HOME || path.join(os.homedir(), '.vowen'),
+      'AGENTS.md',
+    )
+  const proposal = agentsPlan(root, source)
+  if (options.apply) {
+    applyAgents(proposal)
+  }
+  return print({ ...proposal, applied: Boolean(options.apply) }, options.json)
+}
+function migrateSettings(options, root) {
+  if (!options.source) {
+    throw new Error('migrate-settings requires --source <json-file>')
+  }
+  const source = path.resolve(options.source)
+  const sourceStat = lstatSync(source)
+  if (!sourceStat.isFile() || sourceStat.isSymbolicLink()) {
+    throw new Error(`Settings source must be a regular file: ${source}`)
+  }
+  const legacy = JSON.parse(readFileSync(source, 'utf8'))
+  const mapped = mapLegacySettings(legacy)
+  const target = '.vowen/config.json'
+  const schemaTarget = '.vowen/config.schema.json'
+  const existing = contents(root, target)
+  const existingSchema = contents(root, schemaTarget)
+  const schema = configSchema()
+  if (existing !== null && options.apply) {
+    throw new Error(
+      `Refusing to overwrite ${target}; move or merge the existing config first`,
+    )
+  }
+  if (existingSchema !== null && existingSchema !== schema && options.apply) {
+    throw new Error(
+      `Refusing to overwrite ${schemaTarget}; resolve the existing schema first`,
+    )
+  }
+  if (options.apply) {
+    if (existingSchema === null) {
+      atomicWrite(root, schemaTarget, schema, 0o444)
+    }
+    atomicWrite(root, target, json(mapped.config))
+  }
+  return print(
+    {
+      source,
+      target,
+      schemaTarget,
+      config: mapped.config,
+      unresolved: mapped.unresolved,
+      applied: Boolean(options.apply),
+      ...(existing !== null ? { conflict: 'target already exists' } : {}),
+      ...(existingSchema !== null && existingSchema !== schema
+        ? { schemaConflict: true }
+        : {}),
+    },
+    options.json,
+  )
 }
 function guide(options, root) {
   if (options.json) {
@@ -429,7 +552,7 @@ function install(options) {
   const home = path.resolve(
     options.home || process.env.VOWEN_HOME || path.join(os.homedir(), '.vowen'),
   )
-  const entry = path.join(SOURCE, 'bin/vowen.mjs')
+  const entry = path.join(DISTRIBUTION, 'bin/vowen.mjs')
   const wrapper = installCommand({ entry })
   const { file } = wrapper
   if (options.apply) {
@@ -448,16 +571,10 @@ function install(options) {
   )
 }
 
-function listCatalog(options) {
-  const entries = catalog({
-    status: options.status === 'all' ? undefined : options.status,
-  }).map(({ id, description, dependencies, status, readiness }) => ({
-    id,
-    description,
-    status,
-    readiness,
-    dependencies: dependencies || [],
-  }))
+async function listCatalog(options) {
+  const entries = await callDaemon(undefined, 'catalog_list', {
+    status: options.status,
+  })
   return print(
     options.json
       ? entries
@@ -512,8 +629,19 @@ function isInteractive(options) {
   )
 }
 
-function listCodemods(options) {
-  return print(options.json ? codemods() : codemods().join('\n'), options.json)
+async function listCodemods(options) {
+  const names = await callDaemon(undefined, 'codemods_list')
+  return print(options.json ? names : names.join('\n'), options.json)
+}
+
+async function runDaemon(options) {
+  const status =
+    options.action === 'start'
+      ? await startDaemon(options.home)
+      : options.action === 'stop'
+        ? await stopDaemon(options.home)
+        : await daemonStatus(options.home)
+  print(status, options.json)
 }
 
 function showSnapshot(options, root) {

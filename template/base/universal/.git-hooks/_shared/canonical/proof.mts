@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import os from 'node:os'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../runtime.mts'
 import { selectCanonicalPatch } from './patch.mts'
 import { applyCanonicalReplacements } from './replacements.mts'
 import path from 'node:path'
@@ -30,7 +30,7 @@ import {
 import { readCanonicalReceipt, validateCanonicalRecipe } from './receipt.mts'
 import type { CanonicalGitRead, CanonicalIndexEntry } from './git.mts'
 import type { CanonicalPatchRecipe, CanonicalPatchStep } from './receipt.mts'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from '../runtime.mts'
 export { readCanonicalIndexEntry } from './git.mts'
 export { validateCanonicalRecipe } from './receipt.mts'
 export type {

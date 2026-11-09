@@ -17,7 +17,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 

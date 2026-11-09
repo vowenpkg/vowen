@@ -1,7 +1,7 @@
 import { repositoryContainsTarget } from '../../../.git-hooks/_shared/repo-containment.mts'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 import { analyzeCrossRepositoryPaths } from '../../../.git-hooks/_shared/cross-repo.mts'
 import { collectTrackedFiles } from '../fs/tracked-globs.mts'
 import { REPO_ROOT } from '../paths.mts'

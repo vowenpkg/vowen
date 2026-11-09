@@ -4,8 +4,112 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { sharedLocalSharePath } from './util.mts'
+import { normalizePath } from './normalize.mts'
 
-export { getFleetStateDbPath as getKeelStateDbPath } from '@fleet/lib-stable/paths/socket'
+const pathOverrides = new Map<string, string | undefined>()
+
+export function setPath(key: string, value: string | undefined): void {
+  pathOverrides.set(key, value)
+  invalidateCaches()
+}
+
+export function clearPath(key: string): void {
+  pathOverrides.delete(key)
+  invalidateCaches()
+}
+
+export function invalidateCaches(): void {}
+
+function getPathValue(key: string, fallback: () => string): string {
+  return pathOverrides.has(key) ? pathOverrides.get(key)! : fallback()
+}
+
+export function getEnvValue(key: string): string | undefined {
+  return process.env[key]
+}
+
+export function envAsBoolean(value: string | undefined): boolean {
+  return value !== undefined && /^(?:1|true|yes)$/i.test(value)
+}
+
+export function findPackageJson(from: string | URL = import.meta.url): string {
+  const entry =
+    typeof from === 'string'
+      ? from.startsWith('file:')
+        ? fileURLToPath(from)
+        : path.resolve(from)
+      : fileURLToPath(from)
+  let directory = path.dirname(entry)
+  const root = path.parse(directory).root
+  while (directory !== root) {
+    const candidate = path.join(directory, 'package.json')
+    if (existsSync(candidate)) {
+      return candidate
+    }
+    directory = path.dirname(directory)
+  }
+  throw new Error(`No package.json ancestor found for ${entry}`)
+}
+
+export function getOsTmpDir(): string {
+  return getPathValue('tmpdir', () => os.tmpdir())
+}
+
+export function getUserHomeDir(): string {
+  const home = process.env['HOME'] ?? process.env['USERPROFILE']
+  if (home) {
+    return home
+  }
+  try {
+    const osHome = os.homedir()
+    if (osHome) {
+      return osHome
+    }
+  } catch {}
+  return getOsTmpDir()
+}
+
+export function getKeelHomePath(): string {
+  return getPathValue('socket-user-dir', () =>
+    normalizePath(
+      process.env['VOWEN_HOME'] || path.join(getUserHomeDir(), '.vowen'),
+    ),
+  )
+}
+
+export function getKeelAppDir(appName: string): string {
+  return normalizePath(path.join(getKeelHomePath(), `_${appName}`))
+}
+
+export function getKeelAppStateDir(appName: string): string {
+  return normalizePath(path.join(getKeelStateDir(), appName))
+}
+
+export function getKeelDir(): string {
+  return getPathValue('socket-wheelhouse-dir', () => getKeelAppDir('keel'))
+}
+
+export function getKeelRepoClonesDir(): string {
+  return normalizePath(path.join(getKeelDir(), 'repo-clones'))
+}
+
+export function getKeelStateDbPath(appName: string): string {
+  return normalizePath(path.join(getKeelStateDir(), `${appName}.sqlite`))
+}
+
+function getKeelStateDir(): string {
+  return normalizePath(
+    getPathValue('socket-state-dir', () =>
+      normalizePath(
+        process.env['KEEL_STATE_DIR'] || path.join(getKeelHomePath(), '_state'),
+      ),
+    ),
+  )
+}
+
+export function isWin32(): boolean {
+  return process.platform === 'win32'
+}
 
 function repoRootFromDirectory(directory: string): string | undefined {
   let cur = directory

@@ -20,8 +20,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { joinAnd } from '@fleet/lib-stable/arrays/join'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { joinAnd } from './_shared/utils.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { parseGitmodules } from '../git/modules.mts'

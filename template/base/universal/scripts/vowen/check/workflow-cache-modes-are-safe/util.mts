@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 export const ODAI_SETUP_ACTION = './.github/actions/vowen/setup-odai'
 

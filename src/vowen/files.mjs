@@ -3,6 +3,7 @@ import {
   readFileSync,
   realpathSync,
   mkdirSync,
+  chmodSync,
   writeFileSync,
   renameSync,
 } from 'node:fs'
@@ -52,13 +53,27 @@ export function contents(root, relative) {
   const file = safePath(root, relative)
   return stat(file) ? readFileSync(file, 'utf8') : null
 }
-export function atomicWrite(root, relative, content, mode = 0o644) {
+export function atomicWrite(root, relative, content, mode) {
   const file = safePath(root, relative)
+  const existing = stat(file)
+  const targetMode = (mode ?? (existing ? existing.mode : 0o644)) & 0o777
+  const temporaryMode = targetMode | 0o200
   mkdirSync(path.dirname(file), { recursive: true })
   const temp = `${file}.${randomUUID()}.tmp`
+  let madeWritable = false
   try {
-    writeFileSync(temp, content, { flag: 'wx', mode: stat(file)?.mode ?? mode })
+    if (existing && !(existing.mode & 0o200)) {
+      chmodSync(file, (existing.mode & 0o777) | 0o200)
+      madeWritable = true
+    }
+    writeFileSync(temp, content, { flag: 'wx', mode: temporaryMode })
     renameSync(temp, file)
+    chmodSync(file, targetMode)
+  } catch (error) {
+    if (madeWritable && stat(file)) {
+      chmodSync(file, existing.mode & 0o777)
+    }
+    throw error
   } finally {
     safeDeleteSync(path.basename(temp), { root: path.dirname(temp) })
   }

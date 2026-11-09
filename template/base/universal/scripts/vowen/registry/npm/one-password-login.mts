@@ -1,5 +1,5 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { spawnSync } from 'node:child_process'
+import { getEnvValue } from './vowen-helpers.mts'
 import { withOnePasswordRead } from '../../auth/one-password/request.mts'
 import { CredentialOperationError } from '../../auth/operation-error.mts'
 

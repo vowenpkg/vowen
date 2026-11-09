@@ -16,7 +16,7 @@ import {
 } from './workflow-adapter.mts'
 import { getKeelHomePath } from '../../paths.mts'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import { CI_VARIABLE_FALLBACK_NAMES } from '../../github/ci/catalog.mts'
 import { CI_CREDENTIAL_DEFINITIONS } from '../../auth/catalog.mts'
 import { currentLocalPrincipal } from '../../auth/identity.mts'

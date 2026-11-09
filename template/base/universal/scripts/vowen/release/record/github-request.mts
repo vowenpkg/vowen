@@ -2,8 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { strictDeleteSync } from '../../fs/strict.mts'
 
 import { parseRemoteCiGitHubPushUrl } from '../../ci/gates/remote-target.mts'
 import { parseGhApiIncludedResponse } from '../../github/admin/push/github.mts'
@@ -69,7 +68,7 @@ export async function releaseRecordRequest(
       writeFileSync(input, JSON.stringify(body), { mode: 0o600 })
       args.push('--input', input)
     }
-    const ledgerToken = getEnvValue('RELEASE_LEDGER_TOKEN')
+    const ledgerToken = process.env['RELEASE_LEDGER_TOKEN']
     const env = { ...process.env }
     delete env['RELEASE_LEDGER_TOKEN']
     if (ledgerToken) {
@@ -81,7 +80,7 @@ export async function releaseRecordRequest(
     return parseReleaseRecordResponse(result.stdout, method, endpoint)
   } finally {
     if (directory) {
-      safeDeleteSync(directory)
+      strictDeleteSync(directory, { base: os.tmpdir() })
     }
   }
 }

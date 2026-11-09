@@ -3,7 +3,7 @@
  * Check npm artifact names, payload kinds, and canonical platform targets.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './_shared/utils.mts'
 import { parseNpmArtifactReference } from '../naming/artifact.mts'
 import type { ArtifactKind } from '../naming/artifact.mts'
 import { getScriptLogger } from '../process/script-output.mts'

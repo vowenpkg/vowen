@@ -26,7 +26,7 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { loadKeelConfig, PNPM_LOCK } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

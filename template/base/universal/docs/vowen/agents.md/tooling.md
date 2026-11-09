@@ -162,8 +162,8 @@ Vitest `include` globs must not match `node:test` files. Mismatched runners prod
 
 ## Dependency dedup
 
-No avoidable cross-major duplicate in the install tree, and every package
-with a hardened `@fleet-registry/*` drop-in is redirected to it via
+No avoidable cross-major duplicate in the install tree. Redirect each package
+with a hardened drop-in for the legacy registry scope via
 `pnpm-workspace.yaml` `overrides:`. `scripts/vowen/check/dependencies-are-deduped.mts`
 (in `check --all`) fails on either violation; `/vowen:deduping-dependencies`
 collapses a found duplicate.
@@ -185,22 +185,22 @@ blocks it as the backstop for an explicitly force-added file and covers the
 
 ## Engine-gate folding (`engine-gate-fold`)
 
-`.config/repo/rolldown/engine-gate-fold.mts` (`createEngineGateFoldPlugin`) precomputes semver-vs-runtime engine gates in bundled (vendored) code from the `engines.node` of the package being built. Vendored deps ship gates like `useNative = node.satisfies('>=16.7.0')` (the @npmcli/fs `lib/common/node.js` shape) whose losing branch, usually a polyfill, is dead weight the bundler can't drop because the gate looks dynamic. Motivating incident: keel-packageurl-js's bundled `dist/exists.js` crashed at require-time on exactly that vendored gate. <!-- docs-refs-ignore: package-internal paths in other packages/repos -->
+`template/base/conditional/bundles-vendored-deps/.config/vowen/rolldown/engine-gate-fold.mts` exports `createEngineGateFoldPlugin`. It precomputes semver-vs-runtime engine gates in bundled (vendored) code from the `engines.node` of the package being built. Vendored deps ship gates like `useNative = node.satisfies('>=16.7.0')` (the `@npmcli/fs` `lib/common/node.js` shape) whose losing branch, usually a polyfill, is dead weight the bundler can't drop because the gate looks dynamic. A package's bundled `dist/exists.js` once crashed at require-time on exactly that vendored gate. <!-- docs-refs-ignore: package-internal paths in other packages/repos -->
 
 - **Statically-safe shapes only, string-literal ranges only**: `satisfies(process.version, 'R')` / `semver.satisfies(process.version, 'R')` and comparator forms `gte|gt|lte|lt(process.version, 'V')` when the callee provably binds to the `semver` package, plus `helper.satisfies('R')` when the callee resolves to a vendored node-version helper module structurally verified to wrap `semver.satisfies(process.version, range)`. Anything dynamic stays untouched.
 - **Verdicts are interval math against `engines.node`** (read once at plugin creation; the factory throws without a valid range): engines ⊆ gate-range → literal `true`; provably disjoint → literal `false`; partial overlap → untouched. Unbounded floors are honest: `>=99` under engines `>=18` is a partial overlap, a future node 99 exists in both sets, not a false fold. Provable `false` comes from upper-bounded gates (`lt(process.version, '18.0.0')` under `>=18`) or bounded engines unions (`^18 || ^20` vs `>=99`).
 - **The literal lets rolldown DCE drop the dead branch** (and its polyfill imports). Every folded site is logged (module id + gate source + verdict). Silent transforms are banned.
-- **Wire it into the repo's `rolldown.config.mts` `plugins`**: `createEngineGateFoldPlugin()` (reads `engines.node` from cwd; pass `{ packageDir }` otherwise). Requires `semver` catalog-pinned in devDependencies and `define-guarded.mts` alongside (it imports its AST helpers). The cascade delivers the file to every repo carrying `.config/repo/rolldown/define-guarded.mts` (CONDITIONAL_FILES marker).
+- **Wire it into the repo's `rolldown.config.mts` `plugins`**: `createEngineGateFoldPlugin()` (reads `engines.node` from cwd; pass `{ packageDir }` otherwise). Requires `semver` catalog-pinned in devDependencies and `define-guarded.mts` alongside (it imports its AST helpers). The implementation and its shared `define-guarded.mts` dependency are in the conditional template path above.
 
 ## Factory-collision guards (`factory-collision`)
 
-`.config/repo/rolldown/factory-collision.mts` guards the nested-bundle factory-collision class: re-bundling a file that is ITSELF a bundler output, a pre-bundled dependency like keel-lib's `dist/external/npm-pack.js`, carries pre-suffixed CJS factory bindings such as `require_node$2`, and rolldown's identifier deconflicter can rename another `require_node` onto exactly that pre-existing name in the same emitted scope. The later `var` declaration silently clobbers the earlier, so an unrelated binding resolves to the wrong module at runtime. Motivating incidents: keel-cli's dlx crash, where Arborist's `pacote` rebound to libnpmpack via a colliding `require_lib$10`, and keel-packageurl-js's `dist/exists.js` require-time crash, where two `var require_node$2` in one scope turned `node.satisfies` into a class. <!-- docs-refs-ignore: dist paths inside other repos' bundles -->
+`template/base/conditional/bundles-vendored-deps/.config/vowen/rolldown/factory-collision.mts` exports the two factory-collision guards. Re-bundling a file that is itself a bundler output can carry pre-suffixed CJS factory bindings such as `require_node$2`. Rolldown's identifier deconflicter can rename another `require_node` to that existing name in the same emitted scope. The later `var` declaration then replaces the earlier binding, so unrelated code resolves to the wrong module. A CLI's package-install command once rebound an archive package through a colliding `require_lib$10`. A bundled package's `dist/exists.js` also crashed at require time when two `var require_node$2` declarations in one scope caused `node.satisfies` to resolve to a class. <!-- docs-refs-ignore: dist paths inside other repos' bundles -->
 
 Two independent guards; adopt either or both in the repo's `rolldown.config.mts` `plugins`:
 
-- **`createPrebundleRenamePlugin({ prebundlePattern })` is the fix** - the proven keel-cli mechanics, generalized. It rewrites `require_*$N` factory names inside files matching `prebundlePattern` to a `$`-free form (`require_lib$36` → `require_lib_v36`) the deconflicter can never generate, and realpath-normalizes resolved ids so a symlink-aliased prebundle (pnpm's `@fleet/lib` + `lib-stable` aliases point at one real package) can't enter the graph twice and force the deconflict at all. Place it FIRST in `plugins` so its `resolveId` hook sees every resolution; custom `resolveId` hooks that hand-compute paths should return `toRealPath(p)` themselves.
+- **`createPrebundleRenamePlugin({ prebundlePattern })` is the fix** - the proven build mechanics, generalized. It rewrites `require_*$N` factory names inside files matching `prebundlePattern` to a `$`-free form (`require_lib$36` → `require_lib_v36`) the deconflicter can never generate, and realpath-normalizes resolved ids so symlink aliases cannot enter the graph twice and force the deconflict. Place it FIRST in `plugins` so its `resolveId` hook sees every resolution; custom `resolveId` hooks that hand-compute paths should return `toRealPath(p)` themselves.
 - **`createCollisionDetectorPlugin()` is the backstop** - a post-render `generateBundle` check that fails the build when any emitted chunk declares the same `var require_*` binding twice in one scope. Cheap: a regex pass filters chunks that can't collide, only suspects pay for the scope-aware AST scan. Wire it even where the rename plugin isn't adopted. A silent wrong-module rebinding is strictly worse than a red build.
-- **Delivery**: same CONDITIONAL_FILES channel as engine-gate-fold. Every repo carrying `.config/repo/rolldown/define-guarded.mts` receives the file on sync.
+- **Delivery**: both guards and their shared helper are in the conditional `bundles-vendored-deps` template.
 
 ## Compile-time defines (`INLINED_*`)
 
@@ -255,7 +255,7 @@ Repo root keeps only what _must_ be there: package manifests + lockfile (`packag
 
 ## Runners are `.mts`, not `.sh`
 
-Every executable script (skill runner, hook handler, keel automation) is TypeScript via `node <file>.mts`. Bash works on macOS/Linux but breaks on Windows. `bash` isn't on Windows PATH by default and `if [ ... ]` / `${VAR:-default}` aren't portable. The keel runs on developer machines (mixed macOS / Linux / Windows / WSL) and CI (Linux), so cross-platform is a hard requirement. Use `@fleet/lib/spawn` (`spawn`, `isSpawnError`) instead of `child_process`. It ships consistent error shapes (`SpawnError`), `stdioString: true` for buffered stdout, and integrates with the rest of the lib. Reach for `_shared/scripts/*.mts` for cross-skill helpers (default-branch resolution, report formatting); reach for `<skill>/run.mts` for skill-specific implementation. Reserve `.sh` for tiny one-shot snippets that have no Windows audience (e.g., a `bin/` wrapper). The `lib/` vs `scripts/` distinction matches `@fleet/lib` (public, importable surface) vs per-package `scripts/` (private, internal automation). Skill helpers are internal, hence `scripts/`.
+Every executable script (skill runner, hook handler, repository automation) is TypeScript via `node <file>.mts`. Bash works on macOS/Linux but breaks on Windows. `bash` isn't on Windows PATH by default and `if [ ... ]` / `${VAR:-default}` aren't portable. The repositories run on developer machines (macOS, Linux, Windows, and WSL) and CI (Linux), so cross-platform behavior is required. Use the local process wrapper at `scripts/vowen/process/child-process.mts` instead of importing `node:child_process`. Use `_shared/scripts/*.mts` for cross-skill helpers when those helpers exist, and `<skill>/run.mts` for skill-specific implementation. Reserve `.sh` for small one-shot snippets with no Windows audience. Keep internal helpers under `scripts/`.
 
 ## Soak time
 
@@ -267,7 +267,7 @@ When reviewing or referencing an external GitHub repo (not a keel member), clone
 
 ### What
 
-Clone to `~/.vowen/_keel/repo-clones/<org>-<repo>/`, where `<org>-<repo>` is lowercase + dash-cased (e.g. `justrach-codedb`). Resolve the directory via `getKeelRepoClonesDir()` from `@fleet/lib/paths/socket`. Never clone into `~/projects/`. That path is for keel-member checkouts, and the keel's sibling-walk tooling (cascade `--all`, keel-roster discovery) would mistake a reference clone for a member repo.
+Clone to `~/.vowen/_keel/repo-clones/<org>-<repo>/`, where `<org>-<repo>` is lowercase + dash-cased (e.g. `example-org-example-repo`). Construct the path with Node's `node:os` and `node:path` APIs. Never clone into `~/projects/`. That path is for member checkouts, and sibling-walk tooling could mistake a reference clone for a member repo.
 
 ### Why
 
@@ -303,13 +303,13 @@ Every entry in `.gitmodules` MUST set `shallow = true`. Every `git submodule upd
 
 ## `-stable` self-import in tooling
 
-A keel repo that publishes `@fleet/<X>` resolves the bare `@fleet/<X>` specifier to its OWN local `src/`, the pnpm workspace link, which is work-in-progress and may be mid-edit or broken. Build scripts and git-hooks must run against a known-good PUBLISHED copy, so the keel pins a `@fleet/<X>-stable` catalog alias (`npm:@fleet/<X>@<last-published>`). Tooling imports the `-stable` alias; only the package's own source consumers use the bare name.
+A package that resolves its own bare package specifier to local `src/` may expose work-in-progress code to build scripts and git hooks. Those tools must use a known-good published copy when the workspace source is incomplete. Keep the published alias pin in lockstep with the ordinary package pin. Use the bare specifier only for the package's own source consumers.
 
-Scope: files under `scripts/**` or `.claude/hooks/**` (test files exempt). The owned package name is read from the nearest ancestor `package.json` `name`. Only the repo's OWN package is flagged. For example, in keel-lib, `@fleet/lib/...` must become `@fleet/lib-stable/...`, but `@fleet/registry/...` is left alone (keel-lib doesn't own registry).
+Scope: files under `scripts/**` or `.claude/hooks/**` (test files exempt). The owned package name is read from the nearest ancestor `package.json` `name`. Only imports of the repository's own package are flagged. Imports of unrelated packages are not changed.
 
 Bump the `-stable` alias in lockstep with the plain catalog pin on every release. They point at the same package, one tracking workspace/source the other the published snapshot.
 
-**Why:** Past incident: keel-lib's git-hooks imported `@fleet/lib/logger/default` (bare). In keel-lib that resolves to local `src/`; during a version straddle the `logger/default` subpath didn't exist in the working tree yet, so every commit threw `ERR_PACKAGE_PATH_NOT_EXPORTED`. The `-stable` alias would have resolved to the published package that already had the subpath.
+**Why:** Past incident: a repository's git hooks imported its own bare package name. That name resolved to local `src/`; during a version straddle the required subpath did not exist in the working tree, so every commit threw `ERR_PACKAGE_PATH_NOT_EXPORTED`. A published-package alias would have resolved to the version that already had the subpath.
 
 Enforced by the fixable `keel/prefer-stable-self-import` oxlint rule (rewrites the package segment, preserving the subpath). The deterministic published-dependency surface for scripted/AI-driven tooling follows [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): generated edits build against a stable contract, not a moving local-src target.
 
@@ -334,13 +334,13 @@ workflows locally in a Linux container (official runner binary,
 bind-mounted deps for near-instant startup, pauses-on-failure for
 debugging). Optional, local-dev only; needs a Docker runtime (see above).
 
-**Run it through the keel dlx, never raw `npx`** (the `NEVER npx` rule
-applies; `@fleet/lib/dlx/package`'s `dlxPackage` + `executePackage`
-download + integrity-verify the pinned package through Keel Firewall):
+**Run it through the repository's verified tool-install path, never raw
+`npx`** (the `NEVER npx` rule applies). The install path must download and
+verify the pinned package through the configured firewall:
 
 ```mts
-import { dlxPackage, executePackage } from '@fleet/lib/dlx/package'
-// version resolves from the repo's .config/repo/external-tools.json `local-ci` pin
+// Resolve the version from .config/repo/external-tools.json.
+// Use the repository's existing verified install and execution scripts.
 ```
 
 **Limitations** (see the [compatibility

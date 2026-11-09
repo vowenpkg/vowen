@@ -11,7 +11,7 @@
  *   absent it, the digest stands alone.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import type { CommitGroup } from '../land.mts'
 

@@ -2,13 +2,10 @@ import { spawnSync } from 'node:child_process'
 import { createInterface } from 'node:readline/promises'
 import { realpathSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { DISTRIBUTION } from './catalog.mjs'
 import { atomicWrite, contents, json } from './files.mjs'
 
-const ENTRY = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../bin/vowen.mjs',
-)
+const ENTRY = path.join(DISTRIBUTION, 'bin/vowen.mjs')
 const TASKS = [
   {
     id: 'setup',

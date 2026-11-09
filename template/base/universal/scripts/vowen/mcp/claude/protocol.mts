@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { CLAUDE_NATIVE_HOOK_EVENT, CLAUDE_NATIVE_PROMPT } from './config.mts'
 

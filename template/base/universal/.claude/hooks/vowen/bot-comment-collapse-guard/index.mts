@@ -34,7 +34,7 @@ import {
   readLines,
   resolveRoleAndContent,
 } from '../_shared/transcript.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 const BYPASS_PHRASE = 'Allow bot-collapse bypass'
 

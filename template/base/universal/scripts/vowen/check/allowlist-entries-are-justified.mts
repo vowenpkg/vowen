@@ -22,7 +22,7 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import {
   ALLOWLIST_REL,

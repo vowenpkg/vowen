@@ -1,4 +1,4 @@
-import { MILLISECONDS_PER_SECOND } from '@fleet/lib-stable/constants/time'
+const MILLISECONDS_PER_SECOND = 1000
 import { extensionChrome } from '../chrome.mts'
 import { mutationReceiptsBlockSession } from '../mutation-receipts.mts'
 import type { BrowserBridgeSession } from '../types.mts'

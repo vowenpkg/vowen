@@ -12,8 +12,6 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { resolveBinaryPath } from '@fleet/lib-stable/dlx/binary-resolution'
-
 import { sleepSync, spawnOxlintOnce } from './rule-tester.mts'
 
 import type { OxlintDiagnostic, ValidTestCase } from './rule-tester.mts'
@@ -98,10 +96,7 @@ export function fixtureFilename(testCase: ValidTestCase): string {
  * checkout, oxlint isn't installed globally, turning these tests into silent
  * no-ops; and if a global oxlint of a different version happens to exist, the
  * tests would run against the wrong engine. Resolve `oxlint`'s package.json via
- * the module system, read its `bin` entry, then hand the path to the
- * keel-canonical `resolveBinaryPath` from
- * `@fleet/lib-stable/dlx/binary-resolution` for the platform wrapper
- * (`.cmd`/`.ps1` on Windows; pass-through on Unix). Returns undefined only when
+ * the module system and read its `bin` entry. Returns undefined only when
  * `oxlint` can't be resolved yet (pre-install), so the harness skips gracefully
  * rather than false-failing a fresh checkout.
  */
@@ -128,7 +123,7 @@ export function resolveOxlintBinary(): string | undefined {
     if (!binRel) {
       return undefined
     }
-    return resolveBinaryPath(path.join(pkgDir, binRel))
+    return path.join(pkgDir, binRel)
   } catch {
     return undefined
   }

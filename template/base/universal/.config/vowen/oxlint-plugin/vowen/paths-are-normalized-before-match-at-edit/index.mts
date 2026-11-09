@@ -1,6 +1,8 @@
 /* @file Require normalization before separator-sensitive path operations. */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import path from 'node:path'
+
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 
 import {
   createPathSubjectFacts,
@@ -51,13 +53,44 @@ const SEPARATOR_PATTERNS: ReadonlySet<string> = new Set([
 // separator-anchored string is separator-sensitive, not just the bare '/'.
 const SEPARATOR_PREFIX_RE = /^[/\\]/
 
-// Keel tooling tiers where `@fleet/lib-stable` is always resolvable
-// (hooks + git-hooks declare it as a dependency; scripts run from the repo
-// root where it is installed). A file in these trees with no socket import of
-// its own still gets the autofix, defaulted to lib-stable — the never-strand
-// invariant holds because the package is guaranteed present there.
-// require-regex-comment: path prefixes of the keel tooling tiers.
-const LIB_STABLE_TIER_RE = /(?:^|\/)(?:\.claude\/hooks|\.git-hooks|scripts)\//
+const TEMPLATE_LAYER_PREFIXES = [
+  'template/base/universal/',
+  'template/overrides/',
+  'template/preset/',
+] as const
+
+export function normalizerImportSourceForFile(
+  filename: string,
+  cwd = process.cwd(),
+): string {
+  let relativeFile = normalizePath(path.relative(cwd, filename))
+  for (const prefix of TEMPLATE_LAYER_PREFIXES) {
+    if (relativeFile.startsWith(prefix)) {
+      relativeFile = relativeFile.slice(prefix.length)
+      if (prefix !== 'template/base/universal/') {
+        const layerEnd = relativeFile.indexOf('/')
+        relativeFile =
+          layerEnd < 0 ? relativeFile : relativeFile.slice(layerEnd + 1)
+      }
+      break
+    }
+  }
+  const conditionalPrefix = 'template/base/conditional/'
+  if (relativeFile.startsWith(conditionalPrefix)) {
+    const layerStart = conditionalPrefix.length
+    const layerEnd = relativeFile.indexOf('/', layerStart)
+    relativeFile =
+      layerEnd < 0 ? relativeFile : relativeFile.slice(layerEnd + 1)
+  }
+  let source = path.posix.relative(
+    path.posix.dirname(relativeFile),
+    'scripts/vowen/paths/normalize.mts',
+  )
+  if (!source.startsWith('.')) {
+    source = `./${source}`
+  }
+  return source
+}
 
 function isSeparatorStringLiteral(node: AstNode | undefined): boolean {
   if (!node || node.type !== 'Literal' || typeof node.value !== 'string') {
@@ -154,9 +187,9 @@ const rule = {
     fixable: 'code',
     messages: {
       normalizeBeforeRegexMatch:
-        "Path-like '{{name}}' in a regex match; wrap in `normalizePath({{name}})` from @fleet/lib/paths/normalize.",
+        "Path-like '{{name}}' in a regex match; wrap in `normalizePath({{name}})` from the Vowen path module.",
       normalizeBeforeStringSep:
-        "Path-like '{{name}}' in a separator op; wrap in `normalizePath({{name}})` from @fleet/lib/paths/normalize.",
+        "Path-like '{{name}}' in a separator op; wrap in `normalizePath({{name}})` from the Vowen path module.",
     },
     schema: [],
   },
@@ -184,21 +217,12 @@ const rule = {
     // rule to detection-only), so every fix carries the import with it:
     //   - `lastImportNode`     — insertion anchor, after the final import.
     //   - `hasNormalizeImport` — a `normalizePath` named import already lands.
-    //   - `importPkg`          — which package family the FILE already uses;
-    //     when it imports neither, the fix is withheld entirely rather than
-    //     guessing a package the resolver might not find.
     //   - `importFixQueued`    — only the first fix in a pass inserts the
     //     import; later same-pass fixes just wrap (oxlint re-runs fix passes,
     //     and a second insert at the same anchor would duplicate the import).
     let lastImportNode: AstNode | undefined
     let hasNormalizeImport = false
-    let importPkg: string | undefined
     let importFixQueued = false
-    // Tier fallback ranks BELOW any observed socket import — a file's own
-    // imports always pick its package family.
-    const tierPkg = LIB_STABLE_TIER_RE.test(filename)
-      ? '@fleet/lib-stable'
-      : undefined
 
     function getBinding(node: AstNode<'Identifier'>): BindingKey {
       let scope: RuleScope | null = sourceCode.getScope(node)
@@ -255,14 +279,6 @@ const rule = {
     function trackImport(node: AstNode<'ImportDeclaration'>): void {
       lastImportNode = node
       const source: string = node.source?.value ?? ''
-      if (source.startsWith('@fleet/lib-stable/')) {
-        importPkg = '@fleet/lib-stable'
-      } else if (
-        source.startsWith('@fleet/lib/') &&
-        importPkg !== '@fleet/lib-stable'
-      ) {
-        importPkg = '@fleet/lib'
-      }
       const specs: AstNode[] = node.specifiers ?? []
       for (let i = 0, { length } = specs; i < length; i += 1) {
         const spec = specs[i]!
@@ -293,10 +309,10 @@ const rule = {
       subject: AstNode,
       name: string,
     ): NonNullable<Parameters<RuleContext['report']>[0]['fix']> | undefined {
-      const pkg = importPkg ?? tierPkg
-      if (!hasNormalizeImport && (!lastImportNode || !pkg)) {
+      if (!hasNormalizeImport && !lastImportNode) {
         return undefined
       }
+      const source = normalizerImportSourceForFile(filename)
       return (fixer: RuleFixer) => {
         const wrap = fixer.replaceText(subject, `normalizePath(${name})`)
         if (hasNormalizeImport || importFixQueued) {
@@ -306,7 +322,7 @@ const rule = {
         return [
           fixer.insertTextAfter(
             lastImportNode!,
-            `\nimport { normalizePath } from '${pkg}/paths/normalize'`,
+            `\nimport { normalizePath } from '${source}'`,
           ),
           wrap,
         ]

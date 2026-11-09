@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../../../../scripts/vowen/objects/plain-object.mts'
 import type { CascadeHydrationSource } from './hydration.mts'
 
 // OCI publication identities require the full Git revision and a SHA-256 manifest digest.

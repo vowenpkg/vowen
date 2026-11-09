@@ -1,8 +1,7 @@
 import { createWriteStream } from 'node:fs'
+import { spawn } from 'node:child_process'
 
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { getNodeChildProcess } from '@fleet/lib-stable/node/child-process'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { sleep } from '@fleet/lib-stable/promises/timers'
 import { REPO_ROOT } from '../paths.mts'
 import { withSfwChildEnv } from '../process/sfw-ca-env.mts'
@@ -17,7 +16,7 @@ function spawnGithubApiDownload(
     executable === 'pnpm'
       ? ['--silent', 'gh', 'api', '--method', 'GET', endpoint]
       : ['api', '--method', 'GET', endpoint]
-  return getNodeChildProcess().spawn(executable, args, {
+  return spawn(executable, args, {
     cwd: REPO_ROOT,
     env,
     shell: false,
@@ -197,26 +196,49 @@ export async function requestGithubDispatchApi(
         throw githubDispatchDeadlineError(lastFailure)
       }
       try {
-        const pending = spawn(executable, commandArgs, {
+        const child = spawn(executable, commandArgs, {
           cwd: REPO_ROOT,
           env: childEnv,
           shell: false,
-          stdioString: false,
           stdio: [
             options.input === undefined ? 'ignore' : 'pipe',
             'pipe',
             'pipe',
           ],
-          timeout: Math.min(
-            60_000,
-            remaining,
-            Math.max(1, options.timeoutMs ?? 60_000),
+          signal: AbortSignal.timeout(
+            Math.min(
+              60_000,
+              remaining,
+              Math.max(1, options.timeoutMs ?? 60_000),
+            ),
           ),
         })
         if (options.input !== undefined) {
-          pending.process.stdin?.end(JSON.stringify(options.input))
+          child.stdin?.end(JSON.stringify(options.input))
         }
-        const { stdout } = await pending
+        const stdout = await new Promise<Buffer>((resolve, reject) => {
+          const output: Buffer[] = []
+          const errors: Buffer[] = []
+          child.stdout.on('data', (chunk: Buffer) => output.push(chunk))
+          child.stderr.on('data', (chunk: Buffer) => errors.push(chunk))
+          child.once('error', reject)
+          child.once('close', code => {
+            const out = Buffer.concat(output)
+            if (code !== 0) {
+              reject(
+                Object.assign(
+                  new Error(Buffer.concat(errors).toString('utf8')),
+                  {
+                    code: code ?? 1,
+                    stdout: out,
+                  },
+                ),
+              )
+              return
+            }
+            resolve(out)
+          })
+        })
         if (deadlineMs === undefined) {
           return stdout
         }

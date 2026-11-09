@@ -4,7 +4,7 @@
  * Five checks, one pass:
  *
  * 1. **Status-symbol emoji** (✓ ✔ ❌ ✗ ⚠ ⚠️ ❗ ✅ ❎ ☑) — banned. The
- *    `@fleet/lib/logger/default` package owns the visual prefix via
+ *    The Vowen skill runtime owns the visual prefix via
  *    `logger.success()` / `logger.fail()` / `logger.warn()` etc. Hand-rolling
  *    the symbols fragments the visual style and bypasses theme-aware color.
  * 2. **`console.log` / `console.error` / `console.warn` / `console.info` /
@@ -34,10 +34,9 @@
  * checkLoggerGuardrails({ cwd: process.cwd() }) if (violations.length) {
  * process.exitCode = 1 }
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { glob } from 'node:fs/promises'
 import path from 'node:path'
-
-import { glob } from '@fleet/lib-stable/globs/match'
 
 export type GuardrailReason =
   | 'status-emoji'
@@ -194,15 +193,20 @@ export async function checkLoggerGuardrails(
   const extensions = options.extensions ?? DEFAULT_EXTENSIONS
   const bundledRoots = options.bundledRoots ?? DEFAULT_BUNDLED_ROOTS
 
-  const files = await glob(include as string[], {
-    absolute: true,
+  const files: string[] = []
+  for await (const file of glob(include as string[], {
     cwd,
-    ignore: exclude as string[],
-    onlyFiles: true,
-  })
+    exclude: exclude as string[],
+  })) {
+    files.push(path.resolve(cwd, file))
+  }
+  files.sort()
 
-  const matched = files.filter(file =>
-    extensions.some(ext => file.endsWith(ext)),
+  const matched = files.filter(
+    file =>
+      extensions.some(ext => file.endsWith(ext)) &&
+      existsSync(file) &&
+      statSync(file).isFile(),
   )
 
   const violations: GuardrailViolation[] = []
@@ -239,7 +243,7 @@ export async function checkLoggerGuardrails(
 
 export const GUARDRAIL_FIX_HINTS: Readonly<Record<GuardrailReason, string>> = {
   'console-call':
-    'Use logger from @fleet/lib/logger/default: import { getDefaultLogger } from "@fleet/lib/logger/default"; const logger = getDefaultLogger(); then logger.success(...) / logger.fail(...) / logger.warn(...) / logger.info(...) / logger.log(...).',
+    'Use getDefaultLogger from the Vowen shared skill runtime, then logger.success(...) / logger.fail(...) / logger.warn(...) / logger.info(...) / logger.log(...).',
   'dynamic-import':
     "Use a static `import` statement at the top of the file. Dynamic `import()` is only allowed inside bundled code (src/ or bundler configs); script files run directly via `node` and don't need lazy resolution.",
   'inline-logger':

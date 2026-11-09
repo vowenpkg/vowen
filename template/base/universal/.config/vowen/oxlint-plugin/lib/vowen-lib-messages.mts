@@ -1,27 +1,13 @@
 /**
- * @file One place that names a keel-lib helper in a lint message. A family of
- *   rules says the same thing: you hand-rolled something keel-lib already
- *   exports, here is the import. Each wrote its own sentence, and they drifted.
- *   `prefer-keel-lib-error-message` taught the BARE
- *   `@fleet/lib/errors/message` while its siblings taught the
- *   `-stable` alias, which is the opposite of what `prefer-stable-self-import`
- *   enforces two directories away. `prefer-keel-lib-normalize-path` described
- *   the subpath in prose instead of naming a specifier a reader can paste. The
- *   detectors stay in their own rules, because an `fs`-call walk and a
- *   record-guard walk share nothing. Only the naming is shared, which is the
- *   part that was duplicated and the part that drifted.
+ * @file Keep Vowen helper guidance consistent across lint messages.
  */
 
 /**
- * The tooling-tree specifier for a keel-lib subpath.
- *
- * `-stable` resolves to the last published version rather than the local `src/`
- * a workspace link would supply, which is what every script and hook must
- * reach for. `prefer-stable-self-import` enforces the same choice on imports;
- * this keeps the messages that TEACH it from saying something different.
+ * Describe a Vowen-owned helper without suggesting an external package
+ * specifier that does not exist in this repository.
  */
 export function stableLibSpecifier(subpath: string): string {
-  return `@fleet/lib-stable/${subpath}`
+  return `Vowen ${subpath} helper`
 }
 
 /**

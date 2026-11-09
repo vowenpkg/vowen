@@ -3,9 +3,9 @@
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { globSync } from './_shared/utils.mts'
+import { normalizePath } from './_shared/utils.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
@@ -21,17 +21,17 @@ const logger = getScriptLogger()
  */
 export const SANCTIONED_READER = 'scripts/vowen/auth/keychain/store.mts'
 export const SANCTIONED_WRITER = 'scripts/vowen/auth/keychain/write.mts'
-export const KEEL_BIOMETRIC_WRITER = 'scripts/vowen/auth/vowen/keychain.mts'
+export const KEEL_BIOMETRIC_WRITER = 'scripts/vowen/auth/socket/keychain.mts'
 export const GH_CAPTURE_READER = 'scripts/vowen/auth/capture/gh-keyring.mts'
 export const GIT_CAPTURE_READER =
   'scripts/vowen/auth/capture/keychain-sources.mts'
 
 /**
- * What a keychain read looks like in source.
+ * Vowen-owned native keychain backends that must stay behind the shared store.
  */
-export const KEYCHAIN_READ = '@fleet/lib-stable/secrets/keychain'
-export const KEYCHAIN_MACOS = '@fleet/lib-stable/secrets/macos'
-export const KEYCHAIN_ADDON = '@fleet/lib-stable/secrets/addon'
+export const KEYCHAIN_READ = 'keychain/linux.mts'
+export const KEYCHAIN_MACOS = 'keychain/windows.mts'
+export const KEYCHAIN_ADDON = 'keychain/addon.mts'
 
 /**
  * The escape a sanctioned reader must carry.
@@ -222,7 +222,7 @@ function findKeychainBoundaryFailures(
 function hasImport(text: string, moduleName: string): boolean {
   const escaped = moduleName.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
   return new RegExp(
-    `(?:\\bfrom\\s*|\\bimport\\s*(?:\\(\\s*)?)['"]${escaped}['"]`,
+    `(?:\\bfrom\\s*|\\bimport\\s*(?:\\(\\s*)?)['"][^'"]*${escaped}['"]`,
     'u',
   ).test(text)
 }

@@ -17,7 +17,7 @@ import {
 } from '../../paths/setup/browser/update.mts'
 import { verifyBrowserBridgeArtifact } from '../../ai/browser/bridge/installation.mts'
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 export interface BrowserBridgePendingUpdate {
   version: 1

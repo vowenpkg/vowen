@@ -1,4 +1,4 @@
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../setup/lib/error-message.mjs'
 
 import { isPublishedVersionChecked } from '../../../registry/npm/registry.mts'
 import { listStagedPackages } from '../../../registry/npm/shared.mts'

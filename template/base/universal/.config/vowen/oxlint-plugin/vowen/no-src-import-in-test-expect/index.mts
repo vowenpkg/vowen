@@ -8,7 +8,7 @@ import { getAstChildren } from '../../lib/ast-children.mts'
  *   from `src/` — this rule does NOT object to that. It only fires when a
  *   `src/`-imported binding appears inside an `expect(...)` argument, where the
  *   trustworthy reference is the PUBLISHED snapshot via the `-stable` alias
- *   (`@fleet/<pkg>-stable/<subpath>`). Concrete incident (keel-lib,
+ *   (`Vowen-owned runtime path`). Concrete incident (keel-lib,
  *   2026-05-27): `dlx/detect.test.mts` imported `normalizePath` from
  *   `../../../src/paths/normalize` and used it as
  *   `expect(result.packageJsonPath).toBe(normalizePath(join(...)))`. The
@@ -19,7 +19,7 @@ import { getAstChildren } from '../../lib/ast-children.mts'
  *   `src/` segment, and (b) appears as an identifier inside an `expect(...)`
  *   call's arguments. Report-only — the `-stable` package name varies per repo,
  *   so the rewrite is left to the author (replace the relative `src/` path with
- *   `@fleet/<pkg>-stable/<subpath>`).
+ *   `Vowen-owned runtime path`).
  */
 
 import { TEST_FILE_RE } from '../../lib/test-file.mts'

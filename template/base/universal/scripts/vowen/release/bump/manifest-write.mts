@@ -11,8 +11,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { escapeRegExp } from '@fleet/lib-stable/regexps/escape'
+import { getScriptLogger } from '../../process/script-output.mts'
 
 import { applyLockstepBump } from './lockstep-write.mts'
 import { writeThroughMirrorLock } from '../../fs/mirror-lock.mts'
@@ -20,7 +19,11 @@ import { runCapture } from '../../registry/shared.mts'
 
 import type { NpmWorkspaceLayout } from '../../registry/npm/workspace.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+}
 
 export function replaceVersion(raw: string, nextVersion: string): string {
   // Match the first "version": "<value>" field in package.json text.
@@ -33,10 +36,7 @@ export function replaceVersion(raw: string, nextVersion: string): string {
 /**
  * Normalize the Keel badge URL to the package's versionless badge endpoint.
  */
-export function replaceKeelBadgeUrl(
-  raw: string,
-  packageName: string,
-): string {
+export function replaceKeelBadgeUrl(raw: string, packageName: string): string {
   const name = escapeRegExp(packageName)
   const pattern = new RegExp(
     `https://(?:badge\\.fleet\\.dev/npm/package|socket\\.dev/api/badge/npm/package)/${name}(?:/[^\\s)<>"']+)?`,

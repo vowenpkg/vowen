@@ -7,10 +7,10 @@ import { sharedTemplateBasePath } from '../paths/util.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { hasSourceExtension } from '../constants/source-extensions.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '_shared/paths.mts'
+import { spawn } from '../process/child-process.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

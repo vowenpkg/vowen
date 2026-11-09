@@ -1,6 +1,6 @@
 /*
  * @file Per CLAUDE.md "Subprocesses" rule: Prefer async `spawn` from
- *   `@fleet/lib-stable/process/spawn/child` over `spawnSync` from
+ *   `scripts/vowen/process/child-process.mts` over `spawnSync` from
  *   `node:child_process`. Async unblocks parallel tests / event-loop work; the
  *   sync version freezes the runner for the duration of the child. Use
  *   `spawnSync` only when you genuinely need synchronous semantics. Detects:
@@ -14,7 +14,7 @@
  *     (deterministic; no AI required) — sync-aware: The lib re-exports BOTH
  *     `spawn` and `spawnSync`. The autofix only ever rewrites the import source
  *     (`node:child_process` →
- *     `@fleet/lib-stable/process/spawn/child`); it never changes the
+ *     `scripts/vowen/process/child-process.mts`); it never changes the
  *     imported name, never collapses `spawnSync` into `spawn`, and never
  *     touches call sites. Converting sync → async is a semantic change (callers
  *     must `await`, return types change from objects to promises) and that's a
@@ -25,19 +25,18 @@
  *   - Adjacent comment with `prefer-async-spawn: sync-required` — for top-level
  *     scripts whose entire flow is sync (per CLAUDE.md "Reserve `spawnSync` for
  *     top-level scripts whose entire flow is sync").
- *   - Files inside `@fleet/lib-stable/process/spawn/child` itself — they
+ *   - Files inside `scripts/vowen/process/child-process.mts` itself — they
  *     wrap the core APIs. Handled at the .config/vowen/oxlintrc.json
  *     ignorePatterns level.
  */
 
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
+import { vowenSourceSpecifier } from '../../_shared/inject-import.mts'
 
 const CHILD_PROCESS_SPECIFIERS = new Set([
   'child_process',
   'node:child_process',
 ])
-
-const LIB_SPECIFIER = '@fleet/lib-stable/process/spawn/child'
 
 const BANNED_NAMES = new Set(['spawn', 'spawnSync'])
 
@@ -51,21 +50,25 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Use `spawn` from @fleet/lib-stable/process/spawn/child instead of `spawnSync` / core `spawn` from node:child_process.',
+        'Use `spawn` from scripts/vowen/process/child-process.mts instead of `spawnSync` / core `spawn` from node:child_process.',
       category: 'Best Practices',
       recommended: true,
     },
     fixable: 'code',
     messages: {
       importBanned:
-        'Importing `{{name}}` from {{specifier}}; use `spawn` from @fleet/lib-stable/process/spawn/child.',
+        'Importing `{{name}}` from {{specifier}}; use `spawn` from scripts/vowen/process/child-process.mts.',
       callBanned:
-        'Calling `child_process.{{name}}(...)` — use `spawn` from @fleet/lib-stable/process/spawn/child instead.',
+        'Calling `child_process.{{name}}(...)` — use `spawn` from scripts/vowen/process/child-process.mts instead.',
     },
     schema: [],
   },
 
   create(context: RuleContext) {
+    const libSpecifier = vowenSourceSpecifier(
+      context.filename ?? context.getFilename?.() ?? '',
+      'scripts/vowen/process/child-process.mts',
+    )
     const sourceCode = context.getSourceCode
       ? context.getSourceCode()
       : context.sourceCode
@@ -186,7 +189,7 @@ const rule = {
       // quoted specifier (incl. the quotes); replacing just that keeps
       // every original `{ ... }` binding intact, including `as` clauses
       // and the choice between `spawn` and `spawnSync`.
-      return fixer.replaceText(node.source, `'${LIB_SPECIFIER}'`)
+      return fixer.replaceText(node.source, `'${libSpecifier}'`)
     }
 
     return {

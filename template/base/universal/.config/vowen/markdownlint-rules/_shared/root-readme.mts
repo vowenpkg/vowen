@@ -7,7 +7,7 @@
 
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../scripts/vowen/paths/normalize.mts'
 
 export function isRootReadme(
   filePath: string | undefined,

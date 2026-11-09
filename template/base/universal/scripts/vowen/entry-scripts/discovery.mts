@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { globSync } from '@fleet/lib-stable/globs/match'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { isNeverGated } from '../lint/format-scope.mts'
 import { REPO_ROOT } from '../paths.mts'
 import { extractLocalScriptTargets } from '../registry/npm/lifecycle-scripts.mts'

@@ -3,7 +3,7 @@ import { lstat } from 'node:fs/promises'
 import process from 'node:process'
 import { setTimeout as delay } from 'node:timers/promises'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../setup/lib/error-message.mjs'
 import { repairBrowserBridgeRuntimeEndpoints } from './native/orphan.mts'
 import {
   aggregateBrowserMaintenanceReadiness,

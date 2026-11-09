@@ -10,7 +10,7 @@ export interface TrustedPublisherCliArgs {
   mode: 'apply' | 'permissions' | 'read'
   packages: string[]
   repo?: string | undefined
-  keel-registry: boolean
+  keelRegistry: boolean
   workflow?: string | undefined
 }
 
@@ -95,7 +95,7 @@ interface ParsedTrustedPublisherArguments {
   manageDistTags: boolean
   packages: string[]
   repo: string | undefined
-  keel-registry: boolean
+  keelRegistry: boolean
   workflow: string | undefined
 }
 
@@ -107,7 +107,7 @@ function parseTrustedPublisherOptions(
   let configId: string | undefined
   let environment: string | undefined
   let repo: string | undefined
-  let keel-registry = false
+  let keelRegistry = false
   let workflow: string | undefined
   const packages: string[] = []
   for (let i = 1, { length } = argv; i < length; i += 1) {
@@ -115,7 +115,7 @@ function parseTrustedPublisherOptions(
     if (arg === '--drive') {
       drive = true
     } else if (arg === '--keel-registry') {
-      keel-registry = true
+      keelRegistry = true
     } else if (arg === '--manage-dist-tags') {
       manageDistTags = true
     } else if (arg === '--id') {
@@ -150,7 +150,7 @@ function parseTrustedPublisherOptions(
     manageDistTags,
     packages,
     repo,
-    keel-registry,
+    keelRegistry,
     workflow,
   }
 }

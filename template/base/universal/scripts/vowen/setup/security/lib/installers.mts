@@ -18,19 +18,19 @@
 // cap; every exported function below stays here as a thin wrapper so
 // existing importers keep working unchanged.
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { isWin32 } from '../../../paths/runtime.mts'
+import { downloadNpmPackage } from './npm-dlx.mts'
+import { parsePackageUrl } from './package-url.mts'
 import process from 'node:process'
 import { isMainModule } from '../../../process/is-main-module.mts'
 import { runMain } from '../../../process/main/run.mts'
 import type { ScriptMeta } from '../../../process/main/run.mts'
 
-import { PackageURL } from '@fleet-registry/packageurl-js-stable'
-import { whichSync } from '@fleet/lib-stable/exe/path/which'
+import { whichSync } from './executable.mts'
 
 import { findApiToken as findApiTokenCanonical } from './api-token.mts'
-import { downloadNpmPackage } from '@fleet/lib-stable/dlx/package'
 import { getScriptLogger } from '../../../../../scripts/vowen/process/script-output.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './child-process.mts'
 
 import { runSetupAgentShield } from './agentshield.mts'
 import { runSetupCargoInstallTool } from './cargo.mts'
@@ -47,13 +47,7 @@ import {
   runSetupSkillSpector,
 } from './skillspector.mts'
 import { runSetupJactionlint } from './jactionlint.mts'
-import {
-  OPENGREP,
-  TRIVY,
-  TRUFFLEHOG,
-  UV,
-  ZIZMOR,
-} from './tool-config.mts'
+import { OPENGREP, TRIVY, TRUFFLEHOG, UV, ZIZMOR } from './tool-config.mts'
 import type {
   PlatformedToolEntry,
   PlatformEntry,
@@ -239,7 +233,7 @@ export async function setupNpmTool(
     logger.warn(`${displayName}: missing purl in external-tools.json`)
     return false
   }
-  const purl = PackageURL.fromString(tool.purl)
+  const purl = parsePackageUrl(tool.purl)
   if (purl.type !== 'npm') {
     throw new Error(
       `${displayName}: unsupported PURL type "${purl.type}" — only npm is supported`,

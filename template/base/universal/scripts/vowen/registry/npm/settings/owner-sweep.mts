@@ -24,8 +24,7 @@
 import { getScriptArgs } from '../../../process/script-output.mts'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { sleep } from '@fleet/lib-stable/promises/timers'
+import { errorMessage, sleep } from '../vowen-helpers.mts'
 
 import { isMainModule } from '../../../process/is-main-module.mts'
 import { runMain } from '../../../process/main/run.mts'

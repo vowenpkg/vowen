@@ -20,12 +20,12 @@
 
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
 import {
+  confirm,
+  errorMessage,
   httpJson,
   HttpResponseError,
-} from '@fleet/lib-stable/http-request'
-import { confirm } from '@fleet/lib-stable/stdio/prompts'
+} from './vowen-helpers.mts'
 
 import { NPM_REGISTRY_URL } from '../../constants/npm-registry.mts'
 import { runMain } from '../../process/main/run.mts'

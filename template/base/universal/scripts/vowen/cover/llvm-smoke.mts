@@ -1,4 +1,3 @@
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import {
   existsSync,
   mkdirSync,
@@ -9,7 +8,7 @@ import {
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { strictDeleteSync } from '../fs/strict.mts'
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { getScriptLogger } from '../process/script-output.mts'
@@ -21,7 +20,7 @@ import type { LlvmCoverageTools } from './llvm-toolchain.mts'
 import { exportLlvmCoverage } from './llvm-report.mts'
 import { createLlvmCoverageManifest } from './llvm-manifest.mts'
 import { parseLcov } from './runner.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import type { LaneCommandResult } from './lane-contract.mts'
 
 function requireSmokeCommand(result: LaneCommandResult, phase: string): void {
@@ -117,7 +116,7 @@ async function configureLlvmSmoke(config: {
   requireSmokeCommand(built, 'CMake build')
   return path.join(
     buildDirectory,
-    isWin32() ? 'coverage-fixture.exe' : 'coverage-fixture',
+    process.platform === 'win32' ? 'coverage-fixture.exe' : 'coverage-fixture',
   )
 }
 
@@ -188,7 +187,7 @@ export async function runLlvmCoverageSmoke(): Promise<void> {
       `LLVM ${tools.version} smoke passed: compile, execute, profile merge, and coverage export`,
     )
   } finally {
-    safeDeleteSync(scratch, { recursive: true })
+    strictDeleteSync(scratch, { base: path.dirname(scratch) })
   }
 }
 

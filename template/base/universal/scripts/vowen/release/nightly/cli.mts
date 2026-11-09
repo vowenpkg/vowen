@@ -6,7 +6,7 @@ import { appendFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import process from 'node:process'
 
 import { REPO_ROOT } from '../../paths.mts'
 import { isMainModule } from '../../process/is-main-module.mts'
@@ -82,7 +82,7 @@ export async function main(): Promise<ScriptResult> {
     },
     NIGHTLY_PLAN_DEPS,
   )
-  const output = getEnvValue('GITHUB_OUTPUT')
+  const output = process.env['GITHUB_OUTPUT']
   if (output) {
     appendFileSync(output, `skip=${decision.version ? 'false' : 'true'}\n`)
     appendFileSync(output, `version=${decision.version ?? ''}\n`)

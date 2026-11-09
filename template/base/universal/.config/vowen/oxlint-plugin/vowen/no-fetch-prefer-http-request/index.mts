@@ -1,6 +1,6 @@
 /*
  * @file Per CLAUDE.md "HTTP — never `fetch()`. Use httpJson / httpText /
- *   httpRequest from @fleet/lib-stable/http-request." Reports any
+ *   httpRequest from scripts/vowen/researching-recency/lib/sources/http.mts." Reports any
  *   `fetch(...)` call, global fetch. Does NOT auto-fix because the right
  *   replacement (`httpJson` vs `httpText` vs `httpRequest`) depends on what the
  *   caller does with the response — a wrong autofix would silently change
@@ -23,13 +23,13 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Use httpJson / httpText / httpRequest from @fleet/lib-stable/http-request instead of global fetch().',
+        'Use httpJson / httpText / httpRequest from scripts/vowen/researching-recency/lib/sources/http.mts instead of global fetch().',
       category: 'Best Practices',
       recommended: true,
     },
     messages: {
       banned:
-        'Use httpJson / httpText / httpRequest from @fleet/lib-stable/http-request instead of fetch().',
+        'Use httpJson / httpText / httpRequest from scripts/vowen/researching-recency/lib/sources/http.mts instead of fetch().',
     },
     schema: [],
   },

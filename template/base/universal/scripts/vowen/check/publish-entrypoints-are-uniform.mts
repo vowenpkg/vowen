@@ -30,7 +30,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 import { classifyEntrySource } from './entry-scripts-are-self-describing.mts'
 import { classifyEntryJson } from './entry-scripts-support-json.mts'

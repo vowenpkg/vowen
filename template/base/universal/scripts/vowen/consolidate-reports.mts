@@ -40,7 +40,7 @@ import process from 'node:process'
 
 import { getScriptLogger } from './process/script-output.mts'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './paths/normalize.mts'
 
 import { REPO_ROOT } from './paths.mts'
 import { isMainModule } from './process/is-main-module.mts'

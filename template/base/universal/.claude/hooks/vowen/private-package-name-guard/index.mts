@@ -21,7 +21,7 @@
 
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { gitOut } from '../_shared/git-branch.mts'
 

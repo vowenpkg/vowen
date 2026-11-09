@@ -19,7 +19,7 @@
  *   Memory files are exempt at the path layer (see EXEMPT_PATH_RE).
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 // A line is "rationale" if it carries one of these markers. Only rationale
 // lines are candidates — this keeps the matcher off required-date annotations.

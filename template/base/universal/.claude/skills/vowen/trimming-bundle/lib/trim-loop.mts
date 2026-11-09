@@ -24,9 +24,9 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from '../../../../../scripts/vowen/errors/message.mts'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 import { measureBundle } from '../../../../../scripts/vowen/trimming-bundle/measure-bundle.mts'
 

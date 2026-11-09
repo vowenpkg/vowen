@@ -17,7 +17,7 @@
 
 import os from 'node:os'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 /**
  * True when `absPath` is a session scratchpad / temp working draft: under an OS

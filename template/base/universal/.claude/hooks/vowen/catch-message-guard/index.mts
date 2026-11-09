@@ -21,8 +21,8 @@
 //
 // Fails open on regex / parse errors.
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { resolveEditedText } from '../_shared/payload.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
@@ -332,7 +332,7 @@ function buildCatchBlockLines(
         'catch-message-guard',
         `blocked bare \`\${e.message}\` (prints "undefined" for a non-Error throw) - ${filePath}: ${sites}`,
       ),
-      `fix: use \`errorMessage(e)\` from @fleet/lib/errors/message (bypass response "${BYPASS_PHRASE}", or append \`// ok: catch-message <reason>\` on the line)`,
+      `fix: use \`errorMessage(e)\` from \`../_shared/runtime-util.mts\` (bypass response "${BYPASS_PHRASE}", or append \`// ok: catch-message <reason>\` on the line)`,
     )
   }
   if (bindingFindings.length > 0) {

@@ -31,7 +31,8 @@
 import { joinAnd } from '@fleet/lib-stable/arrays/join'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- these auth probes are synchronous APIs
+import { spawnSync } from 'node:child_process'
 
 export interface GhAuthState {
   // Authenticated at all. Everything else is only meaningful when true.

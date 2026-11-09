@@ -37,8 +37,8 @@ import process from 'node:process'
 import { strictDeleteSync } from './fs/strict.mts'
 import { getScriptArgs, getScriptLogger } from './process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { spawn } from './update/process.mts'
+import { isObject } from './objects/is-object.mts'
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 
 import {
@@ -572,12 +572,12 @@ export async function applyCatalogPinFloorPass(): Promise<void> {
 }
 
 /**
- * Pass 3a — reconcile `-stable` aliases, THEN resync the lockfile. A Keel update
- * moves the floating base (`@fleet/lib: 6.0.10`); the
- * pinned alias (`@fleet/lib-stable: 'npm:@fleet/lib@…'`) must
- * track it or `-stable` imports resolve the stale build. Reconcile the live
- * workspace + keel catalog source (+ their template/base/universal sources in
- * the keel) before `pnpm install` regenerates the lockfile. Enforced by
+ * Pass 3a — reconcile `-stable` aliases, THEN resync the lockfile. A Keel
+ * update moves the floating base (`@fleet/lib: 6.0.10`); the pinned alias
+ * (`@fleet/lib-stable: 'npm:@fleet/lib@…'`) must track it or `-stable` imports
+ * resolve the stale build. Reconcile the live workspace + keel catalog source
+ * (+ their template/base/universal sources in the keel) before `pnpm install`
+ * regenerates the lockfile. Enforced by
  * scripts/vowen/check/stable-aliases-match-base.mts.
  *
  * The two returned flags feed the coupling backstop that follows: whether a

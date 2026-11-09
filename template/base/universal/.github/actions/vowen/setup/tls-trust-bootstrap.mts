@@ -16,7 +16,6 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { isMainModule } from '../../../../scripts/vowen/process/is-main-module.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
 import {
   filterTlsCertificates,
   inspectTlsEnvironment,
@@ -61,6 +60,19 @@ import {
 import { hasPrivateTlsPermissions } from '../../../../scripts/vowen/setup/tls-trust-permissions.mts'
 
 const CA_KEYS = TLS_CA_SOURCE_KEYS
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message || 'Unknown error'
+  }
+  if (error === null || error === undefined) {
+    return 'Unknown error'
+  }
+  const message = String(error)
+  return message === '' || message === '[object Object]'
+    ? 'Unknown error'
+    : message
+}
 
 type State = {
   bundlePaths: Record<string, string>

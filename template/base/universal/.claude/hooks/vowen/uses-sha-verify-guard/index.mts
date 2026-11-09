@@ -43,7 +43,7 @@
 //
 // Bypass: `Allow uses-sha-verify bypass`.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { bypassPhrasePresent } from '../_shared/transcript.mts'
 import { block, defineHook, runHook } from '../_shared/guard.mts'

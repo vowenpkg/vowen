@@ -9,7 +9,9 @@
  *   cadence for months.
  */
 
-import { sleep } from '@fleet/lib-stable/promises/timers'
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms))
+}
 
 export interface BackoffOptions {
   factor?: number | undefined

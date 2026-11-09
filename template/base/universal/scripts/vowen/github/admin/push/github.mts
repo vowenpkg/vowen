@@ -1,9 +1,6 @@
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { spawn, spawnSync } from '../../../process/child-process.mts'
 import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../paths/normalize.mts'
 import {
   captureRepositoryAdminCredential,
   readOrganizationAdminAccess,

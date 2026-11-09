@@ -2,7 +2,7 @@
  * @file Verify one public Slack read through existing native Claude access.
  */
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { whichSync } from '@fleet/lib-stable/exe/path/which'
 import { runClaudeNativeHook } from '../claude/hook.mts'

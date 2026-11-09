@@ -16,9 +16,9 @@
  *      becomes a concern.
  */
 
-import { AI_TIER } from '@fleet/lib-stable/ai/tier'
+import { AI_TIER } from './runtime.mts'
 
-import type { AiEffort } from '@fleet/lib-stable/ai/types'
+import type { AiEffort } from './runtime.mts'
 
 // Rules below need an AI-driven fix because the right rewrite
 // depends on surrounding code structure that a regex / AST pass can't
@@ -107,9 +107,7 @@ export const RULE_MODEL_TIER: Readonly<
 
 /**
  * Map a tier label to the canonical Claude Code model ID — derived from
- * keel-lib's AI_TIER ladder (`@fleet/lib-stable/ai/tier`), so a
- * global tier bump lands in ONE place (keel-lib) and every orchestrator
- * follows on the next lib-stable install.
+ * Vowen's AI_TIER ladder, so a global tier bump lands in one place.
  */
 export const TIER_MODEL: Readonly<Record<'haiku' | 'opus' | 'sonnet', string>> =
   {
@@ -129,7 +127,7 @@ export const TIER_MODEL: Readonly<Record<'haiku' | 'opus' | 'sonnet', string>> =
  * that genuinely reasons over the whole file) run `high`. The lib's
  * `spawnAiAgent` passes this through as the claude `--effort` flag; other
  * agents ignore it. Resolved via `AiEffort` from
- * `@fleet/lib-stable/ai/types`.
+ * `runtime.mts`.
  */
 export const TIER_EFFORT: Readonly<
   Record<'haiku' | 'opus' | 'sonnet', AiEffort>
@@ -192,7 +190,7 @@ export const RULE_GUIDANCE: Readonly<Record<string, string>> = {
   'keel/max-file-lines':
     'Split the file along its natural boundaries: one tool/domain/phase per file. Name the new files descriptively (`spawn-cdxgen.mts`, `parse-arguments.mts`). Update import paths in callers. Do not introduce a barrel just to hide the split. A file in the soft band (501–1000 lines) MUST split — there is no exemption marker there. The exemption is hard-cap-only (>1000 lines): only when one genuine cohesive unit (a single parser/state-machine/table that truly cannot split, or a generated artifact) exceeds 1000 lines, add a leading max-file-lines comment of the form category-then-reason naming WHAT the file is (never the self-judgment words legitimate/ok/exempt).',
   'keel/no-fetch-prefer-http-request':
-    'Replace `fetch(url, opts)` with the right helper from `@fleet/lib-stable/http-request`: `httpJson` when the caller calls `.json()` on the response, `httpText` when it calls `.text()`, `httpRequest` for raw access. Add the named import.',
+    'Replace `fetch(url, opts)` with the right Vowen HTTP helper: `httpJson` when the caller calls `.json()` on the response, `httpText` when it calls `.text()`, `httpRequest` for raw access. Add the named import.',
   'keel/no-malformed-bypass-marker':
     'A disable marker (`oxlint-disable-next-line <rule>` or `oxlint-disable-next-line <rule>`) is missing its required `-- <reason>`. Append ` -- <reason>` where the reason states WHY the waiver is correct, read from the disabled line plus any comment directly above it (for example `// oxlint-disable-next-line keel/prefer-undefined-over-null -- spec returns null here`). Keep the marker AND the code it guards exactly as-is; only add the reason. If multiple rules are listed, justify them all. Never delete the marker or change the guarded line.',
   'keel/no-namespace-import':
@@ -244,18 +242,18 @@ export const RULE_GUIDANCE: Readonly<Record<string, string>> = {
     'Code that scans source/file TEXT with a regex to infer behavior (for example, regex-testing a file string for a `module.exports =` assignment or an export keyword). Prefer rewriting to import the module and read its typed export (e.g. a `defineHook` instance), or parse the AST, instead of matching raw text. If a behavior-preserving rewrite is not safely possible because the text-scan is genuinely necessary (e.g. it lints raw source that cannot be imported), append `// oxlint-disable-next-line keel/no-source-sniffing -- <reason>` with a concrete justification. Never silently weaken behavior to satisfy the rule.',
   'keel/personal-path-placeholders':
     "Two scenarios. (1) Source code / docs / tests: replace literal usernames in user-home paths with the canonical placeholder — `<user>` for /Users/ and /home/, `<USERNAME>` for C:\\Users\\. Env-var forms (`$HOME`, `${USER}`, `%USERNAME%`) are also acceptable. (2) WASM / generated bundles / minified output: a literal username inside compiled output means the bundler is leaking the developer's path. Trace back to the build config (esbuild / rolldown / webpack `sourcemap`, `sourceRoot`, `__dirname` baking, fs.realpath calls in plugins) and fix THAT — do not chase the string in the artifact.",
-  'keel/prefer-async-spawn': `Replace \`node:child_process\` spawn calls with their \`@fleet/lib-stable/process/spawn/child\` equivalents. The lib re-exports BOTH names so a sync caller keeps using \`spawnSync\` and only the import source changes; only convert sync → async when the enclosing function is already async (or can be safely made async) AND every caller of that function is async-ready.
+  'keel/prefer-async-spawn': `Replace \`node:child_process\` spawn calls with equivalents from \`scripts/vowen/process/child-process.mts\`. The helper exports BOTH names so a sync caller keeps using \`spawnSync\` and only the import source changes; only convert sync → async when the enclosing function is already async (or can be safely made async) AND every caller of that function is async-ready.
 
 <process>
   1. List every spawn-family callsite in the file: \`spawnSync(\`, \`spawn(\`, \`child_process.spawnSync(\`, \`cp.spawnSync(\`. Note which names are actually used.
   2. For each callsite, decide: (a) keep sync semantics — use \`spawnSync\` from the lib (drop-in, same args, same return shape \`{ status, stdout, stderr }\`); or (b) convert to async — use \`spawn\` from the lib (returns a Promise of \`{ code, stdout, stderr }\`, requires \`await\`, requires async enclosing context, return shape uses \`.code\` not \`.status\`). Default to (a) unless you can verify (b) is safe — sync → async is a contract change.
-  3. Update the import line. If every callsite stays sync: \`import { spawnSync } from '@fleet/lib-stable/process/spawn/child'\`. If every callsite becomes async: \`import { spawn } from '@fleet/lib-stable/process/spawn/child'\`. If mixed: \`import { spawn, spawnSync } from '@fleet/lib-stable/process/spawn/child'\`.
-  4. Self-verify before stopping: re-read the file. Confirm EVERY \`spawnSync(\` callsite is satisfied by the new import (either the name is in the import list OR you converted that callsite to \`await spawn(\`). A file with \`import { spawn } from '@fleet/lib-stable/process/spawn/child'\` and a body containing \`spawnSync(\` is broken — fix it before you declare done.
+  3. Update the import line to the Vowen process helper. If every callsite stays sync, import \`spawnSync\`; if every callsite becomes async, import \`spawn\`; if mixed, import both.
+  4. Self-verify before stopping: re-read the file. Confirm EVERY \`spawnSync(\` callsite is satisfied by the new import (either the name is in the import list OR you converted that callsite to \`await spawn(\`). A file that imports only \`spawn\` but still contains \`spawnSync(\` is broken — fix it before you declare done.
 </process>
 
 <good-fix description="Sync caller; safest path is keeping sync semantics by importing spawnSync from the lib.">
 - import { spawnSync } from 'node:child_process'
-+ import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
++ import { spawnSync } from '../process/child-process.mts'
 
   function run(cmd) {
     const r = spawnSync(cmd, [], { encoding: 'utf8' })
@@ -265,7 +263,7 @@ export const RULE_GUIDANCE: Readonly<Record<string, string>> = {
 
 <bad-fix description="What you must NOT do: rename the import without updating callsites.">
 - import { spawnSync } from 'node:child_process'
-+ import { spawn } from '@fleet/lib-stable/process/spawn/child'
++ import { spawn } from '../process/child-process.mts'
 
   function run(cmd) {
     const r = spawnSync(cmd, [], { encoding: 'utf8' })  // ❌ spawnSync is no longer imported — runtime ReferenceError
@@ -275,7 +273,7 @@ export const RULE_GUIDANCE: Readonly<Record<string, string>> = {
 
 <good-fix description="Async caller; can switch to lib's async spawn AND update return-shape access.">
 - import { spawnSync } from 'node:child_process'
-+ import { spawn } from '@fleet/lib-stable/process/spawn/child'
++ import { spawn } from '../process/child-process.mts'
 
   async function run(cmd) {
     const r = await spawn(cmd, [], { stdio: 'pipe' })
@@ -289,7 +287,7 @@ export const RULE_GUIDANCE: Readonly<Record<string, string>> = {
   'keel/prefer-non-capturing-group':
     'A bare `(...)` capture group fired. If its captured text IS used (referenced by group index or name, or consumed by `String.prototype.split` / `matchAll` / `replace` group references), convert it to a NAMED group `(?<name>...)` with a descriptive name. If the group exists only for precedence or quantification and its capture is never read, convert it to non-capturing `(?:...)`. Read how the regex matches are consumed to decide. Do not change what the pattern matches.',
   'keel/prefer-vowen-lib-normalize-path':
-    'A manual path-separator rewrite fired (replacing backslashes with forward slashes on a path string). Replace the hand-rolled rewrite with `normalizePath(p)` and add the import, matching the import style the file already uses for sibling lib modules: the canonical `@fleet/lib/paths/normalize` in `src/`/`test/` (vitest aliases it to local source), a relative path to `paths/normalize` when the module is nearby, or the `-stable` alias `@fleet/lib-stable/paths/normalize` in scripts/hooks/config. Verify the rewrite is semantically identical (normalizePath yields one forward-slash-separated representation across platforms).',
+    'A manual path-separator rewrite fired (replacing backslashes with forward slashes on a path string). Replace the hand-rolled rewrite with `normalizePath(p)` from `scripts/vowen/paths/normalize.mts`. For code that runs before the scripts are available, use its local dependency-free path conversion helper. Verify the rewrite is semantically identical (normalizePath yields one forward-slash-separated representation across platforms).',
   'keel/prefer-undefined-over-null':
     'First check whether null and undefined represent distinct states. Preserve a three-state cache such as null = not initialized, undefined = unavailable (do not retry), and a WeakMap = ready. Do not collapse those states, change strict guards, or add an initialization flag merely to satisfy this style rule. For member fields, Map entries, or other cases the rule cannot prove, use a narrow disable comment explaining the sentinel. Also preserve external API contracts. Only when null and undefined are interchangeable, flip BOTH the value and its surrounding type annotation in lockstep: `let x: string | null = null` → `let x: string | undefined = undefined`. Update related strict comparisons only after checking all reads and writes; leave loose equality alone. If a caller or contract outside the target file makes safety uncertain, skip the finding rather than partially rewriting it.',
   'keel/require-regex-comment': `Add a \`//\` comment that explains the flagged regex for a junior reader who won't mentally execute it. Put it on the line directly ABOVE the regex (preferred) or trailing the same line. Break the pattern into its parts and say what each MATCHES, not just what the variable is for.

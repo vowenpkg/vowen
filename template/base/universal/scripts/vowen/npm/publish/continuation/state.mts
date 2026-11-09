@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { npmPublishJournalPath } from '../journal.mts'
 import type { NpmPublishJournal } from '../journal.mts'

@@ -1,26 +1,9 @@
 /*
- * @file The keel's canonical semver access is `@fleet/lib-stable/
- *   versions/*` — a curated version API that keeps `semver` a bundled dep of the
- *   lib instead of a runtime dep in every consumer. Importing the bare `semver`
- *   npm package (or a `semver/<subpath>`) is banned. lib@6.1.0 dropped the old
- *   `external/semver` re-export in favor of this API, so there is no wrapper path
- *   to forward to; the mapping is:
- *
- *   - `valid` → `isValidVersion`, `coerce` → `coerceVersion`, `major`/`minor`/
- *     `patch` → `get{Major,Minor,Patch}Version`, `parse` → `parseVersion`
- *     (from `@fleet/lib-stable/versions/parse`);
- *   - `gt`/`gte`/`lt`/`lte`/`eq`/`neq`/`compare`, and `sort`/`rsort` for
- *     ascending/descending order (from `.../versions/compare`);
- *   - `minVersion`/`maxVersion`/`satisfies`/`filter` (from `.../versions/range`).
- *
- *   No autofix — the function names AND import paths differ (e.g. a descending
- *   `rcompare` comparator becomes `compare(b, a)` or `rsort`), so a specifier
- *   rewrite can't be correct. The message names the mapping; the author rewrites
- *   the call sites. Skips:
- *
- *   - Files under `src/external/`, a wrapper that legitimately imports upstream.
- *   - Type-only imports (`import type … from 'semver'`) — no runtime dep.
- *   - A call site carrying `oxlint-disable-next-line keel/prefer-lib-versions-over-semver`.
+ * @file Discourage direct runtime imports of `semver` in favor of repository-
+ *   owned version APIs where they cover the required operation. No autofix:
+ *   semver's functions and range semantics do not map uniformly to the local
+ *   helpers, so callers must choose an equivalent operation deliberately.
+ *   Type-only imports and explicit bypass comments remain exempt.
  */
 
 import { makeBypassChecker } from '../../lib/comment-markers.mts'
@@ -31,13 +14,13 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        "Use '@fleet/lib-stable/versions/*' instead of the bare 'semver' import.",
+        'Prefer repository-owned version helpers over direct semver imports.',
       category: 'Best Practices',
       recommended: true,
     },
     messages: {
       banned:
-        'Use @fleet/lib-stable/versions/* instead of a bare semver import.',
+        'Avoid direct semver imports; use a repository-owned version helper when it provides the required operation.',
     },
     schema: [],
   },

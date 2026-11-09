@@ -14,7 +14,7 @@
  *   thread endpoint.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 /**
  * The positional (non-flag) arguments of a parsed `gh` invocation, in order.

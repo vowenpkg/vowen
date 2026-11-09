@@ -30,8 +30,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -372,10 +372,7 @@ export function main(): void {
   const gaps = findFuzzTierGaps(surfaces)
   if (gaps.length === 0) {
     if (!quiet) {
-      debugNs(
-        'keel:check',
-        'fuzz tiers are covered for every language present',
-      )
+      debugNs('keel:check', 'fuzz tiers are covered for every language present')
     }
     return
   }

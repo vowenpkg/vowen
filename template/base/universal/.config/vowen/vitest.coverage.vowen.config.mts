@@ -12,15 +12,43 @@ import { isGeneratedPath } from '../../scripts/vowen/constants/generated-globs.m
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { isCI } from '@fleet/lib-stable/env/ci'
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { globSync as nodeGlobSync, statSync } from 'node:fs'
+import { normalizePath } from '../../scripts/vowen/paths/normalize.mts'
 import type { CoverageOptions } from 'vitest/node'
 
 import {
   COVERAGE_SCRATCH_VITEST_DIR,
   REPO_ROOT,
 } from '../../scripts/vowen/paths.mts'
+
+function globSync(
+  patterns: string | readonly string[],
+  options: {
+    cwd: string
+    ignore?: readonly string[]
+    dot?: boolean
+    onlyFiles?: boolean
+  },
+): string[] {
+  const found = new Set<string>()
+  for (const pattern of Array.isArray(patterns) ? patterns : [patterns]) {
+    for (const match of nodeGlobSync(pattern, {
+      cwd: options.cwd,
+      exclude: entry =>
+        (options.ignore ?? []).some(ignore => path.matchesGlob(entry, ignore)),
+    })) {
+      const name = String(match)
+      if (
+        options.onlyFiles &&
+        !statSync(path.join(options.cwd, name)).isFile()
+      ) {
+        continue
+      }
+      found.add(name)
+    }
+  }
+  return [...found]
+}
 
 /**
  * Keel-shared coverage base. Excludes cover the dirs every keel repo has
@@ -64,9 +92,8 @@ export const baseKeelCoverageConfig: CoverageOptions = {
   // the `text` console table. The EXPENSIVE artifact reporters (`html` writes
   // ~one page per source file, `lcov`, `clover`) only earn their keep in CI
   // (uploaded/inspected there); locally they dominate the coverage run's tail
-  // for output nobody opens. isCI() is the keel's rewire-aware CI presence
-  // check (truthy for any CI value). CI output is byte-for-byte unchanged.
-  reporter: isCI()
+  // for output nobody opens. Any non-empty CI value enables CI reporters.
+  reporter: process.env['CI']
     ? ['text', 'json', 'json-summary', 'html', 'lcov', 'clover']
     : ['text', 'json', 'json-summary'],
   // Emit the coverage report even when tests FAIL. Vitest defaults this to
@@ -121,10 +148,7 @@ export interface RepoCoverageOverlay {
 // The settings file, canonical location first and the repo-root dotfile as the
 // one fallback a member may ship — mirrors readVitestSettings in the sibling
 // vitest.config.mts so the two configs read the same file family.
-const SETTINGS_FILES = [
-  '.config/repo/keel.json',
-  '.vowen.json',
-] as const
+const SETTINGS_FILES = ['.config/repo/keel.json', '.vowen.json'] as const
 
 /**
  * The `coverage` section of the settings file. `settingsPath` overrides the

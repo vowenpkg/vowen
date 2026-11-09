@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import type { NpmPublishRetryState } from './journal.mts'
 
 export const NPM_PUBLISH_MAX_ATTEMPTS = 6

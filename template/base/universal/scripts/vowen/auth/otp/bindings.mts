@@ -1,4 +1,4 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 
 import { CredentialOperationError } from '../operation-error.mts'
 import { withOnePasswordRead } from '../one-password/request.mts'

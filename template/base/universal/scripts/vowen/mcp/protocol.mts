@@ -1,5 +1,5 @@
 import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 export const MCP_PROTOCOL_VERSION = '2024-11-05'
 

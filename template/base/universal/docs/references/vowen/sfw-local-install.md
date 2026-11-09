@@ -35,10 +35,13 @@ without a fallback chain (CLI, SDK, sfw, keel scripts).
 a secondary read. Both are distinct from `KEEL_CLI_API_TOKEN`
 (keel-cli's separate setting).
 
-The sfw enterprise binary reads from the keychain via
-`@fleet/lib`'s `readKeelApiToken()` helper (or its
-`resolve({ service: 'keel-cli', accounts: [...] })` primitive on
-older lib versions).
+The local Keel token resolver in
+[`scripts/vowen/auth/socket/token.mts`](../../../scripts/vowen/auth/socket/token.mts)
+reads the configured credential sources and retains keychain fallback. Use
+`resolveKeelApiToken()` when a local script needs this behavior.
+The approved published Socket/full-scan SDK remains a direct devDependency and
+is bundled into tooling output. Keep SDK-owned operations on that supported
+path. Do not replace them with guessed local APIs.
 
 ### 2. Install the pinned tools
 

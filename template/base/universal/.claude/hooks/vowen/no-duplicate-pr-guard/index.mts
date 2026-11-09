@@ -20,7 +20,7 @@
 //
 // Bypass: `Allow duplicate-pr bypass` in a recent user turn.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { ghPrCreateCommand, isGhPrCreate } from '../_shared/gh-pr-command.mts'
 import { ghExplicitRepoArg } from '../_shared/gh-target-repo.mts'

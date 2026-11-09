@@ -31,7 +31,7 @@
 
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 
 import { spawnTimeoutMs } from './spawn-timeout.mts'
 
@@ -113,9 +113,9 @@ export interface GitRunnerOptions {
  * first two say anything about `stdout`.
  *
  * `stdout` and `stderr` from the real runner arrive TRIMMED at both ends, and
- * with ANSI escapes stripped — that is the keel spawn wrapper's behavior, not
- * a choice made here. Do not build a fake whose canned output relies on a
- * trailing newline; the real thing will not have one.
+ * with ANSI escapes stripped — that is the Vowen child-process helper's
+ * behavior, not a choice made here. Do not build a fake whose canned output
+ * relies on a trailing newline; the real thing will not have one.
  */
 export interface GitRunResult {
   status: number | null

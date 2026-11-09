@@ -16,10 +16,11 @@
 // Usage: node scripts/vowen/check/working-tree-is-clean.mts [--quiet]
 
 import { getScriptLogger } from '../process/script-output.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
-import { isCI } from '@fleet/lib-stable/env/ci'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { isCI } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

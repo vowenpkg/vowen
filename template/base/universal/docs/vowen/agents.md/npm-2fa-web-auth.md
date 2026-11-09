@@ -74,7 +74,7 @@ bypass`.
 
 ## Keel releases: staged web-UI, not local publish
 
-For a scoped `@fleet/*` package do **not** publish locally at all. Keel
+For a package in the legacy scope do **not** publish locally at all. Keel
 releases go through the STAGED web-UI flow: stage via the publish pipeline, then
 promote the staged version in the npmjs.com web UI. The PTY wrapper is for the
 interactive-auth mechanic of `login`/`deprecate`/`owner`/`access` and for

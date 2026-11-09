@@ -40,8 +40,8 @@ telemetry / update-notifier opt-outs fail-closed:
   mis-scoping is why CI runners once lacked it and the auto-update gate failed
   in CI.
 - `DO_NOT_TRACK=1` - the cross-tool opt-out standard (consoledonottrack.com).
-  Honored today by the vendored Claude Code runtime in `@fleet/lib`
-  (`prim.cjs`); free forward-cover for any future tool that reads it.
+  Honored by the vendored Claude Code runtime (`prim.cjs`). It also covers
+  future tools that read this variable.
 - `DISABLE_TELEMETRY=1` - generic opt-out (Claude Code + several CLIs).
 - `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` - Claude Code's master switch
   (telemetry + error reporting + autoupdater + non-essential model calls). Set

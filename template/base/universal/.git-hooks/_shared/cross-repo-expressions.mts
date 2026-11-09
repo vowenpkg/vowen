@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 
 import type { AcornNode } from '../../.claude/hooks/vowen/_shared/ast/core.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './runtime.mts'
 import {
   repositoryPathApi,
   resolveRepositoryPath,

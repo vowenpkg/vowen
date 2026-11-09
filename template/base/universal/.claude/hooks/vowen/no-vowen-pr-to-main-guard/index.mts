@@ -24,7 +24,7 @@
 //
 // Bypass: `Allow keel-pr-to-main bypass` in a recent user turn.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import {
   isKeelRepo,

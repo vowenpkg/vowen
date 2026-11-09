@@ -32,10 +32,9 @@ import {
   coverageBaselineLane,
   parseCoverageOptions,
 } from './options.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { isAgent } from '@fleet/lib-stable/env/agents'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { errorMessage } from '../setup/lib/error-message.mjs'
+import { strictDeleteSync } from '../fs/strict.mts'
+import { debugNs } from './debug.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import {
@@ -102,6 +101,7 @@ import {
   reportCoverageHeader,
   reportCoverageSuccess,
   resolveConfiguredTestBudgetMs,
+  isCoverageAgent,
 } from './report.mts'
 import { coverBudgetMs } from '../constants/test-budget.mts'
 import type { TestLane } from '../constants/test-budget.mts'
@@ -129,7 +129,6 @@ import {
   mergeCoverageFinal,
   MissingTierCoverageError,
 } from '../util/coverage-merge.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 const rootPath = REPO_ROOT
 
@@ -339,7 +338,7 @@ export async function applyCoverageGates(config: {
   displayCodeCoverage(mainOutput, combinedOutput, aggregate, {
     showDetail,
     typeCoveragePercent,
-    showUncovered: thresholdFailures.length > 0 || !isAgent(),
+    showUncovered: thresholdFailures.length > 0 || !isCoverageAgent(),
     cumulative: native.cumulative,
     partial: Boolean(COVERAGE_SCOPE),
   })
@@ -444,10 +443,10 @@ export async function runTypeCoverageOnlyLane(
   })
   if (typeCoveragePercent !== undefined) {
     debugNs('keel:cover', '')
-    if (!isAgent()) {
+    if (!isCoverageAgent()) {
       logger.log(' Coverage Summary')
     }
-    if (!isAgent()) {
+    if (!isCoverageAgent()) {
       logger.log(' ───────────────────────────────')
     }
     logger.log(` Type Coverage: ${typeCoveragePercent.toFixed(2)}%`)
@@ -728,7 +727,7 @@ export async function runVitestRunnerLane(config: {
   } = { __proto__: null, ...config } as typeof config
   const budgetPolicy = config.budgetPolicy ?? readCoverageBudgets(rootPath)
   const expectedTiers =
-    getEnvValue('KEEL_COVER_STRICT_TIERS') === '1'
+    process.env['KEEL_COVER_STRICT_TIERS'] === '1'
       ? ['shared', ...(isolatedVitestArgs ? ['isolated'] : [])]
       : undefined
 
@@ -832,7 +831,7 @@ export async function main(): Promise<void> {
   debugNs('keel:cover', '')
   const reportPath = path.join(COVERAGE_DIR, 'test-budget-report.json')
   if (existsSync(reportPath)) {
-    safeDeleteSync(reportPath)
+    strictDeleteSync(reportPath, { base: path.dirname(reportPath) })
   }
 
   const envSnapshot = snapshotEnvState()
@@ -999,7 +998,9 @@ export async function executeCoverEntrypoint(): Promise<void> {
     }
     unregisterActiveRun()
     if (completed && (process.exitCode ?? 0) === 0) {
-      safeDeleteSync(COVERAGE_SCRATCH_DIR, { recursive: true })
+      strictDeleteSync(COVERAGE_SCRATCH_DIR, {
+        base: path.dirname(COVERAGE_SCRATCH_DIR),
+      })
     }
   }
 }

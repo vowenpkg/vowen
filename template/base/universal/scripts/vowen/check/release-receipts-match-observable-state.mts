@@ -8,7 +8,7 @@
  *   later resume reads it to decide whether the tag + release leg still has
  *   work; when the receipt outlives the truth, the resume reports "release
  *   already satisfied by a current receipt — done." and the version stays
- *   tagless forever, because nothing ever looks again. @fleet/lib
+ *   tagless forever, because nothing ever looks again. @keel/lib
  *   7.0.0 and 7.0.1 both went public on npm in exactly that state.
  *
  *   This gate closes the loop from the other side: it re-derives the verdict
@@ -31,8 +31,8 @@
 import { getScriptLogger } from '../process/script-output.mts'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { debugNs } from './debug.mts'
+import { spawn } from '../process/child-process.mts'
 
 import { loadKeelConfig, REPO_ROOT } from '../paths.mts'
 import { githubReleaseEnabled } from '../release/github/config.mts'

@@ -11,10 +11,9 @@ import { findLoggerLeaks } from './logger-leaks.mts'
 import type { LineHit } from './scan-core.mts'
 
 // ── Logger leak scanner ────────────────────────────────────────────
-// Source code must call `getDefaultLogger()` from
-// `@fleet/lib-stable/logger/default`, not console/process.stdio
-// directly. Two leak shapes, each with its own opt-out marker so a reviewer
-// can tell which exemption was granted:
+// Source code should use the Vowen-owned structured logger, not
+// console/process.stdio directly. Two leak shapes, each with its own opt-out
+// marker so a reviewer can tell which exemption was granted:
 //   - `console.{log,error,warn,info,debug}` → marker
 //     `// oxlint-disable-next-line keel/no-console-prefer-logger` (`allow logger` accepted as a legacy
 //     alias for one deprecation cycle).
@@ -27,7 +26,7 @@ import type { LineHit } from './scan-core.mts'
 // inside a string/comment; the AST walk does not). scanLoggerLeaks merges
 // both passes into one entry point for pre-commit/pre-push callers.
 
-// Map each direct call to its lib-logger equivalent (used for the `suggested`
+// Map each direct call to its logger equivalent (used for the `suggested`
 // rewrite a hit carries). process.stdout / console.log / console.info →
 // logger.info; process.stderr / console.error → logger.error; etc.
 export function suggestLoggerReplacement(line: string): string {

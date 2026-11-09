@@ -1,3 +1,4 @@
+import process from 'node:process'
 import type { CoverageBudgetPolicy } from './budget-allowances.mts'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -18,18 +19,10 @@ import type { CoverageAllowanceUpdate } from './allowance.mts'
 import { runGit } from '../../../.claude/hooks/vowen/_shared/git-runner.mts'
 import { REPO_ROOT } from '../paths.mts'
 import { strictDeleteSync } from '../fs/strict.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import {
-  getDefaultFormatting,
-  stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import {
-  getEnvValue,
-  safeProcessEnv,
-} from '@fleet/lib-stable/env/rewire'
+import { errorMessage } from '../setup/lib/error-message.mjs'
+import { getScriptLogger } from '../process/script-output.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 export interface CoverageMeasurementConfig {
   expires?: CoverageBudgetExpiry | undefined
@@ -240,7 +233,7 @@ async function completeMeasurementBaseline(
         node: process.version,
         platform: `${process.platform}/${process.arch}`,
         reason: `Measured ${durationMs.toFixed(3)} ms at ${head}; ${COVERAGE_BASELINE_HEADROOM_RATIO * 100}% headroom; ${process.platform}/${process.arch}, Node ${process.version}.`,
-        runId: getEnvValue('GITHUB_RUN_ID') ?? `local:${head}`,
+        runId: process.env['GITHUB_RUN_ID'] ?? `local:${head}`,
       }
       baseline = {
         measuredMs: durationMs,
@@ -270,10 +263,7 @@ async function persistMeasurementReport(
 ): Promise<number> {
   const filename = path.join(outputDir, 'measurement.json')
   function writeReport(): void {
-    writeFileSync(
-      filename,
-      stringifyWithFormatting(report, getDefaultFormatting()),
-    )
+    writeFileSync(filename, `${JSON.stringify(report, null, 2)}\n`)
   }
   writeReport()
   if (update) {
@@ -323,7 +313,7 @@ export async function measureCoverageLane(
   }
   const head = measurementHead()
   const sourceIdentity = prepareMeasurementBaseline(config)
-  const priorEvents = safeProcessEnv()!['KEEL_COVER_MEASURE_EVENTS']
+  const priorEvents = process.env['KEEL_COVER_MEASURE_EVENTS']
   process.env['KEEL_COVER_MEASURE_EVENTS'] = phaseEventsPath
   const startedAt = new Date().toISOString()
   const started = performance.now()

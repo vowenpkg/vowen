@@ -1,4 +1,4 @@
-import { chmod, lstat, mkdir, rmdir } from 'node:fs/promises'
+import { chmod, lstat, mkdir, rm, rmdir } from 'node:fs/promises'
 import crypto from 'node:crypto'
 import net from 'node:net'
 import os from 'node:os'
@@ -17,7 +17,6 @@ import {
   parseBrowserMaintenanceResponse,
 } from './protocol.mts'
 import type { BrowserMaintenanceResponse } from './protocol.mts'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
 
 export interface BrowserMaintenanceHost {
   close(): Promise<void>
@@ -260,7 +259,7 @@ export async function startBrowserMaintenanceHost(
     }
     clients.clear()
     server.close()
-    await safeDelete(socketPath).catch(() => undefined)
+    await rm(socketPath, { force: true }).catch(() => undefined)
     await rmdir(socketDirectory).catch(() => undefined)
     closed.resolve()
   }

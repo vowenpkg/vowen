@@ -27,8 +27,8 @@
 import { getScriptArgs, getScriptLogger } from '../process/script-output.mts'
 import path from 'node:path'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { gitSync } from '../git/exec.mts'
 import { sourceStem } from '../naming/source.mts'

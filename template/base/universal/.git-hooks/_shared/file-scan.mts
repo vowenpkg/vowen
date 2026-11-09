@@ -4,8 +4,8 @@
 
 import { existsSync, readFileSync, statSync } from 'node:fs'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from './runtime.mts'
+import { spawnSync } from './runtime.mts'
 
 // ── File classification ────────────────────────────────────────────
 

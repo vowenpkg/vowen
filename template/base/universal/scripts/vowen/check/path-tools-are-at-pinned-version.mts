@@ -29,13 +29,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 // A sync --version probe in a check; no streaming, just exit status + trimmed
 // stdout.
 // oxlint-disable-next-line keel/prefer-async-spawn -- a sync --version probe
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { lt } from '@fleet/lib-stable/versions/compare'
-import { coerceVersion } from '@fleet/lib-stable/versions/parse'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
+import { lt, coerceVersion } from './_shared/utils.mts'
 
 import { resolveSetupToolsManifest } from '../external-tools/_shared.mts'
 import { repositoryContainsTarget } from '../../../.git-hooks/_shared/repo-containment.mts'

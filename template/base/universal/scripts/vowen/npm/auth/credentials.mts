@@ -3,9 +3,9 @@ import path from 'node:path'
 
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
 
 import { readNpmRegistryToken } from '../../ai/provider-credentials.mts'
+import { spawnSync } from '../../process/child-process.mts'
 import { CredentialKeychainReadError } from '../../auth/keychain/store.mts'
 import { writeSecret } from '../../auth/keychain/store.mts'
 import { withOnePasswordRead } from '../../auth/one-password/request.mts'

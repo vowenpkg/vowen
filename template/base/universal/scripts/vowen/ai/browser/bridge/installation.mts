@@ -10,14 +10,10 @@ import { lstat, open, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import {
-  getDefaultFormatting,
-  stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from '../../../setup/lib/error-message.mjs'
+import { isPlainObject } from '../../../objects/plain-object.mts'
+import { normalizePath } from '../../../paths/normalize.mts'
+import { spawn } from '../../../process/child-process.mts'
 
 import {
   BROWSER_BRIDGE_LOCAL_APP,
@@ -249,10 +245,7 @@ export async function browserBridgePackagedFingerprint(
         )
       }
       bytes = Buffer.from(
-        stringifyWithFormatting(
-          { ...manifest, version_name: '0'.repeat(64) },
-          getDefaultFormatting(),
-        ),
+        `${JSON.stringify({ ...manifest, version_name: '0'.repeat(64) }, null, 2)}\n`,
       )
     }
     chunks.push(

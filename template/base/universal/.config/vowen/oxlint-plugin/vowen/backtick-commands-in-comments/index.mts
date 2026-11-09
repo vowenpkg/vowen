@@ -18,9 +18,11 @@
  */
 
 import { isPluginInternalPath } from '../../lib/vowen-paths.mts'
-import { escapeRegExp } from '@fleet/lib-stable/regexps/escape'
-
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
 
 /**
  * Binaries a comment may name. Kept to tools the keel actually invokes, since

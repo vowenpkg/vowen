@@ -20,7 +20,7 @@ import {
 import { BALANCER_PROXY_RELATIVE_PATH } from '../../paths.mts'
 import { getScriptLogger } from '../../process/script-output.mts'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import {
   appendFileSync,
   copyFileSync,
@@ -34,10 +34,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { spawn, spawnSync } from '../../process/child-process.mts'
 
 import { resetLatencyStore } from '../../balancer/latency.mts'
 import { needsRestart, requiresPortRetire } from '../../balancer/liveness.mts'

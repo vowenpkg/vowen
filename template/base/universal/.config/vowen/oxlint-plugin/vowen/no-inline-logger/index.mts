@@ -5,10 +5,9 @@ import type {
   RuleFix,
   RuleFixer,
 } from '../../lib/rule-types.mts'
+import { vowenSourceSpecifier } from '../../_shared/inject-import.mts'
 
-const LOGGER_IMPORT_LINE =
-  "import { getDefaultLogger } from '@fleet/lib-stable/logger/default'"
-const LOGGER_HOIST_LINE = 'const logger = getDefaultLogger()'
+const LOGGER_HOIST_LINE = 'const logger = getScriptLogger()'
 
 function isLoggerCall(node: AstNode, names: ReadonlySet<string>): boolean {
   return (
@@ -52,7 +51,7 @@ function isCanonicalBinding(call: AstNode | null | undefined): boolean {
     return false
   }
   return (
-    call.callee.name === 'getDefaultLogger' &&
+    call.callee.name === 'getScriptLogger' &&
     !call.optional &&
     call.arguments.length === 0 &&
     isModuleLogger(call.parent) &&
@@ -234,7 +233,7 @@ function collectBindings(
 }
 
 function importNames(program: AstNode<'Program'>): Set<string> {
-  const names = new Set(['getDefaultLogger'])
+  const names = new Set(['getScriptLogger'])
   for (const statement of program.body) {
     if (
       statement.type !== 'ImportDeclaration' ||
@@ -246,7 +245,7 @@ function importNames(program: AstNode<'Program'>): Set<string> {
       if (
         specifier.type === 'ImportSpecifier' &&
         specifier.imported.type === 'Identifier' &&
-        specifier.imported.name === 'getDefaultLogger' &&
+        specifier.imported.name === 'getScriptLogger' &&
         specifier.importKind !== 'type'
       ) {
         names.add(specifier.local.name)
@@ -281,9 +280,14 @@ function buildLoggerFix(
   call: AstNode<'CallExpression'>,
   context: RuleContext,
 ): ((fixer: RuleFixer) => RuleFix[]) | undefined {
+  const module = vowenSourceSpecifier(
+    context.filename ?? context.getFilename?.() ?? '',
+    'scripts/vowen/process/script-output.mts',
+  )
+  const loggerImportLine = `import { getScriptLogger } from '${module}'`
   if (
     call.callee.type !== 'Identifier' ||
-    call.callee.name !== 'getDefaultLogger' ||
+    call.callee.name !== 'getScriptLogger' ||
     call.arguments.length !== 0
   ) {
     return undefined
@@ -300,14 +304,14 @@ function buildLoggerFix(
     return undefined
   }
   const helpers = bindings.filter(node =>
-    bindingNames(node).includes('getDefaultLogger'),
+    bindingNames(node).includes('getScriptLogger'),
   )
   if (
     helpers.some(
       node =>
         node.type !== 'ImportSpecifier' ||
         node.imported.type !== 'Identifier' ||
-        node.imported.name !== 'getDefaultLogger' ||
+        node.imported.name !== 'getScriptLogger' ||
         node.importKind === 'type' ||
         (node.parent.type === 'ImportDeclaration' &&
           node.parent.importKind === 'type'),
@@ -322,7 +326,7 @@ function buildLoggerFix(
   return (fixer: RuleFixer) => {
     const fixes = [fixer.replaceText(call, 'logger')]
     if (!canonical) {
-      const importLine = helpers.length > 0 ? '' : `${LOGGER_IMPORT_LINE}\n\n`
+      const importLine = helpers.length > 0 ? '' : `${loggerImportLine}\n\n`
       const suffix = source.text.startsWith('\n\n', offset)
         ? ''
         : source.text[offset] === '\n'
@@ -383,13 +387,13 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Bind getDefaultLogger() to a module const named logger after imports.',
+        'Bind getScriptLogger() to a module const named logger after imports.',
       recommended: true,
     },
     fixable: 'code',
     messages: {
       inline:
-        'Use `const logger = getDefaultLogger()` after all ES imports, then access `logger`.',
+        'Use `const logger = getScriptLogger()` after all ES imports, then access `logger`.',
     },
     schema: [],
   },

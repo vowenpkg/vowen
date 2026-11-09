@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { isPlainObject } from '../objects/plain-object.mts'
+import { normalizePath } from '_shared/paths.mts'
 import { parse } from 'yaml'
 
 import { collectTrackedFiles } from '../fs/tracked-globs.mts'

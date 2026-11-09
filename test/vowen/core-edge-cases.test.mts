@@ -234,15 +234,15 @@ test('plan rejects malformed config and lock shapes before any consumer write', 
       { schemaVersion: 1, files: {} },
     ],
     [
-      { schemaVersion: 1, snippets: [] },
+      { schemaVersion: 2, snippets: [], contexts: [] },
       { schemaVersion: 0, files: {} },
     ],
     [
-      { schemaVersion: 1, snippets: [] },
+      { schemaVersion: 2, snippets: [], contexts: [] },
       { schemaVersion: 1, files: null },
     ],
     [
-      { schemaVersion: 1, snippets: [] },
+      { schemaVersion: 2, snippets: [], contexts: [] },
       { schemaVersion: 1, files: 'not a map' },
     ],
   ]
@@ -252,9 +252,10 @@ test('plan rejects malformed config and lock shapes before any consumer write', 
     const lockText = JSON.stringify(lock)
     write(root, '.vowen/config.json', configText)
     write(root, '.vowen/snippets.lock.json', lockText)
-    assert.throws(() => plan(root, ['utility/sha256']), {
-      message: 'Unsupported Vowen config or lock',
-    })
+    assert.throws(
+      () => plan(root, ['utility/sha256']),
+      /Invalid Vowen config|Unsupported Vowen config or lock/,
+    )
     assert.deepEqual(readdirSync(root), ['.vowen'])
     assert.equal(
       readFileSync(path.join(root, '.vowen/config.json'), 'utf8'),
@@ -456,10 +457,10 @@ test('MCP legacy events without ordering tokens precede an explicit same-time st
   )
 })
 
-test('MCP command rejects malformed arguments and confines its default state to the caller home', t => {
+test('MCP command rejects malformed arguments and lazily avoids daemon state for ping', t => {
   const home = directory(t)
   const command = fileURLToPath(
-    new URL('../../bin/vowen-mcp.mjs', import.meta.url),
+    new URL('../../dist/bin/vowen-mcp.mjs', import.meta.url),
   )
   const env = { ...process.env, HOME: home, USERPROFILE: home, VOWEN_HOME: '' }
   for (const args of [
@@ -495,9 +496,5 @@ test('MCP command rejects malformed arguments and confines its default state to 
     id: 1,
     result: {},
   })
-  const started = JSON.parse(
-    readFileSync(path.join(home, '.vowen/state/mcp/started.json'), 'utf8'),
-  )
-  assert.equal(Number.isFinite(started.startedAt), true)
-  assert.deepEqual(readdirSync(home), ['.vowen'])
+  assert.deepEqual(readdirSync(home), [])
 })

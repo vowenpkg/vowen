@@ -4,8 +4,8 @@
 // Spots regex patterns that try to match both path separators inline
 // (`[/\\]`, `[\\\\/]`, escaped backslashes inside a path-flavored regex)
 // and reminds the author to use `normalizePath` from
-// `@fleet/lib-stable/paths/normalize` instead, then write the regex
-// against `/` only.
+// the hook tree's shared path helper instead, then write the regex against
+// `/` only.
 //
 // AST-based detector — uses `findRegexLiterals` from the vendored
 // acorn-wasm to walk the AST and inspect each `Literal { regex }`
@@ -96,7 +96,7 @@ export function findFindings(code: string): Finding[] {
     findings.push({
       pattern: `/${r.pattern}/${r.flags}`,
       reason:
-        'Dual path-separator regex. Normalize the input with `normalizePath` from `@fleet/lib-stable/paths/normalize` first, then match `/` only.',
+        'Dual path-separator regex. Normalize the input with the hook tree’s `normalizePath` helper first, then match `/` only.',
     })
   }
 

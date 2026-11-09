@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { COVERAGE_METRICS } from './discovery.mts'
 import { tallyMergedFile } from '../util/coverage-merge.mts'

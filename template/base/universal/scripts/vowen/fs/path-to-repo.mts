@@ -9,7 +9,7 @@
 
 import { existsSync } from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 export interface RepoIdentity {
   owner: string

@@ -1,8 +1,7 @@
 import crypto from 'node:crypto'
 import path from 'node:path'
 
-import { isObject } from '@fleet/lib-stable/objects/predicates'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../paths/normalize.mts'
 
 import {
   inspectPackedTarball,
@@ -65,7 +64,7 @@ function invalidNpmArtifactPackage(): never {
 }
 
 function isNpmArtifactRecord(value: unknown): value is Record<string, unknown> {
-  return isObject(value) && !Array.isArray(value)
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function hasSafeNpmArtifactPaths(inspection: PackInspection): boolean {

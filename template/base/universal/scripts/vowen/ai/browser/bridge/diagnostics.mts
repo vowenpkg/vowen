@@ -1,13 +1,11 @@
 import crypto from 'node:crypto'
 import { constants } from 'node:fs'
-import { lstat, open, rename } from 'node:fs/promises'
+import { lstat, open, rename, rm } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { processEnv } from '@fleet/lib-stable/primordials/process'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../process/child-process.mts'
+import { errorMessage } from '../../../setup/lib/error-message.mjs'
 
 import { BROWSER_BRIDGE_LAST_FAILURE } from '../../../paths/ai/browser/bridge/runtime.mts'
 import { browserBridgeErrnoDetails } from './diagnostics-cause.mts'
@@ -231,7 +229,7 @@ export function browserBridgeParentAttestationIsValid(observation: {
 export async function assertBrowserBridgeLauncherParent(
   launcher: string,
 ): Promise<void> {
-  const environment = processEnv()
+  const environment = process.env
   const smokeEnvironment =
     environment['KEEL_BROWSER_BRIDGE_SMOKE'] === '1' &&
     environment['KEEL_BROWSER_BRIDGE_SMOKE_FAILURE_PATH']
@@ -424,7 +422,7 @@ export async function clearBrowserBridgeLastFailure(
 ): Promise<void> {
   const failurePath = options.path ?? BROWSER_BRIDGE_LAST_FAILURE
   await assertBrowserBridgeFailureRootIsSafe(failurePath)
-  await safeDelete(failurePath)
+  await rm(failurePath, { force: true, recursive: true })
 }
 
 export async function writeBrowserBridgeLastFailure(
@@ -466,7 +464,7 @@ export async function writeBrowserBridgeLastFailure(
     await rename(temporary, failurePath)
   } finally {
     await handle?.close().catch(() => undefined)
-    await safeDelete(temporary).catch(() => undefined)
+    await rm(temporary, { force: true, recursive: true }).catch(() => undefined)
   }
 }
 
@@ -479,8 +477,7 @@ export async function recordBrowserBridgeNativeHostStartupFailure(
   await writeBrowserBridgeLastFailure(
     {
       code:
-        startupError?.diagnosticCode ??
-        'KEEL_BROWSER_NATIVE_HOST_START_FAILED',
+        startupError?.diagnosticCode ?? 'KEEL_BROWSER_NATIVE_HOST_START_FAILED',
       message: startupError?.diagnosticMessage ?? 'native host startup failed',
       ...startupError?.diagnosticDetails,
       source: 'native-host',

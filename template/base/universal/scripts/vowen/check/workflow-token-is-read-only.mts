@@ -55,8 +55,9 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from './_shared/utils.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { REPO_ROOT } from '../paths.mts'

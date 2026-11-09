@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { runCapture } from '../../registry/shared.mts'
 import { resolveNpmWorkspaceLayout } from '../../registry/npm/workspace.mts'

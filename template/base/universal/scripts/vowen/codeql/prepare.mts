@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { appendFile, readFile } from 'node:fs/promises'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 import { httpRequest } from '@fleet/lib-stable/http-request'
 import type { CodeqlBundle } from './policy.mts'

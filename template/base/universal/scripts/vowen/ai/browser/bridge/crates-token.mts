@@ -1,6 +1,5 @@
 import crypto from 'node:crypto'
 import type { KeyObject } from 'node:crypto'
-import { httpRequest } from '@fleet/lib-stable/http-request'
 import { invalidateCratesBrowserCredential } from '../../../registry/cargo/browser/store.mts'
 import { storeCratesBrowserCredential } from '../../../registry/cargo/browser/validation.mts'
 import {
@@ -95,17 +94,16 @@ function decryptCratesEnvelope(
 }
 
 export async function revokeCratesToken(token: string): Promise<void> {
-  const result = await httpRequest('https://crates.io/api/v1/tokens/current', {
+  const result = await fetch('https://crates.io/api/v1/tokens/current', {
     method: 'DELETE',
     headers: {
       authorization: token,
       'user-agent': 'keel-crates-auth',
     },
-    timeout: 20_000,
-    followRedirects: false,
-    retries: 0,
+    signal: AbortSignal.timeout(20_000),
+    redirect: 'manual',
   })
-  if (result.status < 200 || result.status >= 300) {
+  if (!result.ok) {
     throw new Error('CRATES_TOKEN_REVOKE_FAILED')
   }
 }

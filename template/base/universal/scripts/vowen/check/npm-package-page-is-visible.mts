@@ -4,7 +4,7 @@
  *   live (github.blog/changelog/2026-07-28-npm-publish-time-malware-scanning
  *   -and-dual-use-metadata): a package can be published normally, HELD for
  *   manual review, or blocked. A HELD package is a split-brain state that
- *   cost a real diagnosis session (@fleet/odai@0.1.0, 2026-07-31):
+ *   cost a real diagnosis session (@keel/odai@0.1.0, 2026-07-31):
  *   the registry serves it — dist-tags resolve, the tarball 200s,
  *   `npm install` works — while the npmjs.com package page answers 403, so
  *   humans browsing npm see "not published" and agents chase phantom causes
@@ -23,8 +23,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { httpRequest } from '@fleet/lib-stable/http-request'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { httpRequest } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { REPO_ROOT } from '../paths.mts'

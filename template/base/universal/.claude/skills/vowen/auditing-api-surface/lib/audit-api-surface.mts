@@ -2,10 +2,10 @@ import path from 'node:path'
 import process from 'node:process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
-import { naturalCompare } from '@fleet/lib-stable/sorts/natural'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
+import { isSpawnError } from '../../_shared/scripts/errors.mts'
+import { naturalCompare } from '../../_shared/scripts/natural-sort.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 // Canonical keel roster - the single source of truth, owned by the shared
 // _shared/scripts/vowen-roster.mts (1 path, 1 reference). Never duplicate it.

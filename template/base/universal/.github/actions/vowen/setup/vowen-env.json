@@ -19,7 +19,7 @@
     {
       "name": "DO_NOT_TRACK",
       "value": "1",
-      "note": "Cross-tool opt-out standard (consoledonottrack.com); honored by @fleet/lib prim (the vendored Claude Code runtime) and any future tool that reads it."
+      "note": "Cross-tool opt-out standard (consoledonottrack.com); honored by the Vowen runtime (the vendored Claude Code runtime) and any future tool that reads it."
     },
     {
       "name": "NO_UPDATE_NOTIFIER",

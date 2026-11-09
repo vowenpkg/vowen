@@ -3,9 +3,9 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { safeDeleteSync } from '../../_shared/scripts/safe-delete.mts'
+import { getEnvValue } from '../../../../../scripts/vowen/paths/runtime.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 import { sharedTemplateBasePath } from '../../../../../scripts/vowen/paths/util.mts'
 import { git } from '../../tidying-worktrees/lib/tidy-worktrees.mts'
@@ -85,7 +85,7 @@ async function hydrateMemberFromTemplate(
     try {
       for (let index = links.length - 1; index >= 0; index -= 1) {
         // oxlint-disable-next-line keel/no-force-delete -- own gate links
-        safeDeleteSync(links[index]!)
+        safeDeleteSync(links[index]!, gateDir)
       }
     } finally {
       await git(keelDir, ['worktree', 'remove', '--force', snapshot])

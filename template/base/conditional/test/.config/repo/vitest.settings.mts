@@ -14,7 +14,7 @@
 import { existsSync, globSync, lstatSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../universal/scripts/vowen/paths/normalize.mts'
 
 import {
   parseBunTestFiles,
@@ -25,7 +25,7 @@ export interface VitestRepoConfig {
   // Exact repo-relative test files run by Bun and excluded from Vitest.
   bunTests?: string[] | undefined
   // Module resolve aliases for the test transform, e.g.
-  // `{ "@fleet/sdk": "./dist/index.browser.js" }`. A key is a LITERAL
+  // `{ "@example/sdk": "./dist/index.browser.js" }`. A key is a LITERAL
   // specifier, never a glob, so a monorepo lists one entry per package; see
   // mergeVitestAlias for the dot-relative semantics.
   alias?: Record<string, string> | undefined
@@ -70,10 +70,7 @@ export interface VitestLanes {
 
 // The settings file, canonical location first and the repo-root dotfile as the
 // one fallback a member may ship.
-export const SETTINGS_FILES = [
-  '.config/repo/keel.json',
-  '.vowen.json',
-] as const
+export const SETTINGS_FILES = ['.config/repo/keel.json', '.vowen.json'] as const
 
 /**
  * Resolve the shared project while retaining Node's glob semantics. Most lane

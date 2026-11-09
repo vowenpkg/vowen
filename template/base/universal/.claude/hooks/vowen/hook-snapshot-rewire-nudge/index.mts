@@ -27,7 +27,7 @@
  * Convention: docs/vowen/agents.md/hook-registry.md.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import {
   bashGuard,

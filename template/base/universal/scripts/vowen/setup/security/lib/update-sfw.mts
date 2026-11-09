@@ -1,5 +1,4 @@
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage, getDefaultLogger } from './local-helpers.mts'
 
 import {
   downloadAndSri,

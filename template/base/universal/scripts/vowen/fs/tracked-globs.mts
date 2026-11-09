@@ -31,13 +31,57 @@
  *   with `includeIgnored`.
  */
 
+import { globSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { normalizePath } from '../paths/normalize.mts'
+import { spawn } from '../process/child-process.mts'
 
-import { getSubmodulePaths } from '@fleet/lib-stable/git/tracked'
-import { defaultIgnore } from '@fleet/lib-stable/globs/defaults'
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+const defaultIgnore = [
+  '**/.git',
+  '**/.npmrc',
+  '**/node_modules',
+  '**/.DS_Store',
+  '**/.gitignore',
+  '**/.hg',
+  '**/.lock-wscript',
+  '**/.npmignore',
+  '**/.svn',
+  '**/.wafpickle-*',
+  '**/.*.swp',
+  '**/._*/**',
+  '**/archived-packages/**',
+  '**/build/config.gypi',
+  '**/CVS',
+  '**/npm-debug.log',
+  '**/*.orig',
+  '**/.env',
+  '**/.eslintcache',
+  '**/.nvm',
+  '**/.tap',
+  '**/.vscode',
+  '**/*.tsbuildinfo',
+  '**/Thumbs.db',
+  '**/bower_components',
+]
+
+async function submodulePaths(cwd: string): Promise<string[]> {
+  try {
+    const { stdout } = await spawn(
+      'git',
+      ['config', '--file', '.gitmodules', '--get-regexp', 'path'],
+      { cwd, stdioString: true },
+    )
+    return String(stdout)
+      .split('\n')
+      .flatMap(line => {
+        const index = line.indexOf(' ')
+        return index < 0 ? [] : [normalizePath(line.slice(index + 1).trim())]
+      })
+      .filter(Boolean)
+  } catch {
+    return []
+  }
+}
 
 /**
  * Nested git worktrees, the keel convention path for agent branch checkouts.
@@ -186,18 +230,21 @@ export async function collectTrackedFiles(
 ): Promise<string[]> {
   const cfg = { __proto__: null, ...config } as CollectTrackedFilesConfig
   const { absolute = false, cwd } = cfg
-  const submodulePaths = await getSubmodulePaths({ cwd })
+  const submoduleMounts = await submodulePaths(cwd)
   const ignore = [
     ...defaultIgnore,
     ...NESTED_WORKTREE_IGNORE,
-    ...submodulePaths.map(mount => `${mount}/**`),
+    ...submoduleMounts.map(mount => `${mount}/**`),
     ...(cfg.ignore ?? []),
   ]
-  const candidates = globSync([...patterns], {
-    absolute: false,
-    cwd,
-    ...(cfg.dot === undefined ? {} : { dot: cfg.dot }),
-    ignore,
+  const candidates = [
+    ...globSync([...patterns], { cwd, exclude: ignore }),
+  ].filter(candidate => {
+    try {
+      return !statSync(path.join(cwd, candidate)).isDirectory()
+    } catch {
+      return false
+    }
   })
   const tracked = cfg.includeIgnored ? [] : await listTrackedFiles(cwd)
   // A non-git directory (e.g. a mkdtemp fixture) yields no tracked set; fall

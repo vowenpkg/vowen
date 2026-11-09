@@ -1,6 +1,6 @@
 import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
 import { gitSpawn, gitSync } from '../../../git/exec.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../paths/normalize.mts'
 import { commitAdminPushTrackingRef } from './tracking/transaction.mts'
 import { scanFilesAtCommit } from '../../../../../.git-hooks/_shared/push/file-scan.mts'
 

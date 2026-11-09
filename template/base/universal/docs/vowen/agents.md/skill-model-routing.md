@@ -61,7 +61,7 @@ Two operational notes for Fable-targeted prompts, from Anthropic's Fable prompti
 
 Fable runs adaptive thinking only: it is always on, with no manual thinking-mode or `budget_tokens` control, so effort is the only depth dial and its recommended range tops out at `xhigh`. The `max` level belongs to Opus. The lib reflects this. `buildArgs` (keel-lib's `src/ai/spawn.mts`) omits `--effort` for a Fable or Mythos model rather than pass a level it ignores, and the multi-agent backend registry (keel-lib's `src/ai/backends.mts`) does the same. <!-- docs-refs-ignore: src/ai/ paths live in keel-lib -->
 
-The code-level encoding of this ladder is `@fleet/lib`'s `AI_TIER` table (keel-lib's `src/ai/tier.mts`). <!-- docs-refs-ignore: src/ai/ paths live in keel-lib --> The `fable` row pins `{ model: 'claude-fable-5', effort: 'xhigh' }` (xhigh is Fable's recommended ceiling; the spawn layer then drops the flag for Fable anyway), and the `token-spend-guard` hook now nudges when Fable runs mechanical work, the same as Opus. Availability-gated routing (`src/ai/route.mts`) resolves a tier to its preferred engine only when that CLI exists and is keyed, falling back to a cross-engine equivalent otherwise.
+The local `AI_TIER` table in `scripts/vowen/ai-lint-fix/runtime.mts` defines the `haiku`, `sonnet`, and `opus` model and effort pairs. The `token-spend-guard` hook also nudges when Fable runs mechanical work. Do not infer a Fable tier or availability-based routing from this table; no such entries are present in the local implementation.
 
 ## Cost-optimized decomposition (plan high, execute cheap)
 

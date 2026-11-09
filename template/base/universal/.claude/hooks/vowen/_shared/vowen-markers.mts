@@ -72,11 +72,7 @@ function tagBlocksForTag(
 }
 
 function tagBlocks(content: string): ReturnType<typeof findBlocksByTag> {
-  return tagBlocksForTag(
-    content,
-    KEEL_CANONICAL_TAG,
-    LEGACY_KEEL_CANONICAL_TAG,
-  )
+  return tagBlocksForTag(content, KEEL_CANONICAL_TAG, LEGACY_KEEL_CANONICAL_TAG)
 }
 
 /**

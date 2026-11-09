@@ -46,9 +46,9 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { errorMessage } from '../../../../scripts/vowen/errors/message.mts'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
+import { safeDelete } from '../_shared/scripts/safe-delete.mts'
 
 import { chromium } from 'playwright-core'
 
@@ -280,7 +280,7 @@ async function captureExtensionPopup(config: {
     try {
       await ctx?.close()
     } finally {
-      await safeDelete(userDataDir)
+      await safeDelete(userDataDir, os.tmpdir())
     }
   }
 }
@@ -346,7 +346,7 @@ async function capturePageTarget(config: {
         await browser?.close()
       } finally {
         if (userDataDir) {
-          await safeDelete(userDataDir)
+          await safeDelete(userDataDir, os.tmpdir())
         }
       }
     }

@@ -23,12 +23,14 @@
  */
 
 import { promises as fs } from 'node:fs'
+import { execFile as execFileCallback } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
+import { promisify } from 'node:util'
 
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { isWin32, safeDelete } from './vowen-helpers.mts'
+
+const execFile = promisify(execFileCallback)
 
 /**
  * One `npm stage` subcommand, as npm's own command classes declare it.
@@ -234,10 +236,11 @@ async function runNpm(
   args: readonly string[],
   cwd: string,
 ): Promise<{ stderr?: string | undefined; stdout?: string | undefined }> {
-  const result = await spawn('npm', [...args], {
+  const result = await execFile('npm', [...args], {
     cwd,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
     shell: isWin32(),
-    stdioString: true,
   })
   return {
     stderr: String(result.stderr ?? ''),

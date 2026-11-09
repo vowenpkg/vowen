@@ -11,7 +11,7 @@ import { sharedHooksKeelPath } from '../paths/util.mts'
  *   a broken import at runtime for every member that installs from the manifest
  *   but never gets the transitive package on disk — the incident this check
  *   exists to catch: `check-new-deps` imported
- *   `@fleet-registry/packageurl-js-stable` and `@fleet/sdk-stable`
+ *   `@keel-registry/packageurl-js-stable` and `@keel/sdk-stable`
  *   while the keel root `package.json` declared neither, so every member
  *   inherited a hook whose imports weren't installed.
  *   The script trees are covered for the same reason and by the same mechanism.
@@ -27,9 +27,8 @@ import { sharedHooksKeelPath } from '../paths/util.mts'
  *   `import '<spec>'`, and `export … from '<spec>'` re-exports. Dynamic
  *   `import(...)` and `require(...)` are not static and are never matched. A
  *   `node:*` builtin or a relative (`./`, `../`) specifier names no installed
- *   package and is skipped. A subpath import (e.g.
- *   `@fleet/lib-stable/logger/default`) resolves to its package name
- *   (`@fleet/lib-stable`) before the declared-deps check.
+ *   package and is skipped. A relative import (for example
+ *   `./_shared/utils.mts`) names a local file, not an installed package.
  *   A TYPE-ONLY import (`import type … from '<spec>'` / `export type … from`)
  *   is additionally satisfied by the DefinitelyTyped package for that name,
  *   because that is what actually resolves it: `scripts/vowen/lib/
@@ -44,7 +43,7 @@ import { sharedHooksKeelPath } from '../paths/util.mts'
  *   into it only what THAT manifest declares. An import the hook manifest omits
  *   resolves by hoisting luck alone — green until the next prune/relink, then
  *   every hook event dies at once with `ERR_MODULE_NOT_FOUND: Cannot find
- *   package '@fleet/lib-stable'`. Hook dirs without a manifest
+ *   package '@keel/lib-stable'`. Hook dirs without a manifest
  *   (`_shared`, `_dist`, `_shared`) resolve against the root and are covered
  *   by the first pass alone.
  *   Fails loud (What / Where / Saw / Wanted / Fix) listing every undeclared
@@ -56,7 +55,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { PACKAGE_JSON, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

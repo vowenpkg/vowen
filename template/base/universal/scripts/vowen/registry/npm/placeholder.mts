@@ -35,19 +35,18 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-
 import { isMainModule } from '../../process/is-main-module.mts'
 import { runMain } from '../../process/main/run.mts'
 import { runNpmWebAuth } from '../../npm/auth/run.mts'
 import { NAPI_TARGETS_DEFAULT } from '../../util/napi-targets.mts'
 import { logger } from '../shared.mts'
+import { expandNapiFamilyForTargets } from './napi-family.mts'
 import {
   isRunnerContext,
   PLACEHOLDER_RESERVATION_VERSION,
   RUNNER_CONTEXT_ENV_VARS,
 } from './auth-posture.mts'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { errorMessage, safeDelete } from './vowen-helpers.mts'
 
 import type { ScriptMeta } from '../../process/main/run.mts'
 
@@ -325,11 +324,6 @@ export async function runPlaceholder(
   return results
 }
 
-// A dotted target token after the package's base name means the caller passed
-// an implementation/platform package, not a meta-selector — expanding it would
-// mint malformed names like `x.node-a.node-b`.
-const DOTTED_TARGET_TOKEN_RE = /\.(?:exe|node|wasm)(?:[.-]|$)/
-
 /**
  * Expand a napi meta-selector into its placeholder family: the meta name plus
  * one `.node-<target>` platform package per keel-default napi target, per the
@@ -340,10 +334,7 @@ const DOTTED_TARGET_TOKEN_RE = /\.(?:exe|node|wasm)(?:[.-]|$)/
  * not a family). Pure — exported for tests.
  */
 export function expandNapiFamily(meta: string): string[] | undefined {
-  if (DOTTED_TARGET_TOKEN_RE.test(meta)) {
-    return undefined
-  }
-  return [meta, ...NAPI_TARGETS_DEFAULT.map(t => `${meta}.node-${t}`)]
+  return expandNapiFamilyForTargets(meta, NAPI_TARGETS_DEFAULT)
 }
 
 /**

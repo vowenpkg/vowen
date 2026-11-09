@@ -5,7 +5,7 @@
 import process from 'node:process'
 
 import { buildArgs } from '@fleet/lib-stable/ai/spawn'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { KEEL_ENV } from '../../../../.claude/hooks/vowen/_shared/vowen-env.mts'
 

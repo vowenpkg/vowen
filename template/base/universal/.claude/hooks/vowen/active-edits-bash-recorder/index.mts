@@ -23,7 +23,7 @@ import path from 'node:path'
 
 // One short `git status`; the dispatcher runs hooks synchronously.
 // oxlint-disable-next-line keel/prefer-async-spawn -- PostToolUse hook
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import {
   computeActorId,

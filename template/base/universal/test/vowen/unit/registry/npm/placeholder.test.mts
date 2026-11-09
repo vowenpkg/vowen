@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest'
 
-import { expandNapiFamily } from '../../../../../scripts/vowen/registry/npm/placeholder.mts'
+import { expandNapiFamilyForTargets } from '../../../../../scripts/vowen/registry/npm/napi-family.mts'
+
+const NAPI_TARGETS_DEFAULT = [
+  'darwin-arm64',
+  'darwin-x64',
+  'linux-arm64-gnu',
+  'linux-x64-gnu',
+  'win32-x64-msvc',
+]
 
 describe('expandNapiFamily', () => {
   it('expands a scoped meta-selector into the meta + 5 keel-default platform packages', () => {
-    const family = expandNapiFamily('@fleet/ajar')
+    const family = expandNapiFamilyForTargets(
+      '@fleet/ajar',
+      NAPI_TARGETS_DEFAULT,
+    )
     expect(family).toEqual([
       '@fleet/ajar',
       '@fleet/ajar.node-darwin-arm64',
@@ -16,7 +27,7 @@ describe('expandNapiFamily', () => {
   })
 
   it('expands an unscoped meta-selector the same way', () => {
-    const family = expandNapiFamily('decmpfs')
+    const family = expandNapiFamilyForTargets('decmpfs', NAPI_TARGETS_DEFAULT)
     expect(family?.[0]).toBe('decmpfs')
     expect(family).toHaveLength(6)
     expect(
@@ -25,20 +36,34 @@ describe('expandNapiFamily', () => {
   })
 
   it('refuses a name that already carries a .node platform token', () => {
-    expect(expandNapiFamily('@fleet/ajar.node-darwin-arm64')).toBe(
-      undefined,
-    )
+    expect(
+      expandNapiFamilyForTargets(
+        '@fleet/ajar.node-darwin-arm64',
+        NAPI_TARGETS_DEFAULT,
+      ),
+    ).toBe(undefined)
   })
 
   it('refuses .exe and .wasm implementation names', () => {
-    expect(expandNapiFamily('@fleet/cli.exe.darwin-arm64')).toBe(
-      undefined,
-    )
-    expect(expandNapiFamily('@ultrathink/acorn.wasm')).toBe(undefined)
+    expect(
+      expandNapiFamilyForTargets(
+        '@fleet/cli.exe.darwin-arm64',
+        NAPI_TARGETS_DEFAULT,
+      ),
+    ).toBe(undefined)
+    expect(
+      expandNapiFamilyForTargets(
+        '@ultrathink/acorn.wasm',
+        NAPI_TARGETS_DEFAULT,
+      ),
+    ).toBe(undefined)
   })
 
   it('allows dots that are part of the base name rather than a target token', () => {
-    const family = expandNapiFamily('@fleet/node.js-helper')
+    const family = expandNapiFamilyForTargets(
+      '@fleet/node.js-helper',
+      NAPI_TARGETS_DEFAULT,
+    )
     expect(family?.[0]).toBe('@fleet/node.js-helper')
     expect(family).toHaveLength(6)
   })

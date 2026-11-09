@@ -28,8 +28,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import type { SpawnSyncOptions } from '@fleet/lib-stable/process/spawn/types'
+import { spawnSync } from '../_shared/child-process.mts'
+import type { SpawnSyncOptions } from '../_shared/runtime-util.mts'
 
 import { defineHook, notify, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'

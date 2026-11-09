@@ -15,9 +15,13 @@ import { stateStore } from '../../src/vowen/mcp/state.mjs'
 import { service } from '../../src/vowen/mcp/tools.mjs'
 import { handler } from '../../src/vowen/mcp/server.mjs'
 import { SOURCE } from '../../src/vowen/catalog.mjs'
+import { stopDaemon } from '../../src/vowen/daemon.mjs'
 function dir(t) {
   const d = mkdtempSync(path.join(os.tmpdir(), 'vowen-mcp-'))
-  t.after(() => rmSync(d, { recursive: true, force: true }))
+  t.after(async () => {
+    await stopDaemon(d)
+    rmSync(d, { recursive: true, force: true })
+  })
   return d
 }
 test('MCP discovers archives, counts impressions separately, deduplicates uses and recommends restoration', t => {
@@ -180,7 +184,7 @@ test('real stdio MCP process emits only protocol responses and exits on EOF', t 
     ].join('\n') + '\n'
   const result = spawnSync(
     process.execPath,
-    [path.join(SOURCE, 'bin/vowen-mcp.mjs'), '--home', dir(t)],
+    [path.join(SOURCE, 'dist/bin/vowen-mcp.mjs'), '--home', dir(t)],
     { input, encoding: 'utf8', timeout: 10_000 },
   )
   assert.equal(result.status, 0, result.stderr)

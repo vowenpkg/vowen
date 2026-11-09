@@ -23,12 +23,12 @@
 // Detection runs in a sync hook + sync audit script; needs typed string stdout,
 // no async.
 // oxlint-disable-next-line keel/prefer-async-spawn -- detection runs
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 import os from 'node:os'
 
-import { gte } from '@fleet/lib-stable/versions/compare'
-import { coerceVersion } from '@fleet/lib-stable/versions/parse'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { gte } from './runtime-util.mts'
+import { coerceVersion } from './runtime-util.mts'
+import { getEnvValue } from './runtime-util.mts'
 
 import { findInvocation } from './shell-command.mts'
 

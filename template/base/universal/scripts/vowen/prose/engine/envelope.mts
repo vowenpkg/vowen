@@ -1,6 +1,6 @@
 import { AGENT_REPLY_WORD_LIMITS } from '../profiles.mts'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import type { AgentReplyProfile } from '../profiles.mts'
 import type { ProseReplyCheckInput } from './evaluate.mts'

@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../../process/child-process.mts'
+import { getScriptLogger } from '../../../process/script-output.mts'
 
 import { explicitJudgmentEgressAccepted } from '../../typed-judgment/egress.mts'
 import { verifyTypeSafeLocalModels } from '../../balancer/typesafe-client.mts'
@@ -18,7 +18,7 @@ import type { EvaluateJudgment } from '../../typed-judgment/service.mts'
 import type { ReviewReport } from './reporting.mts'
 import type { ScriptMeta } from '../../../process/main/run.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 export interface ReviewGateMainOptions {
   readonly argv?: readonly string[] | undefined

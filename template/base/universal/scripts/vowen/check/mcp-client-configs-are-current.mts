@@ -10,8 +10,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 import { isDeepStrictEqual } from 'node:util'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { errorMessage } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import {

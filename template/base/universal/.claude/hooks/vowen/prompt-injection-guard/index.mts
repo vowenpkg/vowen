@@ -40,8 +40,8 @@
 //
 // Fails open on regex / parse errors.
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import {
   invisibleSmugglingLabel,

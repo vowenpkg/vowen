@@ -23,11 +23,11 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
+} from './_shared/utils.mts'
 
 import { COVERAGE_METRICS } from '../cover/discovery.mts'
 import { measureCoverageGroups } from '../cover/group-thresholds.mts'

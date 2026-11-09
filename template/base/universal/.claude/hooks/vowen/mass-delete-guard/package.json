@@ -10,7 +10,6 @@
     "test": "node --test test/*.test.mts"
   },
   "dependencies": {
-    "@fleet/lib-stable": "catalog:",
     "shell-quote": "catalog:"
   },
   "devDependencies": {

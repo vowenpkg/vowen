@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import { parseDocument } from 'yaml'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { verifyNpmScanSourceBinding } from '../../registry/npm/remote-scan-receipt.mts'
 import type { AttestedGitSource } from '../../registry/npm/provenance.mts'

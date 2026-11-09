@@ -37,8 +37,8 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+  getDefaultLogger,
+} from './_shared/utils.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

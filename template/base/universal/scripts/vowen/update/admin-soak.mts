@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { httpJson } from '@fleet/lib-stable/http-request'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import { gt } from '@fleet/lib-stable/versions/compare'
 import { coerceVersion } from '@fleet/lib-stable/versions/parse'
 import { satisfiesVersion } from '@fleet/lib-stable/versions/range'
@@ -411,7 +411,6 @@ function isSelectedNativeDependency(
   }
   return true
 }
-
 
 function isTsrsNativeDependency(dependency: string): boolean {
   // Accept the seven published native targets; reject future packages until

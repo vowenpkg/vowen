@@ -17,14 +17,13 @@
  */
 
 import { scriptStdio } from '../process/script-output.mts'
+import { spawn } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
 import { getScriptLogger } from '../process/script-output.mts'
-
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -59,11 +58,14 @@ export function needsFnmActivation(rcContent: string): boolean {
 // Run an fnm subcommand, inheriting stdio. Returns true on exit 0.
 async function fnm(args: readonly string[]): Promise<boolean> {
   try {
-    await spawn('fnm', [...args], {
+    const child = spawn('fnm', [...args], {
       cwd: REPO_ROOT,
       stdio: scriptStdio('inherit'),
     })
-    return true
+    return await new Promise(resolve => {
+      child.once('error', () => resolve(false))
+      child.once('close', code => resolve(code === 0))
+    })
   } catch {
     return false
   }

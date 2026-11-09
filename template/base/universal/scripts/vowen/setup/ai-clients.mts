@@ -11,8 +11,8 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { spawn as spawnChild } from 'node:child_process'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { getScriptLogger } from '../process/script-output.mts'
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 
@@ -48,13 +48,26 @@ async function runClientCommand(
   command: string,
   args: readonly string[],
 ): Promise<void> {
-  const result = await spawn(command, [...args], {
+  const child = spawnChild(command, [...args], {
     stdio: scriptStdio('inherit'),
   })
-  if (result.code !== 0) {
-    throw new Error(
-      `AI client installation failed: ${command} exited ${result.code}.`,
-    )
+  const code = await new Promise<number>((resolve, reject) => {
+    child.once('error', reject)
+    child.once('close', (exitCode, signal) => {
+      if (exitCode !== 0) {
+        reject(
+          Object.assign(new Error(`Command failed: ${command}`), {
+            code: exitCode,
+            signal,
+          }),
+        )
+        return
+      }
+      resolve(exitCode)
+    })
+  })
+  if (code !== 0) {
+    throw new Error(`AI client installation failed: ${command} exited ${code}.`)
   }
 }
 
@@ -164,13 +177,40 @@ export async function installAiClient(
 }
 
 async function clientPlatform(): Promise<string> {
-  const result = await spawn(process.execPath, [PLATFORM_HELPER], {
-    stdioString: true,
+  const child = spawnChild(process.execPath, [PLATFORM_HELPER], {
+    stdio: ['ignore', 'pipe', 'pipe'],
   })
-  if (result.code !== 0) {
+  let stdout = ''
+  let stderr = ''
+  child.stdout?.setEncoding('utf8')
+  child.stderr?.setEncoding('utf8')
+  child.stdout?.on('data', chunk => {
+    stdout += chunk
+  })
+  child.stderr?.on('data', chunk => {
+    stderr += chunk
+  })
+  const code = await new Promise<number>((resolve, reject) => {
+    child.once('error', reject)
+    child.once('close', (exitCode, signal) => {
+      if (exitCode !== 0) {
+        reject(
+          Object.assign(new Error(`Command failed: ${process.execPath}`), {
+            code: exitCode,
+            signal,
+            stdout,
+            stderr,
+          }),
+        )
+        return
+      }
+      resolve(exitCode)
+    })
+  })
+  if (code !== 0) {
     throw new Error('Cannot identify the host platform for AI clients.')
   }
-  return String(result.stdout).trim()
+  return stdout.trim()
 }
 
 export async function reconcileManagedAiClients(): Promise<number> {

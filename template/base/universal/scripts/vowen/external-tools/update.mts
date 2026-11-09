@@ -33,18 +33,11 @@ import {
 } from '../process/script-output.mts'
 import { parseToolsConfig } from '../lib/external-tools-schema.mts'
 import type { ToolEntryType } from '../lib/external-tools-schema.mts'
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from './object-predicates.mts'
 import crypto from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-// Keel convention (keel/prefer-async-spawn): use the lib's
-// spawnSync, not node:child_process. Drop `encoding:` from options —
-// the lib's `stdioString: true` default already returns strings.
-// Audit/cascade script needs sync stdin/stdout + typed string return; v5 lib
-// spawnSync omits 'encoding' from SpawnSyncOptions and returns
-// string-or-Buffer. v6 lib, when published, will obviate this.
-// oxlint-disable-next-line keel/prefer-async-spawn -- audit/cascade script
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from 'node:child_process'
 
 import { gt } from '@fleet/lib-stable/versions/compare'
 import { coerceVersion } from '@fleet/lib-stable/versions/parse'
@@ -186,6 +179,7 @@ export function curlJson(
     // backstop for a curl that hangs without honoring its own flags.
     {
       input: `${headers.join('\n')}\n`,
+      encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
       timeout: 380_000,
     },

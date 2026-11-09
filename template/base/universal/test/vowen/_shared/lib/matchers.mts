@@ -7,7 +7,7 @@
  *   so global setup does not load unrelated platform and environment helpers.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../scripts/vowen/paths/normalize.mts'
 
 export interface PathMatcherResult {
   pass: boolean

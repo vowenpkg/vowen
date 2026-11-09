@@ -34,9 +34,12 @@ vi.mock(
     withCredentialMetadataLock: state.lock,
   }),
 )
-vi.mock(import('@fleet/lib-stable/process/spawn/child'), () => ({
-  spawnSync: state.spawnSync,
-}))
+vi.mock(
+  import('../../../../../scripts/vowen/process/child-process.mts'),
+  () => ({
+    spawnSync: state.spawnSync,
+  }),
+)
 vi.mock(
   import('../../../../../scripts/vowen/auth/one-password/request.mts'),
   () => ({

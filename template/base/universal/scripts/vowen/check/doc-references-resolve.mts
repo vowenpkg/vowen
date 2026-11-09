@@ -27,7 +27,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { extractNodeScriptPath } from './script-paths-resolve.mts'
@@ -55,11 +55,7 @@ export interface DocRefHit {
 // `test/<corpus>-runner.mts` that legitimately live only in a consuming repo;
 // those are not keel rot and must not false-fire. Per the "Conformance
 // runners" CLAUDE.md section, host runners live under <pkg>/test/, not here.
-const KEEL_OWNED_PREFIXES = [
-  'scripts/vowen/',
-  'scripts/repo/',
-  '.claude/',
-]
+const KEEL_OWNED_PREFIXES = ['scripts/vowen/', 'scripts/repo/', '.claude/']
 
 export function isKeelOwnedRef(scriptPath: string): boolean {
   for (let i = 0, { length } = KEEL_OWNED_PREFIXES; i < length; i += 1) {

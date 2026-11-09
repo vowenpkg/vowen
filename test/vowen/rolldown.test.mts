@@ -2,7 +2,22 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { vowenReplacements } from '../../catalog/build/rolldown.mjs'
+import { normalizeBundleRegions } from '../../template/base/universal/.config/vowen/rolldown/bundle-regions.mts'
 const runtime = process.env.VOWEN_ROLLDOWN_MODULE
+
+test('bundle region paths are normalized without a shared utility package', () => {
+  assert.equal(
+    normalizeBundleRegions(
+      '//#region C:\\repo\\node_modules\\pkg\\dist\\index.js',
+    ),
+    '//#region node_modules/pkg/dist/index.js',
+  )
+  assert.equal(
+    normalizeBundleRegions('//#region /repo/src/index.mjs'),
+    '//#region /repo/src/index.mjs',
+  )
+})
+
 async function build(code, options) {
   const { rolldown } = await import(pathToFileURL(runtime))
   const bundle = await rolldown({

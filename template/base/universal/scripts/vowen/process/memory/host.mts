@@ -2,9 +2,8 @@ import { readFileSync } from 'node:fs'
 import os from 'node:os'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-
 import { spawnTimeoutMs } from '../../../../.claude/hooks/vowen/_shared/spawn-timeout.mts'
+import { spawnSync } from '../child-process.mts'
 
 export const GIB = 1024 ** 3
 

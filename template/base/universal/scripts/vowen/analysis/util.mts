@@ -1,9 +1,8 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { processEnv } from '@fleet/lib-stable/primordials/process'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
 import { fallowPublicPackages } from './public-packages.mts'
 import { sharedTemplateBasePath } from '../paths/util.mts'
 
@@ -67,7 +66,7 @@ export function spawnFallowCommand(
     | undefined,
 ) {
   const settings = { __proto__: null, ...options }
-  return spawnSync(
+  const result = spawnSync(
     process.execPath,
     [
       path.join(root, 'node_modules', 'fallow', 'bin', 'fallow'),
@@ -80,7 +79,7 @@ export function spawnFallowCommand(
       cwd: root,
       encoding: 'utf8',
       env: {
-        ...processEnv(),
+        ...process.env,
         DO_NOT_TRACK: '1',
         FALLOW_TELEMETRY_DISABLED: '1',
         FALLOW_UPDATE_CHECK: 'off',
@@ -89,6 +88,13 @@ export function spawnFallowCommand(
       maxBuffer: 64 * 1024 * 1024,
     },
   )
+  if (typeof result.stdout === 'string') {
+    result.stdout = result.stdout.trim()
+  }
+  if (typeof result.stderr === 'string') {
+    result.stderr = result.stderr.trim()
+  }
+  return result
 }
 
 export function fallowCheckArguments(argv: readonly string[], scope: string) {

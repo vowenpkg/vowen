@@ -59,7 +59,7 @@ const config: RolldownOptions = {
     file: SNAPSHOT_BUNDLE_PATH,
     // BUILD-PASS-ONLY global shim, prepended before any module-eval. V8's
     // `--build-snapshot` builder context does NOT expose `SharedArrayBuffer` as a
-    // global, but `@fleet/lib`'s `primordials/globals.js` captures it
+    // global, but a dependency's `primordials/globals.js` captures it
     // (`const SharedArrayBufferCtor = SharedArrayBuffer`) at module-eval for
     // anti-tampering — throwing `SharedArrayBuffer is not defined` and breaking
     // the bundle. The dispatch boot path never constructs a SharedArrayBuffer, so
@@ -179,8 +179,7 @@ const config: RolldownOptions = {
     // stubs; the production bundle keeps the real spinner. This is what unblocks
     // the 56 spawn-graph hooks for bundle A.
     createBundleStubPlugin({
-      stubPattern:
-        /@keel\/lib(?:-stable)?\/.*\/spinner\/default\.js$/,
+      stubPattern: /@keel\/lib(?:-stable)?\/.*\/spinner\/default\.js$/,
       stubCode:
         'const noop = () => {};' +
         'const spinner = { isSpinning: false, start: noop, stop: noop, success: noop, error: noop, info: noop, warn: noop, text: "", color: "" };' +
@@ -221,8 +220,7 @@ const config: RolldownOptions = {
     // circular-require ordering, NOT the isolated `new Comparator` pattern — that
     // alone snapshots fine; it is rolldown's bundled module-init order that breaks).
     createBundleStubPlugin({
-      stubPattern:
-        /@keel\/lib(?:-stable)?\/.*\/external\/semver\.js$/,
+      stubPattern: /@keel\/lib(?:-stable)?\/.*\/external\/semver\.js$/,
       stubCode:
         'let real;' +
         "const load = () => (real ??= require('semver'));" +
@@ -247,8 +245,7 @@ const config: RolldownOptions = {
     // aube / the production bundle keep the eager `_internal.js`. This is what
     // unblocks check-new-deps for bundle A.
     createBundleStubPlugin({
-      stubPattern:
-        /@keel\/lib(?:-stable)?\/.*\/cacache\/_internal\.js$/,
+      stubPattern: /@keel\/lib(?:-stable)?\/.*\/cacache\/_internal\.js$/,
       stubCode:
         "const require_runtime = require('../_virtual/_rolldown/runtime.js');" +
         'let cached;' +
@@ -281,8 +278,7 @@ const config: RolldownOptions = {
     // the production bundle keep the real eager `_internal.js`. This is what
     // unblocks brew-supply-chain-is-hardened-at-edit for bundle A.
     createBundleStubPlugin({
-      stubPattern:
-        /@keel\/lib(?:-stable)?\/.*\/versions\/_internal\.js$/,
+      stubPattern: /@keel\/lib(?:-stable)?\/.*\/versions\/_internal\.js$/,
       stubCode:
         "const smol = require('../smol/versions.js');" +
         "const sem = require('../external/semver');" +

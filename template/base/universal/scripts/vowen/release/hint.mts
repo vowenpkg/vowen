@@ -2,9 +2,6 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { gt } from '@fleet/lib-stable/versions/compare'
-import { isValidVersion } from '@fleet/lib-stable/versions/parse'
-
 import { replaceVersion, writeBumpedManifests } from './bump/manifest-write.mts'
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -20,6 +17,86 @@ import type { RegistryReleaseState } from '../registry/npm/registry.mts'
 
 import type { ScriptMeta } from '../process/main/run.mts'
 import type { ScriptResult } from '../process/script-result.mts'
+
+interface ParsedVersion {
+  major: number
+  minor: number
+  patch: number
+  prerelease: string[]
+}
+
+function parseVersion(version: string): ParsedVersion | undefined {
+  const match =
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u.exec(
+      version,
+    )
+  if (!match) {
+    return undefined
+  }
+  const prerelease = match[4]?.split('.') ?? []
+  const core = [Number(match[1]), Number(match[2]), Number(match[3])]
+  if (
+    core.some(value => !Number.isSafeInteger(value)) ||
+    prerelease.some(
+      part =>
+        /^\d+$/u.test(part) &&
+        ((part.length > 1 && part.startsWith('0')) ||
+          !Number.isSafeInteger(Number(part))),
+    )
+  ) {
+    return undefined
+  }
+  return {
+    major: core[0]!,
+    minor: core[1]!,
+    patch: core[2]!,
+    prerelease,
+  }
+}
+
+function isValidVersion(version: string): boolean {
+  return parseVersion(version) !== undefined
+}
+
+function gt(left: string, right: string): boolean {
+  const a = parseVersion(left)
+  const b = parseVersion(right)
+  if (!a || !b) {
+    return false
+  }
+  for (const key of ['major', 'minor', 'patch'] as const) {
+    if (a[key] !== b[key]) {
+      return a[key] > b[key]
+    }
+  }
+  if (!a.prerelease.length || !b.prerelease.length) {
+    return Boolean(b.prerelease.length && !a.prerelease.length)
+  }
+  for (
+    let i = 0;
+    i < Math.max(a.prerelease.length, b.prerelease.length);
+    i += 1
+  ) {
+    const av = a.prerelease[i]
+    const bv = b.prerelease[i]
+    if (av === undefined || bv === undefined) {
+      return bv === undefined
+    }
+    if (av === bv) {
+      continue
+    }
+    const an = /^\d+$/u.test(av)
+    const bn = /^\d+$/u.test(bv)
+    if (an && bn) {
+      return BigInt(av) > BigInt(bv)
+    }
+    if (an !== bn) {
+      return !an
+    }
+    return av > bv
+  }
+  return false
+}
 
 export interface ReleaseHintConfig {
   dryRun?: boolean | undefined

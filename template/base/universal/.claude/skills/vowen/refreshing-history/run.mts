@@ -28,7 +28,7 @@
  */
 import path from 'node:path'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
 
 import process from 'node:process'
 
@@ -297,7 +297,7 @@ export async function main(): Promise<number> {
       `  preserving remote backup ref: refs/heads/${backup} -> ${remoteHead}`,
     )
     // --no-verify: the worktree has no node_modules, so the repo's git pre-push
-    // hook (which imports @fleet/lib-stable) cannot load. A backup ref
+    // hook cannot load its host runtime. A backup ref
     // carries only existing, already-validated history; nothing new to verify.
     await run(
       'git',

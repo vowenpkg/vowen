@@ -11,8 +11,8 @@ import {
   getScriptLogger,
   scriptStdio,
 } from '../../../../../scripts/vowen/process/script-output.mts'
-import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { whichSync } from './executable.mts'
+import { spawn } from './child-process.mts'
 
 import { releaseTag, resolvePlatformEntry } from './installers.mts'
 

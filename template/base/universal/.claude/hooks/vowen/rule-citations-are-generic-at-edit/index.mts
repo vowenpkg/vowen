@@ -30,7 +30,7 @@
 //   2 — a dated citation was added to a rule-prose surface (blocked).
 //   0 — otherwise, or on any error (fail-open).
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 import {
   findDatedCitations,
   isRuleProseSurface,

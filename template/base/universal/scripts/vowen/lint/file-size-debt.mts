@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import {
   FILE_SIZE_RULE_DISABLED_PREFIXES,
   HARD_FILE_LINE_LIMIT,

@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { ALWAYS_TRACKED_PREFIXES } from '../github/tracked-surface.mts'
 

@@ -33,7 +33,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../scripts/vowen/paths/normalize.mts'
 
 import {
   createGitRunner,

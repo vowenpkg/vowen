@@ -30,7 +30,7 @@ import { isMainModule } from '../process/is-main-module.mts'
 import type { ScriptMeta } from '../process/main/run.mts'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 import { gitSync } from '../git/exec.mts'
 

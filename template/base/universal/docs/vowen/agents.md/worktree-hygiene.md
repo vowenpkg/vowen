@@ -42,20 +42,20 @@ Feature sessions use separate owned worktrees and separate indexes. The default 
 Creating a `git worktree` can make pnpm relink the **shared store** into that
 worktree's path. When the worktree is later removed or pruned, the **main**
 checkout's `node_modules` symlinks (for example
-`node_modules/@fleet/lib-stable`) are left pointing at the deleted
+`node_modules/<package>`) are left pointing at the deleted
 directory:
 
 <details>
 <summary><b>Detail</b>: the worked steps (3 snippets)</summary>
 
 ```text
-node_modules/@fleet/lib-stable -> ../../../<removed-worktree>/node_modules/.pnpm/...
+node_modules/<package> -> ../../../<removed-worktree>/node_modules/.pnpm/...
 ```
 
 Every keel hook that imports a lib subpath then dies at module resolution:
 
 ```text
-Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@fleet/lib-stable'
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '<package>'
 ```
 
 The fix is `pnpm install` in the **main** checkout: it rebuilds the links from

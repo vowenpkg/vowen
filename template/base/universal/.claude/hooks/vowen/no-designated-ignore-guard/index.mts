@@ -30,7 +30,7 @@
 //
 // Bypass: `Allow designated-ignore bypass`. Fails open on malformed payloads.
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
 
 import { block, defineHook, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'

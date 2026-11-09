@@ -34,7 +34,7 @@ import { isMainModule } from './process/is-main-module.mts'
 import { runMain } from './process/main/run.mts'
 import type { ScriptMeta } from './process/main/run.mts'
 import { getKeelRepoClonesDir } from './paths.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './paths/normalize.mts'
 
 const logger = getScriptLogger()
 

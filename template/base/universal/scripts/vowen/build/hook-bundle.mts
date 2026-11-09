@@ -21,14 +21,12 @@ import { sharedNodeModulesBinRolldownPath } from '../paths/util.mts'
 
 // prefer-async-spawn: sync-required — top-level CLI build runner; the flow is
 // sequential, regenerate table, then bundle, then check the artifact.
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
 import { getScriptLogger } from '../process/script-output.mts'
-
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
 
 import {
   DISPATCH_MANIFEST_PATH,
@@ -44,7 +42,6 @@ import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 import type { ScriptMeta } from '../process/main/run.mts'
 import { withMirrorLockLiftedSync } from '../fs/mirror-lock.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 const logger = getScriptLogger()
 
@@ -202,7 +199,7 @@ export function main(): void {
         // Windows: node_modules/.bin/rolldown has no extension, so a direct spawn
         // ENOENTs — a shell resolves it to rolldown.CMD via PATHEXT. POSIX keeps
         // the direct spawn (shell:false) so nothing changes on macOS/Linux.
-        shell: isWin32(),
+        shell: process.platform === 'win32',
         stdio: scriptStdio('inherit'),
       }),
     // rolldown writes the pack itself, so a mid-build re-lock surfaces as a
@@ -247,7 +244,7 @@ export function buildShippedPack(): void {
   if (!existsSync(templateHooksRoot)) {
     return
   }
-  const configuredOutput = getEnvValue('KEEL_SHIPPED_HOOK_BUNDLE_OUT')
+  const configuredOutput = process.env['KEEL_SHIPPED_HOOK_BUNDLE_OUT']
   const out = configuredOutput
     ? path.resolve(REPO_ROOT, configuredOutput)
     : path.join(
@@ -269,7 +266,7 @@ export function buildShippedPack(): void {
           KEEL_HOOKS_ROOT: templateHooksRoot,
           KEEL_HOOK_BUNDLE_OUT: out,
         },
-        shell: isWin32(),
+        shell: process.platform === 'win32',
         stdio: scriptStdio('inherit'),
       }),
     // rolldown writes the pack itself, so a mid-build re-lock surfaces as a

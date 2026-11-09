@@ -31,7 +31,7 @@ import { existsSync, promises as fs, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { safeDelete } from '../_shared/utils.mts'
 
 import { REPO_ROOT } from '../../paths.mts'
 import { isMainModule } from '../../process/is-main-module.mts'
@@ -91,15 +91,7 @@ interface DanglingEntry {
  */
 export function getKeelSet(kind: string): Set<string> {
   const candidates = [
-    path.join(
-      REPO_ROOT,
-      '..',
-      'keel',
-      'template',
-      '.claude',
-      kind,
-      'keel',
-    ),
+    path.join(REPO_ROOT, '..', 'keel', 'template', '.claude', kind, 'keel'),
     path.join(
       REPO_ROOT,
       '..',

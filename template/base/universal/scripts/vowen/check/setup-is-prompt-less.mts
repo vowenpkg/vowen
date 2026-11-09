@@ -34,10 +34,13 @@
  *      signing/keychain prompt surprises you.
  */
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { envAsString } from '@fleet/lib-stable/env/string'
-import { readFleetApiTokenSync as readKeelApiTokenSync } from '@fleet/lib-stable/secrets/fleet-api-token'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import {
+  getEnvValue,
+  envAsString,
+  readKeelApiTokenSync,
+} from './_shared/utils.mts'
+// prefer-async-spawn: sync-required -- the check's probes must stay synchronous
+import { spawnSync } from 'node:child_process'
 import { gitSync } from '../git/exec.mts'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import os from 'node:os'

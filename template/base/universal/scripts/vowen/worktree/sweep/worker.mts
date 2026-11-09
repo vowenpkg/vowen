@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
+import { spawn } from 'node:child_process'
 import process from 'node:process'
-import { getNodeChildProcess } from '@fleet/lib-stable/node/child-process'
 
 import type { WorktreeSweepLifecycleConfig } from './lifecycle.mts'
 
@@ -21,7 +21,7 @@ export async function queueWorktreeSweep(
   if (config.candidatePath) {
     args.push('--candidate', config.candidatePath)
   }
-  const child = getNodeChildProcess().spawn(process.execPath, args, {
+  const child = spawn(process.execPath, args, {
     cwd: config.repoRoot,
     detached: true,
     stdio: 'ignore',

@@ -29,7 +29,7 @@
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
+import { safeReadFileSync } from './safe-read-file.mts'
 
 import { isKeelManagedDir, isKeelManagedPath } from './vowen-repo.mts'
 import { resolveProjectPath } from './paths.mts'

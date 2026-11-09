@@ -22,23 +22,23 @@ import { existsSync, promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { safeGet } from '@fleet/lib-stable/cacache/read'
-import { put } from '@fleet/lib-stable/cacache/write'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { httpDownload } from '@fleet/lib-stable/http-request/download'
 import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import { safeMkdir } from '@fleet/lib-stable/fs/safe'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { getLatestRelease } from '@fleet/lib-stable/releases/github-listing'
-import { downloadReleaseAsset } from '@fleet/lib-stable/releases/github-downloads'
-import type { RepoConfig } from '@fleet/lib-stable/releases/github-types'
-
 import {
   computeFileHash,
   getEmbeddedChecksums,
   parseChecksums,
 } from './core.mts'
 import type { ToolConfig } from './core.mts'
+import {
+  putReleaseChecksumCache,
+  safeGetReleaseChecksumCache,
+} from './cache.mts'
+import { downloadReleaseChecksumAsset } from './asset-download.mts'
+import { downloadReleaseAsset, getLatestRelease } from './github-release.mts'
+import type { GithubReleaseRepository } from './github-release.mts'
 import { REPO_ROOT } from '../../../../paths.mts'
 
 const logger = getDefaultLogger()
@@ -62,8 +62,8 @@ export function clearChecksumCache(): void {
 
 /**
  * The injected download transport's shape: fetch `url` into the file at
- * `destPath`. `httpDownload` satisfies it; tests inject a stub that writes
- * bytes to `destPath` so no network is touched.
+ * `destPath`. The Vowen-local downloader satisfies it; tests inject a stub that
+ * writes bytes to `destPath` so no network is touched.
  */
 export type FetchVerifiedTransport = (
   url: string,
@@ -76,7 +76,7 @@ export interface FetchVerifiedConfig {
    */
   integrity: string
   /**
-   * Download transport. Defaults to `httpDownload`.
+   * Download transport. Defaults to the Vowen-local downloader.
    */
   transport?: FetchVerifiedTransport | undefined
 }
@@ -84,8 +84,8 @@ export interface FetchVerifiedConfig {
 /**
  * Fetch a URL's bytes and verify them against a `sha256:<hex>` pin — the one
  * download path for consuming release assets. Verified bytes are cached in
- * the Keel shared cacache keyed by the integrity hash, so a repeat fetch of
- * the same pinned asset is served from cache without touching the transport.
+ * the Vowen cache keyed by the integrity hash, so a repeat fetch of the same
+ * pinned asset is served from cache without touching the transport.
  * Mismatched bytes are never cached and always throw; a transport failure
  * with no cache entry throws loud.
  */
@@ -93,7 +93,7 @@ export async function fetchVerified(
   url: string,
   config: FetchVerifiedConfig,
 ): Promise<Buffer> {
-  const { integrity, transport = httpDownload } = {
+  const { integrity, transport = downloadReleaseChecksumAsset } = {
     __proto__: null,
     ...config,
   } as typeof config
@@ -114,10 +114,10 @@ export async function fetchVerified(
   const cacheKey = `release-checksums:fetch-verified:sha256:${expectedHex}`
 
   // A cache hit skips the fetch entirely. Only verified bytes are ever
-  // written under this key, and cacache re-checks content integrity on read.
-  const cached = await safeGet(cacheKey)
+  // written under this key, and the cache validates content integrity on read.
+  const cached = await safeGetReleaseChecksumCache(cacheKey)
   if (cached) {
-    return cached.data
+    return cached
   }
 
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'fetch-verified-'))
@@ -146,7 +146,7 @@ export async function fetchVerified(
       )
     }
     const bytes = await fs.readFile(destPath)
-    await put(cacheKey, bytes)
+    await putReleaseChecksumCache(cacheKey, bytes)
     return bytes
   } finally {
     await safeDelete(tempDir)
@@ -157,7 +157,7 @@ export interface GetChecksumsConfig {
   /**
    * The producing repo whose releases we're verifying against.
    */
-  repoConfig: RepoConfig
+  repoConfig: GithubReleaseRepository
   /**
    * Tool name prefix used in the producing repo's release tag (e.g. `lief`).
    */

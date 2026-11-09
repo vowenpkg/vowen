@@ -30,8 +30,7 @@ const SETTINGS_FILENAME_RE =
   /\.?keel\.json|keel-schema\.mts|\.cache\/(?:keel\/)?keel\b/i
 
 const rule: MarkdownlintRule = {
-  description:
-    'keel is a private repo — never reference it in public markdown',
+  description: 'keel is a private repo — never reference it in public markdown',
   function(params, onError) {
     if (isInsideKeel()) {
       return

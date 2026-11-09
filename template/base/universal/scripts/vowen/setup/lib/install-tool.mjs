@@ -45,16 +45,10 @@ function isWin32() {
   return process.platform === WIN32_PLATFORM
 }
 
-// Composite-action helper runs on the raw runner BEFORE setup-node finishes
-// resolving node_modules — `@fleet/lib-stable` is not on disk yet
-// (the comments in the oxlint-disable directives below already document this
-// constraint). Fall back to a tiny inline logger that mirrors the bits of
-// @fleet/lib-stable/logger that this script uses (just `.fail` for
-// the usage line). Switching back to the lib logger would require pre-
-// installing it, which defeats the whole point of this being a bootstrap
-// step.
+// This helper runs on the raw runner before setup-node and node_modules
+// installation, so it uses a minimal logger for the usage line.
 const logger = {
-  // Pre-setup-node action; @fleet/lib-stable not installed yet.
+  // Pre-setup-node action.
   // oxlint-disable-next-line keel/no-console-prefer-logger -- pre-setup-node
   fail: msg => console.error(msg),
 }
@@ -92,7 +86,7 @@ function parseIntegrity(s) {
       expected: Buffer.from(s, 'hex').toString('base64'),
     }
   }
-  // Pre-setup-node action; @fleet/lib-stable not installed yet.
+  // Pre-setup-node action.
   // oxlint-disable-next-line keel/no-console-prefer-logger -- pre-setup-node
   console.error(
     `× unrecognized integrity format: ${s}\n  Expected SRI (e.g. sha256-base64=)`,
@@ -138,8 +132,7 @@ function retryableToolDownloadError(error) {
 async function downloadToolBytes() {
   for (let attempt = 0; ; attempt++) {
     try {
-      // Pre-setup-node action: @fleet/lib-stable is not installed yet,
-      // so only the built-in fetch is available.
+      // Pre-setup-node action; only the built-in fetch is available.
       // oxlint-disable-next-line keel/no-fetch-prefer-http-request -- dep-0
       const response = await fetch(url, {
         redirect: 'follow',
@@ -172,7 +165,7 @@ async function downloadToolBytes() {
 async function main() {
   const download = await downloadToolBytes()
   if (!download.response.ok) {
-    // pre-setup-node action; @fleet/lib-stable not installed yet.
+    // Pre-setup-node action.
     // oxlint-disable-next-line keel/no-console-prefer-logger -- dep-0
     console.error(
       `× download failed: HTTP ${download.response.status} ${download.response.statusText} for ${url}`,
@@ -188,7 +181,7 @@ async function main() {
   // comparing so `sha512-...=` and `sha512-...` match.
   const stripPadding = b64 => b64.replace(/=+$/, '')
   if (stripPadding(actual) !== stripPadding(expected)) {
-    // pre-setup-node action; @fleet/lib-stable not installed yet.
+    // Pre-setup-node action.
     // oxlint-disable-next-line keel/no-console-prefer-logger -- dep-0
     console.error(`× ${algo} integrity mismatch for ${assetName}`)
     // pre-setup-node action; same.
@@ -238,13 +231,12 @@ async function main() {
       stdio: 'inherit',
     })
     if (r.status !== 0) {
-      // pre-setup-node action; @fleet/lib-stable not installed yet.
+      // Pre-setup-node action.
       // oxlint-disable-next-line keel/no-console-prefer-logger -- dep-0
       console.error(`× extraction failed: ${extractCmd} exited ${r.status}`)
       process.exit(1)
     }
-    // Composite-action helper runs on the raw runner before setup-node;
-    // @fleet/lib-stable is not on disk yet.
+    // Composite-action helper runs on the raw runner before setup-node.
     // oxlint-disable-next-line keel/prefer-safe-delete -- dep-0
     rmSync(archivePath, { force: true })
   } else if (binName) {
@@ -258,7 +250,7 @@ async function main() {
 }
 
 main().catch(e => {
-  // Pre-setup-node action; @fleet/lib-stable not installed yet.
+  // Pre-setup-node action.
   // oxlint-disable-next-line keel/no-console-prefer-logger -- pre-setup-node
   console.error(e)
   process.exit(1)

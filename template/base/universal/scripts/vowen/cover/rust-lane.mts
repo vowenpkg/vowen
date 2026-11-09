@@ -20,7 +20,7 @@ import { jsonLines, NativePhases, parseCoverageEnv } from './native-phases.mts'
 import { expandLanePaths } from './lane-paths.mts'
 import { parseLcov } from './runner.mts'
 import type { CoverageLane, LaneResult } from './lane-contract.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../setup/lib/error-message.mjs'
 
 // Derived structurally from the pinned contract rather than re-declared here,
 // so this lane can never drift from the shape ./lane-contract.mts defines.

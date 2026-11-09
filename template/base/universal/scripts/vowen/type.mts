@@ -1,4 +1,4 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 import { REPO_ROOT, TSCONFIG_CHECK_PATH } from './paths.mts'
 import { sharedTypescriptBinTscPath } from './paths/util.mts'
 import { isMainModule } from './process/is-main-module.mts'

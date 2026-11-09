@@ -15,18 +15,12 @@
 //
 // Usage: node scripts/vowen/check/hook-bundle-build-is-clean.mts [--quiet]
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { getScriptLogger } from '../process/script-output.mts'
-import { existsSync, mkdtempSync } from 'node:fs'
-import os from 'node:os'
-import path from 'node:path'
-import process from 'node:process'
-
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { isWin32, safeDelete } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
 // sync check runner; the build spawn is a one-shot gate, not parallel work.
 // oxlint-disable-next-line keel/prefer-async-spawn -- sync one-shot gate
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { ROLLDOWN_BIN, ROLLDOWN_CONFIG } from '../build/hook-bundle.mts'
 import { KEEL_HOOKS_DIR, REPO_ROOT } from '../paths.mts'

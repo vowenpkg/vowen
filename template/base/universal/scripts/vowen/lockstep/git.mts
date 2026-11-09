@@ -16,7 +16,7 @@
  *   accumulator the other helpers write to.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 import { gitSync } from '../git/exec.mts'
 
 import type { Upstream } from './schema.mts'

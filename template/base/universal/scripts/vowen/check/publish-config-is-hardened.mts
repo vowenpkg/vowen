@@ -46,8 +46,8 @@ import process from 'node:process'
 // gating: if that release exists to un-stub the leaf, the check cannot start
 // and the fix can never ship. The call shape below is node's own API.
 import { parseArgs } from 'node:util'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { getDefaultLogger } from './_shared/utils.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { NPM_REGISTRY } from '../constants/npm-registry.mts'
 import { REPO_ROOT } from '../paths.mts'

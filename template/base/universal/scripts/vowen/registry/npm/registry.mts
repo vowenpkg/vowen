@@ -6,18 +6,14 @@
 
 import crypto from 'node:crypto'
 
-import {
-  httpJson,
-  HttpResponseError,
-} from '@fleet/lib-stable/http-request'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { getEnvValue, httpJson, HttpResponseError } from './vowen-helpers.mts'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { NPM_REGISTRY_URL } from '../../constants/npm-registry.mts'
 
 import type { RegistryLatestRead } from '../../lib/release-anchor.mts'
 import { selectPreviousSameMajorVersion } from '../../lib/release-history.mts'
 import type { PublishedReleaseSourceRead } from '../../lib/release-history.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 import { fetchAttestedGitSource } from './provenance.mts'
 import type { AttestationRead } from './provenance.mts'
 

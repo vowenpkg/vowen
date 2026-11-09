@@ -10,6 +10,19 @@
  */
 
 import type { AstNode, RuleFix, RuleFixer } from '../lib/rule-types.mts'
+import path from 'node:path'
+
+export function vowenSourceSpecifier(
+  filename: string,
+  sourcePath: string,
+): string {
+  const source = path.resolve(process.cwd(), sourcePath)
+  const relative = path
+    .relative(path.dirname(path.resolve(filename)), source)
+    .split(path.sep)
+    .join('/')
+  return relative.startsWith('.') ? relative : `./${relative}`
+}
 
 export interface ImportSummary {
   hasImport: boolean
@@ -153,7 +166,7 @@ function declaresNamedVariable(stmt: AstNode, localName: string): boolean {
  *
  * Import detection ignores the specifier path: a file inside the lib package
  * itself imports `getDefaultLogger` from `'../logger'`, while a downstream repo
- * imports the same name from `'@fleet/lib-stable/logger/default'`.
+ * imports the same name from a Vowen source module.
  * Both resolve to the same identifier; either should count as "already
  * imported" so the autofix doesn't inject a duplicate (and broken — see issue
  * #64). The match is by `importName` + `localName`, so the specifier path is

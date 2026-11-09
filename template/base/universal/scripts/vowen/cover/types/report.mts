@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getScriptLogger } from '../../process/script-output.mts'
 import { writeCoverageAggregateReport } from '../aggregate-report.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import type { AggregateCoverage } from '../../util/coverage-merge.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 export interface TypeCoverageResult {
   exitCode: number

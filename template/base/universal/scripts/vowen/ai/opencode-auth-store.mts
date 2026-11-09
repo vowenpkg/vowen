@@ -22,7 +22,7 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 /**
  * The provider keys OpenCode uses in `auth.json`, matching the ids in its

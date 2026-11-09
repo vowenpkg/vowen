@@ -24,7 +24,7 @@ import {
 } from '../../paths/setup/browser/update.mts'
 import { buildBrowserBridgeRuntimeBundle } from './runtime/bundle.mts'
 import { REPO_ROOT } from '../../paths.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import {
   browserNodeRuntimeFingerprint,

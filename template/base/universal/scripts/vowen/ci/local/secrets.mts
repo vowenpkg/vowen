@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 const JOB_GENERATOR_SHA256 =
   'f06be7430ce56a8712efa81a16b4a3fa122e6f0e00bed0f7171c1924dd877b00'
@@ -109,8 +109,7 @@ export function createLocalCiSecretMasker(options: SecretMaskerOptions = {}) {
     pruneReferences()
     if (
       steps.some(
-        step =>
-          'KeelSecretRef' in step || 'KeelSecretMaskingRequired' in step,
+        step => 'KeelSecretRef' in step || 'KeelSecretMaskingRequired' in step,
       )
     ) {
       throw secretMaskFailure('preexisting secret provenance')

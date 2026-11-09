@@ -7,7 +7,5 @@
   "exports": {
     ".": "./index.mts"
   },
-  "dependencies": {
-    "@fleet/lib-stable": "catalog:"
-  }
+  "dependencies": {}
 }

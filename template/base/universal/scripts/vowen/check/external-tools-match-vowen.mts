@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { repositoryContainsTarget } from '../../../.git-hooks/_shared/repo-containment.mts'
 import { resolveSetupToolsManifest } from '../external-tools/_shared.mts'

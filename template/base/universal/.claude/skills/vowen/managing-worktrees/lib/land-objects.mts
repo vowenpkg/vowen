@@ -1,7 +1,7 @@
 import { gitSync } from '../../../../../scripts/vowen/git/exec.mts'
 import type { GitSyncResult } from '../../../../../scripts/vowen/git/exec.mts'
 import { isGitObjectId } from '../../../../../scripts/vowen/git/object-id.mts'
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import { safeProcessEnv } from '../../../../../scripts/vowen/process/safe-env.mts'
 
 export type LandObjectCommand = (
   repoDir: string,

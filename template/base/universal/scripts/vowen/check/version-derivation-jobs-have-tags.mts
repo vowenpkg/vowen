@@ -46,8 +46,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -313,9 +313,8 @@ export function scanWorkflowText(
   return violations
 }
 
-// Directory names under `template/` that hold per-slice overlays, each with its
-// own `<slice>/.github/workflows`.
-const TEMPLATE_OVERLAY_ROOTS = ['base/conditional', 'preset', 'overrides']
+// Template directories containing conditional or preset workflow slices.
+const TEMPLATE_LAYER_ROOTS = ['base/conditional', 'preset']
 
 /**
  * Immediate subdirectory names of `root`, or none when the root is absent.
@@ -340,8 +339,8 @@ export function listWorkflowDirs(repoRoot: string): string[] {
   const templateRoot = path.join(repoRoot, 'template')
   if (existsSync(templateRoot)) {
     const layers = [path.join('base', 'universal')]
-    for (let i = 0, { length } = TEMPLATE_OVERLAY_ROOTS; i < length; i += 1) {
-      const group = TEMPLATE_OVERLAY_ROOTS[i]!
+    for (let i = 0, { length } = TEMPLATE_LAYER_ROOTS; i < length; i += 1) {
+      const group = TEMPLATE_LAYER_ROOTS[i]!
       const slices = subdirNames(path.join(templateRoot, group))
       for (let s = 0, { length: slen } = slices; s < slen; s += 1) {
         layers.push(path.join(group, slices[s]!))

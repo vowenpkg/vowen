@@ -105,7 +105,7 @@ GitHub automatically links a bare `#N` to the current repository in issues, PRs,
 Rendered Markdown documents and agent status reports require explicit links. A bare `#7317` in a `.md` file or terminal status report is plain text. Reference a PR or issue there with a clickable Markdown link.
 
 - Write `[#7317](https://github.com/PerryTS/perry/pull/7317)`, not a bare `#7317`.
-- Build it in code with the shared helper `githubRefLink(repoUrl, n, kind)` from `@fleet/lib/links/github`. It returns `[#7317](…/pull/7317)` and degrades to a bare `#N` when the repo URL can't be parsed. For a CLI's own stdout, which is not Markdown, keel-cli's `githubRepoLink` emits an OSC-8 terminal hyperlink instead.
+- Build Markdown links from a validated repository URL, reference number, and reference kind. Fall back to a bare reference when the URL cannot be parsed. For terminal output, use an OSC-8 hyperlink only when the terminal supports it.
 - This does not change the rule above. In commit messages and PR bodies keep the bare same-repo `#N`, and never emit a raw `<owner>/<repo>#N` or full github URL there.
 
 Enforced by `scripts/vowen/check/pr-refs-in-docs-are-linked.mts` over tracked docs. Changelogs and fixtures are out of scope, since a fragment becomes Release notes where `#N` auto-links. Escape hatch: `<!-- pr-ref-link: allow -->` on the line, or `<!-- pr-ref-link: allow-file -->` anywhere in the file.

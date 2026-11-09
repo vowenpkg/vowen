@@ -8,8 +8,8 @@
 
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from '../../../../../scripts/vowen/errors/message.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 import type { MigrationResult } from './run-migration.mts'
 

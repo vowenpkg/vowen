@@ -11,7 +11,7 @@
  *   every repo's `test/repo/` is repo-owned test code, never production source.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 // A file under the repo test home. Path normalized to `/` first so the regex
 // stays single-separator; matched against an absolute or repo-relative path.

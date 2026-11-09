@@ -34,7 +34,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { isKeelTarget } from '../_shared/vowen-context.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
@@ -122,9 +122,7 @@ function readFileSafe(abs: string): string | undefined {
 // Build the real deps from the keel-only cascade engine. scripts/repo/ is
 // not cascaded, so the import is runtime + guarded; any failure (a member, a
 // half-installed tree) fails open by returning undefined.
-async function loadDeps(
-  repoRoot: string,
-): Promise<KeelDriftDeps | undefined> {
+async function loadDeps(repoRoot: string): Promise<KeelDriftDeps | undefined> {
   const manifestPath = path.join(
     repoRoot,
     'scripts/repo/commit-cascade/manifest.mts',
@@ -152,10 +150,7 @@ async function loadDeps(
     }
     const config = (await import(
       pathToFileURL(
-        path.join(
-          repoRoot,
-          'scripts/repo/commit-cascade/keel-config.mts',
-        ),
+        path.join(repoRoot, 'scripts/repo/commit-cascade/keel-config.mts'),
       ).href
     )) as { composeOptionsFor: (targetDir: string) => unknown }
     const composeOpts = config.composeOptionsFor(repoRoot)

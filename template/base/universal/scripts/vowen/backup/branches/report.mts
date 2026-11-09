@@ -10,12 +10,8 @@
  *   to ignore a real finding.
  */
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-
 import type { PruneOutcome } from './prune.mts'
 import type { StashArchiveState, StashOutcome } from './stashes.mts'
-
-const logger = getDefaultLogger()
 
 // Vetoed refs can name a long file list; print enough to judge, not a wall.
 const MAX_VETO_PATHS_SHOWN = 10
@@ -207,9 +203,9 @@ export function logReportLines(lines: readonly ReportLine[]): void {
   for (let i = 0, { length } = lines; i < length; i += 1) {
     const line = lines[i]!
     if (line.level === 'warn') {
-      logger.warn(line.text)
+      console.warn(line.text)
     } else {
-      logger.info(line.text)
+      console.info(line.text)
     }
   }
 }

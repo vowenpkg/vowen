@@ -18,7 +18,7 @@
 //   - When the remote cannot be read, nothing is exempt (fail closed) and the
 //     unverified tags are named in the notice.
 
-import { joinAnd } from '@fleet/lib-stable/arrays/join'
+import { joinAnd } from '../runtime.mts'
 
 import { debugCheck } from '../check-output.mts'
 

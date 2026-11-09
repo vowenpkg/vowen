@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../paths/normalize.mts'
 
 const BROWSER_BRIDGE_ENDPOINT_LOCK_RETRIES = 20
 const BROWSER_BRIDGE_ENDPOINT_LOCK_DELAY_MS = 25

@@ -46,12 +46,11 @@ import {
  */
 
 import { getScriptLogger } from '../process/script-output.mts'
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-
+import { errorMessage } from './_shared/utils.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 import type { ScriptMeta } from '../process/main/run.mts'

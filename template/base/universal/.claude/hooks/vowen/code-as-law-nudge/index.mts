@@ -25,7 +25,7 @@
  * the rules tree — the same self-filtering every marker-aware scanner needs.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 import {

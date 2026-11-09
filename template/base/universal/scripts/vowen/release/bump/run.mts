@@ -3,7 +3,6 @@
  *   handwritten changelog notes.
  */
 
-import { gt } from '@fleet/lib-stable/versions/compare'
 import {
   addBumpReleaseNotes,
   resolveBumpReleaseAdvice,
@@ -83,10 +82,64 @@ import type { BumpVersionResolution } from '../../bump/version-resolution.mts'
 import { isMainModule } from '../../process/is-main-module.mts'
 import type { ScriptMeta } from '../../process/main/run.mts'
 import { runMain } from '../../process/main/run.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 const logger = getScriptLogger()
 const rootPath = REPO_ROOT
+
+function isLaterVersion(candidate: string, current: string): boolean {
+  const parse = (version: string) => {
+    const match =
+      /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u.exec(
+        version,
+      )
+    if (!match) {
+      return undefined
+    }
+    const core = [Number(match[1]), Number(match[2]), Number(match[3])]
+    const pre = match[4]?.split('.') ?? []
+    if (
+      core.some(value => !Number.isSafeInteger(value)) ||
+      pre.some(
+        part =>
+          /^\d+$/u.test(part) &&
+          ((part.length > 1 && part.startsWith('0')) ||
+            !Number.isSafeInteger(Number(part))),
+      )
+    ) {
+      return undefined
+    }
+    return { core, pre }
+  }
+  const left = parse(candidate)
+  const right = parse(current)
+  if (!left || !right) {
+    return false
+  }
+  for (let i = 0; i < 3; i += 1) {
+    if (left.core[i] !== right.core[i]) {
+      return left.core[i]! > right.core[i]!
+    }
+  }
+  if (left.pre.length === 0 || right.pre.length === 0) {
+    return left.pre.length === 0 && right.pre.length > 0
+  }
+  for (let i = 0; i < Math.max(left.pre.length, right.pre.length); i += 1) {
+    const a = left.pre[i]
+    const b = right.pre[i]
+    if (a === undefined || b === undefined) {
+      return b === undefined
+    }
+    if (a === b) {
+      continue
+    }
+    const an = /^\d+$/u.test(a)
+    const bn = /^\d+$/u.test(b)
+    if (an && bn) return BigInt(a) > BigInt(b)
+    if (an !== bn) return !an
+    return a > b
+  }
+  return false
+}
 
 export function bumpReadmePath(
   layout: NpmWorkspaceLayout,
@@ -208,7 +261,7 @@ export async function deriveReleaseCommits(config: {
       result.reachable &&
       config.reservedVersion &&
       config.reservedVersion !== landingVersion &&
-      (!result.latest || gt(config.reservedVersion, result.latest))
+      (!result.latest || isLaterVersion(config.reservedVersion, result.latest))
     ) {
       return {
         __proto__: null,
@@ -452,7 +505,7 @@ export function warnDerivationInvisibleCommits(
     `carry user-facing work, add bullets under "${UNRELEASED_HEADING}" in ` +
     `CHANGELOG.md or retype the commits:\n${named.join('\n')}`
   logger.warn(body)
-  const summaryPath = getEnvValue('GITHUB_STEP_SUMMARY')
+  const summaryPath = process.env['GITHUB_STEP_SUMMARY']
   if (summaryPath) {
     try {
       appendFileSync(
@@ -504,7 +557,7 @@ export async function warnBackupBranchesWithUnreleased(
     `  Fix: land the backup branch (merge / cherry-pick into ${baseRef}) or ` +
     `discard it before releasing — the bump never auto-merges backup work.`
   logger.warn(body)
-  const summaryPath = getEnvValue('GITHUB_STEP_SUMMARY')
+  const summaryPath = process.env['GITHUB_STEP_SUMMARY']
   if (summaryPath) {
     try {
       appendFileSync(

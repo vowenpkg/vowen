@@ -20,7 +20,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { globSync } from '@fleet/lib-stable/globs/match'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { toUnixPath } from '../fs/unix-path.mts'
 import { collectTrackedFiles } from '../fs/tracked-globs.mts'

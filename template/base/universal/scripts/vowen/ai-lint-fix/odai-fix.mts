@@ -18,12 +18,9 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
-
 import { resolveOdaiBin, spawnOdai } from '../ai/odai.mts'
 import { RULE_GUIDANCE, RULE_MODEL_TIER } from './rule-guidance.mts'
+import { isSpawnError, safeDeleteTempDirectory, spawn } from './runtime.mts'
 
 // The reasoning-heavy LOCAL backend the keyless code-repair routes to. A
 // summary-class on-device model is never used for a patch — that is the
@@ -125,7 +122,7 @@ export async function applyPatch(patch: string, cwd: string): Promise<boolean> {
     return false
   } finally {
     if (tmpDir) {
-      await safeDelete(tmpDir).catch(() => undefined)
+      await safeDeleteTempDirectory(tmpDir).catch(() => undefined)
     }
   }
 }

@@ -24,7 +24,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { gitPorcelain } from '../../../../scripts/vowen/git/porcelain.mts'
 import {

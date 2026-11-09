@@ -16,7 +16,7 @@
 // AST-based (the shell-quote-backed shell-command.mts parser, not regex),
 // so `&&` chains, quoting, and `$(…)` are handled correctly.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'

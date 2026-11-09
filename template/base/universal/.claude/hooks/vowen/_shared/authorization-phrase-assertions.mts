@@ -31,7 +31,7 @@
  *   `test/repo/unit/hooks/authorization-phrase-emission-guard.test.mts`.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 // A vitest spec basename: a `.test.` or `.spec.` infix followed by any
 // JS/TS extension — `.js`, `.jsx`, `.ts`, `.tsx`, and the `.cjs`/`.cts`/

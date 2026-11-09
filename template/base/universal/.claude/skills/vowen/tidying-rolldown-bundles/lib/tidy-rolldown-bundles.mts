@@ -32,8 +32,8 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 // 1 path, 1 reference: the roster + its reader live in one shared owner.
 import { readRoster } from '../../_shared/scripts/vowen-roster.mts'
@@ -52,10 +52,7 @@ export const SHIM_MAX_BYTES = 4096
 
 // keel-published packages that must resolve through the `catalog:` overrides
 // rather than a floating version, the dedupe lever for the Keel surface.
-export const CATALOG_PINNED_PREFIXES = [
-  '@keel/',
-  '@keel-registry/',
-] as const
+export const CATALOG_PINNED_PREFIXES = ['@keel/', '@keel-registry/'] as const
 
 export interface RepoFinding {
   repo: string

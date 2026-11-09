@@ -5,14 +5,14 @@ import {
   getScriptLogger,
   writeScriptStderr,
 } from '../process/script-output.mts'
+// Needs typed string stdout from `git ls-files`, sequential gate.
+// oxlint-disable-next-line keel/prefer-async-spawn -- sync check
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-// Needs typed string stdout from `git ls-files`, sequential gate.
-// oxlint-disable-next-line keel/prefer-async-spawn -- sync check
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -399,6 +399,7 @@ export function main(): void {
     ['ls-files', '--', '*.mts', '*.ts', '*.cts'],
     {
       cwd: REPO_ROOT,
+      encoding: 'utf8',
       stdio: 'pipe',
     },
   )
@@ -470,7 +471,7 @@ export function main(): void {
   }
   writeScriptStderr(
     '\nPath-like variables used in separator-sensitive operations must be\n' +
-      'normalized first via `normalizePath()` from `@fleet/lib/paths/normalize`\n' +
+      'normalized first via `normalizePath()` from `scripts/vowen/paths/normalize.mts`\n' +
       'or `toUnixPath()` in the 20-line window before the operation.\n\n' +
       'Reference: docs/vowen/agents.md/paths-are-normalized-before-match-at-edit.md\n',
   )

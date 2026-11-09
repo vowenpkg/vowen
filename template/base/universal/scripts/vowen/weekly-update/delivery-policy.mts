@@ -1,5 +1,5 @@
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '../paths/normalize.mts'
+import { spawn } from './process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 

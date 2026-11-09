@@ -38,8 +38,8 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+} from '../_shared/scripts/json-format.mts'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
 
 const logger = getDefaultLogger()
 

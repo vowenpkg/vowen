@@ -15,7 +15,7 @@
 import { getScriptLogger } from '../process/script-output.mts'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { gitSync } from '../git/exec.mts'
 
 import { goldenTarget } from '../../../.claude/hooks/vowen/_shared/golden-fixture-target.mts'

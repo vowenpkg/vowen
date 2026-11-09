@@ -36,18 +36,19 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
-import { AI_PROFILE } from '@fleet/lib-stable/ai/profiles'
-import { discoverAiAgents } from '@fleet/lib-stable/ai/discover'
-import { spawnAiAgent } from '@fleet/lib-stable/ai/spawn'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../../../../../scripts/vowen/errors/message.mts'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
 
+import {
+  discoverMigrationAiAgents,
+  spawnMigrationAiAgent,
+} from '../../_shared/scripts/ai-runtime.mts'
 import {
   releaseWorktreeReservation,
   worktreePathFor,
 } from '../../../../../scripts/vowen/git/worktree.mts'
 
-import type { AiEffort } from '@fleet/lib-stable/ai/types'
+import type { MigrationAiEffort } from '../../_shared/scripts/ai-runtime.mts'
 import {
   gitSilent,
   landMigratedFile,
@@ -62,7 +63,7 @@ const logger = getDefaultLogger()
 // (the CLAUDE.md token-spend rule: match model + effort to the job). Override
 // per migration with --model / --effort.
 const DEFAULT_MODEL = 'claude-sonnet-4-6'
-const DEFAULT_EFFORT: AiEffort = 'medium'
+const DEFAULT_EFFORT: MigrationAiEffort = 'medium'
 // Default 5 in-flight worktree agents — higher risks lock-stepped pnpm runs
 // hammering shared caches; lower under-utilizes. Tune per migration.
 const DEFAULT_CONCURRENCY = 5
@@ -77,7 +78,7 @@ export interface MigrationArgs {
   attempts: number
   concurrency: number
   dryRun: boolean
-  effort: AiEffort
+  effort: MigrationAiEffort
   model: string
   name: string
   repo: string | undefined
@@ -189,7 +190,7 @@ export function parseArgs(argv: readonly string[]): MigrationArgs {
       DEFAULT_CONCURRENCY,
     ),
     dryRun: values.has('--dry-run'),
-    effort: (values.get('--effort') ?? DEFAULT_EFFORT) as AiEffort,
+    effort: (values.get('--effort') ?? DEFAULT_EFFORT) as MigrationAiEffort,
     model: values.get('--model') ?? DEFAULT_MODEL,
     name,
     repo: values.get('--repo'),
@@ -342,8 +343,7 @@ export async function migrateFile(config: {
       // its own build/check/test, but CANNOT land — no `git add`/commit/push. The
       // runner lands deterministically. Four-flag lockdown, permissionMode
       // acceptEdits — never the raw `claude` CLI.
-      const spawned = await spawnAiAgent({
-        ...AI_PROFILE.verify,
+      const spawned = await spawnMigrationAiAgent({
         cwd: wt,
         effort: args.effort,
         model: args.model,
@@ -481,7 +481,7 @@ export async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2))
 
   if (!args.dryRun) {
-    const discovered = await discoverAiAgents({ repoRoot: args.target })
+    const discovered = discoverMigrationAiAgents()
     if (!('claude' in discovered)) {
       logger.fail(
         'No claude CLI on PATH — the per-file transform needs it. Install it or run --dry-run.',

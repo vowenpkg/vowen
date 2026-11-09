@@ -1,4 +1,4 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import { sendBrowserBridgeRequest } from '../../ai/browser/bridge/transport.mts'
 import { assertNoActiveBrowserBridgeTasks } from './activity.mts'

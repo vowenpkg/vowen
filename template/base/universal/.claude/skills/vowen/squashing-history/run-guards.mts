@@ -7,8 +7,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../../../../scripts/vowen/errors/message.mts'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
 
 import {
   isOptedIn,

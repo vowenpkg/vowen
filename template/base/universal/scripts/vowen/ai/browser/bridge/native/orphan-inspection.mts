@@ -1,7 +1,7 @@
 // oxlint-disable-next-line keel/prefer-async-spawn -- bounded metadata
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import { spawnSync } from '../../../../process/child-process.mts'
 import { lstat } from 'node:fs/promises'
+import process from 'node:process'
 
 export interface BrowserOrphanProcess {
   command?: string | undefined
@@ -22,7 +22,7 @@ export interface BrowserOrphanKeel {
 
 function readBrowserProcessCommand(command: string, args: string[]) {
   const result = spawnSync(command, args, {
-    env: { ...safeProcessEnv(), LC_ALL: 'C' },
+    env: { ...process.env, LC_ALL: 'C' },
     maxBuffer: 131_072,
     stdioString: true,
     timeout: 5000,

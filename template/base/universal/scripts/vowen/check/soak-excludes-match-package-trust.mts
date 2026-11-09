@@ -5,7 +5,7 @@
  *   `minimumReleaseAgeExclude` carries two kinds of entry, and the difference
  *   is not cosmetic:
  *
- *   - **Versionless** (`'@fleet/lib'`, `'@keel-bin/*'`) is a STANDING
+ *   - **Versionless** (`'@keel/lib'`, `'@keel-bin/*'`) is a STANDING
  *     exemption covering every release, forever. That is only sound for a
  *     keel-published package, which ships through Keel's own provenance and
  *     publish pipeline: soaking it only delays the keel behind itself.

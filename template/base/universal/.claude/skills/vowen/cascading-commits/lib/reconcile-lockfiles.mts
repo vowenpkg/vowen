@@ -18,7 +18,7 @@
  *      <repo>[,<repo>…]]
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../../../../scripts/vowen/process/child-process.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -30,7 +30,7 @@ import {
 } from '../../../../../scripts/vowen/git/worktree.mts'
 import { queueWorktreeSweep } from '../../../../../scripts/vowen/worktree/sweep/worker.mts'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
 
 const logger = getDefaultLogger()
 

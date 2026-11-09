@@ -1,21 +1,15 @@
 # File deletion
 
-Use the deletion helpers in this order. These examples target `@fleet/lib` 7.0.2. A repository can use its stable alias when that alias provides the same API.
+Use the local strict deletion helpers in `scripts/vowen/fs/strict.mts`. The broader safe-deletion behavior described below may not have a Vowen-local implementation.
 
-1. Prefer `strictDelete` and `strictDeleteSync` from `@fleet/lib/fs/strict`. For a target inside a directory the operation owns, pass that directory as `base`. The helper rejects the base itself and targets outside it. It also rejects empty targets and filesystem roots.
-2. Use `safeDelete` and `safeDeleteSync` from `@fleet/lib/fs/safe` when the strict helper does not fit the operation. For example, the safe helpers accept lists and glob patterns. Use `cwd` or `allowedDirs` to name the intended directory when needed. The allowed roots already include the operating system's temporary directory.
-3. Reserve `forceDelete` and `forceDeleteSync` from `@fleet/lib/fs/force` for an explained exception. These helpers bypass the location guard. Do not use them as an automatic retry after a stricter helper refuses a target.
+1. Prefer `strictDelete` and `strictDeleteSync` from `scripts/vowen/fs/strict.mts`. For a target inside a directory the operation owns, pass that directory as `base`. The helper rejects the base itself and targets outside it. It also rejects empty targets and filesystem roots.
+2. When strict deletion does not fit, use a safe deletion operation only if the repository provides one. Name the allowed directory and verify the helper's contract. Do not assume that a root is allowed.
+3. Do not bypass the location guard. If a stricter helper rejects a target, investigate the target and operation instead of retrying with an unguarded deletion.
 
 Use asynchronous deletion in asynchronous code. Use the synchronous equivalent when the surrounding code is synchronous. Delete only resources owned by the operation. The [test isolation practices](../testing/isolation.md) show fixture cleanup.
 
 ## Lint enforcement
 
-`keel/no-force-delete` reports calls to `forceDelete` and `forceDeleteSync`. An exception needs a narrow lint suppression with a reason:
+`keel/no-force-delete` reports unguarded deletion. Do not suppress this rule to bypass target validation.
 
-```ts
-// oxlint-disable-next-line keel/no-force-delete -- explain why this operation requires forced deletion
-```
-
-The reason must explain the operation and why a stricter helper cannot handle it. The comment suppresses a diagnostic. It does not validate the target.
-
-Route direct filesystem deletion through these helpers. `keel/prefer-safe-delete` reports direct filesystem calls and recommends strict deletion first. Its automatic fix uses the safe helpers supported by the installed tooling dependency. Review the target and choose strict deletion when the installed API supports it. `keel/no-force-delete` also detects `force: true` on deletion helpers.
+Route direct filesystem deletion through the repository's guarded deletion operation. `keel/prefer-safe-delete` reports direct filesystem calls. Review the target and choose strict deletion when its contract fits.

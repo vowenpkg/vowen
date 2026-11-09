@@ -5,9 +5,9 @@
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../runtime.mts'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../runtime.mts'
 import { debugCheck } from '../check-output.mts'
 
 import { shouldSkipFile } from '../file-scan.mts'
@@ -173,7 +173,7 @@ function reportLoggerLeaks(file: string, text: string): number {
     }
   }
   logger.info(
-    'Use `getDefaultLogger()` from `@fleet/lib-stable/logger/default`. ' +
+    'Use the Vowen-owned `getDefaultLogger()` helper. ' +
       'For a deliberate raw write, put the marker on its own line above ' +
       'the call: `// oxlint-disable-next-line keel/no-console-prefer-logger` for `console.*`, or ' +
       '`// oxlint-disable-next-line keel/no-direct-stream-write` for `process.std{out,err}.write` ' +
@@ -185,9 +185,9 @@ function reportLoggerLeaks(file: string, text: string): number {
 
 // Markdown is exempt from the cross-repo rule: docs legitimately show
 // cross-repo command examples (e.g. `node scripts/foo.mts --target
-// ../keel-lib`) and re-emitting them with `@fleet/lib-stable/…`
-// would break the example's runnability. The codepath rule still applies to
-// actual source files.
+// ../keel-lib`) and rewriting them as package imports would break the
+// example's runnability. The codepath rule still applies to actual source
+// files.
 function isCrossRepoScanTarget(file: string): boolean {
   return (
     !file.startsWith('.git-hooks/') &&
@@ -217,8 +217,8 @@ function reportCrossRepoPaths(
     logger.info(`${h.lineNumber}: ${h.line.trim()}`)
   }
   logger.info(
-    'Cross-repo paths are forbidden — import via the published npm ' +
-      'package (`@fleet/lib-stable/<subpath>`) instead. For doc ' +
+    'Cross-repo paths are forbidden — use a Vowen-local shared implementation ' +
+      'under `scripts/vowen/` or an intentional package dependency instead. For doc ' +
       `lines, append \`${suppressionFor(file, 'cross-repo')}\`.`,
   )
   return 1

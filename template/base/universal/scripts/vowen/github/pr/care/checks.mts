@@ -4,7 +4,7 @@
  *   judgment work and stays with the operator or an AI pass.
  */
 
-import { sleep } from '@fleet/lib-stable/promises/timers'
+import { setTimeout } from 'node:timers/promises'
 
 import { runGh } from './gh.mts'
 
@@ -66,7 +66,7 @@ export async function pollChecks(config: {
   const gh = cfg.gh ?? runGh
   const intervalMs = cfg.intervalMs ?? 60_000
   const maxPolls = cfg.maxPolls ?? 15
-  const wait = cfg.sleep ?? sleep
+  const wait = cfg.sleep ?? setTimeout
   let verdict: ChecksVerdict = { failing: [], pending: [], settled: false }
   for (let i = 0; i < maxPolls; i += 1) {
     const { stdout } = await gh([

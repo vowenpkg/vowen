@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { arrayUnique } from '@fleet/lib-stable/arrays/unique'
+import { arrayUnique } from '../../_shared/runtime-util.mts'
 
 import { verifyCommitSha } from './cache.mts'
 import type { Cache } from './cache.mts'
@@ -20,7 +20,7 @@ import {
   USES_RE,
 } from './regexes.mts'
 import { validateRefReachable, validateRefShape } from './validate-ref.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../_shared/normalize-path.mts'
 import { resolveProjectPath } from '../../_shared/paths.mts'
 
 // Cap the Bash command we feed to BARE_USES_RE_GLOBAL — that regex

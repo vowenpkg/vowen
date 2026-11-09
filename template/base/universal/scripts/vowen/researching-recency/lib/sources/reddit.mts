@@ -7,15 +7,13 @@
  *   empty feed yields `[]`, never throws past the adapter boundary.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { httpText } from '@fleet/lib-stable/http-request'
-
 import type {
   FetchContext,
   SourceAdapter,
   SourceItem,
   SourceResult,
 } from '../types.mts'
+import { errorMessage, httpText } from './http.mts'
 
 // Default programming subreddits searched when the plan names none.
 export const DEFAULT_SUBREDDITS: readonly string[] = [

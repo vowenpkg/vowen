@@ -16,12 +16,9 @@
 
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 
 import { formatBackupBranch, isCanonicalBackupBranch } from './naming.mts'
-
-const logger = getDefaultLogger()
 
 export async function runGh(args: string[]): Promise<string> {
   const result = await spawn('gh', args, { stdioString: true })
@@ -60,14 +57,14 @@ export async function runNormalize(argv: readonly string[]): Promise<void> {
   const branches = await backupBranches(repo)
   const legacy = branches.filter(branch => !isCanonicalBackupBranch(branch))
   if (legacy.length === 0) {
-    logger.success(
+    console.log(
       `backup branches for ${repo} use the canonical timestamp format`,
     )
     return
   }
   for (let i = 0, { length } = legacy; i < length; i += 1) {
     const branch = legacy[i]!
-    logger.error(`${repo}: ${branch} must use backup-YYYYMMDD-HHMMSS`)
+    console.error(`${repo}: ${branch} must use backup-YYYYMMDD-HHMMSS`)
   }
   if (!fix) {
     process.exitCode = 1
@@ -104,6 +101,6 @@ export async function runNormalize(argv: readonly string[]): Promise<void> {
       'DELETE',
       `repos/example-org/${repo}/git/refs/heads/${branch}`,
     ])
-    logger.success(`${repo}: ${branch} → ${target}`)
+    console.log(`${repo}: ${branch} → ${target}`)
   }
 }

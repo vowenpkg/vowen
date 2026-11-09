@@ -1,5 +1,5 @@
 import { getMajorVersion } from '@fleet/lib-stable/versions/parse'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../process/child-process.mts'
 import { stripAnsi } from '@fleet/lib-stable/term/ansi/strip'
 
 const VERSION_TIMEOUT_MS = 10_000

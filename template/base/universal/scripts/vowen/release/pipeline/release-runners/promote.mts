@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { strictDeleteSync } from '../../../fs/strict.mts'
 
 import {
   buildPtyInvocation,
@@ -391,6 +391,6 @@ async function createPublishedGitHubRelease(
     )
     return result !== false
   } finally {
-    safeDeleteSync(assetDirectory)
+    strictDeleteSync(assetDirectory, { base: os.tmpdir() })
   }
 }

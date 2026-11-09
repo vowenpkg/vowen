@@ -20,7 +20,7 @@
 
 import path from 'node:path'
 
-import { naturalCompare } from '@fleet/lib-stable/sorts/natural'
+import { naturalCompare } from '../_shared/runtime-util.mts'
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 import { verdictContinuation, verdictLine } from '../_shared/verdict.mts'

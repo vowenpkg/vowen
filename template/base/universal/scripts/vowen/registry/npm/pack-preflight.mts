@@ -15,8 +15,8 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeDelete } from './vowen-helpers.mts'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { logger, runCapture } from '../shared.mts'
 import { resolvePnpmCommand } from '../../process/pnpm-command.mts'

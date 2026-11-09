@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 import { REPO_ROOT } from '../paths.mts'
 
 export type ExecuteRepoUpdate = (

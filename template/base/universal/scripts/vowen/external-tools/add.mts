@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from './object-predicates.mts'
 import { fetchGitHub } from '@fleet/lib-stable/github/request'
 /**
  * @file `external-tools add <name>` — create a NEW tool entry, either a

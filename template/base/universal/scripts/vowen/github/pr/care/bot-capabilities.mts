@@ -1,7 +1,11 @@
 import crypto from 'node:crypto'
 
-import { safeGet } from '@fleet/lib-stable/cacache/read'
-import { put, remove } from '@fleet/lib-stable/cacache/write'
+import {
+  clearBotState,
+  readBotState,
+  removeBotState,
+  writeBotState,
+} from './bot-state.mts'
 
 import { ghRestJson, runGh } from './gh.mts'
 
@@ -64,10 +68,10 @@ export async function readBotCapability(
   actor: string,
   now = Date.now(),
 ): Promise<BotCapability | undefined> {
-  const entry = await safeGet(botCapabilityKey(identity, actor))
+  const entry = await readBotState(botCapabilityKey(identity, actor))
   if (!entry) return undefined
   try {
-    const value: unknown = JSON.parse(entry.data.toString('utf8'))
+    const value: unknown = JSON.parse(entry.toString('utf8'))
     if (!isCapability(value))
       throw new TypeError('invalid capability cache entry')
     const ttl = value.state === 'supported' ? SUPPORTED_TTL : UNSUPPORTED_TTL
@@ -80,7 +84,9 @@ export async function readBotCapability(
       throw new Error('stale')
     return value
   } catch {
-    await remove(botCapabilityKey(identity, actor)).catch(() => undefined)
+    await removeBotState(botCapabilityKey(identity, actor)).catch(
+      () => undefined,
+    )
     return undefined
   }
 }
@@ -91,16 +97,14 @@ export async function writeBotCapability(
 ): Promise<void> {
   if (!isCapability(capability)) return
   if (capability.state === 'unknown') return
-  await put(
+  await writeBotState(
     botCapabilityKey(identity, capability.actor),
     JSON.stringify(capability),
-    { metadata: { observedAt: capability.observedAt } },
   )
 }
 
 export async function clearBotCapabilities(): Promise<void> {
-  const { clear } = await import('@fleet/lib-stable/cacache/clear')
-  await clear({ prefix: PREFIX })
+  await clearBotState(PREFIX)
 }
 
 export async function discoverCursorCapability(

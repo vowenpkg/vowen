@@ -48,7 +48,7 @@
 //     Stop events) before the next Stop triggers rotation. Set to 0 to
 //     rotate on every Stop event after the first (verbose).
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import {
   existsSync,
   mkdirSync,
@@ -61,8 +61,8 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { errorMessage } from '../_shared/runtime-util.mts'
+import { safeDelete } from '../_shared/runtime-util.mts'
 
 import { hookDeleteRefusal } from '../_shared/delete-scope.mts'
 

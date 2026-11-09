@@ -1,18 +1,16 @@
 /**
- * @file Headless Claude invocation for the ai-lint-fix step: spawn the edit-only
- *   agent per file and probe whether the claude CLI is on PATH. Wraps the
- *   lib-stable AI helpers so the orchestrator stays free of spawn detail.
+ * @file Headless AI invocation for the ai-lint-fix step.
  */
 
-import { discoverAiAgents } from '@fleet/lib-stable/ai/discover'
-import { AI_PROFILE } from '@fleet/lib-stable/ai/profiles'
 import {
+  AI_PROFILE,
   buildArgs,
+  discoverAiAgents,
   pickAgent,
   spawnAiAgent,
-} from '@fleet/lib-stable/ai/spawn'
+} from './runtime.mts'
 
-import type { AiEffort } from '@fleet/lib-stable/ai/types'
+import type { AiEffort } from './runtime.mts'
 
 /**
  * Env overrides for every ai-lint-fix spawn. The codex plugin's SessionStart

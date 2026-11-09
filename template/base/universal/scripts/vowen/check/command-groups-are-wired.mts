@@ -1,7 +1,7 @@
 import { discoverEntryScripts } from '../entry-scripts/discovery.mts'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { parseJsonStrict } from '@fleet/lib-stable/json/parse'
+import { parseJsonStrict } from './_shared/utils.mts'
 import {
   commandGroupProblems,
   readCommandMetadata,

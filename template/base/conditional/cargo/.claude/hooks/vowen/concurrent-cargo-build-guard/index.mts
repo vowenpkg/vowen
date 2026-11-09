@@ -28,14 +28,14 @@
 
 import process from 'node:process'
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-
 import { bashGuard, block, defineHook, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'
 import type { ToolCallPayload } from '../_shared/payload.mts'
 import { commandsFor } from '../_shared/shell-command.mts'
 import { spawnTimeoutMs } from '../_shared/spawn-timeout.mts'
+import { spawnSyncSanitized } from '../../../../scripts/vowen/process/child-process.mts'
+
+const isWin32 = process.platform === 'win32'
 
 // Patterns that identify a release build invocation. Each entry is a regex
 // matched against the command string AND a separate regex used by the process
@@ -97,8 +97,8 @@ export function commandMatchesBuild(command: string): BuildPattern | undefined {
 }
 
 export function countInFlight(processPattern: string): number {
-  const r = isWin32()
-    ? spawnSync(
+  const r = isWin32
+    ? spawnSyncSanitized(
         'powershell.exe',
         [
           '-NoLogo',
@@ -112,16 +112,18 @@ export function countInFlight(processPattern: string): number {
             ...process.env,
             KEEL_PROCESS_PATTERN: processPattern,
           },
+          encoding: 'utf8',
           timeout: spawnTimeoutMs(5000),
         },
       )
-    : spawnSync('pgrep', ['-f', processPattern], {
+    : spawnSyncSanitized('pgrep', ['-f', processPattern], {
+        encoding: 'utf8',
         timeout: spawnTimeoutMs(5000),
       })
   if (r.status !== 0) {
     return 0
   }
-  if (isWin32()) {
+  if (isWin32) {
     return Number.parseInt(String(r.stdout).trim(), 10) || 0
   }
   return String(r.stdout).split(/\r?\n/).filter(Boolean).length

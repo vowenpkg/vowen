@@ -1,6 +1,6 @@
 /*
  * @file AOT-safe `process.env` reads for the statusline render entry:
- *   `@fleet/lib-stable/env/rewire` is not perry-compilable, so the
+ *   shared environment rewire is not perry-compilable, so the
  *   one function the renderer needs is inlined here.
  */
 

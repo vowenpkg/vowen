@@ -3,9 +3,9 @@ import path from 'node:path'
 import process from 'node:process'
 import { existsSync } from 'node:fs'
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { getEnvValue } from '../../../../../scripts/vowen/paths/runtime.mts'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 // 1 path, 1 reference: the roster + its reader live in one shared owner.
 import { readRoster } from '../../_shared/scripts/vowen-roster.mts'
@@ -150,48 +150,76 @@ export async function classifyCommits(
   const subjectOf = async (sha: string): Promise<string> =>
     await git(repoDir, ['log', '-1', '--format=%s', sha])
   for (let i = 0, { length } = shas; i < length; i += 1) {
-    const sha = shas[i]!
-    if (!baseTree || i >= MAX_LANDED_CHECK_COMMITS) {
-      out.push({ sha, subject: await subjectOf(sha), verdict: 'unreviewable' })
-      continue
-    }
-    const ancestry = await git(repoDir, [
-      'rev-list',
-      '--parents',
-      '-n',
-      '1',
-      sha,
-    ])
-    const parents = ancestry.split(/\s+/u).slice(1)
-    if (parents.length !== 1) {
-      out.push({ sha, subject: await subjectOf(sha), verdict: 'unreviewable' })
-      continue
-    }
-    const merged = await spawn(
-      'git',
-      [
-        'merge-tree',
-        '--write-tree',
-        `--merge-base=${parents[0]}`,
+    out.push(
+      await classifyCommit(
+        repoDir,
         target.sha,
-        sha,
-      ],
-      { cwd: repoDir, stdioString: true, throws: false },
-    ).catch(() => undefined)
-    const resultTree = String(merged?.stdout ?? '')
-      .trim()
-      .split(/\r?\n/)[0]
-    const verdict =
-      merged?.code === 1
-        ? 'conflict'
-        : merged?.code !== 0 || !resultTree
-          ? 'unreviewable'
-          : resultTree === baseTree
-            ? 'landed'
-            : 'unlanded'
-    out.push({ sha, subject: await subjectOf(sha), verdict })
+        baseTree,
+        shas[i]!,
+        i,
+        subjectOf,
+      ),
+    )
   }
   return out
+}
+
+async function classifyCommit(
+  repoDir: string,
+  targetSha: string,
+  baseTree: string,
+  sha: string,
+  index: number,
+  subjectOf: (sha: string) => Promise<string>,
+): Promise<CommitClassification> {
+  if (!baseTree || index >= MAX_LANDED_CHECK_COMMITS) {
+    return unreviewableCommit(sha, subjectOf)
+  }
+  const ancestry = await git(repoDir, ['rev-list', '--parents', '-n', '1', sha])
+  const parents = ancestry.split(/\s+/u).slice(1)
+  if (parents.length !== 1) {
+    return unreviewableCommit(sha, subjectOf)
+  }
+  const merged = await spawn(
+    'git',
+    [
+      'merge-tree',
+      '--write-tree',
+      `--merge-base=${parents[0]}`,
+      targetSha,
+      sha,
+    ],
+    { cwd: repoDir, stdioString: true, throws: false },
+  ).catch(() => undefined)
+  const resultTree = String(merged?.stdout ?? '')
+    .trim()
+    .split(/\r?\n/)[0]
+  return {
+    sha,
+    subject: await subjectOf(sha),
+    verdict: classifyMergeResult(merged?.code, resultTree, baseTree),
+  }
+}
+
+async function unreviewableCommit(
+  sha: string,
+  subjectOf: (sha: string) => Promise<string>,
+): Promise<CommitClassification> {
+  return { sha, subject: await subjectOf(sha), verdict: 'unreviewable' }
+}
+
+function classifyMergeResult(
+  code: number | null | undefined,
+  resultTree: string | undefined,
+  baseTree: string,
+): CommitClassification['verdict'] {
+  if (code === 1) {
+    return 'conflict'
+  }
+  if (code !== 0 || !resultTree) {
+    return 'unreviewable'
+  }
+  return resultTree === baseTree ? 'landed' : 'unlanded'
 }
 
 /**

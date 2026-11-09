@@ -9,7 +9,7 @@
 
 import { getScriptArgs, getScriptLogger } from '../process/script-output.mts'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { walkSimple } from '../../../.claude/hooks/vowen/_shared/ast/core.mts'
 import { gitSync } from '../git/exec.mts'

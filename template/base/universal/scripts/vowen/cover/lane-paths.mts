@@ -14,8 +14,8 @@
  *   never-false-green outcome the lane already owns.
  */
 
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { globSync, statSync } from 'node:fs'
+import { normalizePath } from '../paths/normalize.mts'
 
 /**
  * Glob magic that makes a declared path unusable as a literal spawn cwd. The
@@ -56,7 +56,13 @@ export function expandLanePaths(
       add(entry)
       continue
     }
-    const matches = globSync(entry, { cwd: repoRoot, onlyDirectories: true })
+    const matches = globSync(entry, { cwd: repoRoot }).filter(match => {
+      try {
+        return statSync(path.join(repoRoot, match)).isDirectory()
+      } catch {
+        return false
+      }
+    })
     matches.sort()
     for (let j = 0, { length: matchCount } = matches; j < matchCount; j += 1) {
       add(normalizePath(matches[j]!))

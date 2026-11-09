@@ -30,8 +30,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { parseVersion } from '@fleet/lib-stable/versions/parse'
+import { normalizePath } from '../_shared/normalize-path.mts'
+import { parseVersion } from '../_shared/runtime-util.mts'
 
 import { block, defineHook, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'

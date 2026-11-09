@@ -29,7 +29,7 @@ provenance pipeline) bypass the window via dated excludes, mirroring
 | go            | go.mod + go.sum                                                    | none native, so an external gate reads the GOPROXY publish time                                                                                                                                                   | `scripts/vowen/check/go-deps-are-soaked.mts` fails on an under-soak require                                                                                                                                                            |
 | brew          | generated `Brewfile` + `scripts/vowen/constants/brew-tap-pins.mts` | one dated tap SHA at least SOAK_DAYS old per tap; every formula version at that SHA is definitionally soaked                                                                                                      | `scripts/vowen/check/brew-install-is-pinned.mts` (offline): Brewfile sync, pin age, no bare installs. Brewfile presence = enrollment; unenrolled repos never redden                                                                    |
 | docker images | Dockerfile FROM digests                                            | `scripts/vowen/update/docker.mts` repins only to tags older than the window                                                                                                                                       | `FROM image:tag@sha256:...` pins; prebake gate below                                                                                                                                                                                   |
-| ruby          | Gemfile + Gemfile.lock                                             | Bundler `--cooldown <n>`, native as of RubyGems/Bundler 4.0.18 (2026-08-05). Exclusion keys on gem name + version and ignores platform. `--cooldown 0` disables it, which the resolver suggests as a failure hint | NOT YET WIRED - no keel repo ships a Gemfile today. See "Wiring Ruby" below before the first one lands                                                                                                                                |
+| ruby          | Gemfile + Gemfile.lock                                             | Bundler `--cooldown <n>`, native as of RubyGems/Bundler 4.0.18 (2026-08-05). Exclusion keys on gem name + version and ignores platform. `--cooldown 0` disables it, which the resolver suggests as a failure hint | NOT YET WIRED - no keel repo ships a Gemfile today. See "Wiring Ruby" below before the first one lands                                                                                                                                 |
 
 Every gate no-ops on ecosystem absence (no own go.mod / Cargo.toml /
 Brewfile), so the keel-wide cascade never reddens a repo that lacks the
@@ -106,7 +106,7 @@ per-ecosystem list (cargo / go / brew), every entry dated with its reason,
 consulted by every gate. npm keeps its existing surfaces (`KEEL_SCOPES`,
 pnpm `minimumReleaseAgeExclude` with `# published | removable` annotations).
 
-keel-owned scopes (`@fleet-registry/*`, `@fleet/*`) are blanket
+legacy package scopes are blanket
 soak-exempt via `.npmrc` `min-release-age-exclude[]` - first-party artifacts
 Keel itself publishes, so a same-day bump is NEVER a soak violation and needs
 no dated annotation (unlike a third-party emergency exclude). The soak defends

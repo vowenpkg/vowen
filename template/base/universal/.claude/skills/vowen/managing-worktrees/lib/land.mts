@@ -19,8 +19,8 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
 import { filterFormatIgnored } from '../../../../../scripts/vowen/lint/format-scope.mts'
 import { isGitObjectId } from '../../../../../scripts/vowen/git/object-id.mts'
@@ -726,7 +726,7 @@ export async function executeLand(
   }
   const local = opts.local === true
   const quality = resolveLandQuality({ local, quality: opts.quality })
-  const { base, commits, landBranch, worktreeLabel } = plan
+  const { base, commits } = plan
   const baseRef = local ? base : `origin/${base}`
   if (!local) {
     await git(repoDir, ['fetch', 'origin', base])
@@ -741,35 +741,84 @@ export async function executeLand(
   if (plan.expectedBaseSha && plan.expectedBaseSha !== baseSha) {
     throw new Error('Landing target changed before candidate preparation.')
   }
+  const directTip = await tryDirectLand(repoDir, opts, {
+    base,
+    baseSha,
+    commits,
+    local,
+    quality,
+  })
+  if (directTip) {
+    return directTip
+  }
+  return landViaWorktree(repoDir, plan, opts, {
+    base,
+    baseSha,
+    local,
+    quality,
+  })
+}
+
+async function tryDirectLand(
+  repoDir: string,
+  options: {
+    onPrepared?: LandPreparedCallback | undefined
+    requireCleanTarget?: boolean | undefined
+    queueSweep?: boolean | undefined
+  },
+  config: {
+    base: string
+    baseSha: string
+    commits: readonly string[]
+    local: boolean
+    quality: 'required' | 'deferred'
+  },
+): Promise<string | undefined> {
+  const { base, baseSha, commits, local, quality } = config
   if (local) {
     const tip = await fastForwardLocalLand(repoDir, {
       base,
       baseSha,
       commits,
-      onPrepared: opts.onPrepared,
-      requireCleanTarget: opts.requireCleanTarget === true,
-      queueSweep: opts.queueSweep !== false,
+      onPrepared: options.onPrepared,
+      requireCleanTarget: options.requireCleanTarget === true,
+      queueSweep: options.queueSweep !== false,
       quality,
     })
     if (tip) {
       return tip
     }
   }
-
-  const objectTip = await landSingleDeferredObject(repoDir, {
+  return landSingleDeferredObject(repoDir, {
     base,
     baseSha,
     commits,
     local,
-    queueSweep: opts.queueSweep !== false,
+    queueSweep: options.queueSweep !== false,
     quality,
-    onPrepared: opts.onPrepared,
-    requireCleanTarget: opts.requireCleanTarget === true,
+    onPrepared: options.onPrepared,
+    requireCleanTarget: options.requireCleanTarget === true,
   })
-  if (objectTip) {
-    return objectTip
-  }
+}
 
+async function landViaWorktree(
+  repoDir: string,
+  plan: LandPlan,
+  options: {
+    onPrepared?: LandPreparedCallback | undefined
+    requireCleanTarget?: boolean | undefined
+    queueSweep?: boolean | undefined
+  },
+  config: {
+    base: string
+    baseSha: string
+    local: boolean
+    quality: 'required' | 'deferred'
+  },
+): Promise<string> {
+  const { base, baseSha, local, quality } = config
+  const { commits, landBranch, worktreeLabel } = plan
+  const baseRef = local ? base : `origin/${base}`
   const worktreePath = worktreePathFor(worktreeLabel)
   try {
     await git(repoDir, [
@@ -808,7 +857,7 @@ export async function executeLand(
     }
     const tip = await git(worktreePath, ['rev-parse', 'HEAD'])
     await validateLandQuality(repoDir, baseSha, tip, quality)
-    await opts.onPrepared?.({ baseSha, tip })
+    await options.onPrepared?.({ baseSha, tip })
 
     // Confirm a clean fast-forward: the base must be an ancestor of tip.
     if (!local) {
@@ -830,8 +879,8 @@ export async function executeLand(
     if (local) {
       await finishLocalLand(repoDir, base, tip, {
         expectedBaseSha: baseSha,
-        requireCleanTarget: opts.requireCleanTarget === true,
-        queueSweep: opts.queueSweep,
+        requireCleanTarget: options.requireCleanTarget === true,
+        queueSweep: options.queueSweep,
       })
       return tip
     }
@@ -850,22 +899,8 @@ export async function executeLand(
 
 export async function main(): Promise<number> {
   const argv = process.argv.slice(2)
-  const push = argv.includes('--push')
-  const local = argv.includes('--local')
-  const iterate = argv.includes('--iterate')
-  const execute = shouldExecuteLand(argv)
-  const skipLint = local || argv.includes('--no-verify-lint')
-  const skipFormat = argv.includes('--no-verify-format')
-  if (iterate && !local) {
-    logger.error(
-      'Iteration landing is local-only. Where: command options. Saw: --iterate without --local; wanted local main. Fix: add --local or use the required remote landing path.',
-    )
-    return 2
-  }
-  if (iterate && push) {
-    logger.error(
-      'Iteration landing cannot push remotely. Where: command options. Saw: --iterate with --push; wanted local-only delivery. Fix: omit --push.',
-    )
+  const options = parseLandOptions(argv)
+  if (!validateLandOptions(options)) {
     return 2
   }
   const repoDir =
@@ -874,108 +909,182 @@ export async function main(): Promise<number> {
 
   const plan = await planLand(repoDir, await resolveCommits(repoDir, argv))
   const { commits } = plan
-  if (iterate && commits.length !== 1) {
-    logger.error(
-      'Iteration landing accepts one commit at a time. Where: selected revisions. Saw: multiple commits; wanted one small fix-forward step. Fix: land one commit, then repeat.',
-    )
+  const invalidIteration = validateIterationPlan(
+    options.iterate,
+    commits.length,
+  )
+  if (invalidIteration) {
     return 2
   }
-  const target = local ? `local ${plan.base}` : `origin/${plan.base}`
+  const target = options.local ? `local ${plan.base}` : `origin/${plan.base}`
+  await logLandPlan(repoDir, plan, target)
+  const changed = await landChangedFiles(repoDir, commits, options)
 
-  logger.log(`land: ${commits.length} commit(s) → ${target}`)
-  for (const sha of commits) {
-    const subject = await git(repoDir, ['log', '-1', '--format=%s', sha])
-    logger.log(`  ${sha.slice(0, 8)} ${subject}`)
+  if (
+    !options.execute &&
+    !(await runLandQualityGates(repoDir, commits, changed, options))
+  ) {
+    return 1
   }
-
-  // Changed-file set for optional lint and format reports.
-  const changed = new Set<string>()
-  if (!skipLint || !skipFormat) {
-    for (const sha of commits) {
-      for (const f of await commitChangedFiles(repoDir, sha)) {
-        changed.add(f)
-      }
-    }
-  }
-
-  if (!execute) {
-    // Check the COMMIT bytes in a throwaway worktree. Type checking is
-    // mandatory; lint and formatting are optional quality reports.
-    const tipSha = commits[commits.length - 1]!
-    const gatesClean = await withGateWorktree(
-      repoDir,
-      tipSha,
-      async gateDir => {
-        // Type check FIRST: it is the mandatory minimal gate — the one check
-        // edit-time cannot re-assert incrementally, so it is the last line
-        // before a type error reaches main behind CI alone.
-        const typeClean = await typeLandsClean(gateDir)
-        if (!typeClean) {
-          logger.error(
-            'land: the landing commits do not type-check (the whole-project ' +
-              'type gate that the pre-push gate and CI run).\n' +
-              '  Fix: resolve the type error(s) above + re-commit. The type ' +
-              'check is mandatory — there is no skip flag.',
-          )
-          return false
-        }
-        logger.success(
-          'land: landing commits type-check clean (mandatory type gate on ' +
-            'commit bytes).',
-        )
-        if (local) {
-          logger.log(
-            'land: local landing defers lint until after landing; run `pnpm run lint` and fix forward.',
-          )
-        }
-        if (!skipLint) {
-          const clean = await lintLandsClean(gateDir, [...changed])
-          if (!clean) {
-            logger.warn(
-              'land: lint found issues in the landing commits. The quality report does not block delivery.',
-            )
-          } else {
-            logger.success('land: lint quality report is clean.')
-          }
-        }
-        if (!skipFormat) {
-          const clean = await formatLandsClean(gateDir, [...changed])
-          if (!clean) {
-            logger.warn(
-              'land: formatting found issues in the landing commits. The quality report does not block delivery.',
-            )
-          } else {
-            logger.success('land: format quality report is clean.')
-          }
-        }
-        return true
-      },
-    )
-    if (!gatesClean) {
-      return 1
-    }
-  }
-
-  if (!execute) {
+  if (!options.execute) {
     logger.log(
       `land: dry-run. Would fast-forward ${target} to these commits via a throwaway worktree. Re-run with --push to act.`,
     )
     return 0
   }
-
-  if (iterate) {
+  if (options.iterate) {
     logger.warn(
       'land: iteration mode skips tests, types, lint, and formatting; run CI and fix forward after landing.',
     )
   }
   const tip = await executeLand(repoDir, plan, {
-    local,
-    ...(iterate ? { quality: 'deferred' as const } : {}),
+    local: options.local,
+    ...(options.iterate ? { quality: 'deferred' as const } : {}),
   })
   logger.success(
     `land: fast-forwarded ${target} to ${tip.slice(0, 8)} (${commits.length} commit(s)).`,
   )
   return 0
+}
+
+interface LandCliOptions {
+  execute: boolean
+  iterate: boolean
+  local: boolean
+  push: boolean
+  skipFormat: boolean
+  skipLint: boolean
+}
+
+function parseLandOptions(argv: readonly string[]): LandCliOptions {
+  const local = argv.includes('--local')
+  return {
+    execute: shouldExecuteLand(argv),
+    iterate: argv.includes('--iterate'),
+    local,
+    push: argv.includes('--push'),
+    skipFormat: argv.includes('--no-verify-format'),
+    skipLint: local || argv.includes('--no-verify-lint'),
+  }
+}
+
+function validateLandOptions(options: LandCliOptions): boolean {
+  if (options.iterate && !options.local) {
+    logger.error(
+      'Iteration landing is local-only. Where: command options. Saw: --iterate without --local; wanted local main. Fix: add --local or use the required remote landing path.',
+    )
+    return false
+  }
+  if (options.iterate && options.push) {
+    logger.error(
+      'Iteration landing cannot push remotely. Where: command options. Saw: --iterate with --push; wanted local-only delivery. Fix: omit --push.',
+    )
+    return false
+  }
+  return true
+}
+
+function validateIterationPlan(iterate: boolean, commitCount: number): boolean {
+  if (iterate && commitCount !== 1) {
+    logger.error(
+      'Iteration landing accepts one commit at a time. Where: selected revisions. Saw: multiple commits; wanted one small fix-forward step. Fix: land one commit, then repeat.',
+    )
+    return true
+  }
+  return false
+}
+
+async function logLandPlan(
+  repoDir: string,
+  plan: LandPlan,
+  target: string,
+): Promise<void> {
+  logger.log(`land: ${plan.commits.length} commit(s) → ${target}`)
+  for (const sha of plan.commits) {
+    const subject = await git(repoDir, ['log', '-1', '--format=%s', sha])
+    logger.log(`  ${sha.slice(0, 8)} ${subject}`)
+  }
+}
+
+async function landChangedFiles(
+  repoDir: string,
+  commits: readonly string[],
+  options: LandCliOptions,
+): Promise<Set<string>> {
+  const changed = new Set<string>()
+  if (!options.skipLint || !options.skipFormat) {
+    for (const sha of commits) {
+      for (const file of await commitChangedFiles(repoDir, sha)) {
+        changed.add(file)
+      }
+    }
+  }
+  return changed
+}
+
+async function runLandQualityGates(
+  repoDir: string,
+  commits: readonly string[],
+  changed: ReadonlySet<string>,
+  options: LandCliOptions,
+): Promise<boolean> {
+  const tipSha = commits[commits.length - 1]!
+  return withGateWorktree(repoDir, tipSha, async gateDir => {
+    const typeClean = await typeLandsClean(gateDir)
+    if (!typeClean) {
+      logger.error(
+        'land: the landing commits do not type-check (the whole-project ' +
+          'type gate that the pre-push gate and CI run).\n' +
+          '  Fix: resolve the type error(s) above + re-commit. The type ' +
+          'check is mandatory — there is no skip flag.',
+      )
+      return false
+    }
+    logger.success(
+      'land: landing commits type-check clean (mandatory type gate on ' +
+        'commit bytes).',
+    )
+    if (options.local) {
+      logger.log(
+        'land: local landing defers lint until after landing; run `pnpm run lint` and fix forward.',
+      )
+    }
+    if (!options.skipLint) {
+      await reportLandLint(gateDir, [...changed])
+    }
+    if (!options.skipFormat) {
+      await reportLandFormat(gateDir, [...changed])
+    }
+    return true
+  })
+}
+
+async function reportLandLint(
+  gateDir: string,
+  changed: readonly string[],
+): Promise<void> {
+  const clean = await lintLandsClean(gateDir, changed)
+  if (clean) {
+    logger.success('land: lint quality report is clean.')
+    return
+  }
+  logger.warn(
+    'land: lint found issues in the landing commits. The quality report does not block delivery.',
+  )
+}
+
+async function reportLandFormat(
+  gateDir: string,
+  changed: readonly string[],
+): Promise<void> {
+  const clean = await formatLandsClean(gateDir, changed)
+  if (clean) {
+    logger.success('land: format quality report is clean.')
+    return
+  }
+  logger.warn(
+    'land: formatting found issues in the landing commits. The quality report does not block delivery.',
+  )
 }
 
 export function shouldExecuteLand(argv: readonly string[]): boolean {

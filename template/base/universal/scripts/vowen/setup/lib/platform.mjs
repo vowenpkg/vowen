@@ -23,8 +23,7 @@ const arch = archMap[process.arch]
 const platform = platformMap[process.platform]
 
 if (!arch || !platform) {
-  // Composite-action helper runs on the raw runner before setup-node, so
-  // @fleet/lib-stable is not installed yet.
+  // This helper runs on the raw runner before setup-node.
   // oxlint-disable-next-line keel/no-console-prefer-logger -- raw runner
   console.error(`× unsupported runner: ${process.platform}-${process.arch}`)
   process.exit(1)

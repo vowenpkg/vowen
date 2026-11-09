@@ -2,8 +2,8 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { globSync } from './_shared/utils.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { isGeneratedPath } from '../constants/generated-globs.mts'
 import { REPO_ROOT } from '../paths.mts'

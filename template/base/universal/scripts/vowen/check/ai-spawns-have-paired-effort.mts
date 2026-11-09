@@ -6,7 +6,7 @@
 // a cheap model on the session's default, often high, burns reasoning a
 // mechanical rewrite never needs, and a premium model on the default low
 // underthinks. The lib's `spawnAiAgent` makes both `model` and `effort` OPTIONAL
-// (`@fleet/lib/ai/types`) and translates effort per-agent (claude
+// (`@keel/lib/ai/types`) and translates effort per-agent (claude
 // `--effort`, codex `-c model_reasoning_effort=`); leaving either off silently
 // accepts whatever the CLI defaults to. So the gate is: name both, every time.
 //
@@ -54,8 +54,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { globSync } from '@fleet/lib-stable/globs/match'
+import { debugNs } from './debug.mts'
+import { globSync } from './_shared/utils.mts'
 
 import {
   FLOOR_EFFORT,

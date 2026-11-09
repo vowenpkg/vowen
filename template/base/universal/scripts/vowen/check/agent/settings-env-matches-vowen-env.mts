@@ -23,7 +23,7 @@ import process from 'node:process'
 
 import { readFileSync } from 'node:fs'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from '../debug.mts'
 
 import { KEEL_ENV } from '../../../../.claude/hooks/vowen/_shared/vowen-env.mts'
 import { REPO_ROOT } from '../../paths.mts'

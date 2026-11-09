@@ -5,11 +5,11 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
 import { isMainModule } from '../../../../scripts/vowen/process/is-main-module.mts'
 import { runMain } from '../../../../scripts/vowen/process/main/run.mts'
 import type { ScriptMeta } from '../../../../scripts/vowen/process/main/run.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../../scripts/vowen/process/child-process.mts'
 
 const logger = getDefaultLogger()
 

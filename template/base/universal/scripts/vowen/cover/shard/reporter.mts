@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -10,7 +11,6 @@ import type {
 
 import { shardRelativePath, shardTestIdentity } from './paths.mts'
 import type { ShardTestIdentity } from './paths.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 export interface ShardExecutionReport {
   version: 1
@@ -53,8 +53,8 @@ export default class ShardReporter implements Reporter {
 
   onInit(context: { config: Pick<Vitest['config'], 'root'> }): void {
     this.root = context.config.root
-    const lane = this.options.lane ?? getEnvValue('KEEL_LANE')
-    const suite = this.options.suite ?? getEnvValue('KEEL_COVER_SHARD_SUITE')
+    const lane = this.options.lane ?? process.env['KEEL_LANE']
+    const suite = this.options.suite ?? process.env['KEEL_COVER_SHARD_SUITE']
     if (
       !['fast', 'mid', 'slow'].includes(lane ?? '') ||
       !['main', 'isolated'].includes(suite ?? '')
@@ -63,7 +63,7 @@ export default class ShardReporter implements Reporter {
         'Invalid coverage shard lane or suite. Set the canonical collection lane and suite before starting Vitest.',
       )
     }
-    const directory = getEnvValue('KEEL_COVER_SHARD_REPORT_DIR')
+    const directory = process.env['KEEL_COVER_SHARD_REPORT_DIR']
     const outputFile =
       this.options.outputFile ??
       (directory ? path.join(directory, `${lane}-${suite}.json`) : undefined)
@@ -81,8 +81,8 @@ export default class ShardReporter implements Reporter {
   private identity(
     specification: ShardReporterSpecification,
   ): ShardTestIdentity {
-    const lane = this.options.lane ?? getEnvValue('KEEL_LANE')
-    const suite = this.options.suite ?? getEnvValue('KEEL_COVER_SHARD_SUITE')
+    const lane = this.options.lane ?? process.env['KEEL_LANE']
+    const suite = this.options.suite ?? process.env['KEEL_COVER_SHARD_SUITE']
     if (!lane || !suite) {
       throw new Error(
         'Coverage shard reporter needs lane and suite identities. Set KEEL_LANE and KEEL_COVER_SHARD_SUITE.',

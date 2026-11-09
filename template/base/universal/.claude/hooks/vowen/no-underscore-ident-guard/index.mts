@@ -42,7 +42,7 @@
 // Fails open on malformed payloads (exit 0 + stderr log).
 
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 // Match declarations that introduce a leading-underscore identifier.
 // We don't try to AST-parse; the regex set covers the surface forms

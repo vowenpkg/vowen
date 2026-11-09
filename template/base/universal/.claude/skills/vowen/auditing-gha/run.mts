@@ -31,10 +31,10 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from '../../../../scripts/vowen/errors/message.mts'
+import { safeDeleteSync } from '../_shared/scripts/safe-delete.mts'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
+import { spawn } from '../../../../scripts/vowen/process/child-process.mts'
 
 import { isMainModule } from '../../../../scripts/vowen/process/is-main-module.mts'
 
@@ -374,8 +374,8 @@ export async function fetchSelectedActions(
 
 /**
  * Derive the keel's `<owner>/<name>` slugs from the roster JSON. Pure core of
- * `--keel`, exported for tests; `owner` defaults to example-org exactly like the
- * cascade's owner map. Throws when the roster carries no usable entries —
+ * `--keel`, exported for tests; `owner` defaults to example-org exactly like
+ * the cascade's owner map. Throws when the roster carries no usable entries —
  * fail closed, an empty keel pass must never read as a conformed keel.
  */
 export function keelSlugsFromRoster(raw: string, source: string): string[] {
@@ -454,7 +454,7 @@ export async function ghInput(
     })
     return String(r.stdout ?? '').trim()
   } finally {
-    safeDeleteSync(file)
+    safeDeleteSync(file, os.tmpdir())
   }
 }
 

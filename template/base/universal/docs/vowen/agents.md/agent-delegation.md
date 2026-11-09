@@ -82,7 +82,7 @@ pointer to check, not evidence.
 - **2026-06-03, DRY/KISS audit:** an agent reported "52 `-guard` hooks only advise (exit 0),
   not block". Spot-checking six named guards: every one exits 2 (blocks). A complete
   inversion of the convention, stated confidently with a 50-file list. One `grep -c
-  'exit(2)'` killed it.
+'exit(2)'` killed it.
 - **2026-06-03, keel-segment audit:** an agent flagged 5 hooks/skills as keel-only
   and movable to `repo/`. Hand-verification (does the dependency exist downstream?) cut it to
   2, and those 2 turned out to stay too (data-sharing / dispatch-reach). Net real moves: 0.
@@ -107,7 +107,7 @@ There are two delegation surfaces in this keel. They look similar but are used d
 
 ## Surface 1: CLI subprocess delegation (skills)
 
-The backend registry and detection contract live in [`multi-agent-backends.md`](../../../.claude/skills/vowen/_shared/multi-agent-backends.md) and `@fleet/lib/ai/backends`. Each workflow must enforce its own tool boundary before selecting an available backend.
+The backend registry and detection contract live in [`multi-agent-backends.md`](../../../.claude/skills/vowen/_shared/multi-agent-backends.md). Each workflow must enforce its own tool boundary before selecting an available backend.
 
 PR review uses [`scripts/vowen/ai/review/run.mts`](../../../scripts/vowen/ai/review/run.mts). Specialist findings feed one deduplicated review and an independent verification pass. Unsupported controls make a backend unavailable; they do not authorize a broader tool set or silent model substitution.
 
@@ -141,7 +141,7 @@ Before replacing a thread, record its objective, constraints, decisions, file pa
 
 ## Subagent return contract
 
-A delegated subagent ends in one of four terminal states. Orchestrators route on the state, not on prose, so a subagent that finished with a reservation is handled differently from one that is genuinely stuck. The vocabulary and the escalation each maps to are encoded in `@fleet/lib/ai/subagent-status` (`SubagentStatus` + `escalationFor`); the table below is checked against that type, so the two cannot drift.
+A delegated subagent ends in one of four terminal states. Orchestrators route on the state, not on prose, so a subagent that finished with a reservation is handled differently from one that is genuinely stuck. Keep the vocabulary and escalation behavior in one local contract, and check this table against that contract to prevent drift.
 
 | Status               | Meaning                                                   | Orchestrator does                                              |
 | -------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |

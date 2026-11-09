@@ -4,7 +4,7 @@
  *   exchange; a revoked grant requires another device login.
  */
 import crypto from 'node:crypto'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import { readCredential } from './provider-credentials.mts'
 
 export const COPILOT_API_VERSION = '2026-08-01'

@@ -1,7 +1,7 @@
 import process from 'node:process'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { WEEKLY_UPDATE_BRANCH } from './delivery-policy.mts'

@@ -47,8 +47,8 @@ import { runMain } from '../../process/main/run.mts'
 
 import type { ScriptMeta } from '../../process/main/run.mts'
 import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '../../paths/normalize.mts'
+import { spawnSync } from '../../process/child-process.mts'
 
 const logger = getScriptLogger()
 

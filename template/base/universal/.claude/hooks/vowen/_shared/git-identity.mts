@@ -10,7 +10,7 @@
  *   set lives once, not copy-pasted into two hooks that would then drift.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 
 import { spawnTimeoutMs } from './spawn-timeout.mts'
 import { resolveProjectPath } from './paths.mts'

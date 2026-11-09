@@ -10,7 +10,7 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../setup/lib/error-message.mjs'
 
 import { formatHumanGate, npmAuthGate } from '../../../cli/human-gate.mts'
 import { hashTarball } from '../../../lib/verify-release-hashes.mts'

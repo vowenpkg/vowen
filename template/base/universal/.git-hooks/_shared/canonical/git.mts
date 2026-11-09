@@ -1,9 +1,9 @@
 /**
  * @file Read immutable Git blobs and the caller's active stage-zero index.
  */
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../runtime.mts'
 import process from 'node:process'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../runtime.mts'
 import { GIT_CONTEXT_VARS } from '../git-context-vars.mts'
 
 export interface CanonicalGitOptions {

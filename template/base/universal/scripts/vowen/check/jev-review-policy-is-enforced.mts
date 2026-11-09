@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from './_shared/utils.mts'
 
 import { JEV_REVIEW_CHECKS } from '../ai/review/jev/catalog.mts'
 import { decideReview } from '../ai/review/jev/policy.mts'

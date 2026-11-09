@@ -293,11 +293,10 @@ Enable 1Password desktop app CLI integration and approve its terminal access
 request. This authorization is separate from Sockeye's Touch ID approval.
 New terminal sessions may require approval again. See
 [1Password's terminal authorization model](https://developer.1password.com/docs/cli/app-integration-security/).
-The shared
-`@fleet/lib/secrets/one-password` helper resolves `op` and requests
-authorization without returning credentials. Both keel setup and Sockeye
-setup use this helper. An authorization failure stops setup instead of being
-reported as a missing credential.
+The local credential flow resolves the `op` executable and requests
+authorization without returning credentials. Both setup paths use this
+behavior. An authorization failure stops setup instead of being reported as a
+missing credential.
 
 Runtime access uses Sockeye's Keychain authorization. Do not create environment
 files or paste credentials into command arguments. GitHub App identifiers and
@@ -441,4 +440,4 @@ The `no-npm-otp-flag-guard` PreToolUse hook blocks any `npm`/`pnpm`/`yarn` comma
 
 ## Cross-repo path references
 
-`../<keel-repo>/...` (relative escape) and `/<abs-prefix>/projects/<keel-repo>/...` (absolute sibling-clone) are both forbidden. Either form hardcodes a clone-layout assumption that breaks in CI / fresh clones / non-standard checkouts. Import via the published npm package (`@fleet/lib/<subpath>`, `@fleet/registry/<subpath>`). Every keel repo is a real workspace dep. The `cross-repo-guard` PreToolUse hook blocks both forms at edit time; the git-side `scanCrossRepoPaths` gate catches commits/pushes too.
+`../<keel-repo>/...` (relative escape) and `/<abs-prefix>/projects/<keel-repo>/...` (absolute sibling-clone) are both forbidden. Either form hardcodes a clone-layout assumption that breaks in CI / fresh clones / non-standard checkouts. Use a Vowen-local helper when its implementation exists. Describe missing cross-repository behavior as a contract until a local implementation is available. The `cross-repo-guard` PreToolUse hook blocks both path forms at edit time; the git-side `scanCrossRepoPaths` gate catches commits/pushes too.

@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { getEnvValue } from './vowen-helpers.mts'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { commitViaGithubApi } from '../../lib/commit-via-github-api.mts'
 import { deleteBranchRef } from '../../lib/github-git-refs.mts'

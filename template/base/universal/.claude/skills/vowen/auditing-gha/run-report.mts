@@ -8,7 +8,7 @@
 
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../_shared/scripts/runtime.mts'
 
 import { auditOne, conformOne } from './run.mts'
 

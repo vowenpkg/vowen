@@ -1,5 +1,5 @@
+import process from 'node:process'
 import type { TestLane } from '../../constants/test-budget.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 export type CoverageSuite = 'main' | 'isolated'
 
@@ -44,9 +44,9 @@ export function parseCoveragePartitions(value: string): CoveragePartition[] {
 export function readCoverageShardEmptyPartitions():
   | CoveragePartition[]
   | undefined {
-  return getEnvValue('KEEL_COVER_SHARD_REPORT_DIR')
+  return process.env['KEEL_COVER_SHARD_REPORT_DIR']
     ? parseCoveragePartitions(
-        getEnvValue('KEEL_COVER_EMPTY_SHARD_PARTITIONS') ?? '',
+        process.env['KEEL_COVER_EMPTY_SHARD_PARTITIONS'] ?? '',
       )
     : undefined
 }

@@ -6,7 +6,7 @@
  *   harness added to one was invisible to the other.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 /**
  * Config DIRECTORIES an AI host loads instructions from, matched as a path

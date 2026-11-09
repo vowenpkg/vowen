@@ -19,11 +19,11 @@ import process from 'node:process'
 
 import {
   builtinLocalProvider,
+  errorMessage,
   spawnLocalAgent,
-} from '@fleet/lib-stable/ai/spawn-local'
-import type { LocalAgentProvider } from '@fleet/lib-stable/ai/spawn-local'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+} from './vowen-helpers.mts'
+import type { LocalAgentProvider } from './vowen-helpers.mts'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { logger } from '../shared.mts'
 

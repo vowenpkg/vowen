@@ -28,7 +28,7 @@
  */
 
 import { isGeneratedPath } from '../../../../scripts/vowen/constants/generated-globs.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 export interface PatternPositionOptions {
   // True → the file is code (`.mts`, `.tsx`, …), where a quoted string is

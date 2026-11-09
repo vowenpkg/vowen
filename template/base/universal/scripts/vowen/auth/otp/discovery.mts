@@ -1,7 +1,7 @@
 /**
  * @file Select an exact account and website match before requesting an OTP.
  */
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 import { onePasswordAccountArgs } from '../one-password/discover.mts'
 import { probeOnePasswordReadiness } from '../one-password/readiness.mts'
 import { withOnePasswordRead } from '../one-password/request.mts'

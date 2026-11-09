@@ -60,7 +60,8 @@ import process from 'node:process'
 // gating: if that release exists to un-stub the leaf, the check cannot start
 // and the fix can never ship. The call shape below is node's own API.
 import { parseArgs } from 'node:util'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 import { gitSync } from '../git/exec.mts'
 
 import {

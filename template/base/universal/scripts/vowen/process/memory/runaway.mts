@@ -26,7 +26,7 @@
 import { existsSync } from 'node:fs'
 import os from 'node:os'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 /**
  * Processes that must NEVER be killed, by either enforcer, in any mode.

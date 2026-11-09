@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { formatCumulativeCoverage } from './cumulative-report.mts'
 import type { LaneCoverageTotals } from './line-totals.mts'
 /**
@@ -12,12 +13,10 @@ import type { LaneCoverageTotals } from './line-totals.mts'
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { stripAnsi } from '@fleet/lib-stable/term/ansi/strip'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { printHeader } from '@fleet/lib-stable/stdio/header'
-import { isAgent } from '@fleet/lib-stable/env/agents'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { stripVTControlCharacters } from 'node:util'
+import { debugNs } from './debug.mts'
+import { getScriptLogger } from '../process/script-output.mts'
+import { normalizePath } from '../paths/normalize.mts'
 
 import {
   configuredFastBudgetMs,
@@ -32,11 +31,18 @@ import type {
   CoverageFileFinal,
 } from '../util/coverage-merge.mts'
 import type { SuiteResult } from './run.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 const rootPath = REPO_ROOT
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
+
+export function isCoverageAgent(): boolean {
+  return Boolean(
+    process.env['CLAUDECODE'] ||
+    process.env['CURSOR_AGENT'] ||
+    process.env['CODEX_CI'],
+  )
+}
 
 // Compare merged aggregate coverage against configured thresholds. Returns the
 // list of metrics that fell short, empty when all pass or no thresholds set.
@@ -86,7 +92,7 @@ export function computeThresholdFailures(
 // keel-wide (the test helper at test/vowen/_shared/lib/output.mts wraps the
 // same).
 export function cleanOutputText(text: string): string {
-  return stripAnsi(text)
+  return stripVTControlCharacters(text)
     .replace(/(?:⚡|✧|︎)\s*/g, '')
     .trim()
 }
@@ -308,7 +314,7 @@ export function emitCoverageVisibility(
     typeCoveragePercent,
     cumulative,
     partial = false,
-    showUncovered = !isAgent(),
+    showUncovered = !isCoverageAgent(),
   }: {
     typeCoveragePercent?: number | undefined
     cumulative?: LaneCoverageTotals | undefined
@@ -332,7 +338,7 @@ export function emitCoverageVisibility(
       }
     }
   }
-  const summaryPath = getEnvValue('GITHUB_STEP_SUMMARY')
+  const summaryPath = process.env['GITHUB_STEP_SUMMARY']
   if (!summaryPath) {
     return
   }
@@ -386,7 +392,7 @@ export function renderCodeCoverageDisplay(
     showUncovered?: boolean | undefined
   },
 ): void {
-  if (showDetail && !isAgent()) {
+  if (showDetail && !isCoverageAgent()) {
     const testSummaryMatch = combinedOutput.match(
       /Test Files\s+\d+[^\n]*\n[\s\S]*?Duration\s+[\d.]+m?s[^\n]*/,
     )
@@ -432,7 +438,7 @@ export function renderCodeCoverageDisplay(
     partial,
   })
 
-  if (isAgent()) {
+  if (isCoverageAgent()) {
     const metrics = aggregateCoverage
       ? `S ${aggregateCoverage.statements}% B ${aggregateCoverage.branches}% F ${aggregateCoverage.functions}% L ${aggregateCoverage.lines}%`
       : `code ${codeCoveragePercent.toFixed(2)}%`
@@ -473,13 +479,13 @@ export function renderCodeCoverageDisplay(
 }
 
 export function reportCoverageSuccess(): void {
-  if (!isAgent()) {
+  if (!isCoverageAgent()) {
     logger.success('Coverage completed successfully')
   }
 }
 
 export function reportCoverageLanguages(lines: readonly string[]): void {
-  if (isAgent()) {
+  if (isCoverageAgent()) {
     debugNs('keel:cover', ...lines)
     return
   }
@@ -490,7 +496,7 @@ export function reportCoverageLanguages(lines: readonly string[]): void {
 }
 
 export function reportCoverageHeader(): void {
-  if (!isAgent()) {
-    printHeader('Test Coverage')
+  if (!isCoverageAgent()) {
+    logger.log('Test Coverage')
   }
 }

@@ -19,7 +19,7 @@
 // PostToolUse, notify only — never blocks, always exits 0. No bypass phrase.
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 // A Claude memory-store file, separator-normalized:
 //   …/.claude/projects/<slug>/memory/<file>.md, per-cwd store

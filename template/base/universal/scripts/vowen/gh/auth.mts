@@ -48,7 +48,7 @@ import { deviceFlowOrg, isGithubLogin } from '../registry/gh-device-code.mts'
 
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import {
   ghAuthProblems,

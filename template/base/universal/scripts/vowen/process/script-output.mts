@@ -1,10 +1,19 @@
 import process from 'node:process'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { Logger } from '@fleet/lib-stable/logger'
-
 import type { StdioOptions } from 'node:child_process'
 
-const logger = getDefaultLogger()
+interface ScriptLogger {
+  log(message: string): void
+  error(message: string): void
+}
+
+const logger: ScriptLogger = {
+  log(message) {
+    process.stdout.write(`${message}\n`)
+  },
+  error(message) {
+    process.stderr.write(`${message}\n`)
+  },
+}
 
 export function getScriptArgs(
   options: { argv?: readonly string[] | undefined } = {},
@@ -15,10 +24,13 @@ export function getScriptArgs(
 
 export function getScriptLogger(
   options: { argv?: readonly string[] | undefined } = {},
-): Logger {
+): ScriptLogger {
   const argv = options.argv ?? process.argv.slice(2)
   return argv.includes('--json')
-    ? new Logger({ stdout: process.stderr, stderr: process.stderr })
+    ? {
+        log: message => process.stderr.write(`${message}\n`),
+        error: message => process.stderr.write(`${message}\n`),
+      }
     : logger
 }
 

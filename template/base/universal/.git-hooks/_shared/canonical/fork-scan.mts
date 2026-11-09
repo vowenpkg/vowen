@@ -1,4 +1,4 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../runtime.mts'
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { readCanonicalIndexEntry, readCanonicalTreeEntry } from './git.mts'

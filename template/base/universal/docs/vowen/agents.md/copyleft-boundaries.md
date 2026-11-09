@@ -67,7 +67,7 @@ cheap, reversible-looking, and invisible in a diff; the consequence lands months
 later at publish time, on a package nobody remembers the provenance of. So the
 read is blocked at the moment it is attempted.
 
-The motivating posture is `@fleet/scan-patterns`: it pins
+The motivating posture is a package in the legacy scope: it pins
 trufflesecurity/trufflehog (AGPL-3.0) as a **coverage oracle** behind a
 tests-only sparse checkout, and derives its actual secret-detection tables from
 gitleaks (MIT). Same domain, two upstreams, two very different relationships.
@@ -81,14 +81,14 @@ apart.
 
 Each entry records:
 
-| Field                   | Meaning                                                                  |
-| ----------------------- | ------------------------------------------------------------------------ |
-| `owner` / `repo`        | The GitHub slug; `repo` is also the `upstream/<repo>` submodule dir.     |
-| `spdx`                  | The **pinned expectation** - the license the guard enforces against.     |
+| Field                   | Meaning                                                                |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `owner` / `repo`        | The GitHub slug; `repo` is also the `upstream/<repo>` submodule dir.   |
+| `spdx`                  | The **pinned expectation** - the license the guard enforces against.   |
 | `purl`                  | Versionless package URL, the identity Keel's license data is keyed by. |
-| `verifiedVersion`       | The version at which `spdx` was last confirmed.                          |
-| `testPathPatterns`      | The observable slice. Keep it tight.                                     |
-| `permissiveAlternative` | Where to derive from instead, when one is known.                         |
+| `verifiedVersion`       | The version at which `spdx` was last confirmed.                        |
+| `testPathPatterns`      | The observable slice. Keep it tight.                                   |
+| `permissiveAlternative` | Where to derive from instead, when one is known.                       |
 
 ## Adding an upstream
 
@@ -195,8 +195,8 @@ read looks like an ordinary local file, so the cone is the real perimeter.
   file, a `cat`-family reader, a line-printing `rg`/`grep` or a Grep with
   `output_mode: content`, `find … -exec`, `gh api …/contents/…` for a non-test
   path, a `curl`/`wget` of a raw blob / file view / whole-tree archive, a `git
-  show`/`cat-file`/`archive` of a non-test blob, a cone-widening `git
-  sparse-checkout`, and a WebFetch of the same URLs. Enumeration passes.
+show`/`cat-file`/`archive` of a non-test blob, a cone-widening `git
+sparse-checkout`, and a WebFetch of the same URLs. Enumeration passes.
   Bypass: `Allow copyleft-source-read bypass`.
 - `scripts/vowen/check/copyleft-slices-are-tests-only.mts` - commit-time belt.
   Per copyleft submodule present: no non-test sparse pattern, no materialized

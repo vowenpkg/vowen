@@ -1,8 +1,8 @@
 import { existsSync, promises as fs } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { getFleetAppDir as getKeelAppDir } from '@fleet/lib-stable/paths/socket'
+import { normalizePath } from '../../../paths/normalize.mts'
+import { getKeelAppDir } from '../../../paths/runtime.mts'
 
 // Single source for the SFW shim directory. The integrity checker
 // (index.mts checkShims) and the repairers (index.mts repairShims,

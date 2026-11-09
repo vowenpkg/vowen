@@ -3,8 +3,8 @@
 Copy a plugin together with its tests into the repository you are contributing to. The [interactive audit](../../docs/catalog-audit.html) explains the contracts and reviews the older template implementations against [Rolldown's plugin API](https://rolldown.rs/reference/Interface.Plugin).
 
 ```sh
-node bin/vowen.mjs inline rolldown/unreachable rolldown/output-policy --root /path/to/project --dry-run
-node bin/vowen.mjs inline rolldown/unreachable rolldown/output-policy --root /path/to/project --apply
+node dist/bin/vowen.mjs inline rolldown/unreachable rolldown/output-policy --root /path/to/project --dry-run
+node dist/bin/vowen.mjs inline rolldown/unreachable rolldown/output-policy --root /path/to/project --apply
 ```
 
 Generated files live under `.config/vowen/rolldown/`. Import the selected plugin from your project's existing Rolldown config. Run the copied tests with `node --test .config/vowen/rolldown/tests/*.test.mts`. Integration fixtures use the project's installed Rolldown, or `VOWEN_ROLLDOWN_MODULE` pointing to an existing `dist/index.mjs`. They fail if the required bundler is unavailable; no package download occurs.

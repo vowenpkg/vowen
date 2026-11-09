@@ -19,7 +19,7 @@ import { sharedNodeModulesBinRolldownPath } from '../paths/util.mts'
 
 // prefer-async-spawn: sync-required — top-level CLI build runner; the flow is a
 // single sequential rolldown spawn followed by an output-existence assertion.
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'

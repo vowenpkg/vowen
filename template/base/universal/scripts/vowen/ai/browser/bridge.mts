@@ -1,5 +1,5 @@
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../../../setup/lib/error-message.mjs'
+const logger = console
 
 import { browserTaskTarget } from './bridge/actions.mts'
 import {
@@ -28,8 +28,6 @@ import {
   browserActionNeedsConfirmation,
   browserAuthActionAllowed,
 } from './bridge/protocol.mts'
-
-const logger = getDefaultLogger()
 
 export interface BrowserTask {
   action: (

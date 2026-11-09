@@ -1,8 +1,7 @@
 import process from 'node:process'
 
-import { isCI } from '@fleet/lib-stable/env/ci'
-import { gitSpawn } from '@fleet/lib-stable/git/exec'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { gitSpawn } from '../../git/exec.mts'
+import { spawn } from '../../process/child-process.mts'
 
 import { REPO_ROOT } from '../../paths.mts'
 import {
@@ -601,7 +600,10 @@ export async function main(
 ): Promise<ScriptResult> {
   const argv = options.argv ?? getScriptArgs()
   const parsed = parseCiGateArgs(argv)
-  validateCiGateInvocation(parsed, isCI() ? 'ci' : 'local')
+  validateCiGateInvocation(
+    parsed,
+    process.env['CI'] !== undefined ? 'ci' : 'local',
+  )
   const onStatus = options.onStatus ?? reportCiGateStatus
   if (parsed.remote) {
     return verifyRemoteCi(parsed.branch, onStatus)

@@ -1,4 +1,4 @@
-import { BACKENDS } from '@fleet/lib-stable/ai/backends'
+import { BACKENDS } from '../../backends.mts'
 import { probeAiBackends } from '../../../ai-backends-status.mts'
 import { loadPricing } from '../../../estimate-ai-cost.mts'
 import { AGENT_ROUTES } from '../../agent-offload.mts'

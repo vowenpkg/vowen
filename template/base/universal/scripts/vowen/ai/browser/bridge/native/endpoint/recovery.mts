@@ -4,6 +4,7 @@ import {
   open,
   readdir,
   readlink,
+  rm,
   rmdir,
   symlink,
 } from 'node:fs/promises'
@@ -19,7 +20,6 @@ import {
   withBrowserBridgeEndpointLock,
 } from './lock.mts'
 import { isValidBrowserBridgeEndpointRecoveryRecord } from './recovery-record.mts'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
 
 export interface EndpointIdentity {
   dev: number
@@ -273,7 +273,7 @@ export async function recoverLockedBrowserBridgeEndpoint(
   if (!endpointIdentityMatches(currentQuarantine, record.quarantineIdentity)) {
     return false
   }
-  await safeDelete(quarantine.path)
+  await rm(quarantine.path, { force: true, recursive: true })
   return await removeRecoveryRecord(endpoint, recoveryInfo)
 }
 
@@ -359,7 +359,7 @@ async function clearListenerOrSentinel(
   if (!ownedRecoveryListenerMatches(current, record.listenerIdentity)) {
     return false
   }
-  await safeDelete(endpoint)
+  await rm(endpoint, { force: true, recursive: true })
   return true
 }
 
@@ -444,7 +444,7 @@ async function removeRecoveryRecord(
     return false
   }
   if (currentRecovery) {
-    await safeDelete(recoveryPath)
+    await rm(recoveryPath, { force: true })
   }
   return true
 }

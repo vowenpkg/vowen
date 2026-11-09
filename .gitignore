@@ -116,8 +116,8 @@
 !/src/
 !/template/
 !/test/
-!/vendor/
 !/.github/
+!/.vowen/
 
 # Hidden directories are local by default; these contain maintained templates.
 **/.*/
@@ -128,6 +128,13 @@
 !**/.config/
 !**/.cargo/
 !**/.git-hooks/
+!/.vowen/
+!/.vowen/config.json
+!/.vowen/snippets.lock.json
+# Keep only the user-owned config and Vowen ownership lock in version control.
+/.vowen/*
+!/.vowen/config.json
+!/.vowen/snippets.lock.json
 
 # Generated reports and local dependency checkouts are never source.
 /docs/audit/

@@ -7,7 +7,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import {
   BROWSER_BRIDGE_EXTENSION_SOURCE_DIR,
@@ -198,8 +198,7 @@ async function smokeBrowserBridgeLocalHost(output: string): Promise<void> {
       smoke.code === 0 ||
       smoke.stderr.includes('Could not resolve repo root') ||
       !smoke.stderr.includes('native host refused its launcher') ||
-      smokeFailure?.code !==
-        'KEEL_BROWSER_LAUNCHER_PARENT_NODE_PATH_UNTRUSTED'
+      smokeFailure?.code !== 'KEEL_BROWSER_LAUNCHER_PARENT_NODE_PATH_UNTRUSTED'
     ) {
       throw new Error(
         `Browser bridge installed bundle smoke failed. Where: staged native host. Saw: code ${smoke.code}, signal ${smoke.signal ?? 'none'}, receipt ${smokeFailure?.code ?? 'missing'}, stdout ${smoke.stdout.slice(0, 500)}, stderr ${smoke.stderr.slice(0, 500)}; wanted a relocatable module that reaches launcher attestation. Fix: remove repository-root imports from the installed graph.`,

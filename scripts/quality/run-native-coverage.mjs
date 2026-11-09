@@ -8,6 +8,7 @@ import {
   realpathSync,
   renameSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -63,9 +64,7 @@ export async function nativeCoverageTools(runtime, vitest) {
   if (!runtime || !vitest) {
     throw new Error('Set VOWEN_ROLLDOWN_MODULE and VOWEN_VITEST_DIR')
   }
-  const require = createRequire(
-    path.resolve(vitest, '../@vitest/coverage-v8/dist/provider.js'),
-  )
+  const require = createRequire(import.meta.url)
   const [{ convert }, { parseSync }] = await Promise.all([
     import(pathToFileURL(require.resolve('ast-v8-to-istanbul'))),
     import(new URL('./utils-index.mjs', pathToFileURL(runtime))),
@@ -647,6 +646,13 @@ export async function runNativeCoverage(root) {
         recursive: true,
       })
     }
+    cpSync(path.join(root, 'dist'), path.join(mirror, 'dist'), {
+      recursive: true,
+    })
+    symlinkSync(
+      path.join(root, 'node_modules'),
+      path.join(mirror, 'node_modules'),
+    )
     const neutralized = await createStrictCoverageMirror(
       root,
       mirror,

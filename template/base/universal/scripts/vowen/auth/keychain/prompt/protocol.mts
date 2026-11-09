@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 
 export const CREDENTIAL_PROMPT_MAX_FRAME_BYTES = 1_048_576
 export const CREDENTIAL_PROMPT_MAX_CLIENTS = 128

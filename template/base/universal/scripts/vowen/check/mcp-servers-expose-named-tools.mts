@@ -43,7 +43,7 @@ import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { walkSimple } from '../../../.claude/hooks/vowen/_shared/ast/core.mts'
 import type { AcornNode } from '../../../.claude/hooks/vowen/_shared/ast/core.mts'

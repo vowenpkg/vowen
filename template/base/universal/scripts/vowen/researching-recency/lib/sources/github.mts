@@ -8,8 +8,6 @@
  *   rather than skipping.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { fetchGitHub } from '@fleet/lib-stable/github/request'
 import { resolveGhToken } from '../../../auth/gh/token-library.mts'
 
 import type {
@@ -18,10 +16,9 @@ import type {
   SourceItem,
   SourceResult,
 } from '../types.mts'
-import {
-  getGhToken,
-  getGithubToken,
-} from '@fleet/lib-stable/env/github'
+import { errorMessage } from './http.mts'
+import { fetchGitHub } from './github-request.mts'
+import { safeProcessEnv } from '../../../process/safe-env.mts'
 
 // A GitHub search/issues item. Subset of the fields the adapter maps.
 export interface GithubIssue {
@@ -48,7 +45,8 @@ function isSearchResponse(value: unknown): value is GithubSearchResponse {
 // Resolve a GitHub token from the environment or an existing background slot.
 // Returns undefined when neither is available, the request goes unauthenticated.
 export async function resolveToken(): Promise<string | undefined> {
-  const fromEnv = getGithubToken() || getGhToken()
+  const env = safeProcessEnv()
+  const fromEnv = env?.['GITHUB_TOKEN'] || env?.['GH_TOKEN']
   if (fromEnv) {
     return fromEnv
   }

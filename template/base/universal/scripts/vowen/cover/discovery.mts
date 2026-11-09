@@ -9,12 +9,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../setup/lib/error-message.mjs'
+import { getScriptLogger } from '../process/script-output.mts'
 
 import { findKeelConfig } from '../paths.mts'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 // The repo-root-relative build entry candidates, in precedence order. Most
 // repos ship scripts/build.mts; some name it scripts/bundle.mts after the

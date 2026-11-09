@@ -6,12 +6,8 @@
 
 import crypto from 'node:crypto'
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { safeProcessEnv } from '../../process/safe-env.mts'
+import { spawn, spawnSync } from '../../process/child-process.mts'
 
 import { clearCache, CredentialKeychainReadError } from '../keychain/store.mts'
 
@@ -202,7 +198,7 @@ export async function runWithResolvedGhToken(
   const child = await spawn(command[0]!, command.slice(1), {
     env,
     stdio: 'inherit',
-    shell: isWin32(),
+    shell: process.platform === 'win32',
     throws: false,
   })
   return { code: child.code ?? 0 }

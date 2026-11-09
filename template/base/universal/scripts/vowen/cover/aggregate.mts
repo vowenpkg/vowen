@@ -2,6 +2,7 @@ import { getScriptArgs } from '../process/script-output.mts'
 import './scratch-isolation.mts'
 
 import process from 'node:process'
+import path from 'node:path'
 
 import {
   aggregateCoverageShards,
@@ -16,7 +17,7 @@ import {
   unregisterActiveRun,
 } from '../process/active-run-marker.mts'
 import { COVERAGE_SCRATCH_DIR, REPO_ROOT } from '../paths.mts'
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { strictDeleteSync } from '../fs/strict.mts'
 import { assertWorkspaceDependenciesInstalled } from '../lib/workspace-installation.mts'
 
 export async function main(): Promise<void> {
@@ -52,7 +53,9 @@ if (isMainModule(import.meta.url)) {
     } finally {
       unregisterActiveRun()
       if (completed && (process.exitCode ?? 0) === 0) {
-        safeDeleteSync(COVERAGE_SCRATCH_DIR, { recursive: true })
+        strictDeleteSync(COVERAGE_SCRATCH_DIR, {
+          base: path.dirname(COVERAGE_SCRATCH_DIR),
+        })
       }
     }
   }, SCRIPT_META)

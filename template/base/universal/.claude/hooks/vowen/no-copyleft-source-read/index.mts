@@ -59,7 +59,7 @@
 
 import { statSync } from 'node:fs'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import {
   copyleftSparseRecipe,

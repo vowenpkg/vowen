@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { spawnSync } from '../../../../../../scripts/vowen/process/child-process.mts'
+import { isPlainObject } from '../../../../../../scripts/vowen/objects/plain-object.mts'
 
 const STATE_DIR = '.cache/vowen/vowen'
 // Immutable source revision: exactly one 40-character lowercase Git SHA.

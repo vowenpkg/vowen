@@ -56,7 +56,8 @@
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { scriptStdio, writeScriptStdout } from '../process/script-output.mts'
 import { SNAPSHOT_BUNDLE_PATH } from '../paths.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+// prefer-async-spawn: sync-required -- launcher snapshot is a sync CLI
+import { spawnSync } from 'node:child_process'
 import crypto from 'node:crypto'
 import { chmodSync, copyFileSync, existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'

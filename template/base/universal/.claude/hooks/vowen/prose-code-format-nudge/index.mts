@@ -17,7 +17,7 @@
 // PostToolUse, not Pre, so the edit lands first and the scanner reads on-disk
 // state. Exits deterministically; fails open.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 import { findBareKnownNames, safeRead } from '../_shared/known-names.mts'

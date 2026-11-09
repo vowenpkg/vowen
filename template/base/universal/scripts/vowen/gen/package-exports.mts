@@ -25,7 +25,7 @@ import { glob } from '@fleet/lib-stable/globs/match'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import { toSortedObject } from '@fleet/lib-stable/objects/sort'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { applyPublicNames } from './package-exports-public-names.mts'
 import { REPO_ROOT } from '../paths.mts'

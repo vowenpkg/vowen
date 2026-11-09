@@ -1,4 +1,4 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 
 import { withCredentialKeychainPrompt } from '../keychain-prompt.mts'
 import { CredentialOperationError } from '../operation-error.mts'
@@ -13,18 +13,26 @@ function quoteKeychainInput(value: string): string {
   return `"${value.replace(/[\\"]/gu, '\\$&')}"`
 }
 
+export function buildMacOSKeychainWriteCommand(
+  entry: CredentialAddress & { value: string },
+  options: { allowAllApplications?: boolean | undefined } = {},
+): string {
+  const access = options.allowAllApplications === true ? ' -A' : ''
+  const command = `add-generic-password -U${access} -a ${quoteKeychainInput(entry.account)} -s ${quoteKeychainInput(entry.service)} -w ${quoteKeychainInput(entry.value)}`
+  if (command.length > 4094) {
+    throw new Error(
+      'Keychain credential input is too long. Where: Keychain stdin. Saw a command over 4094 bytes. Fix: capture a shorter credential.',
+    )
+  }
+  return command
+}
+
 export async function writeMacOSKeychainCredential(
   entry: CredentialAddress & { value: string },
   options: { allowAllApplications?: boolean | undefined } = {},
 ): Promise<void> {
   await withCredentialKeychainPrompt(async () => {
-    const access = options.allowAllApplications === true ? ' -A' : ''
-    const command = `add-generic-password -U${access} -a ${quoteKeychainInput(entry.account)} -s ${quoteKeychainInput(entry.service)} -w ${quoteKeychainInput(entry.value)}`
-    if (command.length > 4094) {
-      throw new Error(
-        'Keychain credential input is too long. Where: Keychain stdin. Saw a command over 4094 bytes. Fix: capture a shorter credential.',
-      )
-    }
+    const command = buildMacOSKeychainWriteCommand(entry, options)
     try {
       const result = spawnSync('/usr/bin/security', ['-q', '-i'], {
         input: `${command}\n`,

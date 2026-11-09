@@ -1,7 +1,7 @@
 /*
  * @file Per CLAUDE.md "Testing — test cleanup": `afterEach` / `afterAll` /
  *   `beforeEach` / `beforeAll` callback bodies must use `await safeDelete(...)`
- *   from `@fleet/lib-stable/fs`. Sync filesystem deletion inside
+ *   through `scripts/vowen/fs/strict.mts`. Sync filesystem deletion inside
  *   lifecycle hooks races on Windows EBUSY and has no flush guarantee against
  *   vitest's async-aware teardown ordering. This rule is the narrower
  *   lifecycle-hook check. The broader `prefer-safe-delete` rule already
@@ -142,7 +142,7 @@ const rule = {
     },
     messages: {
       syncDelete:
-        '`{{callee}}` inside `{{hook}}`; use `await safeDelete(...)` from @fleet/lib-stable/fs.',
+        '`{{callee}}` inside `{{hook}}`; use `await strictDelete(...)` from scripts/vowen/fs/strict.mts.',
     },
     schema: [],
   },

@@ -22,8 +22,8 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 import { gitSync } from '../git/exec.mts'
 
 import { splitLines } from '../../../.git-hooks/_shared/scan-core.mts'

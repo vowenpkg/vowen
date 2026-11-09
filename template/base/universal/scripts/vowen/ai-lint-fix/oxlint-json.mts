@@ -5,15 +5,17 @@
  *   its output. Keeps the JSON/spawn concerns out of the orchestrator.
  */
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
-
 import { cascadeMirrorOxlintIgnoreArgs } from '../fs/cascade-mirror-scope.mts'
 import { oxlintIgnoreArgs, pickOxlintConfig } from '../lint/run.mts'
+import { getScriptLogger } from '../process/script-output.mts'
+import { isSpawnError, spawn } from './runtime.mts'
 
-const logger = getDefaultLogger()
+const scriptLogger = getScriptLogger()
+const logger = {
+  warn(message: string) {
+    scriptLogger.error(message)
+  },
+}
 
 export interface OxlintMessage {
   ruleId?: string | undefined
@@ -166,7 +168,7 @@ export async function runLintJson(
   let stdout = ''
   try {
     const result = await spawn('pnpm', args, {
-      shell: isWin32(),
+      shell: process.platform === 'win32',
       stdio: 'pipe',
       stdioString: true,
     })

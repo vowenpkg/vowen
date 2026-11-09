@@ -131,7 +131,7 @@ const PULL_URL_TEMPLATE = 'https://github.com/<owner>/<repo>/pull'
 const STACK_URL_TEMPLATE = 'https://api.github.com/repos/<owner>/<repo>/stacks'
 // Placeholder `<workspace>` (mirrors the GitHub `<owner>/<repo>` placeholder)
 // so no internal workspace slug lives in cascaded hook source. The bundle is
-// self-contained on node builtins only — no `@fleet/lib` import.
+// self-contained on node builtins only — no Vowen utility import.
 // Exported so tests can assert the suggestion URL without writing a literal
 // `linear.app` URL into a test file. The leak guard would block that literal.
 export const LINEAR_URL_TEMPLATE = 'https://linear.app/<workspace>/issue'

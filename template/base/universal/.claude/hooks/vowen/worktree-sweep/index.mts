@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @dispatch-snapshot-exclude
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from '../_shared/runtime-util.mts'
 
 import { queueWorktreeSweep } from '../../../../scripts/vowen/worktree/sweep/worker.mts'
 import { extractGitCwd } from '../_shared/git-cwd.mts'

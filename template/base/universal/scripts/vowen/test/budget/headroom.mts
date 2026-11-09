@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '@fleet/lib-stable/objects/plain-object'
 
 export const MINIMUM_HEADROOM_RUNS = 10
 

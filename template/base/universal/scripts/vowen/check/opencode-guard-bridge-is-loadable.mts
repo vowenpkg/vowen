@@ -7,9 +7,10 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
+// prefer-async-spawn: sync-required -- inspection runs in the sync check flow
+import { spawnSync } from 'node:child_process'
 
 import { openCodeMajorVersion } from '../ai/balancer/opencode/version.mts'
 import { ADAPTERS } from '../gen/harness-adapters.mts'

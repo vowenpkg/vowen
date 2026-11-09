@@ -2,14 +2,14 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { PackageURL } from '@fleet-registry/packageurl-js-stable'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { generateCacheKey } from '@fleet/lib-stable/dlx/cache'
-import { findBinaryPath } from '@fleet/lib-stable/dlx/package'
 import {
-  getFleetDlxDir as getKeelDlxDir,
-  getFleetRackToolDir as getKeelRackToolDir,
-} from '@fleet/lib-stable/paths/socket'
+  findBinaryPath,
+  generateCacheKey,
+  getKeelDlxDir,
+  getKeelRackToolDir,
+} from './local-helpers.mts'
+import { isWin32 } from '../../../paths/runtime.mts'
+import { parsePackageUrl } from './package-url.mts'
 
 import { isGhAssetOrigin } from '../../../../../scripts/vowen/lib/external-tools-schema.mts'
 import { AGENTSHIELD, SKILLSPECTOR, UV, ZIZMOR } from './tool-config.mts'
@@ -23,7 +23,7 @@ function executableName(name: string): string {
 }
 
 export function agentShieldPackageSpec(): string {
-  const purl = PackageURL.fromString(AGENTSHIELD.purl!)
+  const purl = parsePackageUrl(AGENTSHIELD.purl!)
   const packageName = purl.namespace
     ? `${purl.namespace}/${purl.name}`
     : purl.name!
@@ -37,7 +37,7 @@ export interface ManagedScannerInvocation {
 }
 
 function agentShieldPackageName(): string {
-  const purl = PackageURL.fromString(AGENTSHIELD.purl!)
+  const purl = parsePackageUrl(AGENTSHIELD.purl!)
   return purl.namespace ? `${purl.namespace}/${purl.name}` : purl.name!
 }
 
@@ -55,7 +55,7 @@ export function isPinnedAgentShieldPackage(packageDir: string): boolean {
       ),
     ) as { version?: unknown | undefined }
     const expected =
-      AGENTSHIELD.version ?? PackageURL.fromString(AGENTSHIELD.purl!).version
+      AGENTSHIELD.version ?? parsePackageUrl(AGENTSHIELD.purl!).version
     return typeof expected === 'string' && packageJson.version === expected
   } catch {
     return false

@@ -3,7 +3,7 @@
  *   phrase strings + the uniform footer out.
  */
 
-import { joinOr } from '@fleet/lib-stable/arrays/join'
+import { joinOr } from './runtime-util.mts'
 
 // The fixed wrapper every bypass phrase carries.
 const BYPASS_PREFIX = 'Allow'

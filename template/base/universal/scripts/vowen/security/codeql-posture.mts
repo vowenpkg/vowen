@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import {
   CODEQL_WORKFLOW_PATH,
   codeqlWorkflowProblems,

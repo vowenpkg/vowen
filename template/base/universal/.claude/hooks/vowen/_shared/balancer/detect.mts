@@ -1,4 +1,4 @@
-import { envAsBoolean } from '@fleet/lib-stable/env/boolean'
+import { envAsBoolean } from '../runtime-util.mts'
 
 /**
  * Whether the balancer routing setup is switched on for this session.

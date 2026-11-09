@@ -57,10 +57,7 @@ import {
   writeScriptStderr,
   writeScriptStdout,
 } from '../../process/script-output.mts'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { spawn, spawnSync } from '../../process/child-process.mts'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 
 import { isMainModule } from '../../process/is-main-module.mts'

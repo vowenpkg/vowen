@@ -17,7 +17,7 @@
  *   never be handed the relaxed push policy.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 import rosterJson from '../../../skills/vowen/cascading-commits/lib/vowen-repos.json' with { type: 'json' }
 

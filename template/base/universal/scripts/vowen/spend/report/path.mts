@@ -16,7 +16,7 @@
 
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { KEEL_REPORTS_DIR } from '../../paths/runtime.mts'
 import { reportHref } from '../../reports/url.mts'

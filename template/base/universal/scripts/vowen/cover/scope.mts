@@ -3,7 +3,6 @@ import path from 'node:path'
 import process from 'node:process'
 import { extractLane } from '../test-runner/cli-args.mts'
 import type { TestLane } from '../constants/test-budget.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 export interface CoverageScopeOptions {
   inherited?: string | undefined
@@ -30,7 +29,7 @@ export function resolveCoverageScope(
 }
 
 export const COVERAGE_SCOPE = resolveCoverageScope(process.argv, {
-  inherited: getEnvValue('KEEL_COVER_LANE'),
+  inherited: process.env['KEEL_COVER_LANE'],
 })
 
 export function resolveCoverageMeasurement(argv: readonly string[]): boolean {
@@ -50,7 +49,7 @@ if (COVERAGE_MEASUREMENT) {
 }
 
 export const COVERAGE_MEASUREMENT_ARTIFACTS =
-  COVERAGE_MEASUREMENT || getEnvValue('KEEL_COVER_MEASURE') === '1'
+  COVERAGE_MEASUREMENT || process.env['KEEL_COVER_MEASURE'] === '1'
 
 export function coverageOutputSegments(
   lane: TestLane | undefined,

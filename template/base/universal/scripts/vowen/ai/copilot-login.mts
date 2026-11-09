@@ -2,7 +2,7 @@
  * @file Bounded, cancellable GitHub Copilot device authorization.
  */
 import { setTimeout as delay } from 'node:timers/promises'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import {
   COPILOT_USER_AGENT,
   COPILOT_USER_API_VERSION,

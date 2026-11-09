@@ -29,7 +29,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { gt } from '@fleet/lib-stable/versions/compare'
+import { gt } from './_shared/utils.mts'
 
 import { deriveReleaseCommits } from '../release/bump/run.mts'
 import { priorBumpReservation } from '../bump/version-resolution.mts'

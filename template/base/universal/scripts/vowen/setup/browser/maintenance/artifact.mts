@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process.mts'
 import {
   BROWSER_BRIDGE_EXTENSION_SOURCE_DIR,
   REPO_ROOT,

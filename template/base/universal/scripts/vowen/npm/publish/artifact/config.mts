@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 import { findKeelConfig } from '../../../paths.mts'
 import { isNpmArtifactWorkflowPath } from './run.mts'
 

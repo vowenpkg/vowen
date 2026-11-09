@@ -30,9 +30,9 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { isError } from '@fleet/lib-stable/errors/predicates'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../../../../../scripts/vowen/errors/message.mts'
+import { isError } from '../../_shared/scripts/errors.mts'
+import { getDefaultLogger } from '../../_shared/scripts/runtime.mts'
 
 import {
   releaseWorktreeReservation,

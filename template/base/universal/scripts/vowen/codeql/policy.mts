@@ -1,9 +1,9 @@
 import crypto from 'node:crypto'
 import { lstat, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { isPlainObject as isRecord } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject as isRecord } from '../objects/plain-object.mts'
 import { gitSync } from '../git/exec.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 export { isRecord }
 

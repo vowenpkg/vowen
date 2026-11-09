@@ -7,20 +7,26 @@
  *   relative to this file so the same test works at the template source and
  *   in the cascaded mirror.
  */
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { isSpawnExitError } from '@fleet/lib-stable/process/spawn/errors'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { afterAll, describe, expect, it } from 'vitest'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+
+import {
+  spawn,
+  spawnSync,
+} from '../../../scripts/vowen/process/child-process.mts'
 
 const stateDirectory = mkdtempSync(path.join(os.tmpdir(), 'comment-voice-e2e-'))
 afterAll(async () => {
-  await safeDelete(stateDirectory)
+  rmSync(stateDirectory, {
+    force: true,
+    maxRetries: 3,
+    recursive: true,
+    retryDelay: 200,
+  })
 })
 
 const CLI = fileURLToPath(
@@ -38,11 +44,19 @@ function resolveNodeBinSync(): string {
   if (!process.versions['bun']) {
     return process.execPath
   }
-  const resolved = whichSync('node')
-  if (typeof resolved !== 'string') {
+  const resolved = spawnSync(
+    process.platform === 'win32' ? 'where.exe' : 'which',
+    ['node'],
+    { encoding: 'utf8' },
+  )
+  const nodeBin =
+    resolved.status === 0 && typeof resolved.stdout === 'string'
+      ? resolved.stdout.split(/\r?\n/u)[0]?.trim()
+      : undefined
+  if (!nodeBin) {
     throw new Error('no node binary on PATH to host the Node-targeted CLI')
   }
-  return resolved
+  return nodeBin
 }
 
 const NODE_BIN = resolveNodeBinSync()
@@ -75,7 +89,12 @@ async function runProc(
     const { code, stdout } = await running
     return { code, stdout }
   } catch (e) {
-    if (isSpawnExitError(e)) {
+    if (
+      e instanceof Error &&
+      'code' in e &&
+      typeof e.code === 'number' &&
+      'stdout' in e
+    ) {
       return { code: e.code, stdout: String(e.stdout) }
     }
     throw e

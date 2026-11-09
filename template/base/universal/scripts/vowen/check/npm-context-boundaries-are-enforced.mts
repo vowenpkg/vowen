@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import { browserBridgeManifest } from '../ai/browser/bridge/extension/build.mts'
 import { BROWSER_BRIDGE_ALLOWED_ORIGINS } from '../ai/browser/bridge/policy.mts'
 import { NPM_CONTEXT_LIMITS } from '../ai/browser/bridge/extension/npm/context/types.mts'

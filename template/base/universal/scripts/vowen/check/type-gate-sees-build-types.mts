@@ -20,7 +20,7 @@ import { getScriptLogger } from '../process/script-output.mts'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
+} from './_shared/utils.mts'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'

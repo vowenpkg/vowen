@@ -18,8 +18,8 @@
 // prefer-async-spawn: sync-required — the cascade driver's preflight is a
 // straight-line sync CLI flow that exits before any repo is touched.
 // prefer-spawn-over-execsync: same.
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { spawnSync } from '../../../../../scripts/vowen/process/child-process.mts'
+import { errorMessage } from '../../../../../scripts/vowen/errors/message.mts'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

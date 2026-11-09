@@ -34,9 +34,8 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+  getDefaultLogger,
+} from './_shared/utils.mts'
 
 import { dedupKeyIsSound, scanUsage } from '../spend/claude-usage.mts'
 import { isMainModule } from '../process/is-main-module.mts'

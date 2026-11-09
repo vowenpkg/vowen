@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 import { credentialKeychainAttentionPath } from '../paths/auth.mts'
 import {

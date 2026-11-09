@@ -2,7 +2,6 @@ import { appendFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
 import process from 'node:process'
 import type { Reporter, TestModule } from 'vitest/node'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 export interface MeasureReporterOptions {
   output?: string | undefined
@@ -28,7 +27,7 @@ export default class CoverageMeasureReporter implements Reporter {
   private readonly started: number
 
   constructor(options: MeasureReporterOptions = {}) {
-    this.output = options.output ?? getEnvValue('KEEL_COVER_MEASURE_EVENTS')
+    this.output = options.output ?? process.env['KEEL_COVER_MEASURE_EVENTS']
     this.now = options.now ?? (() => performance.now())
     this.append = options.append ?? appendFileSync
     this.started = this.now()
@@ -41,7 +40,7 @@ export default class CoverageMeasureReporter implements Reporter {
     const time = this.now()
     this.append(
       this.output,
-      `${JSON.stringify({ event, pid: process.pid, lane: getEnvValue('KEEL_LANE'), suite: getEnvValue('KEEL_COVER_SHARD_SUITE'), time, elapsedMs: time - this.started, ...details })}\n`,
+      `${JSON.stringify({ event, pid: process.pid, lane: process.env['KEEL_LANE'], suite: process.env['KEEL_COVER_SHARD_SUITE'], time, elapsedMs: time - this.started, ...details })}\n`,
     )
   }
 

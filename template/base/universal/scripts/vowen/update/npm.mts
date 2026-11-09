@@ -1,4 +1,4 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 
 import { installNpm } from '../setup/lib/install-npm.mjs'

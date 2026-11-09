@@ -8,7 +8,7 @@ import { parse as parseToml } from 'smol-toml'
 
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './lib/child-process.mts'
 import { getUpdateSoakDays } from '../../update/categories.mts'
 
 import { isMainModule } from '../../../../scripts/vowen/process/is-main-module.mts'

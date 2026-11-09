@@ -1,5 +1,5 @@
 import type { CiFixGithubStoreConfig } from './types.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../paths/normalize.mts'
 
 export function isValidCiFixGithubDestination(
   config: CiFixGithubStoreConfig,

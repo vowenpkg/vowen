@@ -26,7 +26,7 @@
 //     CI authenticates with a token via NODE_AUTH_TOKEN, no browser.
 //   - the acted-on repo is not keel-managed — the wrapper is a keel script.
 //
-// STAGED-RELEASE DOCTRINE. Keel releases of a scoped @fleet/* package
+// STAGED-RELEASE DOCTRINE. Releases of a first-party scoped package
 // go through the STAGED web-UI flow, never a local `npm publish`. When the
 // blocked op is a publish of such a package the message says so, instead of
 // pointing at the PTY wrapper. The wrapper is for the interactive-auth mechanic
@@ -105,7 +105,7 @@ export function isCiEnv(env: NodeJS.ProcessEnv): boolean {
   )
 }
 
-// The scoped @fleet/* package name of the acted-on repo, or undefined.
+// The first-party scoped package name of the acted-on repo, or undefined.
 // A publish of such a package must go through the staged web-UI flow, not a
 // local publish — so the message changes shape. Fail-open to undefined.
 function scopedKeelPackageName(command: string): string | undefined {

@@ -22,7 +22,7 @@
 // Bypass: `Allow private-ref-in-tests-docs bypass` in a recent user turn
 // (e.g. a doc legitimately citing a public non-keel example-org repo).
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { KEEL_REPO_NAMES } from '../_shared/vowen-repos.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'

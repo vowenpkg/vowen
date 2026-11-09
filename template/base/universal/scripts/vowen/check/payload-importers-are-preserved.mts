@@ -33,12 +33,12 @@
  */
 
 import { getScriptLogger } from '../process/script-output.mts'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 import { gitSync } from '../git/exec.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'

@@ -1,8 +1,7 @@
 import { parseArgs } from 'node:util'
 
-import { MILLISECONDS_PER_SECOND } from '@fleet/lib-stable/constants/time'
-import { parseJsonStrict } from '@fleet/lib-stable/json/parse'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../../process/child-process.mts'
+import { parseRemoteJson } from './parse-json.mts'
 
 import ciSecrets from '../../../github/ci/secrets.json' with { type: 'json' }
 import {
@@ -22,7 +21,6 @@ import type { ScriptMeta } from '../../../process/main/run.mts'
 import type { ScriptResult } from '../../../process/script-result.mts'
 
 const MAX_RESPONSE_BYTES = 1024 ** 2
-
 export interface RemoteCiVariableCommand {
   args: readonly string[]
   input?: string | undefined
@@ -80,13 +78,13 @@ export function runRemoteCiVariableCommand(command: RemoteCiVariableCommand) {
     shell: false,
     stdio: 'pipe',
     stdioString: true,
-    timeout: 30 * MILLISECONDS_PER_SECOND,
+    timeout: 30_000,
   })
   return { __proto__: null, status: result.status, stdout: result.stdout }
 }
 
 export function readRemoteCiNames(stdout: string): string[] {
-  const rows = parseJsonStrict(stdout)
+  const rows = parseRemoteJson(stdout)
   if (!Array.isArray(rows)) {
     throw new Error('Invalid metadata collection')
   }
@@ -104,7 +102,7 @@ export function readRemoteCiNames(stdout: string): string[] {
 }
 
 function readRemoteCiVariableValue(stdout: string, name: string): string {
-  const document = parseJsonStrict(stdout)
+  const document = parseRemoteJson(stdout)
   if (
     document === null ||
     typeof document !== 'object' ||

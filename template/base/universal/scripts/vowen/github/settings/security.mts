@@ -1,4 +1,4 @@
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from '../../objects/is-object.mts'
 
 export type SecurityAdminReviewer = {
   reviewer_type: 'ROLE' | 'ORG_ADMIN' | 'ENTERPRISE_ROLE'

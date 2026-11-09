@@ -30,7 +30,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { gte } from '@fleet/lib-stable/versions/compare'
+import { gte } from './_shared/utils.mts'
 
 import { gitSync } from '../git/exec.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -38,7 +38,7 @@ import { runMain } from '../process/main/run.mts'
 import { REPO_ROOT } from '../paths.mts'
 
 import type { ScriptMeta } from '../process/main/run.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 const logger = getScriptLogger()
 
@@ -65,7 +65,7 @@ export const PIN_SOURCES: Readonly<
 } as unknown as Record<string, (repoRoot: string) => string | undefined>)
 
 /**
- * The `@fleet/lib` version this repo pins, from the keel workspace
+ * The `@keel/lib` version this repo pins, from the keel workspace
  * catalog. Reads the catalog entry rather than the installed tree so the check
  * describes the pin under review, not whatever a stale `node_modules` holds.
  */

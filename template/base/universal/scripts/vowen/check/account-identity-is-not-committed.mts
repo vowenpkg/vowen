@@ -29,9 +29,8 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+  getDefaultLogger,
+} from './_shared/utils.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { collectTrackedFiles } from '../fs/tracked-globs.mts'

@@ -6,7 +6,7 @@ import {
 import { readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from '../../objects/is-object.mts'
 
 import {
   keelReposPath,

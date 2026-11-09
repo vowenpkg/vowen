@@ -1,5 +1,5 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { spawn } from '../process/child-process.mts'
+import process from 'node:process'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
@@ -13,7 +13,7 @@ export async function main(): Promise<number> {
   }
   return (
     await spawn('pnpm', ['run', 'lockstep'], {
-      shell: isWin32(),
+      shell: process.platform === 'win32',
       stdio: 'inherit',
       throws: false,
     })

@@ -26,7 +26,7 @@
  * Convention: docs/vowen/agents.md/upstream-references.md.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { isKeelTarget } from '../_shared/vowen-context.mts'
 import { defineHook, notify, runHook } from '../_shared/guard.mts'

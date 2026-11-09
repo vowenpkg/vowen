@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import process from 'node:process'
 
 import { actedOnPath, isKeelTarget } from '../_shared/vowen-context.mts'

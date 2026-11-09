@@ -23,7 +23,7 @@ import {
   isGhPrCreate,
   isGhPrCreateCmd,
 } from '../_shared/gh-pr-command.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import { currentBranch, resolveDefaultBranch } from '../_shared/git-branch.mts'
 import { bashGuard, block, defineHook, runHook } from '../_shared/guard.mts'
 import {

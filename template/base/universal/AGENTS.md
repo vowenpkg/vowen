@@ -45,7 +45,7 @@ Principal engineer. One-line rules link to `docs/{keel,repo}/agents.md/<topic>.m
 - Test and coverage entrypoints reject incomplete workspace installations. (`scripts/vowen/check/workspace-installation.mts`) [`workspace-installation`](docs/vowen/agents.md/workspace-installation.md)
 - Use `CI=true` only with `run-local-ci`. Each member wires that runner. (`.claude/hooks/vowen/no-ci-env-install-guard/`) [`ci-env-is-runner-only`](docs/vowen/agents.md/ci-env-is-runner-only.md)
 - [Agent output uses `isAgent()`](docs/vowen/agents.md/self-describing-scripts.md).
-- [Scripts read environment through Keel Lib helpers](docs/vowen/agents.md/environment-reads.md).
+- [Scripts read environment through the documented local environment contract](docs/vowen/agents.md/environment-reads.md).
 - Use repo scripts for wrapped tools. (`.claude/hooks/vowen/prefer-script-emission-guard/`)
 - Use Keel MCP `recommend_mcp` first to find the supported route, then keep authorized work moving and verify the outcome. [`mcp-routing`](docs/vowen/agents.md/mcp-routing.md)
 - Admit local tests, coverage, builds, and type checks through the shared heavy-job runner. [`heavy-jobs`](docs/vowen/agents.md/heavy-jobs.md)
@@ -56,7 +56,7 @@ Principal engineer. One-line rules link to `docs/{keel,repo}/agents.md/<topic>.m
 - 7-day `minimumReleaseAge` soak, every ecosystem (manifest+lock+gate). [`multi-ecosystem-soak`](docs/vowen/agents.md/multi-ecosystem-soak.md)
 - Never silently phone home: every dep + external tool is telemetry-OFF, fail-closed. [`telemetry-lockdown`](docs/vowen/agents.md/telemetry-lockdown.md)
 - Use the persistent per-user sfw CA (`pnpm run setup:sfw-ca`), never a temporary CA. [`sfw-persistent-ca`](docs/vowen/agents.md/sfw-persistent-ca.md)
-- Dedup the install tree: no avoidable cross-major duplicate, and every `@fleet-registry/*` hardened drop-in is redirected via `overrides:`. [`tooling`](docs/vowen/agents.md/tooling.md)
+- Dedup the install tree: no avoidable cross-major duplicate, and redirect each hardened drop-in for the legacy package scope via `overrides:`. [`tooling`](docs/vowen/agents.md/tooling.md)
 - An override's value is MEASURED, never predicted: report surviving gateways beside every cut %. [`ecosystem-impact-measurement`](docs/vowen/agents.md/ecosystem-impact-measurement.md)
 - User-facing CLIs provide read-only `doctor` and safe, idempotent `doctor --fix`. [`keel-doctor`](docs/vowen/agents.md/vowen-doctor.md)
 - Re-measure or attribute peer measurements. (`.claude/hooks/vowen/unbacked-claim-nudge/`) [`a-peers-claim-is-a-lead`](docs/vowen/agents.md/a-peers-claim-is-a-lead.md)

@@ -26,7 +26,7 @@
 // Exit codes: 0 pass, 2 block. Fails open on malformed payloads.
 
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 // Shell binaries whose appearance inside a regex literal signals
 // command-structure matching. Kept to the high-signal ones the keel's

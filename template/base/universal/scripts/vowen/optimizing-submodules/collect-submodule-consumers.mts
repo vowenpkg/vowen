@@ -36,15 +36,10 @@ import path from 'node:path'
 import process from 'node:process'
 import { existsSync, readFileSync } from 'node:fs'
 
-import {
-  getDefaultFormatting,
-  stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '../paths/normalize.mts'
+import { spawn } from '../process/child-process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { parseBlocks } from '../verify-submodule-sparse.mts'
@@ -287,12 +282,12 @@ export async function main(): Promise<void> {
         renderPretty(rows)
       }
     } else {
-      writeScriptStdout(
-        stringifyWithFormatting({ submodules: rows }, getDefaultFormatting()),
-      )
+      writeScriptStdout(`${JSON.stringify({ submodules: rows }, null, 2)}\n`)
     }
   } catch (e) {
-    logger.fail(`collect-submodule-consumers failed: ${errorMessage(e)}`)
+    logger.fail(
+      `collect-submodule-consumers failed: ${e instanceof Error ? e.message : String(e)}`,
+    )
     process.exitCode = 1
   }
 }

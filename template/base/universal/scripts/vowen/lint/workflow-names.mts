@@ -2,7 +2,7 @@ import { compareStr } from '@fleet/lib-stable/sorts/strings'
 import { readFileSync } from 'node:fs'
 import { globSync } from '@fleet/lib-stable/globs/match'
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { isMap, isSeq, parseDocument } from 'yaml'
 import {
   displayNameViolation,

@@ -23,7 +23,7 @@ import {
   TEMPLATE_PAYLOAD_IGNORES,
   templatePayloadLintPaths,
 } from '../pack/template-payload-scope.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { escapeRegExp } from '@fleet/lib-stable/regexps/escape'
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import os from 'node:os'

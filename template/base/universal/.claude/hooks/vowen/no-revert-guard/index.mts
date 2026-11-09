@@ -43,7 +43,7 @@
 // Fails open on hook bugs (exit 0 + stderr log).
 
 import { adminDefaultPushAllowed } from '../_shared/admin-default-push.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { isKeelTarget } from '../_shared/vowen-context.mts'
 import { currentBranch, gitOut } from '../_shared/git-branch.mts'

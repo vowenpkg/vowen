@@ -5,7 +5,7 @@
 
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import { resolvePnpmCommand } from '../../../../scripts/vowen/process/pnpm-command.mts'
 
 import {

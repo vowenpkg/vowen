@@ -40,7 +40,7 @@ export type { PortableMcpServer, PortableMcpServers } from './config/util.mts'
 
 import type { ScriptMeta } from '../process/main/run.mts'
 import type { McpConfigRelativePath } from '../paths/mcp/config.mts'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 function main(): void {
   writeMcpClientConfigs(REPO_ROOT)

@@ -2,7 +2,7 @@
  * @file Dirty-worktree path classification shared by peer-path guards.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 import { statSync } from 'node:fs'
 import path from 'node:path'
 
@@ -76,8 +76,8 @@ export function inspectPeerDirtyPaths(
   const opts = { __proto__: null, ...options } as typeof options
   const maxAgeMs = opts?.maxAgeMs ?? DEFAULT_MAX_AGE_MS
   const now = opts?.now ?? Date.now()
-  // stdioString:false → raw Buffer stdout. The lib-stable default trims the
-  // WHOLE output, eating the first line's leading status column (` M path`
+  // stdioString:false → raw Buffer stdout. The default trim removes the
+  // WHOLE output's edges, eating the first line's leading status column (` M path`
   // reads as staged with the path beheaded by one byte) — the same hazard
   // scripts/vowen/git/porcelain.mts guards against.
   const r = spawnSync('git', ['status', '--porcelain'], {

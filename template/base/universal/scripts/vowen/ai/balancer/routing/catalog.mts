@@ -1,4 +1,4 @@
-import { BACKENDS } from '@fleet/lib-stable/ai/backends'
+import { BACKENDS } from '../../backends.mts'
 
 import { MODEL_CATALOG } from '../../model-catalog.mts'
 import { OFFLOAD_PROVIDERS } from '../../../offload-providers.mts'

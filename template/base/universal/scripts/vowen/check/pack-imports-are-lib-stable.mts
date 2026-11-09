@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /**
  * @file `check --all` gate: every pack script (`scripts/vowen/**\/*.mts`)
- *   imports the Keel lib ONLY through its `-stable` alias
- *   (`@fleet/lib-stable/…`), never the bare `@fleet/lib/…`.
+ *   does not import the bare `@keel/lib/…` package.
  *   The pack cascades into every keel member — including keel-lib itself,
  *   where the bare specifier self-resolves to the repo's OWN unbuilt `dist/`
  *   and the Check job dies with `ERR_MODULE_NOT_FOUND` (live incident:
- *   `external-tools/_shared.mts` importing `lib/json/edit`). Every real
- *   subpath ships an exact `lib-stable` twin, so the fix is always the same
- *   one-token rename. Only IMPORT specifiers are matched — the `from '<spec>'`
+ *   `external-tools/_shared.mts` importing `lib/json/edit`). Replace package
+ *   imports with Vowen-owned relative helpers or exact local implementations.
+ *   Only IMPORT specifiers are matched — the `from '<spec>'`
  *   clause of a static import/export and the dynamic `import('<spec>')` form —
  *   so a doc comment or message string naming the bare package never trips.
  *   Skips itself: its own matcher fixtures would otherwise self-match. Usage:
@@ -20,8 +19,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -56,24 +55,20 @@ export interface BareLibImport {
   readonly file: string
   readonly line: number
   readonly specifier: string
-  readonly stableTwin: string
+  readonly localFix: string
 }
 
 /**
- * The `@fleet/lib-stable/…` twin of a bare `@fleet/lib/…`
- * specifier — same subpath, aliased package. Every subpath the pack imports
- * ships an exact twin, so the rename is always sufficient.
+ * Recommend the Vowen-owned replacement for a bare library import.
  */
-export function stableTwinForSpecifier(specifier: string): string {
-  return specifier.replace(
-    '@fleet/lib/',
-    '@fleet/lib-stable/',
-  )
+export function localFixForSpecifier(specifier: string): string {
+  const subpath = specifier.slice('@keel/lib/'.length)
+  return `a Vowen-local equivalent for ${subpath} or an exact local implementation`
 }
 
 /**
  * Diagnose every file in `files` (relative path → content) whose import
- * specifiers open the bare `@fleet/lib/` package. Pure — the check's
+ * specifiers open the bare `@keel/lib/` package. Pure — the check's
  * whole finding logic, independent of file-system layout, so unit tests drive
  * it with in-memory fixtures. Matches per line, so each finding carries its
  * 1-based line number; `SELF_PATH` is skipped (see its comment).
@@ -98,7 +93,7 @@ export function findBareLibImports(
         file,
         line: i + 1,
         specifier,
-        stableTwin: stableTwinForSpecifier(specifier),
+        localFix: localFixForSpecifier(specifier),
       })
     }
   }
@@ -133,14 +128,14 @@ export function main(): void {
 
   if (findings.length > 0) {
     logger.fail(
-      '[pack-imports-are-lib-stable] a pack script imports the bare @fleet/lib package.',
+      '[pack-imports-are-lib-stable] a pack script imports the bare @keel/lib package.',
     )
     logger.error('')
     logger.error(
       '  What:   scripts/vowen/ cascades into every member — including keel-lib,',
     )
     logger.error(
-      "          where a bare '@fleet/lib/…' specifier self-resolves to the",
+      "          where a bare '@keel/lib/…' specifier self-resolves to the",
     )
     logger.error(
       "          repo's own unbuilt dist/ and dies with ERR_MODULE_NOT_FOUND.",
@@ -150,7 +145,7 @@ export function main(): void {
       const f = findings[i]!
       logger.error(`  Where:  ${f.file}:${f.line}`)
       logger.error(`  Saw:    import '${f.specifier}'`)
-      logger.error(`  Fix:    import '${f.stableTwin}' — the exact twin`)
+      logger.error(`  Fix:    use ${f.localFix}`)
       logger.error('')
     }
     process.exitCode = 1
@@ -160,14 +155,13 @@ export function main(): void {
   if (!quiet) {
     debugNs(
       'keel:check',
-      '[pack-imports-are-lib-stable] every pack-script lib import goes through @fleet/lib-stable.',
+      '[pack-imports-are-lib-stable] no pack script imports the bare @keel/lib package.',
     )
   }
 }
 
 const SCRIPT_META: ScriptMeta = {
-  describe:
-    'verifies every pack script imports the Keel lib via its -stable alias',
+  describe: 'verifies every pack script avoids the bare Keel lib import',
   help: `Usage: node scripts/vowen/check/pack-imports-are-lib-stable.mts [flags]
 
   --quiet  suppress the success message`,

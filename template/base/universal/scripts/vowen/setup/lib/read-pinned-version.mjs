@@ -29,9 +29,7 @@ function stripRange(v) {
   return v.replace(/^[\^~>=<]+/, '').trim()
 }
 
-// pnpm `npm:` alias form: `npm:@scope/realpkg@version`. The catalog
-// can pin `@fleet/lib-stable: npm:@fleet/lib@5.28.0`
-// to alias one name onto another's published tarball. Return the
+// pnpm `npm:` alias form: `npm:@scope/realpkg@version`. Return the
 // alias TARGET so the tarball URL points at a real published package
 // the alias name itself has no tarball on the registry. When the
 // pinned value is an alias, the caller needs the resolved package

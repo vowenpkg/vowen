@@ -36,11 +36,6 @@ import {
   discoverEmptyCoveragePartitions,
   serializeCoveragePartitions,
 } from './partitions.mts'
-import {
-  getEnvValue,
-  safeProcessEnv,
-} from '@fleet/lib-stable/env/rewire'
-
 export function parseCoverageShardArgs(args: readonly string[]): {
   index: number
   count: number
@@ -65,9 +60,9 @@ export function parseCoverageShardArgs(args: readonly string[]): {
 export function coverageShardHead(root: string): string {
   const result = gitSync(['rev-parse', 'HEAD'], { cwd: root })
   const head = String(result.stdout).trim()
-  const workflowHead = getEnvValue('GITHUB_SHA')
+  const workflowHead = process.env['GITHUB_SHA']
   const expected =
-    getEnvValue('KEEL_COVERAGE_SOURCE_SHA') ??
+    process.env['KEEL_COVERAGE_SOURCE_SHA'] ??
     (workflowHead && workflowHead !== head
       ? (reservedCoverageHead() ?? workflowHead)
       : workflowHead)
@@ -87,8 +82,8 @@ export function coverageShardHead(root: string): string {
 export function resolveShardRunPlan(root: string): RunPlan {
   if (
     COVERAGE_SCOPE ||
-    getEnvValue('KEEL_LANE') ||
-    getEnvValue('KEEL_COVER_LANE')
+    process.env['KEEL_LANE'] ||
+    process.env['KEEL_COVER_LANE']
   ) {
     throw new Error(
       'Coverage shards require all speed lanes. Remove lane-scoping environment variables.',
@@ -128,8 +123,8 @@ export async function prepareShardInventory(
       { cwd: root, exclude: ['**/node_modules/**'] },
     ),
   )
-  const previous = safeProcessEnv()!['KEEL_LANE']
-  const previousCoverage = safeProcessEnv()!['COVERAGE']
+  const previous = process.env['KEEL_LANE']
+  const previousCoverage = process.env['COVERAGE']
   try {
     process.env['COVERAGE'] = 'true'
     for (const lane of ['fast', 'mid', 'slow']) {
@@ -186,7 +181,7 @@ export async function prepareShardInventory(
 }
 
 async function prepareCoverageShardBuild(root: string): Promise<boolean> {
-  const sharedBuild = getEnvValue('KEEL_COVERAGE_BUILD_ARTIFACT')
+  const sharedBuild = process.env['KEEL_COVERAGE_BUILD_ARTIFACT']
   if (sharedBuild && restoreCoverageBuildArtifact(root, sharedBuild)) {
     return false
   }
@@ -216,10 +211,10 @@ export async function collectCoverageShard(shard: {
   }
   mkdirSync(artifactDir, { recursive: true })
   const executionDir = path.join(artifactDir, 'execution')
-  const previous = safeProcessEnv()!['KEEL_COVER_SHARD_REPORT_DIR']
+  const previous = process.env['KEEL_COVER_SHARD_REPORT_DIR']
   const previousEmptyPartitions =
-    safeProcessEnv()!['KEEL_COVER_EMPTY_SHARD_PARTITIONS']
-  const previousEvents = safeProcessEnv()!['KEEL_COVER_MEASURE_EVENTS']
+    process.env['KEEL_COVER_EMPTY_SHARD_PARTITIONS']
+  const previousEvents = process.env['KEEL_COVER_MEASURE_EVENTS']
   const measureReporter = path.join(
     root,
     'scripts/vowen/cover/measure-reporter.mts',
@@ -309,8 +304,7 @@ export async function collectCoverageShard(shard: {
     if (previousEmptyPartitions === undefined) {
       delete process.env['KEEL_COVER_EMPTY_SHARD_PARTITIONS']
     } else {
-      process.env['KEEL_COVER_EMPTY_SHARD_PARTITIONS'] =
-        previousEmptyPartitions
+      process.env['KEEL_COVER_EMPTY_SHARD_PARTITIONS'] = previousEmptyPartitions
     }
     if (previous === undefined) {
       delete process.env['KEEL_COVER_SHARD_REPORT_DIR']

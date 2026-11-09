@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 import { sleep } from '@fleet/lib-stable/promises/timers'
 
 import { requestGithubDispatchApi } from '../../../registry/github-dispatch.mts'

@@ -10,9 +10,9 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
 
 import { setupKeelToken } from '../token.mts'
+import { spawnSync } from './lib/child-process.mts'
 import { REPO_ROOT, SECURITY_TOOLS_INSTALL_PATH } from '../../paths.mts'
 import { isMainModule } from '../../process/is-main-module.mts'
 import { runMain } from '../../process/main/run.mts'

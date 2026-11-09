@@ -28,7 +28,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../_shared/runtime.mts'
 
 import { gitLines } from '../_shared/util.mts'
 // Canonical shared identity reader (.git-hooks/_shared/). Same source the

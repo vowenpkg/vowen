@@ -10,7 +10,7 @@
 // insert_content, update_properties — not just the destructive
 // replace_content the guard blocks.
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../../scripts/vowen/objects/plain-object.mts'
 
 import { defineHook, notify, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'

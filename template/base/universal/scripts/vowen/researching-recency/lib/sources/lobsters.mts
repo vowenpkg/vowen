@@ -6,15 +6,13 @@
  *   best-effort, an unknown tag just yields nothing.
  */
 
-import { httpJson } from '@fleet/lib-stable/http-request'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-
 import type {
   FetchContext,
   SourceAdapter,
   SourceItem,
   SourceResult,
 } from '../types.mts'
+import { errorMessage, httpJson } from './http.mts'
 
 // A Lobsters story as returned by the `/t/<tag>.json` feed. Subset of fields.
 export interface LobstersStory {

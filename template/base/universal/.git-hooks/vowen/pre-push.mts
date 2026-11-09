@@ -25,10 +25,10 @@
 
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/runtime.mts'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../_shared/runtime.mts'
+import { getDefaultLogger } from '../_shared/runtime.mts'
 
 // Import `splitLines` from the barrel, not the scan-core leaf, so the Node-25
 // version gate in `../_shared/util.mts` runs at load — every gate below

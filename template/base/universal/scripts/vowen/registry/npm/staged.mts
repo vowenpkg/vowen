@@ -10,8 +10,8 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeDelete } from './vowen-helpers.mts'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import type {
   HashSource,

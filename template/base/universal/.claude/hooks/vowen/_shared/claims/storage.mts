@@ -13,7 +13,7 @@ import {
 import path from 'node:path'
 import process from 'node:process'
 import crypto from 'node:crypto'
-import { strictDeleteSync } from '@fleet/lib-stable/fs/strict'
+import { strictDeleteSync } from '../runtime-util.mts'
 import type { Stats } from 'node:fs'
 
 export const MAX_CLAIM_STORE_BYTES = 16 * 1024 * 1024

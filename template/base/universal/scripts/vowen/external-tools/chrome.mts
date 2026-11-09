@@ -1,4 +1,4 @@
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from './object-predicates.mts'
 import { httpRequest } from '@fleet/lib-stable/http-request'
 import { parseChecksumFile } from '../../../.github/actions/vowen/_shared/verify-integrity-provenance.mjs'
 import { isSoakExcluded } from '../soak-rules.mts'

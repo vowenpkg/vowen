@@ -28,17 +28,14 @@ import process from 'node:process'
 import {
   getDefaultFormatting,
   stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+  globSync,
+} from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { walkSimple } from '../../../.claude/hooks/vowen/_shared/ast/core.mts'
-import {
-  findKeelConfig,
-  loadKeelConfig,
-  REPO_ROOT,
-} from '../paths.mts'
+import { findKeelConfig, loadKeelConfig, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 

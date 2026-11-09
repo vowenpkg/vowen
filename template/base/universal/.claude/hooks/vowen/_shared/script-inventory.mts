@@ -20,7 +20,7 @@
 // pipes or chains owns behavior the path alone does not describe, and
 // redirecting a caller to it could change what they asked for.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 import { commandsFor, parseCommands } from './shell-command.mts'
 import { sortedByString } from './sorted-by.mts'

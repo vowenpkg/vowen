@@ -2,7 +2,7 @@
  * @file Shared substrate for the zero-dep from-scratch bootstrap
  *   (tools.mjs + lib/install-<tool>.mjs). Runs on SYSTEM Node BEFORE
  *   node_modules / pnpm exist, so it imports only `node:` builtins + sibling
- *   `.mjs` — never @fleet/lib. Exports the dir layout + the tiny
+ *   `.mjs`. Exports the dir layout + the tiny
  *   helpers (jq / installTool / detectPlatform / log / warn) every per-tool
  *   installer shares, so each installer is its own module under the 500-line
  *   cap and `local == CI`, the composite action runs the same code.
@@ -38,8 +38,7 @@ export const SETUP_DIR = path.dirname(__dirname)
 export const TOOLS_FILE = path.join(SETUP_DIR, 'external-tools.json')
 
 // Walk up from a start dir to the nearest package.json = the repo root the
-// bootstrap seeds node_modules into. Dependency-free walk (the keel
-// findUpPackageJson imports @fleet/lib-stable, not on disk yet).
+// bootstrap seeds node_modules into. This walk has no package dependencies.
 export function findRepoRoot(from) {
   let dir = from
   for (;;) {
@@ -54,13 +53,10 @@ export function findRepoRoot(from) {
   }
 }
 
-// _keel tool layout — Lock-step with @fleet/lib
-// src/paths/socket.ts: BIN_DIR == getKeelBinDir() (the one PATH
-// entry, flat handles), RACK_DIR == getKeelRackDir() (real binaries racked
-// as rack/<tool>/<version>/…). Hard-coded here, not imported, because this
-// bootstrap runs before @fleet/lib is on disk.
-export const KEEL_HOME = path.join(os.homedir(), '.vowen')
-export const KEEL_DIR = path.join(KEEL_HOME, '_keel')
+// _keel tool layout: BIN_DIR is the single PATH entry for flat handles;
+// RACK_DIR contains binaries under rack/<tool>/<version>/….
+export const VOWEN_HOME = path.join(os.homedir(), '.vowen')
+export const KEEL_DIR = path.join(VOWEN_HOME, '_keel')
 export const RACK_DIR = path.join(KEEL_DIR, 'rack')
 export const BIN_DIR = path.join(KEEL_DIR, 'bin')
 export const PNPM_DIR = path.join(RACK_DIR, 'pnpm')
@@ -94,13 +90,13 @@ export const REPO_ROOT = findRepoRoot(__dirname)
 export const WORKSPACE_FILE = path.join(REPO_ROOT, 'pnpm-workspace.yaml')
 
 export function log(msg) {
-  // Pre-pnpm bootstrap; @fleet/lib-stable not installed yet.
+  // Bootstrap runs before node_modules is installed.
   // oxlint-disable-next-line keel/no-console-prefer-logger -- pre-pnpm
   console.log(msg)
 }
 
 export function warn(msg) {
-  // Pre-pnpm bootstrap; @fleet/lib-stable not installed yet.
+  // Bootstrap runs before node_modules is installed.
   // oxlint-disable-next-line keel/no-console-prefer-logger -- pre-pnpm
   console.error(msg)
 }
@@ -323,11 +319,10 @@ export function resolveReal(cmd) {
   if (rustup) {
     return rustup
   }
-  // Inline of the `which` algorithm keel-lib's whichSync wraps (the bootstrap
-  // is dep-free, so the package itself can't be imported): walk PATH for an
-  // executable named `cmd`, honoring Windows PATHEXT, with our own BIN_DIR
-  // stripped so we resolve the real tool, not our shim. Shell-free — no
-  // subprocess, no injection surface, no DEP0190. First match wins.
+  // Walk PATH for an executable named `cmd`, honoring Windows PATHEXT, with
+  // our own BIN_DIR stripped so we resolve the real tool, not our shim.
+  // Shell-free — no subprocess, no injection surface, no DEP0190. First match
+  // wins.
   const dirs = process.env.PATH.split(path.delimiter).filter(
     d => d && d !== BIN_DIR,
   )

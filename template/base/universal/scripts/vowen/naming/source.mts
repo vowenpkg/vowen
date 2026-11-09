@@ -3,7 +3,7 @@
  */
 
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 // A source-file extension at end of name: `.jsx`/`.tsx`, `.js`/`.ts` with an
 // optional `c` prefix (`.cjs`/`.cts`), or the `m` prefix (`.mjs`/`.mts`).

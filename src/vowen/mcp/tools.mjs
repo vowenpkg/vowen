@@ -205,6 +205,32 @@ export function service(store, now = () => Date.now()) {
   })
   return {
     call(name, args = {}) {
+      if (name === 'catalog_list') {
+        const requestedStatus = args.status ?? 'active'
+        if (!['active', 'archived', 'all'].includes(requestedStatus)) {
+          throw new Error('Invalid catalog status')
+        }
+        return catalog({
+          status: requestedStatus === 'all' ? undefined : requestedStatus,
+        }).map(
+          ({
+            id,
+            description,
+            dependencies,
+            status: entryStatus,
+            readiness,
+          }) => ({
+            id,
+            description,
+            status: entryStatus,
+            readiness,
+            dependencies: dependencies || [],
+          }),
+        )
+      }
+      if (name === 'codemods_list') {
+        return codemods()
+      }
       const tool = tools.find(t => t.name === name)
       if (!tool) {
         throw new Error('Unknown tool: ' + name)

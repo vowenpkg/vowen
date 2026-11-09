@@ -1,9 +1,10 @@
 import { declaresDepZero } from '../../../../../scripts/vowen/lint/dep-zero.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 import { isGeneratedPath } from '../../../../../scripts/vowen/constants/generated-globs.mts'
 import {
   appendImportFixes,
   summarizeImportTarget,
+  vowenSourceSpecifier,
 } from '../../_shared/inject-import.mts'
 import type { AstNode, RuleContext, RuleScope } from '../../lib/rule-types.mts'
 
@@ -132,22 +133,10 @@ function isEnvWrite(node: AstNode): boolean {
   return false
 }
 
-function envGetter(key: string | undefined): { name: string; module: string } {
-  if (key === 'GH_TOKEN') {
-    return {
-      name: 'getGhToken',
-      module: '@fleet/lib-stable/env/github',
-    }
-  }
-  if (key === 'GITHUB_TOKEN') {
-    return {
-      name: 'getGithubToken',
-      module: '@fleet/lib-stable/env/github',
-    }
-  }
+function envGetter(module: string): { name: string; module: string } {
   return {
     name: 'getEnvValue',
-    module: '@fleet/lib-stable/env/rewire',
+    module,
   }
 }
 
@@ -218,7 +207,7 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Use Keel Lib string-preserving environment getters in scripts.',
+        'Use getEnvValue from scripts/vowen/paths/runtime.mts to read environment values in scripts.',
       recommended: true,
     },
     fixable: 'code',
@@ -231,6 +220,10 @@ const rule = {
   create(context: RuleContext) {
     const source = context.sourceCode
     const filename = normalizePath(context.filename)
+    const environmentModule = vowenSourceSpecifier(
+      filename,
+      'scripts/vowen/paths/runtime.mts',
+    )
     const scriptsIndex = filename.search(/(?:^|\/)scripts\//)
     const prefix = filename.slice(0, scriptsIndex)
     if (
@@ -248,7 +241,7 @@ const rule = {
     const writes = new Set<string | undefined>()
     function reportRead(node: AstNode<'MemberExpression'>): void {
       const key = envProperty(node)
-      const getter = envGetter(key)
+      const getter = envGetter(environmentModule)
       const existing = importedEnvGetter(node, source, getter)
       const local = existing ?? availableEnvName(source, getter.name)
       const argument =

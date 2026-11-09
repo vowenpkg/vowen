@@ -48,7 +48,7 @@ import {
   httpRequest,
   HttpResponseError,
 } from '@fleet/lib-stable/http-request'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { parseGitHubSlug } from '../../github/raw-url.mts'
 import { isMainModule } from '../../process/is-main-module.mts'

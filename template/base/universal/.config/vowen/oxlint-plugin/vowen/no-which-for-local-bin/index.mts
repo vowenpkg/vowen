@@ -11,7 +11,7 @@
  *   2. If a global binary of a DIFFERENT version happens to exist, the code runs
  *      against the wrong engine. Use `whichSync(name, { path:
  *      <node_modules/.bin dir>, nothrow: true })` from
- *      `@fleet/lib-stable/exe/path/which` (it validates existence + the
+ *      `Node path APIs and node_modules/.bin` (it validates existence + the
  *      platform `.cmd` wrapper), or resolve the `.bin` path directly. Detects
  *      string literals that invoke the lookup commands — either as a bare
  *      argv[0] (`spawnSync('which', ['oxlint'])`) or as the head of a shell
@@ -59,13 +59,13 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Do not shell out to `which` / `command -v` / `where` to locate a project binary — resolve from `node_modules/.bin` via `whichSync({ path })` from @fleet/lib-stable/exe/path/which.',
+        'Do not shell out to `which` / `command -v` / `where` to locate a project binary — resolve from `node_modules/.bin` via `whichSync({ path })` from Node path APIs and node_modules/.bin.',
       category: 'Best Practices',
       recommended: true,
     },
     messages: {
       whichLookup:
-        '`{{cmd}}` searches the GLOBAL PATH; use `whichSync(name, { path: <binDir> })` from @fleet/lib-stable/exe/path/which.',
+        '`{{cmd}}` searches the GLOBAL PATH; use `whichSync(name, { path: <binDir> })` from Node path APIs and node_modules/.bin.',
     },
     schema: [],
   },

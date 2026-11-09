@@ -1,4 +1,4 @@
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 export interface CompilerBuildManifest {
   scripts?: Record<string, unknown> | undefined

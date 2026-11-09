@@ -18,12 +18,12 @@
 
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { spawn as spawnChild } from 'node:child_process'
 import process from 'node:process'
 
 import { whichSync } from '@fleet/lib-stable/exe/path/which'
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 
 import { CLAUDE_HOME } from '../paths.mts'
@@ -156,11 +156,13 @@ export function readinessTable(state: MachineState): ProviderReadiness[] {
  * prompts for one. Exit 0 means present; anything else means absent.
  */
 async function keychainSlotExists(account: string): Promise<boolean> {
-  const result = await spawn(
-    'security',
-    ['find-generic-password', '-s', 'socket-keel-offload', '-a', account],
-    { stdioString: true },
-  ).catch(() => undefined)
+  const result = await runCaptured('security', [
+    'find-generic-password',
+    '-s',
+    'socket-keel-offload',
+    '-a',
+    account,
+  ]).catch(() => undefined)
   return result !== undefined && result.code === 0
 }
 
@@ -228,11 +230,48 @@ export async function readMachineState(): Promise<MachineState> {
 async function installCli(spec: string): Promise<boolean> {
   // pnpm from the repo root, never npx/dlx: the add is global but the binary
   // resolution is pnpm's own, and the version is the pin above, not "latest".
-  const result = await spawn('pnpm', ['add', '-g', spec], {
+  const result = await runCaptured('pnpm', ['add', '-g', spec], {
     shell: isWin32(),
-    stdioString: true,
   }).catch(() => undefined)
   return result !== undefined && result.code === 0
+}
+
+async function runCaptured(
+  command: string,
+  args: readonly string[],
+  options: { shell?: boolean | undefined } = {},
+): Promise<{ code: number; stdout: string; stderr: string }> {
+  const child = spawnChild(command, [...args], {
+    shell: options.shell,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  let stdout = ''
+  let stderr = ''
+  child.stdout?.setEncoding('utf8')
+  child.stderr?.setEncoding('utf8')
+  child.stdout?.on('data', chunk => {
+    stdout += chunk
+  })
+  child.stderr?.on('data', chunk => {
+    stderr += chunk
+  })
+  return new Promise((resolve, reject) => {
+    child.once('error', reject)
+    child.once('close', (code, signal) => {
+      if (code === 0) {
+        resolve({ code, stdout, stderr })
+        return
+      }
+      reject(
+        Object.assign(new Error(`Command failed: ${command}`), {
+          code,
+          signal,
+          stdout,
+          stderr,
+        }),
+      )
+    })
+  })
 }
 
 export async function main(): Promise<number> {

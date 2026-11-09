@@ -21,12 +21,10 @@
  *   account-inventory filter before persistence.
  */
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { logger } from '../shared.mts'
 
 import { withBrowserTask } from '../../../ai/browser/bridge.mts'
 import { redactContext, REDACTED } from '../account/inventory.mts'
-
-const logger = getDefaultLogger()
 
 const NPM_ORIGIN = 'https://www.npmjs.com'
 
@@ -171,7 +169,7 @@ export async function saveOrgSnapshot(
   account: string,
   contexts: OrgWebContext[],
 ): Promise<void> {
-  const { put } = await import('@fleet/lib-stable/cacache/write')
+  const { put } = await import('../vowen-helpers.mts')
   const redacted = contexts.map(c => ({
     __proto__: null,
     ...c,
@@ -189,7 +187,7 @@ export async function saveOrgSnapshot(
 export async function loadOrgSnapshot(
   account: string,
 ): Promise<unknown | undefined> {
-  const { safeGet } = await import('@fleet/lib-stable/cacache/read')
+  const { safeGet } = await import('../vowen-helpers.mts')
   const entry = await safeGet(`${CACHE_KEY_PREFIX}:${account}`)
   if (!entry) {
     return undefined

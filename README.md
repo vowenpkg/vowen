@@ -1,29 +1,54 @@
 # Vowen
 
-Vowen copies selected utilities, hooks, build plugins, actions, and settings files into a project-owned `scripts/vowen/` directory. Each project owns and edits its copies. Use the [catalog](catalog/manifest.json) to choose individual tools and review their required helpers before writing files.
+Vowen is an opinionated development toolkit for carrying agent guidance and repository practices between projects without requiring them to adopt a new layout. Its active catalog provides utilities, hooks, build plugins, actions, and settings; selected files are copied into each project's ownership.
 
-Choose pieces as needed. A Vowen directory groups local copies; it does not connect projects to a shared source or an automatic update system. Private `~/.vowen/` storage is for optional tools, caches, and usage statistics.
+Choose pieces as needed from the [catalog](catalog/manifest.json), reviewing dependencies and readiness before applying them. The compiled CLI and MCP share a local catalog cache through a per-user daemon; generated project files remain independent. Private `~/.vowen/` storage holds local state and caches.
 
-The CLI includes an Optique interface, setup wizard, local source catalog, and optional pinned [Jouet](https://jouet.jdx.dev/) integration. The [inherited template tree](template/README.md) is archived and cannot be selected or installed. Provider settings are reference material. See the [current architecture](docs/architecture.md) for the copy-only ownership model.
+The [compiled distribution](docs/architecture.md) includes the CLI, MCP server, and runtime catalog under `dist/`. The [inherited template tree](template/README.md) is archived and cannot be selected or installed. Provider settings are reference material.
 
 ## Repository toolkit
 
-Run Vowen directly with Node.js 26+. No package installation is needed:
+Build the standalone distribution with Node.js 26+ and pnpm. Runtime commands use
+the compiled files in `dist/`; the build bundles development dependencies and
+requires no runtime package installation:
 
 ```sh
-node bin/vowen.mjs
-node bin/vowen.mjs guide --root /path/to/repo
-node bin/vowen.mjs setup --root /path/to/repo
-node bin/vowen.mjs catalog
-node bin/vowen.mjs inline utility/arrays/unique action/check --root /path/to/repo --dry-run
-node bin/vowen.mjs inline utility/arrays/unique action/check --root /path/to/repo --apply
-node bin/vowen.mjs inline action/debug settings/rustfmt settings/clippy settings/clang-format settings/clang-tidy settings/golangci --root /path/to/repo --dry-run
+pnpm run build
+node dist/bin/vowen.mjs
+node dist/bin/vowen.mjs guide --root /path/to/repo
+node dist/bin/vowen.mjs setup --root /path/to/repo
+node dist/bin/vowen.mjs catalog
+node dist/bin/vowen.mjs inline utility/arrays/unique action/check --root /path/to/repo --dry-run
+node dist/bin/vowen.mjs inline utility/arrays/unique action/check --root /path/to/repo --apply
+node dist/bin/vowen.mjs inline action/debug settings/rustfmt settings/clippy settings/clang-format settings/clang-tidy settings/golangci --root /path/to/repo --dry-run
+node dist/bin/vowen.mjs agents --root /path/to/repo --apply
+node dist/bin/vowen.mjs migrate-settings --root /path/to/repo --source /path/to/settings.json --dry-run --json
+node dist/bin/vowen.mjs migrate-settings --root /path/to/repo --source /path/to/settings.json --apply
+node dist/bin/vowen.mjs daemon start
+node dist/bin/vowen.mjs daemon status
+node dist/bin/vowen.mjs daemon stop
 ```
+
+`vowen agents` explicitly exports generic, agent-neutral Markdown preferences
+from `~/.vowen/AGENTS.md` (or `VOWEN_HOME/AGENTS.md`) into the target project's
+`.vowen/AGENTS.md`. Optional details in `~/.vowen/docs/agents.md/` are routed to
+`.vowen/docs/agents.md/`. If the project already has a root `AGENTS.md`, the
+command adds a small optional pointer there. It does not create that file.
+Create the personal source yourself, or pass `--source`; Vowen does not
+activate preferences automatically or change user-level agent configuration.
+Preview first. Hash-checked sections preserve other project guidance and
+prevent overwriting locally edited Vowen-owned content.
+
+`vowen migrate-settings --source <file>` imports the validated, consumer-backed
+parts of a legacy settings JSON file into `.vowen/config.json`. Preview first;
+unsupported fields are listed by path and are not copied. Apply refuses to
+overwrite an existing Vowen config, so resolve any existing settings
+explicitly rather than relying on compatibility behavior.
 
 With no arguments in a human interactive terminal, Vowen opens a guided task menu. `vowen guide` opens that menu directly; `vowen guide --json` lists its available tasks. `vowen setup` opens the setup wizard, which offers utilities, GitHub Actions (including the debug action), editor and language settings for Rust, C++, and Go, hooks, and optional [Jouet](https://jouet.jdx.dev/) integration. It shows readiness and a file preview before applying. Agent sessions and noninteractive terminals show help instead of opening prompts. For noninteractive setup, pass explicit selections:
 
 ```sh
-node bin/vowen.mjs setup --root /path/to/repo --snippets utility/run,settings/editorconfig,hook/check --agent codex --snapshot --apply
+node dist/bin/vowen.mjs setup --root /path/to/repo --snippets utility/run,settings/editorconfig,hook/check --agent codex --snapshot --apply
 ```
 
 <details>
@@ -31,7 +56,8 @@ node bin/vowen.mjs setup --root /path/to/repo --snippets utility/run,settings/ed
 
 - Generated files belong to the repository. `.vowen/config.json` records selections; `.vowen/snippets.lock.json` records source and output hashes. Reapplying unchanged selections is a no-op. Local edits cause conflicts before writes. There is no force-overwrite switch.
 - `vowen inspect` and `vowen plan` are read-only. Ordinary catalog generation is offline. Jouet installation uses the existing pinned, verified downloader.
-- `vowen install --apply` creates `~/.vowen/bin/vowen`; add that directory to `PATH`. The wrapper points to this checkout, which must remain available. Use `--home` or `VOWEN_HOME` to relocate machine storage.
+- `vowen install --apply` creates `~/.vowen/bin/vowen`; add that directory to `PATH`. The wrapper points to this checkout's `dist/`, which must remain available. Use `--home` or `VOWEN_HOME` to relocate machine storage.
+- CLI catalog requests and MCP share the lazy per-user daemon and its cached catalog. It stays running until `vowen daemon stop`.
 - `vowen snapshot --apply` builds a V8 snapshot and a native launcher under `~/.vowen/snapshots/`, keyed by runtime and source content. It prints the executable path. Invoke it as `<launcher> check scripts/check.mjs`. It executes the frozen generated dispatcher; rebuild after changing hook sources. It does not activate Git or agent hooks automatically.
 - Native launcher compilation uses `cc` on macOS/Linux. Snapshot generation smoke-checks the blob before returning a launcher. Without a compiler, or on Windows, a script runs the ordinary dispatcher. The native launcher falls back to source if its recorded Node executable or snapshot blob changes.
 - Setup progress lives in `.vowen/setup-progress.json`. A failed optional step records `paused`; rerun the same command to retry. Global agent settings are not changed.
@@ -45,7 +71,7 @@ The [interactive catalog audit](docs/catalog-audit.html) reviews usefulness, por
 The [Rolldown plugin shelf](catalog/rolldown/README.md) includes exact aliases, unreachable assertions, digest-pinned overrides, output budgets, and build reports. Each promoted plugin copies its tests alongside its implementation:
 
 ```sh
-node bin/vowen.mjs inline rolldown/unreachable rolldown/build-report --root /path/to/repo --apply
+node dist/bin/vowen.mjs inline rolldown/unreachable rolldown/build-report --root /path/to/repo --apply
 ```
 
 <details>
@@ -62,7 +88,7 @@ Run `pnpm test` for Vowen CLI and generated utility tests. Utility source suites
 `catalog/packages/` contains local replacements for 139 dependency packages. Select replacements to inline them into a repository:
 
 ```sh
-node bin/vowen.mjs inline package/hasown package/array-flatten --root /path/to/repo --apply
+node dist/bin/vowen.mjs inline package/hasown package/array-flatten --root /path/to/repo --apply
 ```
 
 Use the generated plugin in that repository's Rolldown configuration:
@@ -106,10 +132,10 @@ The build fails if the stub survives tree shaking. Stubs cannot silently replace
 `catalog/codemods/source/` contains TypeScript codemod inputs maintained with Vowen's utility catalog. `catalog/codemods/functions/` contains standalone function snippets ready for insertion into existing code.
 
 ```sh
-node bin/vowen.mjs codemods
+node dist/bin/vowen.mjs codemods
 # Put this marker in a JavaScript/TypeScript file: // vowen:inline array-unique
-node bin/vowen.mjs codemod array-unique --file src/example.mjs --root /path/to/repo --dry-run
-node bin/vowen.mjs codemod array-unique --file src/example.mjs --root /path/to/repo --apply
+node dist/bin/vowen.mjs codemod array-unique --file src/example.mjs --root /path/to/repo --dry-run
+node dist/bin/vowen.mjs codemod array-unique --file src/example.mjs --root /path/to/repo --apply
 ```
 
 These codemods paste functions at an explicit marker. They do not rewrite imports or rename conflicting bindings automatically. For a utility with dependencies, use `vowen inline utility/<path>` to generate its module and required helpers, then import the local file.
@@ -123,7 +149,7 @@ Maintainers regenerate standalone utility snippets with `VOWEN_ROLLDOWN_MODULE=/
 
 Agent detection incorporates session signals reviewed in [`@vercel/detect-agent` 1.2.7](https://www.npmjs.com/package/@vercel/detect-agent/v/1.2.7). `utility/detect-agent` is available for inlining. Unknown `AI_AGENT` names still count as agent sessions; persistent install paths and credentials do not. `vowen inspect --json` reports the detected family and signal name without exposing session identifiers. Detection controls presentation only, never permissions.
 
-Optique 1.3.6 is vendored under `vendor/optique/` with its archive integrity and file hashes. No runtime package-manager fetch occurs.
+Optique 1.3.6 is a development dependency bundled into `dist/`; the generated runtime has no external package imports.
 
 Run `node --test test/vowen/*.test.mjs`. To include real Rolldown integration tests, set `VOWEN_ROLLDOWN_MODULE` to an installed Rolldown `dist/index.mjs`. The tests cover previews, conflict protection, symlinks, dependency generation, function insertion, hook exit-status parity, replacement resolution, dead-code removal, and reachable-stub rejection. The full copied source corpus has not been individually runtime-tested.
 
@@ -132,8 +158,9 @@ Run `node --test test/vowen/*.test.mjs`. To include real Rolldown integration te
 ## What is here
 
 - `catalog/`: Vowen-owned utilities, exact-name package replacements, codemods, readiness, and build metadata.
-- `src/vowen/` and `bin/`: the local CLI and copy planner.
-- `template/`: archived inherited automation, marked nonselectable in [archive.json](template/archive.json).
+- `src/vowen/` and `bin/`: CLI and MCP build inputs.
+- `dist/`: generated standalone CLI, MCP server, and runtime catalog assets.
+- `template/`: source material to decompose into universal and conditional repository contexts.
 - `settings/`: a reference schema and example; no provider reconciler is active.
 - `bundles/agent-workflow/jouet/`: pinned upstream Jouet runtime metadata and explicit integration scopes.
 - `scripts/setup/jouet.mjs`: verify and install the selected Jouet release into a target repository.

@@ -11,7 +11,7 @@ import {
 import path from 'node:path'
 import process from 'node:process'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import {
   hasValidNpmPublishRetries,
   hasValidNpmScanRerun,

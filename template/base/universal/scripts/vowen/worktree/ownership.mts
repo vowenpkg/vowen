@@ -1,7 +1,6 @@
 import { realpathSync } from 'node:fs'
 import path from 'node:path'
-
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import process from 'node:process'
 
 import { resolveCoordinationIdentity } from '../coordination/identity.mts'
 import type {
@@ -93,14 +92,12 @@ export function readAgentWorktreeCreatorIdentity():
   | CoordinationIdentity
   | undefined {
   return resolveAgentWorktreeCreatorIdentity({
-    CLAUDE_CODE_SESSION_ID: getEnvValue('CLAUDE_CODE_SESSION_ID'),
-    CODEX_SESSION_ID: getEnvValue('CODEX_SESSION_ID'),
-    CODEX_THREAD_ID: getEnvValue('CODEX_THREAD_ID'),
-    OPENCODE_SESSION_ID: getEnvValue('OPENCODE_SESSION_ID'),
-    KEEL_AUTHORIZATION_HARNESS: getEnvValue('KEEL_AUTHORIZATION_HARNESS'),
-    KEEL_AUTHORIZATION_SESSION_ID: getEnvValue(
-      'KEEL_AUTHORIZATION_SESSION_ID',
-    ),
+    CLAUDE_CODE_SESSION_ID: process.env['CLAUDE_CODE_SESSION_ID'],
+    CODEX_SESSION_ID: process.env['CODEX_SESSION_ID'],
+    CODEX_THREAD_ID: process.env['CODEX_THREAD_ID'],
+    OPENCODE_SESSION_ID: process.env['OPENCODE_SESSION_ID'],
+    KEEL_AUTHORIZATION_HARNESS: process.env['KEEL_AUTHORIZATION_HARNESS'],
+    KEEL_AUTHORIZATION_SESSION_ID: process.env['KEEL_AUTHORIZATION_SESSION_ID'],
   })
 }
 

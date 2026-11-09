@@ -9,26 +9,25 @@
  *    channel, no network. Private package names never leave the developer's
  *    machine via this log.
  * 2. 404 tracking — when a PURL returns "not found" from the firewall API, bump a
- *    persistent cacache-backed TTL counter. After NOT_FOUND_THRESHOLD attempts
+ *    persistent, disk-backed TTL counter. After NOT_FOUND_THRESHOLD attempts
  *    on the same nonexistent package, surface a warning with a "did you mean"
  *    suggestion. The cache survives across sessions and processes so attackers
  *    can't shake the counter by triggering a new session.
  *
  * Failure mode: everything here is best-effort. A disk-full / EACCES audit-log
- * failure or a corrupt cacache entry must NEVER change the verdict the hook
+ * failure or a corrupt cache entry must NEVER change the verdict the hook
  * returns. All write paths are wrapped in try/catch that logs to stderr and
  * continues.
  */
 
 import { promises as fsp } from 'node:fs'
+import { createHash, randomBytes } from 'node:crypto'
 import os from 'node:os'
 import path from 'node:path'
 
-import { stringify } from '@fleet-registry/packageurl-js-stable'
-import type { PackageURL } from '@fleet-registry/packageurl-js-stable'
-import { createTtlCache } from '@fleet/lib-stable/cache/ttl/store'
-import type { TtlCache } from '@fleet/lib-stable/cache/ttl/types'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { stringify } from '../_shared/package-url.mts'
+import type { PackageURL } from '../_shared/package-url.mts'
+import { errorMessage } from '../_shared/runtime-util.mts'
 
 import type {
   AuditRecord,
@@ -53,18 +52,132 @@ const NOT_FOUND_THRESHOLD = 3
 const AUDIT_LOG_DIR = path.join(os.homedir(), '.claude', 'audit')
 const AUDIT_LOG_FILE = path.join(AUDIT_LOG_DIR, 'check-new-deps.jsonl')
 
+interface TtlCache {
+  get<T>(key: string): Promise<T | undefined>
+  set<T>(key: string, value: T): Promise<void>
+  update<T>(
+    key: string,
+    updater: (previous: T | undefined) => T,
+  ): Promise<{ previous: T | undefined; current: T }>
+}
+
+const CACHE_DIRECTORY = path.join(
+  os.homedir(),
+  '.cache',
+  'vowen',
+  'check-new-deps-404',
+)
+
+function createTtlCache(ttl: number): TtlCache {
+  const entryPath = (key: string): string =>
+    path.join(
+      CACHE_DIRECTORY,
+      `${createHash('sha256').update(key).digest('hex')}.json`,
+    )
+
+  async function read<T>(key: string): Promise<T | undefined> {
+    try {
+      const entry = JSON.parse(await fsp.readFile(entryPath(key), 'utf8')) as {
+        data: T
+        expiresAt: number
+      }
+      if (entry.expiresAt <= Date.now()) {
+        return undefined
+      }
+      return entry.data
+    } catch {
+      return undefined
+    }
+  }
+
+  async function withKeyLock<T>(
+    key: string,
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    const dataPath = entryPath(key)
+    const lockPath = `${dataPath}.lock`
+    await fsp.mkdir(CACHE_DIRECTORY, { recursive: true, mode: 0o700 })
+    const deadline = Date.now() + 10_000
+    while (true) {
+      try {
+        await fsp.mkdir(lockPath, { mode: 0o700 })
+        await fsp.writeFile(path.join(lockPath, 'owner'), `${process.pid}\n`, {
+          mode: 0o600,
+        })
+        break
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+          throw error
+        }
+        try {
+          const ownerPath = path.join(lockPath, 'owner')
+          const owner = Number(await fsp.readFile(ownerPath, 'utf8'))
+          const lockStat = await fsp.stat(lockPath)
+          let alive = Number.isSafeInteger(owner) && owner > 0
+          if (alive) {
+            try {
+              process.kill(owner, 0)
+            } catch (probeError) {
+              alive = (probeError as NodeJS.ErrnoException).code !== 'ESRCH'
+            }
+          }
+          if (Date.now() - lockStat.mtimeMs > 30_000 && !alive) {
+            await fsp.rm(lockPath, { recursive: true, force: true })
+            continue
+          }
+        } catch {
+          // A lock created by another process may still be initializing.
+        }
+        if (Date.now() >= deadline) {
+          throw new Error('Timed out waiting for the local 404 cache lock')
+        }
+        await new Promise(resolve => setTimeout(resolve, 10))
+      }
+    }
+    try {
+      return await operation()
+    } finally {
+      await fsp.rm(lockPath, { recursive: true, force: true })
+    }
+  }
+
+  async function write<T>(key: string, data: T): Promise<void> {
+    const target = entryPath(key)
+    await fsp.mkdir(CACHE_DIRECTORY, { recursive: true, mode: 0o700 })
+    const temp = `${target}.${process.pid}.${randomBytes(8).toString('hex')}.tmp`
+    try {
+      await fsp.writeFile(
+        temp,
+        JSON.stringify({ data, expiresAt: Date.now() + ttl }),
+        { mode: 0o600 },
+      )
+      await fsp.rename(temp, target)
+    } finally {
+      await fsp.rm(temp, { force: true })
+    }
+  }
+
+  return {
+    get: read,
+    set: (key, value) => withKeyLock(key, () => write(key, value)),
+    update: (key, updater) =>
+      withKeyLock(key, async () => {
+        const previous = await read(key)
+        const current = updater(previous)
+        await write(key, current)
+        return { previous, current }
+      }),
+  }
+}
+
 // Persistent 404 counter — keyed by canonical PURL identity
 // (`{type}/{namespace?}/{name}`, version stripped so attackers can't
 // shake the counter by appending random version specifiers). Lazily
-// built because createTtlCache touches cacache on disk and we don't
-// want that work in the hot path when no 404s occur.
+// built because it touches disk only after a 404 occurs.
 let notFoundCache: TtlCache | undefined
 function getNotFoundCache(): TtlCache {
   if (!notFoundCache) {
-    notFoundCache = createTtlCache({
-      prefix: 'check-new-deps-404',
-      ttl: NOT_FOUND_CACHE_TTL,
-    })
+    notFoundCache = createTtlCache(NOT_FOUND_CACHE_TTL)
   }
   return notFoundCache
 }
@@ -88,9 +201,10 @@ function depFromPurl(
   if (!purl.startsWith('pkg:')) {
     return undefined
   }
-  const noScheme = purl.slice(4)
-  const atIdx = noScheme.indexOf('@')
-  const versionless = atIdx === -1 ? noScheme : noScheme.slice(0, atIdx)
+  const noScheme = purl.slice(4).split(/[?#]/, 1)[0]!
+  const versionAt = noScheme.lastIndexOf('@')
+  const versionless =
+    versionAt > noScheme.indexOf('/') ? noScheme.slice(0, versionAt) : noScheme
   const slashIdx = versionless.indexOf('/')
   if (slashIdx === -1) {
     return undefined
@@ -99,12 +213,12 @@ function depFromPurl(
   const rest = versionless.slice(slashIdx + 1)
   const lastSlash = rest.lastIndexOf('/')
   if (lastSlash === -1) {
-    return { type, name: rest }
+    return { type, name: decodeURIComponent(rest) }
   }
   return {
     type,
-    namespace: rest.slice(0, lastSlash),
-    name: rest.slice(lastSlash + 1),
+    namespace: decodeURIComponent(rest.slice(0, lastSlash)),
+    name: decodeURIComponent(rest.slice(lastSlash + 1)),
   }
 }
 
@@ -225,16 +339,17 @@ async function bumpNotFoundCounters(notFound: Set<string>): Promise<string[]> {
       namespace: dep.namespace,
     })
     try {
-      const prev = await cache.get<NotFoundEntry>(key)
-      const now = Date.now()
-      const next: NotFoundEntry = prev
-        ? {
-            count: prev.count + 1,
-            firstSeenAt: prev.firstSeenAt,
-            lastSeenAt: now,
-          }
-        : { count: 1, firstSeenAt: now, lastSeenAt: now }
-      await cache.set(key, next)
+      const { previous: prev, current: next } =
+        await cache.update<NotFoundEntry>(key, previous => {
+          const now = Date.now()
+          return previous
+            ? {
+                count: previous.count + 1,
+                firstSeenAt: previous.firstSeenAt,
+                lastSeenAt: now,
+              }
+            : { count: 1, firstSeenAt: now, lastSeenAt: now }
+        })
       // First-time-over-threshold check: we want one warning per
       // crossing, not one per request after.
       const wasUnderThreshold =

@@ -31,8 +31,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 // Needs typed string stdout from `git ls-files`, no async.
 // oxlint-disable-next-line keel/prefer-async-spawn -- sync check
 import { gitSync } from '../git/exec.mts'

@@ -37,7 +37,7 @@
 
 import { lineIsSuppressed } from '../_shared/markers.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 // Matches a YAML `uses:` line that pins a 40-char SHA, e.g.
 //   `        uses: actions/checkout@de0fac2e... # v6.0.2 (2026-05-15)`

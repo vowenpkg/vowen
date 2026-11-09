@@ -22,7 +22,7 @@ import { whichSync } from '@fleet/lib-stable/exe/path/which'
 import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './paths/normalize.mts'
 import { isMainModule } from './process/is-main-module.mts'
 import { runMain } from './process/main/run.mts'
 import type { ScriptMeta } from './process/main/run.mts'

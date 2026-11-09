@@ -1,5 +1,5 @@
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { safeProcessEnv } from '../../process/safe-env.mts'
+import { spawnSync } from '../../process/child-process.mts'
 import path from 'node:path'
 
 import { missingScopes, parseGhAuthStatus } from '../../registry/gh-auth.mts'

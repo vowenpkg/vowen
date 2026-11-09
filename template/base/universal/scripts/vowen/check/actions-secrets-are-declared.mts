@@ -15,10 +15,11 @@ import {
 
 import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
+// prefer-async-spawn: sync-required -- this check uses synchronous probes
+import { spawnSync } from 'node:child_process'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from './_shared/utils.mts'
 
 import { CI_SECRET_NAMES, CI_VARIABLE_NAMES } from '../github/ci/catalog.mts'
 import { isMainModule } from '../process/is-main-module.mts'

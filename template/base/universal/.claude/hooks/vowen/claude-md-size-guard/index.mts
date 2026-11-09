@@ -49,7 +49,7 @@ import {
   runHook,
 } from '../_shared/guard.mts'
 import { verdictLine } from '../_shared/verdict.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 // Codex truncates a project doc past DEFAULT_PROJECT_DOC_MAX_BYTES, which its
 // source sets to 32 KiB and uses as AGENTS_MD_MAX_BYTES

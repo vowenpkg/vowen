@@ -7,17 +7,11 @@
  */
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { spawn } from 'node:child_process'
 import { fstatSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-// stdio required to forward `pnpm stage approve` 2FA prompts +
-// `gh release create` upload progress. lib/spawn returns a Promise
-// that resolves only on exit; here we need the live ChildProcess
-// stream.
-// oxlint-disable-next-line keel/prefer-async-spawn -- streaming
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-
 import { REPO_ROOT } from '../paths.mts'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
@@ -66,20 +60,13 @@ export function runInherit(
   env?: NodeJS.ProcessEnv | undefined,
 ): Promise<number> {
   return new Promise((resolve, reject) => {
-    const childPromise = spawn(cmd, args, {
+    const child = spawn(cmd, args, {
       cwd,
       // Only override when the caller supplies one; absent = inherit.
       ...(env ? { env: { ...process.env, ...env } } : {}),
       shell: isWin32(),
       stdio: 'inherit',
     })
-    // v6 lib-stable spawn returns an enriched Promise that rejects on
-    // non-zero exit. We resolve with the exit code below, so swallow the
-    // rejection (same treatment as runCapture) — otherwise a non-zero child
-    // resolves the code here AND kills the process moments later with an
-    // unhandled rejection.
-    void childPromise.catch(() => undefined)
-    const child = childPromise.process
     child.on('error', reject)
     child.on('exit', code => {
       resolve(code ?? 1)
@@ -114,7 +101,7 @@ export function runInheritTee(
   env?: NodeJS.ProcessEnv | undefined,
 ): Promise<TeedRun> {
   return new Promise((resolve, reject) => {
-    const childPromise = spawn(cmd, args, {
+    const child = spawn(cmd, args, {
       cwd,
       ...(env ? { env: { ...process.env, ...env } } : {}),
       shell: isWin32(),
@@ -122,9 +109,6 @@ export function runInheritTee(
       // both output streams are piped so they can be teed.
       stdio: ['inherit', 'pipe', 'pipe'],
     })
-    // Same rejection swallow as runInherit — the exit code is the result here.
-    void childPromise.catch(() => undefined)
-    const child = childPromise.process
     let output = ''
     child.stdout?.on('data', (chunk: Buffer) => {
       output += chunk.toString('utf8')
@@ -217,8 +201,7 @@ export const PTY_FILE_STDOUT_MESSAGE =
  * and the pump writes those bytes on to the file-backed stdout. This is how a
  * `> file` redirect or an agent harness capture still gets a working web-OTP
  * flow instead of a refusal — the 2026-07-29 odai approve hit exactly that.
- * Uses lib-stable spawn's enriched promise: `.process` exposes the child's
- * piped streams, so no raw child_process import is needed.
+ * The native ChildProcess exposes the child's piped streams.
  */
 export function runPtyPumped(
   pty: { command: string; args: readonly string[] },
@@ -226,15 +209,11 @@ export function runPtyPumped(
   env?: NodeJS.ProcessEnv | undefined,
 ): Promise<number> {
   return new Promise((resolve, reject) => {
-    const childPromise = spawn(pty.command, [...pty.args], {
+    const child = spawn(pty.command, [...pty.args], {
       cwd,
       ...(env ? { env: { ...process.env, ...env } } : {}),
       stdio: ['inherit', 'pipe', 'pipe'],
     })
-    // Same treatment as runInherit: the exit code resolves below, so the
-    // enriched promise's non-zero rejection must be swallowed.
-    void childPromise.catch(() => undefined)
-    const child = childPromise.process
     // oxlint-disable-next-line keel/no-direct-stream-write -- Forward terminal output without logger prefixes or newlines.
     child.stdout?.on('data', (chunk: Buffer) => process.stdout.write(chunk))
     // oxlint-disable-next-line keel/no-direct-stream-write -- Forward terminal errors without logger prefixes or newlines.
@@ -282,20 +261,12 @@ export function runCapture(
 ): Promise<{ stdout: string; stderr?: string | undefined; code: number }> {
   return new Promise((resolve, reject) => {
     const captureStderr = options.captureStderr === true
-    const childPromise = spawn(cmd, args, {
+    const child = spawn(cmd, args, {
       cwd,
       env: options.env,
       shell: isWin32(),
       stdio: ['ignore', 'pipe', captureStderr ? 'pipe' : 'inherit'],
     })
-    // v6 lib-stable spawn returns an enriched Promise that rejects on
-    // non-zero exit. We resolve on exit-code below regardless, so swallow
-    // the Promise rejection to avoid a process-killing unhandled rejection
-    // when the spawned binary exits non-zero (e.g. `npm view <unpublished>`
-    // returning 404 → exit 1, which is the documented signal for
-    // `isAlreadyPublished` to return false).
-    void childPromise.catch(() => undefined)
-    const child = childPromise.process
     let stdout = ''
     let stderr = ''
     child.stdout?.on('data', (chunk: Buffer) => {

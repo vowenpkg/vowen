@@ -24,7 +24,7 @@
  *   that escapes this rule. The keel doesn't use webpack, so it isn't wired up.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
 

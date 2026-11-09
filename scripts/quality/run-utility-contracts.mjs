@@ -90,11 +90,15 @@ try {
       path.join(root, 'scripts/cli/optique.mjs'),
       path.join(cliDirectory, 'optique.mjs'),
     )
-    cpSync(
-      path.join(root, 'vendor/optique/dist'),
-      path.join(executionRoot, 'vendor/optique/dist'),
-      { recursive: true },
+    const optiqueDirectory = realpathSync(
+      path.join(root, 'node_modules/@optique/core'),
     )
+    const mirroredOptique = path.join(
+      executionRoot,
+      'node_modules/@optique/core',
+    )
+    mkdirSync(path.dirname(mirroredOptique), { recursive: true })
+    cpSync(optiqueDirectory, mirroredOptique, { recursive: true })
     writeFileSync(
       path.join(root, 'docs/audit/extra-strict-directives.json'),
       JSON.stringify(

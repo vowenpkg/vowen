@@ -14,7 +14,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 import { gitOut } from './git-branch.mts'
 import { keelRosterPaths } from './paths.mts'
@@ -428,8 +428,8 @@ export function isSquashOptIn(repoRoot: string): boolean {
  *
  * - A checkout that is not on the roster at all — the keel default applies to
  *   members, never to an arbitrary repo holding a roster copy on disk.
- * - The keel itself — it PRODUCES the bundle, so fetching its own payload
- *   would be circular; the producer is never a consumer.
+ * - The keel itself — it PRODUCES the bundle, so fetching its own payload would
+ *   be circular; the producer is never a consumer.
  */
 export function isKeelPackConsumer(repoRoot: string): boolean {
   const roster = loadRosterFromRepo(repoRoot)

@@ -16,7 +16,7 @@ import { getOriginRemoteUrl } from '../../fs/path-to-repo.mts'
 import { runInstallGitHubReleaseTool } from '../../setup/security/lib/github-release.mts'
 import { resolvePlatformEntry } from '../../setup/security/lib/installers.mts'
 import { config as externalToolConfig } from '../../setup/security/lib/tool-config.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 const logger = getScriptLogger()
 const TOOL = externalToolConfig.tools['gh-actions-lock']!

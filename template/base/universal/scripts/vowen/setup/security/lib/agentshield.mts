@@ -2,7 +2,7 @@
 // secrets. Downloaded as an npm package via dlx, pinned version, cached.
 // Lives in its own file because installers.mts is at the 500-line soft cap.
 
-import { downloadNpmPackage } from '@fleet/lib-stable/dlx/package'
+import { downloadNpmPackage } from './npm-dlx.mts'
 import { getScriptLogger } from '../../../../../scripts/vowen/process/script-output.mts'
 import { integrityValue } from '../../../../../scripts/vowen/external-tools/integrity.mts'
 

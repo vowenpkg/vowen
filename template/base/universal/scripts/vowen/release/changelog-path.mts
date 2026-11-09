@@ -11,7 +11,7 @@
 
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 /**
  * True when `file` is a CHANGELOG, root or nested, matched by basename so any

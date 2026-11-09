@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../normalize-path.mts'
 import { tryParse } from './core.mts'
 
 import type { AcornNode } from './core.mts'

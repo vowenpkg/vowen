@@ -23,8 +23,8 @@
 // Bypass: `Allow unmocked-ai-in-tests bypass` typed verbatim in a recent user
 // turn. Fails open on non-test files / absent content.
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 
@@ -113,7 +113,7 @@ export const hook = defineHook({
       [
         'no-unmocked-ai-guard: this test calls `spawnAiAgent(` with no `vi.mock` - a live model spawn is slow, costly, and non-deterministic.',
         `where: ${filePath}`,
-        "fix: mock the AI surface and assert on the stub: vi.mock(import('@fleet/lib/ai/spawn'), …).",
+        "fix: mock the AI surface and assert on the stub: vi.mock(import('../_shared/runtime-util.mts'), …).",
       ].join('\n'),
     )
   }),

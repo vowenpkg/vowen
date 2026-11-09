@@ -1,14 +1,17 @@
 import crypto from 'node:crypto'
 import process from 'node:process'
 
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { spawn } from '../../process/child-process.mts'
 import {
-  clearCache,
-  deleteSecret as deleteStoredSecret,
-  readSecret as readStoredSecret,
-  writeSecret as writeStoredSecret,
-} from '@fleet/lib-stable/secrets/keychain'
-import { runAsync } from '@fleet/lib-stable/secrets/macos'
+  deleteWindowsSecret,
+  readWindowsSecret,
+  writeWindowsSecret,
+} from './windows.mts'
+import {
+  deleteLinuxSecret,
+  readLinuxSecret,
+  writeLinuxSecret,
+} from './linux.mts'
 import {
   withCredentialKeychainPrompt,
   withCredentialKeychainRead,
@@ -16,7 +19,12 @@ import {
 import type { CredentialAddress } from '../types.mts'
 import { writeMacOSKeychainCredential } from './write.mts'
 
-export { clearCache }
+const cache = new Map<string, string | undefined>()
+const pendingReads = new Map<string, Promise<string | undefined>>()
+
+export function clearCache(): void {
+  cache.clear()
+}
 
 export class CredentialKeychainReadError extends Error {
   readonly code = 'ERR_CREDENTIAL_KEYCHAIN_ATTENTION'
@@ -63,40 +71,66 @@ export function interpretCredentialKeychainRead(result: {
 export async function readSecret(
   address: CredentialAddress,
 ): Promise<string | undefined> {
-  if (getEnvValue('VITEST') || getEnvValue('VITEST_WORKER_ID')) {
+  if (process.env['VITEST'] || process.env['VITEST_WORKER_ID']) {
     return undefined
   }
-  return await withCredentialKeychainRead(
-    credentialKeychainReadKey(address),
-    async () => {
-      if (process.platform === 'darwin') {
-        return interpretCredentialKeychainRead(
-          await runAsync([
-            'find-generic-password',
-            '-s',
-            address.service,
-            '-a',
-            address.account,
-            '-w',
-          ]),
-        )
-      }
-      return await readStoredSecret(address)
-    },
-  )
+  const key = credentialKeychainReadKey(address)
+  if (cache.has(key)) {
+    return cache.get(key)
+  }
+  const pending = pendingReads.get(key)
+  if (pending) {
+    return await pending
+  }
+  const read = withCredentialKeychainRead(key, async () => {
+    if (process.platform === 'darwin') {
+      return interpretCredentialKeychainRead(
+        await runSecurity([
+          'find-generic-password',
+          '-s',
+          address.service,
+          '-a',
+          address.account,
+          '-w',
+        ]),
+      )
+    }
+    if (process.platform === 'win32') {
+      return await readWindowsSecret(address.service, address.account)
+    }
+    if (process.platform === 'linux') {
+      return await readLinuxSecret(address.service, address.account)
+    }
+    return undefined
+  })
+  pendingReads.set(key, read)
+  try {
+    const value = await read
+    cache.set(key, value)
+    return value
+  } finally {
+    pendingReads.delete(key)
+  }
 }
 
 export async function writeSecret(
-  entry: Parameters<typeof writeStoredSecret>[0],
+  entry: CredentialAddress & { value: string },
 ): Promise<void> {
   assertCredentialKeychainMutationAllowed()
   await withCredentialKeychainPrompt(async () => {
     if (process.platform === 'darwin') {
       await writeMacOSKeychainCredential(entry, { allowAllApplications: true })
+    } else if (process.platform === 'win32') {
+      await writeWindowsSecret(entry.service, entry.account, entry.value)
+    } else if (process.platform === 'linux') {
+      await writeLinuxSecret(entry.service, entry.account, entry.value)
     } else {
-      await writeStoredSecret(entry)
+      throw new Error(
+        `Unsupported credential storage platform: ${process.platform}.`,
+      )
     }
     clearCache()
+    cache.set(credentialKeychainReadKey(entry), entry.value)
   })
 }
 
@@ -105,21 +139,38 @@ export async function deleteSecret(
 ): Promise<'removed' | 'absent'> {
   assertCredentialKeychainMutationAllowed()
   return await withCredentialKeychainPrompt(async () => {
-    const result =
-      process.platform === 'darwin'
-        ? interpretCredentialKeychainDelete(
-            await runAsync([
-              'delete-generic-password',
-              '-s',
-              address.service,
-              '-a',
-              address.account,
-            ]),
-          )
-        : await deleteStoredSecret(address)
+    let result: 'removed' | 'absent'
+    if (process.platform === 'darwin') {
+      result = interpretCredentialKeychainDelete(
+        await runSecurity([
+          'delete-generic-password',
+          '-s',
+          address.service,
+          '-a',
+          address.account,
+        ]),
+      )
+    } else if (process.platform === 'win32') {
+      result = await deleteWindowsSecret(address.service, address.account)
+    } else if (process.platform === 'linux') {
+      result = await deleteLinuxSecret(address.service, address.account)
+    } else {
+      result = 'absent'
+    }
     clearCache()
+    cache.set(credentialKeychainReadKey(address), undefined)
     return result
   })
+}
+
+async function runSecurity(
+  args: string[],
+): Promise<{ status: number | null; stdout: string }> {
+  const result = await spawn('/usr/bin/security', args, {
+    throws: false,
+    stdio: 'pipe',
+  })
+  return { status: result.code, stdout: String(result.stdout) }
 }
 
 export function interpretCredentialKeychainDelete(result: {
@@ -138,7 +189,7 @@ export function interpretCredentialKeychainDelete(result: {
 }
 
 function assertCredentialKeychainMutationAllowed(): void {
-  if (getEnvValue('VITEST') || getEnvValue('VITEST_WORKER_ID')) {
+  if (process.env['VITEST'] || process.env['VITEST_WORKER_ID']) {
     throw new Error(
       'Tests must inject credential storage instead of changing the OS Keychain.',
     )

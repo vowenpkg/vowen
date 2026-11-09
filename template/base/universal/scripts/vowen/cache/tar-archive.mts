@@ -17,7 +17,7 @@ import process from 'node:process'
 
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 // tar reads the archive members from this file (relative to the archive

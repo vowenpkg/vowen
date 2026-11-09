@@ -41,9 +41,9 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { globSync } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { parseListBlock } from '../lib/workspace-yaml.mts'

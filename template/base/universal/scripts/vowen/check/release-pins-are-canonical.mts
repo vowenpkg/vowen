@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { debugNs } from './debug.mts'
+import { spawn } from '../process/child-process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

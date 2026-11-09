@@ -9,7 +9,7 @@
  *   carry a newline, so a line-oriented parse would split one record into two.
  */
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 
 import { STASH_ARCHIVE_REF_PREFIX } from './naming.mts'
 import type { StashEvidence } from './stash-policy.mts'

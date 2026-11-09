@@ -21,8 +21,8 @@
 
 import path from 'node:path'
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
+import { getDefaultLogger } from '../_shared/runtime-util.mts'
 
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import { resolveEditedText } from '../_shared/payload.mts'

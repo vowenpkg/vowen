@@ -7,12 +7,11 @@
 // suspicion window for typosquats / postinstall-script malware / etc.
 // Adding to the exclude list bypasses that protection.
 //
-// keel-owned scopes are EXEMPT: `@fleet-registry/*` and `@fleet/*`
+// first-party package scopes are EXEMPT.
 // are first-party packages Keel itself publishes, blanket-excluded from the
-// soak in `.npmrc` (`min-release-age-exclude[]=@fleet-registry/*` /
-// `@fleet/*`). The soak defends against THIRD-PARTY supply-chain
+// soak in `.npmrc`. The soak defends against THIRD-PARTY supply-chain
 // attacks; there is no external attacker to soak against on a registry Keel
-// controls, so a same-day `@fleet-registry/*` bump is never a soak violation and
+// controls, so a same-day first-party bump is never a soak violation and
 // this guard does not flag it.
 //
 // Detection model:
@@ -35,7 +34,7 @@
 
 import path from 'node:path'
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
 
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import { resolveEditedText } from '../_shared/payload.mts'
@@ -110,7 +109,7 @@ export function extractExcludeNames(yamlText: string): Set<string> {
 
 // keel-owned first-party scopes, blanket soak-excluded in `.npmrc`. An
 // exclude entry for one of these — the `@scope/*` glob itself or any concrete
-// member (`@fleet-registry/packageurl-js`, `@fleet-registry/foo@1.4.8`) — is
+// member (for example, an organization-owned package) — is
 // policy-exempt, not a bypass case, so the guard never blocks it.
 const KEEL_OWNED_SCOPES = ['@keel-registry/', '@keel/'] as const
 

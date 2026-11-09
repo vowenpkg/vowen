@@ -47,7 +47,7 @@
 //
 // Bypass: "Allow pointer-comment bypass" in a recent user turn, or
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { walkComments } from '../_shared/ast/comments.mts'
 import { splitLines } from '../_shared/ast/core.mts'

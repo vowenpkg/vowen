@@ -1,4 +1,4 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './child-process.mts'
 
 import { UV } from './tool-config.mts'
 

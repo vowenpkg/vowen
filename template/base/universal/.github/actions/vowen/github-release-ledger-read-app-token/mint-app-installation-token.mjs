@@ -43,7 +43,7 @@ function die(message) {
   process.exit(1)
 }
 
-// Dep-0 local copy of @fleet/lib's errorMessage: this composite-action
+// Dep-0 local error-message implementation: this composite-action
 // .mjs uses only node: builtins and runs BEFORE `pnpm install`, so it cannot
 // import the lib helper. Written as `if` statements, the faithful equivalent
 // the rule points at, rather than the flagged ternary behind a disable.

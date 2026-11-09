@@ -28,7 +28,7 @@
  *      boundary for it.
  */
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 
 import { loadKeelConfig } from '../../paths.mts'
 

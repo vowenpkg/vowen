@@ -34,7 +34,7 @@ import { MACOS_BREW_SECURITY_ENV } from '../../../../../.claude/hooks/vowen/_sha
 import { keelEnvShellExports } from '../../../../../.claude/hooks/vowen/_shared/vowen-env.mts'
 import { MACOS_PKG_AUTO_UPDATE_ENV } from '../../../../../.claude/hooks/vowen/_shared/package-manager-auto-update.mts'
 import { sfwCaPosixExportLines } from '../../../../../.claude/hooks/vowen/_shared/sfw-ca.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from '../../../paths/runtime.mts'
 
 // Sentinels are intentionally simple — no env-var names in the
 // BEGIN/END lines so user search-replace on a token name can't

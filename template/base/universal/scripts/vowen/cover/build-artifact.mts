@@ -13,8 +13,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { gitSync } from '../git/exec.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 const MANIFEST_VERSION = 1
 const MANIFEST_NAME = 'manifest.json'
@@ -53,7 +52,7 @@ function sourceSha(root: string): string {
 function requireWorkflowBinding(
   name: 'GITHUB_RUN_ID' | 'GITHUB_RUN_ATTEMPT',
 ): string {
-  const value = getEnvValue(name)
+  const value = process.env[name]
   if (!value || !/^\d+$/u.test(value)) {
     throw new Error(
       `Coverage build artifact workflow binding is unavailable: ${name}.`,
@@ -331,8 +330,8 @@ function validateManifestInventory(
 
 function validateRuntimeBinding(manifest: CoverageBuildArtifactManifest): void {
   if (
-    manifest.runId !== getEnvValue('GITHUB_RUN_ID') ||
-    manifest.runAttempt !== getEnvValue('GITHUB_RUN_ATTEMPT') ||
+    manifest.runId !== process.env['GITHUB_RUN_ID'] ||
+    manifest.runAttempt !== process.env['GITHUB_RUN_ATTEMPT'] ||
     manifest.node !== process.version
   ) {
     throw new Error('Coverage build artifact runtime binding mismatch.')

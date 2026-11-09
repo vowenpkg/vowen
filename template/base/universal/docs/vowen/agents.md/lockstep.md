@@ -187,11 +187,9 @@ conformance:
    resolves to the shim by ABSOLUTE path, so moving the test files never
    breaks the alias.
 
-   Keel helpers: `getTmpdir()` from
-   `@fleet/lib-stable/env/temp-dir`, which returns `undefined` on a
-   locked-down host, so fall back to `os.tmpdir()`; `copy` from
-   `@fleet/lib-stable/fs/copy` for the file copy; and `safeDelete`
-   from `@fleet/lib-stable/fs/safe` for cleanup. Never spawn the
+   Use `os.tmpdir()` from `node:os` for temporary storage. Use the local
+   filesystem operations that the repository provides for copying and safe
+   cleanup. Never spawn the
    upstream runner with its cwd inside `upstream/<name>/`.
 
 4. **Stand-ins must share module identity with the sandbox barrel.** When a
@@ -405,8 +403,9 @@ approval happen BEFORE `--apply` is called.
 
 Use `pnpm run lockstep:assist --row <id> --base <sha> --checks <checks.json> --json` to prepare, analyze, and verify one declared row.
 Full and sparse describe the lockstep scope. They do not select different model tasks.
-The installed `@fleet/odai` package must expose its public lockstep validators.
-Set `ODAI_BIN` when using a local build instead of an installed executable.
+The installed lockstep-assistance tool must expose its public lockstep
+validators. Set `ODAI_BIN` when using a local build instead of an installed
+executable.
 Use a full commit identifier for `--base`. Omit it only when the row declares the previous commit.
 The target, mappings, sparse cone, and analysis backend come from their canonical configuration.
 The command never guesses a previous revision from the current pin.

@@ -14,11 +14,11 @@
  */
 
 import process from 'node:process'
+import { spawn } from 'node:child_process'
 
 import { debugNs } from '@fleet/lib-stable/debug/output'
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 import { assertBrowserBridgeReady } from '../ai/browser/bridge.mts'
 
@@ -236,11 +236,7 @@ function waitForGhBrowserPreflight(
 }
 
 export async function spawnGhDeviceFlowWith(
-  spawnFn: (
-    command: string,
-    args: string[],
-    options: Record<string, unknown>,
-  ) => Promise<unknown>,
+  spawnFn: typeof spawn,
   options: GhDeviceFlowOptions = {},
 ): Promise<number> {
   if (options.signal?.aborted) {
@@ -265,6 +261,7 @@ export async function spawnGhDeviceFlowWith(
     let child:
       | {
           kill?: ((signal: NodeJS.Signals) => boolean) | undefined
+          stdin?: NodeJS.WritableStream | null | undefined
           stdout?: NodeJS.ReadableStream | null | undefined
           stderr?: NodeJS.ReadableStream | null | undefined
         }
@@ -337,32 +334,29 @@ export async function spawnGhDeviceFlowWith(
     }
     options.signal?.addEventListener('abort', cancel, { once: true })
     try {
-      const running = spawnFn('gh', [...(options.args ?? GH_LOGIN_ARGS)], {
+      child = spawnFn('gh', [...(options.args ?? GH_LOGIN_ARGS)], {
         env: {
           ...process.env,
           BROWSER: noOpBrowserCommand(process.execPath),
           GH_BROWSER: noOpBrowserCommand(process.execPath),
         },
-        input: '\n',
         stdio: ['pipe', 'pipe', 'pipe'],
-        timeout: timeoutMs,
       })
-      child = (running as { process?: typeof child | undefined }).process
-      void running.then(
-        () => {
-          if (!finished) {
-            reportSkippedBrowserStep({ sawCode, wired: Boolean(child) })
-            finish(0)
-          }
-        },
-        (error: unknown) => {
-          if (!finished) {
-            reportSkippedBrowserStep({ sawCode, wired: Boolean(child) })
-            const code = (error as { code?: number | undefined } | null)?.code
-            finish(typeof code === 'number' && code !== 0 ? code : 1)
-          }
-        },
-      )
+      child.stdin?.end('\n')
+      child.once('error', (error: NodeJS.ErrnoException) => {
+        if (!finished) {
+          reportSkippedBrowserStep({ sawCode, wired: Boolean(child) })
+          finish(
+            typeof error.code === 'number' && error.code !== 0 ? error.code : 1,
+          )
+        }
+      })
+      child.once('close', code => {
+        if (!finished) {
+          reportSkippedBrowserStep({ sawCode, wired: Boolean(child) })
+          finish(code ?? 0)
+        }
+      })
       if (!child?.stdout && !child?.stderr) {
         stop(
           'spawned gh has no readable streams; the browser step cannot start',
@@ -388,12 +382,5 @@ export async function spawnGhLogin(
     repository?: string | undefined
   } = {},
 ): Promise<number> {
-  return await spawnGhDeviceFlowWith(
-    spawn as unknown as (
-      command: string,
-      args: string[],
-      options: Record<string, unknown>,
-    ) => Promise<unknown>,
-    options,
-  )
+  return await spawnGhDeviceFlowWith(spawn, options)
 }

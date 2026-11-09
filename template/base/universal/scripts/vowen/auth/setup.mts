@@ -2,12 +2,8 @@ import { existsSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import {
-  getEnvValue,
-  safeProcessEnv,
-} from '@fleet/lib-stable/env/rewire'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { safeProcessEnv } from '../process/safe-env.mts'
+import { spawn } from '../process/child-process.mts'
 
 import { resolveSockeyeExecutable } from '../ci/local/credentials.mts'
 import { REPO_ROOT } from '../paths.mts'
@@ -37,7 +33,7 @@ export interface CredentialImporterOptions {
 
 export const DEFAULT_CREDENTIAL_SETUP_DEPENDENCIES: CredentialSetupDependencies =
   {
-    checkout: () => getEnvValue('KEEL_SOCKEYE_CHECKOUT'),
+    checkout: () => process.env['KEEL_SOCKEYE_CHECKOUT'],
     exists: existsSync,
     origin(directory) {
       const result = gitSync(['config', '--get', 'remote.origin.url'], {
@@ -80,7 +76,7 @@ export const DEFAULT_CREDENTIAL_SETUP_DEPENDENCIES: CredentialSetupDependencies 
         ],
         {
           cwd: directory,
-          shell: isWin32(),
+          shell: process.platform === 'win32',
           stdio: scriptStdio('inherit'),
         },
       )

@@ -1,6 +1,14 @@
 # Vowen MCP
 
-The local server follows the [MCP stdio transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Start it with `node /absolute/path/to/vowen/bin/vowen-mcp.mjs`. Standard output is reserved for protocol responses; diagnostics use standard error. No SDK or network service is required.
+The local server follows the [MCP stdio transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Start it with `node /absolute/path/to/vowen/dist/bin/vowen-mcp.mjs`. Standard output is reserved for protocol responses; diagnostics use standard error. No SDK or network service is required.
+
+The stdio server lazily starts a per-user daemon that shares its catalog cache
+and usage state with the CLI. The daemon stays available until explicitly
+stopped with `node /absolute/path/to/vowen/dist/bin/vowen.mjs daemon stop`.
+Use `daemon status` and `daemon start` to inspect or start it. IPC uses a
+permission-restricted local socket on POSIX and a local named pipe on Windows.
+Vowen does not store credentials. FNOX remains the intended credential
+authority, and no FNOX adapter is active yet.
 
 Add this entry to an agent client's MCP configuration, replacing the path:
 
@@ -9,7 +17,7 @@ Add this entry to an agent client's MCP configuration, replacing the path:
   "mcpServers": {
     "vowen": {
       "command": "node",
-      "args": ["/absolute/path/to/vowen/bin/vowen-mcp.mjs"]
+      "args": ["/absolute/path/to/vowen/dist/bin/vowen-mcp.mjs"]
     }
   }
 }

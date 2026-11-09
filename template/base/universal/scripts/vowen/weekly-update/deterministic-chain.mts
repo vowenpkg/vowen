@@ -44,7 +44,7 @@ import path from 'node:path'
 
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import { applyBump, planFromReport } from '../lockstep/auto-bump.mts'
 import { readManifest } from '../lockstep/manifest.mts'
@@ -176,12 +176,7 @@ export async function bumpLockstep(): Promise<ChainStepResult> {
   if (!manifestPath) {
     return { name: 'lockstep', note: 'no manifest — skipped', ok: true }
   }
-  const lockstepScript = path.join(
-    REPO_ROOT,
-    'scripts',
-    'keel',
-    'lockstep.mts',
-  )
+  const lockstepScript = path.join(REPO_ROOT, 'scripts', 'keel', 'lockstep.mts')
   const report = await capture(process.execPath, [lockstepScript, '--json'])
   const reports = parseLockstepReport(report.out)
   if (!reports) {

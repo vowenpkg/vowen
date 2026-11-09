@@ -1,8 +1,11 @@
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { execFile as execFileCallback } from 'node:child_process'
+import { promisify } from 'node:util'
 
 import { startBrowserTask } from '../ai/browser/bridge.mts'
 import { getOriginRemoteUrl, parseGitRemoteUrl } from '../fs/path-to-repo.mts'
 import { REPO_ROOT } from '../paths.mts'
+
+const execFile = promisify(execFileCallback)
 
 export const GITHUB_ORIGIN = 'https://github.com'
 export const DEVICE_LOGIN_URL = `${GITHUB_ORIGIN}/login/device?skip_account_picker=true`
@@ -62,17 +65,15 @@ export function isGithubLogin(value: string): boolean {
 
 async function authenticatedGithubLogin(): Promise<string> {
   try {
-    const result = await spawn(
+    const result = await execFile(
       'gh',
       ['api', '--hostname', 'github.com', 'user', '--jq', '.login'],
       {
-        stdio: 'pipe',
-        stdioString: true,
-        throws: false,
+        encoding: 'utf8',
         timeout: 5000,
       },
     )
-    const login = result.code === 0 ? result.stdout.trim() : ''
+    const login = result.stdout.trim()
     return isGithubLogin(login) ? login : ''
   } catch {
     return ''
@@ -86,13 +87,11 @@ async function authenticatedGithubLogin(): Promise<string> {
  */
 export async function gitConfiguredLogin(): Promise<string> {
   try {
-    const result = await spawn('git', ['config', 'user.name'], {
-      stdio: 'pipe',
-      stdioString: true,
-      throws: false,
+    const result = await execFile('git', ['config', 'user.name'], {
+      encoding: 'utf8',
       timeout: 5000,
     })
-    const login = result.code === 0 ? result.stdout.trim() : ''
+    const login = result.stdout.trim()
     return isGithubLogin(login) ? login : ''
   } catch {
     return ''

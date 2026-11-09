@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../normalize-path.mts'
 
 import type { CoordinationHarness } from '../../../../../scripts/vowen/coordination/identity.mts'
 

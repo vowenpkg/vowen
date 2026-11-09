@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import {
   KEEL_SKILL_CATALOG,
@@ -64,10 +64,7 @@ export async function main(): Promise<void> {
   )
   const defects = findSkillSystemDefects(names, sources)
   if (defects.length === 0) {
-    debugNs(
-      'keel:check',
-      'keel skill catalog and handoff graph are coherent.',
-    )
+    debugNs('keel:check', 'keel skill catalog and handoff graph are coherent.')
     return
   }
   logger.error('keel skill-system defects:')

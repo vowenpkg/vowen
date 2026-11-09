@@ -9,7 +9,5 @@
   "scripts": {
     "test": "node --test test/*.test.mts"
   },
-  "dependencies": {
-    "@fleet/lib-stable": "catalog:"
-  }
+  "dependencies": {}
 }

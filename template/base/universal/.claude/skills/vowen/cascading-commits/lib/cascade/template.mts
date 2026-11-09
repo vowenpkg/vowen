@@ -22,8 +22,8 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { errorMessage } from '../../../../../../scripts/vowen/errors/message.mts'
+import { getDefaultLogger } from '../../../_shared/scripts/runtime.mts'
 
 import { runCascadePreflightOrAbort } from './preflight.mts'
 import { loadCascadeRoster } from './roster.mts'
@@ -122,9 +122,7 @@ if (!existsSync(KEEL_REPOS_JSON)) {
 }
 if (!existsSync(WH_SCRIPT)) {
   logger.error(`keel sync CLI not found at ${WH_SCRIPT}`)
-  logger.error(
-    'set PROJECTS=<dir containing keel> before retrying',
-  )
+  logger.error('set PROJECTS=<dir containing keel> before retrying')
   process.exit(2)
 }
 // CLEANUP_SCRIPT is optional — older keel checkouts won't have it.

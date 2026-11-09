@@ -4,7 +4,7 @@
  *   and refresh; API keys use the same keychain slots the balancer reads.
  */
 import { getScriptArgs } from '../../process/script-output.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 import { getScriptLogger } from '../../process/script-output.mts'
 
 import process from 'node:process'

@@ -19,7 +19,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 import { KEEL_FILES_MANIFEST_REL } from '../../../../scripts/vowen/fs/file-ownership.mts'
 
@@ -58,9 +58,7 @@ export function isTemplateAuthored(absPath: string): boolean {
  * belongs to. Only the keel carries one, so a member gets undefined and
  * every manifest-based answer below is simply unavailable there.
  */
-export function findKeelManifest(
-  fromPath: string,
-): ManifestLookup | undefined {
+export function findKeelManifest(fromPath: string): ManifestLookup | undefined {
   let dir = path.dirname(path.resolve(fromPath))
   for (;;) {
     const cached = manifestCache.get(dir)
@@ -104,9 +102,7 @@ export function findKeelManifest(
  * the path relative to the manifest's repo root, and strips a leading template
  * tree segment so `template/base/universal/<rel>` finds the entry for `<rel>`.
  */
-export function keelDeclaredEntry(
-  absPath: string,
-): KeelFileEntry | undefined {
+export function keelDeclaredEntry(absPath: string): KeelFileEntry | undefined {
   const lookup = findKeelManifest(absPath)
   if (!lookup) {
     return undefined

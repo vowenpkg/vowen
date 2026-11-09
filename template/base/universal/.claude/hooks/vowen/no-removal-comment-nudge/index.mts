@@ -45,7 +45,7 @@ import path from 'node:path'
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 import { runGit } from '../_shared/git-runner.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 // A line is a comment if it starts, after optional whitespace, with a
 // comment marker. Covers: `//`, `#`, `*`, block-comment continuation,

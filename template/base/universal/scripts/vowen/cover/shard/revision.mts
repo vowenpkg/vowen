@@ -1,6 +1,5 @@
+import process from 'node:process'
 import { readFileSync } from 'node:fs'
-
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 interface CoverageDispatchEvent {
   inputs?: Record<string, unknown> | undefined
@@ -13,27 +12,27 @@ interface CoverageDispatchEvent {
 }
 
 function reservedCoverageReference(event: CoverageDispatchEvent): string {
-  const ref = getEnvValue('GITHUB_REF')
-  const repository = getEnvValue('GITHUB_REPOSITORY')
+  const ref = process.env['GITHUB_REF']
+  const repository = process.env['GITHUB_REPOSITORY']
   if (
     !repository ||
     event.repository?.full_name !== repository ||
     !event.repository?.default_branch ||
     ref !== `refs/heads/${event.repository.default_branch}` ||
-    getEnvValue('GITHUB_WORKFLOW_REF') !==
+    process.env['GITHUB_WORKFLOW_REF'] !==
       `${repository}/.github/workflows/publish-npm.yml@${ref}` ||
-    !/^[a-f\d]{40}$/u.test(getEnvValue('GITHUB_SHA') ?? '')
+    !/^[a-f\d]{40}$/u.test(process.env['GITHUB_SHA'] ?? '')
   ) {
     throw new Error(
       'Reserved coverage source is invalid. Where: publish dispatch. Saw: an unverified source reference; wanted: the full dispatch SHA from the default branch. Fix: resume the reserved npm publish from its exact merged source.',
     )
   }
-  return getEnvValue('GITHUB_SHA')!
+  return process.env['GITHUB_SHA']!
 }
 
 export function reservedCoverageHead(): string | undefined {
-  const eventPath = getEnvValue('GITHUB_EVENT_PATH')
-  if (getEnvValue('GITHUB_EVENT_NAME') !== 'workflow_dispatch' || !eventPath) {
+  const eventPath = process.env['GITHUB_EVENT_PATH']
+  if (process.env['GITHUB_EVENT_NAME'] !== 'workflow_dispatch' || !eventPath) {
     return undefined
   }
   const event = JSON.parse(

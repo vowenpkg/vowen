@@ -14,7 +14,7 @@ import {
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from './runtime-util.mts'
 
 import { resolveRepoRoot } from './repo-root.mts'
 

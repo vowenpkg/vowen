@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, open, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
 
 import { READER_MAX_INPUT_BYTES } from './types.mts'

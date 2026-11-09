@@ -37,12 +37,12 @@
 // Fails open on every error (exit 0 + stderr log). The hook must
 // not block the conversation on its own bugs.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import { existsSync, promises as fs, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { getFleetAppDir as getKeelAppDir } from '@fleet/lib-stable/paths/socket'
+import { getKeelAppDir } from '../_shared/runtime-util.mts'
 
 import {
   CORE_SHIM_COMMANDS,

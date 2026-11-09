@@ -14,8 +14,6 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { envAsBoolean } from '@fleet/lib-stable/env/boolean'
-import { isCI } from '@fleet/lib-stable/env/ci'
 import { defineConfig } from 'vitest/config'
 
 import { GENERATED_GLOBS } from '../../../../universal/scripts/vowen/constants/generated-globs.mts'
@@ -47,6 +45,13 @@ import {
 // west of UTC; its per-package config pinned TZ and hid the bug from the
 // keel runner. `??=` so an operator probing another zone can still override.
 process.env['TZ'] ??= 'UTC'
+
+const envAsBoolean = (value: string | undefined): boolean => {
+  const normalized = value?.trim().toLowerCase()
+  return normalized === '1' || normalized === 'true' || normalized === 'yes'
+}
+
+const isCI = (): boolean => Object.hasOwn(process.env, 'CI')
 
 // Coverage is on when the COVERAGE env is set (cover/run.mts) or the `--coverage`
 // flag is passed. Match the FLAG, not any argv containing the substring
@@ -212,9 +217,9 @@ export function resolveBail(config: {
   return !cfg.isCoverage && cfg.isCI ? 1 : 0
 }
 /**
- * Resolve-alias merge. This config is CASCADED — a member repo that edited it
- * directly lost the edit on the next cascade: keel-webext's
- * `@fleet/sdk` → browser-build alias was wiped exactly that way. The
+ * Resolve-alias merge. This config is cascaded — a member repo that edited it
+ * directly lost the edit on the next cascade: a browser-build alias was wiped
+ * exactly that way. The
  * settings file's `vitest.alias` map is the repo-owned surface that survives.
  * Two maps merge per key, the second winning, which is what lets a caller layer
  * a keel default under a repo's own entries. Dot-relative replacements — `./`
@@ -373,12 +378,11 @@ const config = defineConfig({
     },
     server: {
       deps: {
-        // Treat @fleet/lib-stable as external — bypass vite's
-        // transform pipeline so Node resolves it natively (CJS default
-        // condition). Without this, vite's `development` condition resolves
-        // lib-stable via its `source` exports field (TypeScript source), and
-        // the TS source files reference `./external/semver` sub-paths that are
-        // not listed in the lib-stable exports map, producing an unhandled
+        // Treat @keel/lib-stable as external — bypass vite's transform
+        // pipeline so Node resolves it natively (CJS default condition).
+        // Without this, vite's `development` condition resolves the package's
+        // TypeScript source, whose internal subpaths may not be listed in its
+        // exports map, producing an unhandled
         // EnvironmentPluginContainer.resolveId error that kills the test run.
         external: [/node_modules\/@keel\/lib-stable/],
       },

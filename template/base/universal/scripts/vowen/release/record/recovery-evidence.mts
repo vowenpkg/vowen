@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import { RELEASE_RECORD_BRANCH } from './model.mts'
 import { parseUtcTimestampInterval } from './initialization-timestamp.mts'
 

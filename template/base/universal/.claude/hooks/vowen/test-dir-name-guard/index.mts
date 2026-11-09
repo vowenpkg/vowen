@@ -20,7 +20,7 @@
 //
 // Bypass slug: `test-dir-name`.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import {
   bashGuard,

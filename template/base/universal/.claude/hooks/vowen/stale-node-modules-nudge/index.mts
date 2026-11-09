@@ -10,7 +10,7 @@
 // the removed worktree. The next hook or script that imports a workspace
 // package then dies with:
 //   Error [ERR_MODULE_NOT_FOUND]: Cannot find package
-//   '@fleet/lib-stable' imported from .../pre-commit.mts
+//   '../_shared/runtime-util.mts' imported from .../pre-commit.mts
 // A pre-commit hook hitting this blocks every commit until `pnpm install`
 // relinks the store — easy to misread as a content failure.
 //

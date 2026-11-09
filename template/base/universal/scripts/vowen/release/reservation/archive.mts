@@ -2,8 +2,8 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { strictDeleteSync } from '../../fs/strict.mts'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import {
   inspectPackedTarball,
@@ -102,6 +102,6 @@ export function inspectReservationArchive(
       rejectReservationEvidence('unmatched packed package identity or version')
     }
   } finally {
-    safeDeleteSync(directory)
+    strictDeleteSync(directory, { base: os.tmpdir() })
   }
 }

@@ -1,13 +1,12 @@
 import { fetchOpenCodeCandidate } from './opencode/metadata.mts'
 import { GITHUB_RELEASES_TIMEOUT_MS } from './github.mts'
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from './object-predicates.mts'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { fetchGitHub } from '@fleet/lib-stable/github/request'
-// oxlint-disable-next-line keel/prefer-async-spawn -- bounded metadata audit
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from 'node:child_process'
 import { nativeClientCandidate } from './native-client.mts'
 import type { NativeCandidate, NativeClientTool } from './native-client.mts'
 

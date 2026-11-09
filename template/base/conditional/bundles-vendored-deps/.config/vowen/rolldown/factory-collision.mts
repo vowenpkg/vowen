@@ -19,8 +19,8 @@
  *     rolldown.cli.mts mechanics. Rewrites the pre-suffixed `require_*$N`
  *     factory names inside matching pre-bundled files to a `$`-free form the
  *     deconflicter can never generate, and realpath-normalizes resolved ids so
- *     a symlink-aliased prebundle — pnpm's `@fleet/lib` + `lib-stable`
- *     aliases point at one real package — can't enter the module graph twice
+ *     a symlink-aliased prebundle — two package aliases can point at one
+ *     physical package — can't enter the module graph twice
  *     and force the deconflict in the first place.
  *   - `createCollisionDetectorPlugin` — the BACKSTOP. A post-render check that
  *     fails the build when any emitted chunk declares the same `var require_*`
@@ -93,7 +93,7 @@ export type PrebundleRenameConfig = {
    * Regex matched against resolved module ids. Files matching are treated as
    * pre-bundled dependencies and get their `require_*$N` factory names
    * rewritten. Anchor it to the prebundle dist tree, e.g.
-   * `/[/\\]@keel[/\\]lib(?:-stable)?[/\\]dist[/\\].*\.js$/`.
+   * `/[/\\]node_modules[/\\].*[/\\]dist[/\\].*\.js$/`.
    * Required.
    */
   readonly prebundlePattern: RegExp

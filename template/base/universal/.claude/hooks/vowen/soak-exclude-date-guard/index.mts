@@ -21,7 +21,7 @@
 //     last `#` line above the bullet, no intervening blank line).
 //
 // What's exempt:
-//   - Scope-glob entries (`@fleet/*`, `@fleet-registry/*`, etc.) —
+//   - Scope-glob entries —
 //     persistent keel policy, not a time-bound bypass.
 //   - Bare-name entries without `@version`, also persistent.
 //   - Lines marked `# oxlint-disable-next-line keel/soak-exclude-has-date`.
@@ -34,7 +34,7 @@
 
 import { lineIsSuppressed } from '../_shared/markers.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 // Matches the section header for the soak-exclude block.
 const SECTION_HEADER = /^minimumReleaseAgeExclude:\s*$/

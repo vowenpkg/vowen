@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import { selectBrowserBridgeId } from '../../ai/browser/bridge/browser-selection.mts'
 import { BROWSER_BRIDGE_PROTOCOL_VERSION } from '../../ai/browser/bridge/protocol.mts'
 import { sendBrowserBridgeRequest } from '../../ai/browser/bridge/transport.mts'

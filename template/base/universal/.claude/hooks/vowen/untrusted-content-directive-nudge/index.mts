@@ -40,7 +40,7 @@
  * Fails open on any parse or regex error.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import {
   findGhSubcommand,

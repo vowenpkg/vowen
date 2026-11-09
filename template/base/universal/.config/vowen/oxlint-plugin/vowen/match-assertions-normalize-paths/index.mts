@@ -141,7 +141,7 @@ const rule = {
     },
     messages: {
       banned:
-        'Path regex asserted against a raw subject — normalize it first: `normalizePath(<subject>)` from `@fleet/lib-stable/paths/normalize`. A hand-written `\\/` pattern fails on win32 only.',
+        'Path regex asserted against a raw subject — normalize it first with `normalizePath(<subject>)` from `scripts/vowen/paths/normalize.mts`. A hand-written `\\/` pattern fails on win32 only.',
     },
     schema: [],
   },

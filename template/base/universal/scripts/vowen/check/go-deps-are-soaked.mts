@@ -16,7 +16,7 @@ import { getScriptLogger } from '../process/script-output.mts'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { SOAK_DAYS } from '../constants/soak.mts'
 import {
@@ -38,7 +38,7 @@ import {
 import type { SoakExclude } from '../constants/soak-excludes.mts'
 import type { ScriptMeta } from '../process/main/run.mts'
 import type { GoModule, Violation } from '../update/go.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from './_shared/utils.mts'
 
 const logger = getScriptLogger()
 

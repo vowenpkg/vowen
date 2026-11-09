@@ -3,7 +3,7 @@ import process from 'node:process'
 import { existsSync, readFileSync } from 'node:fs'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process.mts'
 
 import { TAZE_PASS_THIRD_PARTY_ARGS } from '../constants/taze-passes.mts'
 import { SOAK_DAYS } from '../constants/soak.mts'

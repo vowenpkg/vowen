@@ -36,7 +36,7 @@ export function isInsideKeel() {
   // checkout dirs (`~/projects/vowen/` would still match).
   // spawnSync (not execSync) — array args, no shell interpolation.
   // This file is loaded by markdownlint-cli2 as a regular ESM module,
-  // not bundled, so we cant pull in @fleet/lib-stable/spawn —
+  // not bundled, so we cant pull in Vowen runtime helpers/spawn —
   // node:child_process spawnSync is the canonical fallback.
   const r = spawnSync('git', ['config', '--get', 'remote.origin.url'], {
     cwd,

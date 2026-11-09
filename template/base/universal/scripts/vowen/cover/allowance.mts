@@ -11,7 +11,7 @@ import {
 import process from 'node:process'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 
 import type { TestLane } from '../constants/test-budget.mts'
@@ -156,10 +156,7 @@ export async function writeCoverageAllowance(
   const source = `${JSON.stringify(updated, null, 2)}\n`
   const formatter = spawn(
     process.execPath,
-    [
-      sharedScriptsKeelFormatMtsPath(REPO_ROOT),
-      `--stdin-filepath=${filename}`,
-    ],
+    [sharedScriptsKeelFormatMtsPath(REPO_ROOT), `--stdin-filepath=${filename}`],
     { cwd: REPO_ROOT, stdio: ['pipe', 'pipe', 'inherit'], stdioString: true },
   )
   formatter.process?.stdin?.end(source)

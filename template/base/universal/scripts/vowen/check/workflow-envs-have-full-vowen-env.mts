@@ -22,7 +22,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { KEEL_ENV } from '../../../.claude/hooks/vowen/_shared/vowen-env.mts'
 import { isMainModule } from '../process/is-main-module.mts'

@@ -25,7 +25,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { httpRequest } from '@fleet/lib-stable/http-request'
+import { httpRequest } from './_shared/utils.mts'
 import { gitSync } from '../git/exec.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'

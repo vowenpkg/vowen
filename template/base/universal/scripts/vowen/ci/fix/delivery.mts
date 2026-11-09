@@ -1,8 +1,7 @@
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 import { listCiJobsViaApi, listCiRunsViaApi, readCiRunViaApi } from './api.mts'
 export { listCiRunsViaApi } from './api.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '../../paths/normalize.mts'
+import { spawn } from '../../../process/child-process.mts'
 import process from 'node:process'
 
 import { commitStagedGithubChanges } from '../../github/commit.mts'
@@ -483,12 +482,12 @@ export async function deliverCiFix(
 }
 
 function readCiFixDeliveryIdentity() {
-  const repo = getEnvValue('GITHUB_REPOSITORY') ?? ''
-  const defaultBranch = getEnvValue('DEFAULT_BRANCH') ?? ''
-  const monitorToken = getEnvValue('CI_FIX_MONITOR_TOKEN') ?? ''
-  const prToken = getEnvValue('CI_FIX_PR_TOKEN') ?? ''
-  const prBranchToken = getEnvValue('CI_FIX_PR_BRANCH_TOKEN') ?? ''
-  const releaseToken = getEnvValue('CI_FIX_RELEASE_TOKEN') ?? ''
+  const repo = process.env['GITHUB_REPOSITORY'] ?? ''
+  const defaultBranch = process.env['DEFAULT_BRANCH'] ?? ''
+  const monitorToken = process.env['CI_FIX_MONITOR_TOKEN'] ?? ''
+  const prToken = process.env['CI_FIX_PR_TOKEN'] ?? ''
+  const prBranchToken = process.env['CI_FIX_PR_BRANCH_TOKEN'] ?? ''
+  const releaseToken = process.env['CI_FIX_RELEASE_TOKEN'] ?? ''
   if (!repo || !defaultBranch || !monitorToken) {
     throw new Error(
       'CI delivery blocked. Where: workflow identity. Saw: missing repository, default branch, or App token; wanted the ci:fix delivery environment. Fix: run through the ci:fix workflow or provide its App credentials.',
@@ -516,14 +515,14 @@ export function ciFixDeliveryConfig(branch: string): CiFixDeliveryConfig {
     )
   }
   return {
-    apiUrl: getEnvValue('GITHUB_API_URL'),
+    apiUrl: process.env['GITHUB_API_URL'],
     branch,
     defaultBranch,
     monitorToken,
     ...(prToken ? { prToken } : {}),
     repo,
-    runId: getEnvValue('GITHUB_RUN_ID') ?? String(Date.now()),
-    serverUrl: getEnvValue('GITHUB_SERVER_URL'),
+    runId: process.env['GITHUB_RUN_ID'] ?? String(Date.now()),
+    serverUrl: process.env['GITHUB_SERVER_URL'],
     writeToken,
     writeRole: direct ? 'release' : 'pr-branch',
   }

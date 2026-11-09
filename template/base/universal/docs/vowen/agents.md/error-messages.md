@@ -50,7 +50,7 @@ sentence.
 | ✗     | `Error: invalid argument`                                                                                                                                                        | No where, no rule, no fix.                            |
 | ✓     | `orgSlug is required`                                                                                                                                                            | Rule + where (`orgSlug`), saw (missing), implies fix. |
 | ✗     | `Error: request failed`                                                                                                                                                          | No status, no hint what to check.                     |
-| ✓     | `Keel API rejected the token (401); check KEEL_API_KEY`                                                                                                                      | Rule (401), where (token), fix (check env var).       |
+| ✓     | `Keel API rejected the token (401); check KEEL_API_KEY`                                                                                                                          | Rule (401), where (token), fix (check env var).       |
 
 ## Validator / config / build-tool errors (verbose)
 
@@ -107,76 +107,45 @@ Internal assertions and invariant checks. No end user will read them. Terse keep
 
 ## Formatting lists of values
 
-When the error needs to show an allowed set, a list of conflicting
-records, or multiple missing fields, use the list formatters from
-`@fleet/lib/arrays` rather than hand-joining with commas:
-
-- `joinAnd(['a', 'b', 'c'])` → `"a, b, and c"` for conjunctions ("missing foo, bar, and baz")
-- `joinOr(['npm', 'pypi', 'maven'])` → `"npm, pypi, or maven"` for disjunctions ("must be one of: …")
-
-Both wrap `Intl.ListFormat`, so the Oxford comma and one-/two-item cases come out right for free (`joinOr(['a'])` → `"a"`; `joinOr(['a', 'b'])` → `"a or b"`).
+When an error needs to show an allowed set, conflicting records, or missing
+fields, use `Intl.ListFormat` rather than hand-joining values with commas:
 
 - ✗ `--reach-ecosystems must be one of: npm, pypi, maven (saw: "foo")`. Hand-joined; breaks if the list has one or two entries.
-- ✓ `` `--reach-ecosystems must be one of: ${joinOr(ALLOWED)} (saw: "foo")` ``
+- ✓ `` `--reach-ecosystems must be one of: ${new Intl.ListFormat('en', { type: 'disjunction' }).format(ALLOWED)} (saw: "foo")` ``
 - ✗ `missing keys: filename slug title`. No separators, no grammar.
-- ✓ `` `missing keys: ${joinAnd(missing)}` `` → `"missing keys: filename, slug, and title"`
+- ✓ `` `missing keys: ${new Intl.ListFormat('en', { type: 'conjunction' }).format(missing)}` `` → `"missing keys: filename, slug, and title"`
 
-Use `joinOr` whenever the error is "must be one of X", `joinAnd` whenever it's "all of X are required / missing / in conflict".
+Use `type: 'disjunction'` for alternatives. Use `type: 'conjunction'` for required or missing values.
 
 ## Working with caught values
 
-`catch (e)` binds `unknown`. The helpers under `@fleet/lib/errors/*` cover the four patterns that recur:
+`catch (e)` binds `unknown`. Handle the value according to the required
+contract. Use standard JavaScript checks unless the repository provides a
+verified helper.
 
-```ts
-import { errorMessage } from '@fleet/lib/errors/message'
-import {
-  isError,
-  isErrnoException,
-} from '@fleet/lib/errors/predicates'
-import { errorStack } from '@fleet/lib/errors/stack'
-```
+### Check an error value
 
-### `isError(value)`: replaces `value instanceof Error`
+Use `instanceof Error` when errors come from the current JavaScript realm.
+When values can cross realms, use a verified cross-realm check.
 
-Cross-realm-safe. Uses the native ES2025 `Error.isError` when the engine ships it, falls back to a spec-compliant shim otherwise. Catches Errors from worker threads, `vm` contexts, and iframes that same-realm `instanceof Error` misses.
+### Check a Node.js error code
 
-- ✗ `if (e instanceof Error) { … }`
-- ✓ `if (isError(e)) { … }`
+Check that the value is an Error and that its `code` property is a string
+before comparing it with a Node.js error code such as `ENOENT`, `EACCES`,
+`EBUSY`, or `EPERM`.
 
-### `isErrnoException(value)`: replaces `'code' in err` guards
+- ✓ `if (e instanceof Error && 'code' in e && e.code === 'ENOENT') { … }`
 
-Narrows to `NodeJS.ErrnoException` - an Error with a string `code` set by libuv/syscalls like `ENOENT`, `EACCES`, `EBUSY`, `EPERM`. Builds on `isError`, so it's also cross-realm-safe. It checks that `code` is a string. A branded Error without a real errno code returns `false`.
+### Format an error message
 
-- ✗ `if (e && typeof e === 'object' && 'code' in e && e.code === 'ENOENT') { … }`
-- ✓ `if (isErrnoException(e) && e.code === 'ENOENT') { … }`
-
-### `errorMessage(value)`: replaces the `instanceof Error ? e.message : String(e)` pattern
-
-Walks the `cause` chain via `messageWithCauses`, coerces primitives and objects to string, and returns the shared `UNKNOWN_ERROR` sentinel (the string `'Unknown error'`) for `null`, `undefined`, empty strings, `[object Object]`, or Errors with no message.
-
-That last bullet is the important one: **every `|| 'Unknown error'` fallback in the keel should collapse into a single `errorMessage(e)` call.**
-
-- ✗ `` `Failed: ${e instanceof Error ? e.message : String(e)}` ``
-- ✗ `` `Failed: ${(e as Error)?.message ?? 'Unknown error'}` ``
-- ✗ `` `Failed: ${e instanceof Error ? e.message : 'Unknown error'}` ``
-- ✓ `` `Failed: ${errorMessage(e)}` ``
-
-When you want to preserve the cause chain upstream (recommended), pair it with `{ cause }`:
+When you wrap an error, preserve its cause:
 
 ```ts
 try {
   await readConfig(path)
 } catch (e) {
-  throw new Error(`Failed to read ${path}: ${errorMessage(e)}`, { cause: e })
+  throw new Error(`Failed to read ${path}`, { cause: e })
 }
-```
-
-### `errorStack(value)`: cause-aware stack, or `undefined`
-
-Returns the cause-walking stack for Errors. Returns `undefined` for non-Errors so logger calls stay safe:
-
-```ts
-logger.error(`rebuild failed: ${errorMessage(e)}`, { stack: errorStack(e) })
 ```
 
 ## Voice & tone

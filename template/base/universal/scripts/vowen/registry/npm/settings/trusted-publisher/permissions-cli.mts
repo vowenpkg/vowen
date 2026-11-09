@@ -1,5 +1,5 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { sleep } from '@fleet/lib-stable/promises/timers'
+import { isPlainObject } from '../../../../objects/plain-object.mts'
+import { sleep } from '../../vowen-helpers.mts'
 
 import { getScriptLogger } from '../../../../process/script-output.mts'
 import type { ScriptResult } from '../../../../process/script-result.mts'

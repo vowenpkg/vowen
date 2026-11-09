@@ -13,7 +13,7 @@
 import { readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 // Directories whose Swift is not ours to lint or format: vendored/upstream
 // drops, package-manager/Xcode build output, and per-checkout caches. Mirrors

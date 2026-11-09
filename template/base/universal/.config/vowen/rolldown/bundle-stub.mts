@@ -1,17 +1,15 @@
 /**
- * @file Rolldown plugin: stub heavy `@fleet/lib-stable` internals that
- *   runtime code never reaches. Why: `@fleet/lib-stable` is the
- *   canonical keel utility surface, but its module graph statically pulls in
- *   heavyweight files (e.g. globs.js → picomatch ~260KB, sorts.js → semver +
- *   npm-pack ~2.5MB) along import paths that real consumers never traverse.
+ * @file Rolldown plugin: stub heavy utility internals that runtime code never
+ *   reaches. Their module graph can statically pull in heavyweight files
+ *   (e.g. globs.js → picomatch ~260KB, sorts.js → semver + npm-pack ~2.5MB)
+ *   along import paths that real consumers never traverse.
  *   Tree-shaking can't drop unreachable subgraphs that look reachable to the
  *   static analyzer; we have to tell it explicitly. Each consumer passes a
  *   `stubPattern` regex matching the absolute resolved paths of the unreachable
  *   files for THEIR import surface. Verify reachability before adding a pattern
  *   — stubbing a file that IS reached at runtime gives runtime crashes, not
- *   bundle-time errors. Source: lifted from keel-packageurl-js's inline
- *   plugin (.config/repo/rolldown.config.mts), generalized so the stub-pattern
- *   is caller-provided. Keel-canonical via keel.
+ *   bundle-time errors. Each caller provides the stub pattern for its own
+ *   bundle surface.
  */
 
 import type { Plugin } from 'rolldown'
@@ -35,7 +33,7 @@ export function createBundleStubPlugin(config: BundleStubConfig): Plugin {
     ...config,
   } as BundleStubConfig
   return {
-    name: 'stub-unused-lib-internals',
+    name: 'stub-unused-internals',
     load(id) {
       if (stubPattern.test(id)) {
         return { __proto__: null, code: stubCode, moduleSideEffects: false }

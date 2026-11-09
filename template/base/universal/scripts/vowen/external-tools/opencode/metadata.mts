@@ -1,4 +1,4 @@
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from '../object-predicates.mts'
 
 import { PACK_APP_TRIPLETS } from '../../util/pack-app-triplets.mts'
 import { curlJson } from '../update.mts'

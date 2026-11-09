@@ -15,7 +15,7 @@ import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { isCI } from '@fleet/lib-stable/env/ci'
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 import { parseCanonicalMcpConfig, writeCodexAdapters } from '../mcp/config.mts'
 import { discoverRepoSetup } from '../member/repo-setup.mts'

@@ -23,7 +23,7 @@
 // This guard covers Claude `git commit` TOOL CALLS; subprocess / worktree / CI
 // commits are caught by the commit-msg git-stage backstop.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { isGitCommit } from '../_shared/commit-command.mts'
 import { bashGuard, block, defineHook, runHook } from '../_shared/guard.mts'

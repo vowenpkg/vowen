@@ -1,4 +1,4 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 
 import { PUSH_PERMISSION_TTL_MS } from '../../../../scripts/vowen/state/db.mts'
 import { readRepositoryAdminAccess } from '../../../../scripts/vowen/github/admin/access.mts'

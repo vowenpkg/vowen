@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'
 import type { AggregateCoverage } from '../util/coverage-merge.mts'
 import type { LaneCoverageTotals } from './line-totals.mts'

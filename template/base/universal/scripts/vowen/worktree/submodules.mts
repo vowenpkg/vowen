@@ -1,8 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { isPathWithinRoot } from '@fleet/lib-stable/paths/predicates'
+import { normalizePath } from '../paths/normalize.mts'
 
 import type { WorktreeCommand } from './safety.mts'
 
@@ -45,7 +44,13 @@ function requireSafe(condition: unknown): asserts condition {
 }
 
 function within(parent: string, child: string): boolean {
-  return parent !== child && isPathWithinRoot(child, parent)
+  const relative = path.relative(parent, child)
+  return (
+    relative !== '' &&
+    relative !== '..' &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  )
 }
 
 async function output(

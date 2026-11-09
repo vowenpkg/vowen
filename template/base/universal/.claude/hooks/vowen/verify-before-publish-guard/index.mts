@@ -65,7 +65,7 @@ import {
   readLastAssistantToolUses,
   readPriorAssistantToolUses,
 } from '../_shared/transcript.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 const PUBLISH_BINARIES = ['npm', 'pnpm', 'yarn'] as const
 

@@ -13,7 +13,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { setTimeout } from 'node:timers/promises'
 
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { rm } from 'node:fs/promises'
 import { credentialProfileDirectory } from '../../paths/auth.mts'
 
 const LOCK_RETRY_MS = 25
@@ -103,7 +103,7 @@ export async function withCredentialMetadataLock<T>(
   try {
     return await operation()
   } finally {
-    await safeDelete(lockPath)
+    await rm(lockPath, { recursive: true, force: true })
   }
 }
 
@@ -179,7 +179,7 @@ export async function writeCredentialMetadataUnlocked(
     await chmod(temporaryPath, 0o600)
     await rename(temporaryPath, filename)
   } finally {
-    await safeDelete(stagingDirectory)
+    await rm(stagingDirectory, { recursive: true, force: true })
   }
 }
 

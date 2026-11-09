@@ -1,7 +1,7 @@
 import { scanRepo as scanReportPaths } from '../../check/report-paths-are-helper-built.mts'
 import { collectViolations } from '../../check/options-objects-are-last.mts'
 import { scanTestMirrors } from '../../check/tests-are-mirror-named.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import { scanRepo as scanWin32Portability } from '../../check/source-is-win32-portable.mts'
 import type { FixContext, FixMissingHandler } from '../plan.mts'
 

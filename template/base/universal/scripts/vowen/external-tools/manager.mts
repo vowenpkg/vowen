@@ -36,7 +36,7 @@ import { getLibc, isWin32 } from '@fleet/lib-stable/constants/platform'
 import { toolDownloadIntegrity } from './download-integrity.mts'
 import { globSync } from '@fleet/lib-stable/globs/match'
 import { httpDownload } from '@fleet/lib-stable/http-request/download'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './child-process.mts'
 
 import {
   isGhAssetOrigin,

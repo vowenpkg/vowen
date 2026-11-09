@@ -7,7 +7,7 @@
 // takes the identified tier, 2000. Its own token would take 10000, and the
 // keel ships no token, so the header IS the allowance.
 //
-import { buildUserAgent } from '@fleet/lib-stable/http-request/user-agent'
+import { buildUserAgent } from './runtime-util.mts'
 
 // The client name the server buckets on. `parseApiUserAgent` matches a
 // prefix, so this string is the keel's identity in Keel's telemetry.

@@ -1,15 +1,15 @@
 /**
  * @file Check a Keel package against the firewall API before downloading its
  *   tarball directly from the npm registry. Endpoint: GET
- *   https://firewall-api.example.invalid/purl/<encoded-purl> Response: { alerts?: [{
- *   severity?, type?, key? }, ...] } Keel Firewall is a malware detector. The
- *   API returns alerts only when a package is flagged as malicious — there's no
- *   "minor severity informational alert" tier. ANY alert in the response means
- *   malware, regardless of severity / type / key fields. Block unconditionally.
- *   Exits 0 if the firewall returned no alerts, OR if the firewall is
- *   unreachable / non-2xx (non-fatal so a network blip doesn't break a fresh
- *   clone). Exits 1 if the firewall returned any alert at all. Usage: node
- *   check/sfw.mjs <package-name> <version>
+ *   https://firewall-api.example.invalid/purl/<encoded-purl> Response: {
+ *   alerts?: [{ severity?, type?, key? }, ...] } Keel Firewall is a malware
+ *   detector. The API returns alerts only when a package is flagged as
+ *   malicious — there's no "minor severity informational alert" tier. ANY alert
+ *   in the response means malware, regardless of severity / type / key fields.
+ *   Block unconditionally. Exits 0 if the firewall returned no alerts, OR if
+ *   the firewall is unreachable / non-2xx (non-fatal so a network blip doesn't
+ *   break a fresh clone). Exits 1 if the firewall returned any alert at all.
+ *   Usage: node check/sfw.mjs <package-name> <version>
  */
 
 import { argv, exit, stderr, stdout } from 'node:process'
@@ -36,8 +36,7 @@ async function main() {
   const timer = setTimeout(() => controller.abort(), FIREWALL_TIMEOUT_MS)
   timer.unref?.()
   try {
-    // Composite-action helper runs on the raw runner before setup-node, so
-    // @fleet/lib-stable is not installed yet.
+    // Composite-action helper runs on the raw runner before setup-node.
     // oxlint-disable-next-line keel/no-fetch-prefer-http-request -- dep-0
     const res = await fetch(url, {
       headers: {

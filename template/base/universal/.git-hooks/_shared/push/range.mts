@@ -3,9 +3,9 @@
 // and default-branch fallback. Returns undefined only for tags and deletions;
 // a push without a baseline scans all commits reachable from its local tip.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../runtime.mts'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../runtime.mts'
 import { debugCheck } from '../check-output.mts'
 
 import { git } from '../git.mts'

@@ -1,25 +1,13 @@
 /*
- * @file Ban `console.log` / `console.error` / `console.warn` / `console.info` /
- *   `console.debug` / `console.trace`. The keel uses `getDefaultLogger()` from
- *   `@fleet/lib-stable/logger/default` — those methods emit
- *   theme-aware coloring + canonical symbols. Autofix: rewrites
- *   `console.<method>(...)` → `logger.<loggerMethod>(...)` AND inserts the
- *   missing pieces in one go:
- *
- *   1. `import { getDefaultLogger } from
- *      '@fleet/lib-stable/logger/default'` — appended after the last
- *      existing top-level import (or at the top of the file if there are
- *      none).
- *   2. `const logger = getDefaultLogger()` — appended after the import block (so
- *      `logger` is hoisted at module scope). Each `console.<method>(...)` call
- *      site emits its own fix independently. ESLint's autofixer dedupes
- *      overlapping inserts (the import line + hoist), so the visit order is
- *      irrelevant.
+ * @file Route console calls through Vowen's script-output API, which preserves
+ *   JSON-mode output routing. The autofix imports `getScriptLogger()` from the
+ *   Vowen source path and binds one module-level logger.
  */
 
 import {
   appendImportFixes,
   summarizeImportTarget,
+  vowenSourceSpecifier,
 } from '../../_shared/inject-import.mts'
 
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
@@ -27,16 +15,12 @@ import { preferLibHelperMessage } from '../../lib/vowen-lib-messages.mts'
 
 const CONSOLE_TO_LOGGER = {
   debug: 'log',
-  error: 'fail',
-  info: 'info',
+  error: 'error',
+  info: 'log',
   log: 'log',
   trace: 'log',
-  warn: 'warn',
+  warn: 'error',
 }
-
-const LOGGER_IMPORT_LINE =
-  "import { getDefaultLogger } from '@fleet/lib-stable/logger/default'"
-const LOGGER_HOIST_LINE = 'const logger = getDefaultLogger()'
 
 /**
  * @type {import('eslint').Rule.RuleModule}
@@ -46,7 +30,7 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'Ban console.* calls; use logger from @fleet/lib-stable/logger/default.',
+        'Use Vowen script output via getScriptLogger from scripts/vowen/process/script-output.mts.',
       category: 'Best Practices',
       recommended: true,
     },
@@ -55,7 +39,7 @@ const rule = {
       banned: preferLibHelperMessage({
         helpers: 'logger.{{loggerMethod}}()',
         saw: 'console.{{method}}()',
-        subpath: 'logger/default',
+        subpath: 'process/script-output',
       }),
     },
     schema: [],
@@ -66,6 +50,12 @@ const rule = {
       ? context.getSourceCode()
       : context.sourceCode
 
+    const module = vowenSourceSpecifier(
+      context.filename ?? context.getFilename?.() ?? '',
+      'scripts/vowen/process/script-output.mts',
+    )
+    const importLine = `import { getScriptLogger } from '${module}'`
+    const hoistLine = 'const logger = getScriptLogger()'
     let summary: ReturnType<typeof summarizeImportTarget> | undefined
 
     function ensureSummary() {
@@ -74,8 +64,9 @@ const rule = {
       }
       summary = summarizeImportTarget(
         sourceCode.ast,
-        'getDefaultLogger',
+        'getScriptLogger',
         'logger',
+        module,
       )
       return summary
     }
@@ -117,12 +108,7 @@ const rule = {
           fix(fixer: RuleFixer) {
             return [
               fixer.replaceText(node, `logger.${loggerMethod}`),
-              ...appendImportFixes(
-                s,
-                fixer,
-                LOGGER_IMPORT_LINE,
-                LOGGER_HOIST_LINE,
-              ),
+              ...appendImportFixes(s, fixer, importLine, hoistLine),
             ]
           },
         })

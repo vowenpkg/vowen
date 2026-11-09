@@ -40,24 +40,20 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 import { LANE_BY_CAPABILITY } from '../cover/lanes.mts'
 // The capability VOCABULARY, read from the schema rather than restated here.
 // That schema cascades to every member, so the check can tell an unknown key
 // from a laneless-but-real one without importing keel-only code.
 import { CapabilitiesSchema } from '../vowen-schema/capabilities.mts'
-import {
-  COVERAGE_DIR,
-  findKeelConfig,
-  REPO_ROOT,
-} from '../paths.mts'
+import { COVERAGE_DIR, findKeelConfig, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 import type { ScriptMeta } from '../process/main/run.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { getEnvValue } from './_shared/utils.mts'
 
 const logger = getScriptLogger()
 

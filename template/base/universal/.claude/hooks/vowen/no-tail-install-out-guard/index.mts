@@ -51,9 +51,9 @@
 //
 // Fails open on malformed payloads (exit 0 + stderr log).
 
-import { parseShell } from '@fleet/lib-stable/shell/parse'
+import { parseShell } from '../_shared/shell-parse.mts'
 
-import type { ParseEntry } from '@fleet/lib-stable/shell/parse'
+import type { ParseEntry } from '../_shared/shell-parse.mts'
 
 import { bashGuard, block, defineHook, runHook } from '../_shared/guard.mts'
 

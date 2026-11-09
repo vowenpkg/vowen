@@ -1,11 +1,10 @@
-import { MILLISECONDS_PER_SECOND } from '@fleet/lib-stable/constants/time'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../objects/plain-object.mts'
 import type { CiRunListQuery, CiRunQuery } from './api.mts'
 import { RUNNER_IMAGE_POLICY } from '../../github/runner-images.mts'
 import type { CiWorkflowPolicy } from '../workflow-policy.mts'
 
 const CI_DISCOVERY_ATTEMPTS = 24
-const CI_DISCOVERY_INTERVAL_MS = 5 * MILLISECONDS_PER_SECOND
+const CI_DISCOVERY_INTERVAL_MS = 5_000
 const CI_FIX_REQUIRED_JOBS = ['Check']
 const CI_FIX_MATRIX_JOBS = (
   ['linux-x64', 'macos-arm64', 'windows-x64'] as const
@@ -80,7 +79,7 @@ export async function waitForExactCiRun(
 ): Promise<number> {
   const { deps } = config
   const now = deps.now ?? Date.now
-  const timeoutMs = config.timeoutMs ?? 60 * 60 * MILLISECONDS_PER_SECOND
+  const timeoutMs = config.timeoutMs ?? 60 * 60 * 1_000
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     throw new Error(
       'CI timeout is invalid. Where: exact-run monitor. Saw: invalid allowance; wanted positive finite milliseconds. Fix: provide a bounded timeout.',
@@ -250,7 +249,7 @@ async function waitForCiRunUpdate(
   now: () => number,
 ): Promise<void> {
   const remainingMs = Math.max(0, deadlineMs - now())
-  await deps.sleep(Math.min(30 * MILLISECONDS_PER_SECOND, remainingMs))
+  await deps.sleep(Math.min(30_000, remainingMs))
 }
 
 async function completeExactCiRun(

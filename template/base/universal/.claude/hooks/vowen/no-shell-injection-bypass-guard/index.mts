@@ -28,7 +28,7 @@
 //
 // Exit codes: 0 — pass; 2 — block. Fails open on a malformed payload.
 
-import { parseShell } from '@fleet/lib-stable/shell/parse'
+import { parseShell } from '../_shared/shell-parse.mts'
 
 import { bashGuard, block, defineHook, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'

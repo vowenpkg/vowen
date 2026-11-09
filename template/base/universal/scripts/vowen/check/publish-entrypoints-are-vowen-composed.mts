@@ -47,9 +47,8 @@ import { sharedGithubWorkflowsPath } from '../paths/util.mts'
  *     too, but a workflow that calls it is a policy violation checked in, and
  *     this catches it at commit time instead of at release time.
  *
- *   Scope: the repo's own `scripts/` tree, plus `template/base/universal/scripts/` and
- *   `template/overrides/<member>/scripts/` in the keel so a
- *   reimplementation authored in the template is caught before it cascades.
+ *   Scope: the repo's own `scripts/` tree and the universal template scripts,
+ *   so a reimplementation authored for every repo is caught before it cascades.
  *   Workflows are scanned in the same live-plus-template shape. Generated,
  *   vendored, and dependency trees are skipped, as are this check's own
  *   fixtures.
@@ -64,7 +63,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

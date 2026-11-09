@@ -14,6 +14,7 @@ const oxfmt =
 const authored = [
   'src/vowen',
   'scripts/quality',
+  'scripts/testing',
   'bin',
   'catalog/utilities',
   'catalog/quality/test-source.mjs',
@@ -35,9 +36,18 @@ export function lintAuthored() {
   run(oxfmt, ['--config', '.oxfmtrc.json', '--check', ...authored], {
     cwd: root,
   })
-  run(oxlint, ['--config', '.oxlintrc.json', '--deny-warnings', ...authored], {
-    cwd: root,
-  })
+  run(
+    oxlint,
+    [
+      '--config',
+      '.oxlintrc.json',
+      '--deny-warnings',
+      '--ignore-pattern',
+      'src/vowen/config.validator.*',
+      ...authored,
+    ],
+    { cwd: root },
+  )
 }
 export function dogfood() {
   lintAuthored()

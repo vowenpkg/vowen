@@ -1,5 +1,5 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { spawnSync } from '../../../../../../scripts/vowen/process/child-process.mts'
+import { getDefaultLogger } from '../../../_shared/scripts/runtime.mts'
 import process from 'node:process'
 
 import {

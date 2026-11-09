@@ -10,7 +10,7 @@ import { REFERO_MCP_PROVIDER } from './auth/refero.mts'
 import { SANITY_MCP_PROVIDER } from './auth/sanity.mts'
 import { SLACK_MCP_PROVIDER } from './auth/slack.mts'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 export const MCP_CLIENTS = ['claude', 'codex', 'opencode'] as const
 

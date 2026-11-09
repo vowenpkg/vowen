@@ -2,8 +2,8 @@
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { errorMessage } from './_shared/utils.mts'
+import { spawn } from '../process/child-process.mts'
 
 import { keelCheckScript, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

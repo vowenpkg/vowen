@@ -1,5 +1,5 @@
 /**
- * @file The keel `spawn` (`@fleet/lib-stable/process/spawn/child`)
+ * @file The keel `spawn` (`scripts/vowen/process/child-process.mts`)
  *   BUFFERS the child's stdout/stderr internally — that is how the awaited
  *   result carries `.stdout` / `.stderr`. Calling `.setEncoding(enc)` on one of
  *   those streams flips it to STRING mode globally, so the wrapper's own

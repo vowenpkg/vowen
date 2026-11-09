@@ -1,7 +1,6 @@
 /*
- * @file Steer manual error-message extraction to the `errorMessage` helper from
- *   `@fleet/lib/errors/message`, runtime source /
- *   `@fleet/lib-stable/errors/message` (scripts / tests / hooks). The
+ * @file Steer manual error-message extraction to Vowen's shared
+ *   `scripts/vowen/errors/message.mts` helper. The
  *   helper centralizes cause-chain / aggregate handling and keeps every call
  *   site identical, so a future change (redacting tokens, walking `cause`, etc.)
  *   lands in one place instead of the dozen hand-rolled shapes this rule
@@ -20,8 +19,7 @@
  *
  *   Autofix: replace the matched expression with `errorMessage(<id>)` and inject
  *   the `import { errorMessage } from …` line if the file doesn't already bind
- *   `errorMessage`. The import specifier is path-aware — scripts / tests / hooks
- *   want the `-stable` devDep alias, runtime source wants the catalog package.
+ *   `errorMessage`. The import path is relative to the source file.
  *   When a file already has a LOCAL `errorMessage` binding that is not that
  *   import (a colliding const / function), the rule reports WITHOUT a fix: the
  *   rewrite would resolve to the wrong binding (mirrors `prefer-exists-sync`).
@@ -30,9 +28,8 @@
 import {
   appendImportFixes,
   summarizeImportTarget,
+  vowenSourceSpecifier,
 } from '../../_shared/inject-import.mts'
-
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
 
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
 
@@ -143,14 +140,14 @@ const rule = {
     type: 'suggestion',
     docs: {
       description:
-        'Prefer errorMessage(e) from @fleet/lib/errors/message over hand-rolled error-message extraction (instanceof-Error ternary, stack ?? message chain, String(e) as sole logger.error / throw text).',
+        'Prefer errorMessage(e) from scripts/vowen/errors/message.mts over hand-rolled error-message extraction (instanceof-Error ternary, stack ?? message chain, String(e) as sole logger.error / throw text).',
       category: 'Best Practices',
       recommended: true,
     },
     fixable: 'code',
     messages: {
       preferErrorMessageHelper:
-        'Use `errorMessage({{name}})` from @fleet/lib/errors/message instead of manual extraction.',
+        'Use `errorMessage({{name}})` from scripts/vowen/errors/message.mts instead of manual extraction.',
     },
     schema: [],
   },
@@ -174,24 +171,16 @@ const rule = {
         sourceCode.ast,
         'errorMessage',
         'errorMessage',
+        vowenSourceSpecifier(filename, 'scripts/vowen/errors/message.mts'),
       )
       return summary
     }
 
     function importLine(): string {
-      const normalized = normalizePath(filename)
-      // Scripts / tests / hooks / .config tooling depend on the `-stable`
-      // devDep alias; runtime source uses the catalog package. Mirrors the
-      // guidance in the sibling `prefer-error-message` rule's message.
-      const stable =
-        /(?:^|\/)scripts\//.test(normalized) ||
-        /(?:^|\/)tests?\//.test(normalized) ||
-        /\.(?:spec|test)\.[cm]?[jt]sx?$/.test(normalized) ||
-        normalized.includes('/.claude/hooks/') ||
-        normalized.includes('/.config/')
-      const specifier = stable
-        ? '@fleet/lib-stable/errors/message'
-        : '@fleet/lib/errors/message'
+      const specifier = vowenSourceSpecifier(
+        filename,
+        'scripts/vowen/errors/message.mts',
+      )
       return `import { errorMessage } from '${specifier}'`
     }
 

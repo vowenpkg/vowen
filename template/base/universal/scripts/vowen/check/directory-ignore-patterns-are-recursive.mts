@@ -11,12 +11,9 @@ import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import {
-  isPathSeparator,
-  normalizePath,
-} from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { errorMessage } from './_shared/utils.mts'
+import { isPathSeparator, normalizePath } from '_shared/paths.mts'
 
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'
 import { REPO_ROOT } from '../paths.mts'

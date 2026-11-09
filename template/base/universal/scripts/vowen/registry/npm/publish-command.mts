@@ -32,8 +32,8 @@ import {
   publishAuthPostflight,
   publishAuthPreflight,
 } from './auth-posture.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { foldPathForCompare } from '@fleet/lib-stable/paths/normalize'
+import { getEnvValue } from './vowen-helpers.mts'
+import { foldPathForCompare } from '../../paths/normalize.mts'
 import {
   beginNpmReleaseUpload,
   finishNpmReleaseUpload,

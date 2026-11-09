@@ -40,8 +40,8 @@ import { getScriptLogger } from '../process/script-output.mts'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '_shared/paths.mts'
+import { spawn } from '../process/child-process.mts'
 
 import {
   ATA_VALIDATORS_PATH,

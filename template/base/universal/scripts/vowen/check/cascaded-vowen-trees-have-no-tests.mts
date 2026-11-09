@@ -10,7 +10,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -88,9 +88,7 @@ export function main(): void {
   const offenders = findCascadedTreeTests(REPO_ROOT)
   if (!offenders.length) {
     if (!quiet) {
-      logger.log(
-        'cascaded-keel-trees-have-no-tests: OK (no co-located tests).',
-      )
+      logger.log('cascaded-keel-trees-have-no-tests: OK (no co-located tests).')
     }
     return
   }

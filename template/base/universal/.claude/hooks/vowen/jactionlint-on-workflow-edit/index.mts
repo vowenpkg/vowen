@@ -21,8 +21,8 @@
 // the pinned setup script; developers can run the same command locally.
 
 import { existsSync } from 'node:fs'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '../_shared/normalize-path.mts'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { defineHook, editGuard, notify, runHook } from '../_shared/guard.mts'
 import { spawnTimeoutMs } from '../_shared/spawn-timeout.mts'

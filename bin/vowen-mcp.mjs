@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { serve } from '../src/vowen/mcp/server.mjs'
-import constructs from '../vendor/optique/dist/constructs.cjs'
-import primitives from '../vendor/optique/dist/primitives.cjs'
-import modifiers from '../vendor/optique/dist/modifiers.cjs'
-import values from '../vendor/optique/dist/valueparser.cjs'
-import facade from '../vendor/optique/dist/facade.cjs'
+import * as constructs from '@optique/core/constructs'
+import * as primitives from '@optique/core/primitives'
+import * as modifiers from '@optique/core/modifiers'
+import * as values from '@optique/core/valueparser'
+import * as facade from '@optique/core/facade'
 
 const parser = constructs.object({
   home: modifiers.optional(primitives.option('--home', values.string())),

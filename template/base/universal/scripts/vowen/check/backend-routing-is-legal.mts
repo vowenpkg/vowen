@@ -2,7 +2,7 @@
 //
 // The keel's review / scan / fix skills route each pass to a CLI backend via a
 // per-role `preferenceOrder` array (e.g. `['codex', 'opencode', 'claude']`), then
-// the shared `resolveBackendForRole` (`@fleet/lib/ai/backends`) picks
+// the shared `resolveBackendForRole` (`@keel/lib/ai/backends`) picks
 // the first installed entry. Two ways a hand-edited preference order goes wrong:
 //
 //   1. It names a backend that isn't in the registry (a typo, or a backend that
@@ -31,8 +31,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { globSync } from '@fleet/lib-stable/globs/match'
+import { debugNs } from './debug.mts'
+import { globSync } from './_shared/utils.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
@@ -43,7 +43,7 @@ import type { ScriptMeta } from '../process/main/run.mts'
 const logger = getScriptLogger()
 
 // The legal backend name set + which are hybrid. This MIRRORS the runtime
-// registry `BACKENDS` in `@fleet/lib/ai/backends` — kept inline (not
+// registry `BACKENDS` in `@keel/lib/ai/backends` — kept inline (not
 // imported) because the published `-stable` snapshot may predate the
 // `ai/backends` export, and a check must not break on an unresolvable import.
 // The set is small and changes rarely; a future sync-invariant check can assert
@@ -108,7 +108,7 @@ export function scanRouting(text: string, file: string): RoutingViolation[] {
         // oxlint-disable-next-line unicorn/no-array-sort -- the spread copies
         const known = [...KNOWN_BACKENDS].sort().join(', ')
         out.push({
-          detail: `preferenceOrder names unknown backend "${name}" — not in @fleet/lib/ai/backends BACKENDS (${known}). Fix the name or add the backend to the registry.`,
+          detail: `preferenceOrder names unknown backend "${name}" — not in @keel/lib/ai/backends BACKENDS (${known}). Fix the name or add the backend to the registry.`,
           file,
           line,
         })

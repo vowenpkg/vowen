@@ -32,28 +32,31 @@ runs:
         fi
         node scripts/repo/bootstrap/prepare.mts --pipeline
 
-    - name: Verify @fleet/lib resolvable and >= floor version
+    - name: Verify installer floor and prepare AgentShield
+      # AgentShield is installed once, in scan-style jobs, not once per matrix cell.
+      if: strategy.job-total < 2
+      timeout-minutes: 10
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
-        # @fleet/lib is required for downloadNpmPackage — used
-        # below to provision agentshield — and for several downstream build
-        # scripts across the Keel keel. Decision core extracted to the
-        # co-located verify-lib-floor.mjs: the package.json probes with the
-        # lib-stable → lib alias fallback, the floor comparison, and the
-        # banner-string validation are pure functions with fixture tests in
-        # the keel unit suite; this step keeps only the network probe.
-        # Latest published version is the ideal floor: query npm at action
-        # runtime so the floor tracks reality without manual bumps in this
-        # action, bounded to 10s so a slow registry doesn't stall the job.
-        # The script falls back to its hardcoded floor when the query fails
-        # — offline, rate-limited, registry down — or returns a non-semver
-        # banner from Keel Firewall or another intercepting npm proxy.
-        # Dependency-free .mjs reached via $GITHUB_ACTION_PATH so it travels
-        # when a member consumes the action — same shape as
-        # github-status-check's probe.
-        NPM_LATEST="$(timeout 10 npm view @fleet/lib version 2>/dev/null || true)"
-        NPM_LATEST="$NPM_LATEST" node "${GITHUB_ACTION_PATH}/verify-lib-floor.mjs"
+        set -euo pipefail
+        ADD_HELP="$(pnpm add --help)"
+        BIN_HELP="$(pnpm bin --help)"
+        ROOT_HELP="$(pnpm root --help)"
+        for option in --global --ignore-scripts; do
+          if ! grep -Fq -- "$option" <<< "$ADD_HELP"; then
+            echo "× pnpm add is below the Vowen installer floor: missing $option" >&2
+            exit 1
+          fi
+        done
+        for option in --global; do
+          if ! grep -Fq -- "$option" <<< "$BIN_HELP" || ! grep -Fq -- "$option" <<< "$ROOT_HELP"; then
+            echo "× pnpm global path commands are below the Vowen installer floor: missing $option" >&2
+            exit 1
+          fi
+        done
+        EXTERNAL_TOOLS="${GITHUB_WORKSPACE}/scripts/vowen/setup/security/external-tools.json"
+        node "${GITHUB_ACTION_PATH}/prepare-agentshield.mjs" "$EXTERNAL_TOOLS"
 
     - name: Install agentshield
       # Auto-skip in matrix cells: AgentShield's scan is
@@ -66,92 +69,15 @@ runs:
       # facing input — preventing PR authors from disabling the scan
       # via workflow inputs.
       if: strategy.job-total < 2
+      timeout-minutes: 10
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: | # zizmor: ignore[github-env]
-        # Version comes from external-tools.json agentshield.purl,
-        # which the cascade tool keeps up to date. Hard fallback if the file is
-        # absent or unparseable.
-        FALLBACK_VERSION="1.4.0"
-        JQ="${GITHUB_ACTION_PATH}/../_shared/jq.mjs"
-        EXTERNAL_TOOLS="${GITHUB_WORKSPACE}/scripts/vowen/setup/security/external-tools.json"
-        resolve_version() {
-          if [ -f "$EXTERNAL_TOOLS" ]; then
-            local purl
-            purl="$(node "$JQ" "$EXTERNAL_TOOLS" tools agentshield purl 2>/dev/null || true)"
-            if [ -n "$purl" ]; then
-              echo "${purl##*@}"
-              return
-            fi
-          fi
-          echo "$FALLBACK_VERSION"
-        }
-        AGENTSHIELD_VERSION="$(resolve_version)"
-        echo "agentshield version: $AGENTSHIELD_VERSION"
-
-        # Strip leading range/comparison chars — downloadNpmPackage wants an
-        # exact version. Discouraged forms like "^1.4.0" or "~1.4.0"
-        # still work here but we prefer exact pins.
-        CLEAN_VERSION="${AGENTSHIELD_VERSION#[\^~>=<]}"
-        CLEAN_VERSION="${CLEAN_VERSION#=}"
-
-        # Invoke the npm-package downloader via Node. Node sees the consumer
-        # repo's node_modules (already installed above), so the dynamic import
-        # of @fleet/lib/dlx/package resolves the workspace copy.
-        #
-        # Name + option compat across the @fleet/lib rename boundary:
-        # <= 6.0.6 exports `downloadPackage({ package })`; >= 6.0.7 renamed it
-        # to `downloadNpmPackage({ spec })`. The action runs against whatever
-        # version the consumer has installed, so accept BOTH — pick whichever
-        # export the module provides and pass both option keys.
-        # `|| true` + a SKIP sentinel: the import can legitimately fail to
-        # RESOLVE when the consumer IS @fleet/lib itself and its dist/
-        # isn't built yet at this setup-time step (chicken-and-egg). AgentShield
-        # is a scan convenience, not a build prerequisite — skip with a warning
-        # rather than failing the whole job. A genuine download failure keeps
-        # its stderr and non-zero exit so the job reports the cause directly.
-        RESULT_JSON="$(AGENTSHIELD_SPEC="ecc-agentshield@${CLEAN_VERSION}" \
-          node --input-type=module -e "
-            let mod;
-            // Prefer the -stable tooling alias for the same reason the
-            // floor check above does: the product's own lib pin may be
-            // older than the tooling floor.
-            try {
-              mod = await import('@fleet/lib-stable/dlx/package');
-            } catch {
-              try {
-                mod = await import('@fleet/lib/dlx/package');
-              } catch (e) {
-                process.stdout.write(JSON.stringify({ skip: 'import-failed', error: String(e && e.message || e) }));
-                process.exit(0);
-              }
-            }
-            const download = mod.downloadNpmPackage ?? mod.downloadPackage;
-            if (typeof download !== 'function') {
-              process.stdout.write(JSON.stringify({ skip: 'no-export' }));
-              process.exit(0);
-            }
-            const spec = process.env.AGENTSHIELD_SPEC;
-            const { binaryPath, installed } = await download({
-              spec,
-              package: spec,
-              binaryName: 'agentshield',
-            });
-            process.stdout.write(JSON.stringify({ binaryPath, installed }));
-          ")"
-        SKIP="$(echo "$RESULT_JSON" | node "$JQ" - skip 2>/dev/null || true)"
-        if [ -n "$SKIP" ]; then
-          echo "⚠ Skipping AgentShield install ($SKIP) — @fleet/lib/dlx/package unavailable at setup time. Scan jobs will run without AgentShield."
-          exit 0
-        fi
-        BIN="$(echo "$RESULT_JSON" | node "$JQ" - binaryPath 2>/dev/null || true)"
-        if [ -z "$BIN" ] || [ ! -x "$BIN" ]; then
-          echo "× ecc-agentshield install failed — the npm-package downloader did not return an executable binary path" >&2
-          echo "  Got: $RESULT_JSON" >&2
-          exit 1
-        fi
-        {
-          echo "KEEL_TOOL_AGENTSHIELD_VERSION=$CLEAN_VERSION"
-          echo "KEEL_TOOL_AGENTSHIELD_BIN=$BIN"
-        } >> "${GITHUB_ENV:-/dev/null}"
-        echo "AgentShield ready: $BIN (v$CLEAN_VERSION)"
+        set -euo pipefail
+        # pnpm installs the already SRI-verified archive. Its SFW shim checks
+        # the dependency tree, and --ignore-scripts prevents package scripts.
+        pnpm add --global --ignore-scripts "$KEEL_TOOL_AGENTSHIELD_TARBALL"
+        PNPM_GLOBAL_BIN="$(pnpm bin --global)"
+        PNPM_GLOBAL_ROOT="$(pnpm root --global)"
+        export PNPM_GLOBAL_BIN PNPM_GLOBAL_ROOT
+        node "${GITHUB_ACTION_PATH}/verify-agentshield-install.mjs"

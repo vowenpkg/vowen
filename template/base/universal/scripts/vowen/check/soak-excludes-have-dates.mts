@@ -100,7 +100,7 @@ const ALLOW_MARKER = '# oxlint-disable-next-line keel/soak-exclude-has-date'
 // An exclude entry's bare-name / glob-scope is exempt from version-pinning when
 // it's an in-repo workspace path or a keel-owned package. `sfw` (a bare
 // Keel binary tool) is covered because KEEL_PACKAGE_PATTERNS lists it; a
-// glob like `@fleet/*` is covered because isKeelSourcedPackage
+// glob like `@keel/*` is covered because isKeelSourcedPackage
 // matches a representative member name. The canonical list lives in
 // constants/vowen-scopes.mts — never re-hardcode the Keel scopes here.
 export function isSoakPinExempt(entryName: string): boolean {

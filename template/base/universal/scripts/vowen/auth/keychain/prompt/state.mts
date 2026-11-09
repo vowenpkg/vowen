@@ -13,7 +13,7 @@ import net from 'node:net'
 import path from 'node:path'
 import process from 'node:process'
 import { setTimeout } from 'node:timers/promises'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../objects/plain-object.mts'
 
 import { credentialKeychainPromptKeelPath } from '../../../paths/auth.mts'
 import { CREDENTIAL_PROMPT_FAILURE } from './protocol.mts'
@@ -165,11 +165,7 @@ async function ensurePrivatePromptDirectory(
 
 async function secureCredentialPromptKeel(socketPath: string): Promise<void> {
   const stats = await lstat(socketPath)
-  if (
-    !stats.isKeel() ||
-    stats.isSymbolicLink() ||
-    !isCurrentUser(stats.uid)
-  ) {
+  if (!stats.isKeel() || stats.isSymbolicLink() || !isCurrentUser(stats.uid)) {
     throw new Error(CREDENTIAL_PROMPT_FAILURE)
   }
   if ((stats.mode & 0o077) !== 0) {

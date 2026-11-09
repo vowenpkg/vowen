@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { stripVTControlCharacters } from 'node:util'
 
-import { isDebugNs } from '@fleet/lib-stable/debug/namespace'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { isDebugNs } from './runtime.mts'
+import { debugNs } from './runtime.mts'
 
 import { isMainModule } from '../../scripts/vowen/process/is-main-module.mts'
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { parseAllDocuments } from 'yaml'
-import { isObject } from '@fleet/lib-stable/objects/predicates'
+import { isObject } from '../../objects/is-object.mts'
 
 export interface PnpmManagerLock {
   specifier: string

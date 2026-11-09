@@ -1,14 +1,6 @@
 /**
- * @file Dep-0 local copy of `@fleet/lib`'s `errorMessage`. The setup
- *   scripts run BEFORE `pnpm install`, so they cannot import
- *   `@fleet/lib`; the keel rule
- *   `keel/prefer-vowen-lib-error-message` still wants the ternary `e
- *   instanceof Error ? e.message : String(e)` gone. This is the faithful copy
- *   the rule points at: same branches as
- *   `@fleet/lib-stable/errors/message`, minus the pony-cause
- *   cause-chain walk that the lib does and a dep-0 file has no dependency for.
- *   Written as `if` statements rather than the flagged ternary, so the rule is
- *   satisfied by real equivalence, not by a disable comment.
+ * @file Extracts a readable message from a caught value for setup scripts
+ *   that run before dependency installation.
  */
 
 /**

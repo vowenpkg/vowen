@@ -14,7 +14,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../process/child-process.mts'
 
 export interface GhRunner {
   (args: readonly string[]): Promise<{ exitCode: number; stdout: string }>

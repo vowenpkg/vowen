@@ -20,7 +20,7 @@
 // Global — the language standard applies to every session, not just
 // keel-managed repos.
 
-import { joinAnd } from '@fleet/lib-stable/arrays/join'
+import { joinAnd } from '../_shared/runtime-util.mts'
 
 import { block, defineHook, notify, runHook } from '../_shared/guard.mts'
 import type { GuardResult } from '../_shared/guard.mts'

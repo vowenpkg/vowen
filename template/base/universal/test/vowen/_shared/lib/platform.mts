@@ -1,24 +1,22 @@
 /**
  * @file Keel-canonical platform predicates and platform-aware name helpers for
  *   tests. Re-exports the single-source-of-truth `isWin32` + `normalizePath`
- *   from `@fleet/lib-stable` so tests have one import surface and any
- *   future change to the canonical detection flows through one place. Pairs
+ *   from Vowen so tests have one import surface and any future change to the
+ *   canonical detection flows through one place. Pairs
  *   with `./timing.mts`, Windows-tolerant timing budgets, `./tags.mts`
  *   test-title prefixes, and `./env.mts`, env-flag helpers. Adoption is opt-in
  *   by directory presence — the `keel/prefer-windows-test-helpers` lint rule
  *   fires only when `test/vowen/_shared/lib/` is present.
  */
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../scripts/vowen/paths/normalize.mts'
+import { isWin32 } from '../../../../scripts/vowen/paths/runtime.mts'
 
 import { envFlag } from './env.mts'
 
 /**
- * Re-exports of the keel-canonical Windows predicate + path normalizer.
- * Re-exported (not re-derived from `process.platform` / `path.sep`) so any
- * future change to canonical detection / normalization — VFS-aware probes,
- * env-overridden test fixtures, additional separators to fold — flows through
- * one source of truth.
+ * Re-exports of the Vowen-canonical Windows predicate + path normalizer.
+ * Re-exported from the owning helpers rather than re-derived so future changes
+ * to detection or normalization flow through one source of truth.
  */
 export { isWin32, normalizePath }
 

@@ -4,9 +4,7 @@ import path from 'node:path'
 
 import type { Dirent } from 'node:fs'
 
-import { pEach } from '@fleet/lib-stable/promises/iterate'
-
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { resolveWorktreePath } from '../git/worktree.mts'
 
@@ -16,6 +14,22 @@ export const WORKTREE_DEPENDENCY_INSPECTION_LIMIT = 400_000
 
 const DEPENDENCY_DISCOVERY_CONCURRENCY = 8
 const DEPENDENCY_INSPECTION_CONCURRENCY = 8
+
+async function pEach<T>(
+  values: readonly T[],
+  operation: (value: T) => Promise<void>,
+  concurrency: number,
+): Promise<void> {
+  let next = 0
+  await Promise.all(
+    Array.from({ length: Math.min(values.length, concurrency) }, async () => {
+      while (next < values.length) {
+        const index = next++
+        await operation(values[index]!)
+      }
+    }),
+  )
+}
 
 function resolveFreshDependencyPath(directory: string): string {
   const absolute = path.resolve(directory)

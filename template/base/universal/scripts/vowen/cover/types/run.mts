@@ -3,10 +3,6 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 
-import {
-  getDefaultFormatting,
-  stringifyWithFormatting,
-} from '@fleet/lib-stable/json/format'
 import { getScriptLogger } from '../../process/script-output.mts'
 
 import { REPO_ROOT, TSCONFIG_CHECK_PATH } from '../../paths.mts'
@@ -78,7 +74,7 @@ export function main({
     mkdirSync(path.dirname(options.details), { recursive: true })
     writeFileSync(
       options.details,
-      stringifyWithFormatting({ ...result, gaps }, getDefaultFormatting()),
+      `${JSON.stringify({ ...result, gaps }, null, 2)}\n`,
     )
   }
   logger.log(`(${result.covered} / ${result.total}) ${result.pct.toFixed(2)}%`)

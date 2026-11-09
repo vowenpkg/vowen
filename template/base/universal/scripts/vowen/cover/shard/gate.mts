@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getScriptLogger } from '../../process/script-output.mts'
 
 import { buildWithSourceMaps } from '../execution.mts'
 import { restoreCoverageBuildArtifact } from '../build-artifact.mts'
@@ -18,9 +18,8 @@ import {
 } from './run.mts'
 import { validateShardReceipts } from '../shards.mts'
 import { recordTypeCoverageResult } from '../types/report.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 function logAggregatePhase(phase: string, startedAt: number): void {
   const elapsedMs = Date.now() - startedAt
@@ -47,7 +46,7 @@ export async function aggregateCoverageShards(count: number): Promise<number> {
   const root = REPO_ROOT
   const plan = resolveShardRunPlan(root)
   coverageShardHead(root)
-  const sharedBuild = getEnvValue('KEEL_COVERAGE_BUILD_ARTIFACT')
+  const sharedBuild = process.env['KEEL_COVERAGE_BUILD_ARTIFACT']
   logAggregatePhase('restoring build artifacts', startedAt)
   const restored = sharedBuild
     ? restoreCoverageBuildArtifact(root, sharedBuild)

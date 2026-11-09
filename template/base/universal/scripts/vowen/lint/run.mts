@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 import { workflowNameDiagnostics } from './workflow-names.mts'
 import {
@@ -13,12 +13,12 @@ import {
  *   returns `runAll` (whole-workspace) + `runFiles` (a scoped, already-filtered
  *   file set). Both keep oxfmt BEFORE oxlint — the formatter owns final line
  *   wrapping, so a line-counting oxlint rule (e.g.
- *   keel/max-comment-block-lines) must see already-formatted text, not text
- *   the formatter is about to rewrite. See
+ *   keel/max-comment-block-lines) must see already-formatted text, not text the
+ *   formatter is about to rewrite. See
  *   docs/vowen/agents.md/format-before-lint.md for the measured incident this
- *   fixes. Type-aware linting (--type-aware, via the built-in tsrs-lint backend)
- *   runs on the whole-tree gate only — the pre-commit budget and template/
- *   (no tsconfig project) keep runFiles/runDogfood non-type-aware.
+ *   fixes. Type-aware linting (--type-aware, via the built-in tsrs-lint
+ *   backend) runs on the whole-tree gate only — the pre-commit budget and
+ *   template/ (no tsconfig project) keep runFiles/runDogfood non-type-aware.
  */
 
 // prefer-async-spawn: sync-required — the lint runner is a top-level CLI whose

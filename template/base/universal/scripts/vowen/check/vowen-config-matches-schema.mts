@@ -16,7 +16,7 @@ import process from 'node:process'
 
 import { Value } from 'typebox/value'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { loadKeelConfig, REPO_ROOT } from '../paths.mts'
 import { KeelConfigSchema } from '../vowen-schema.mts'
@@ -65,17 +65,11 @@ export function main(): void {
     rootFlagIndex !== -1 ? argv[rootFlagIndex + 1] : undefined
   const { errors, location } = runCheck(rootOverride ?? REPO_ROOT)
   if (!location) {
-    debugNs(
-      'keel:check',
-      'no keel config present; nothing to validate',
-    )
+    debugNs('keel:check', 'no keel config present; nothing to validate')
     return
   }
   if (!errors.length) {
-    debugNs(
-      'keel:check',
-      `keel config matches the schema (${location})`,
-    )
+    debugNs('keel:check', `keel config matches the schema (${location})`)
     return
   }
   logger.fail('keel config drifts from the keel schema.')
@@ -96,8 +90,7 @@ export function main(): void {
 }
 
 const SCRIPT_META: ScriptMeta = {
-  describe:
-    'validates the per-repo keel config against the keel schema',
+  describe: 'validates the per-repo keel config against the keel schema',
   help: `Usage: node scripts/vowen/check/vowen-config-matches-schema.mts [flags]
   --root <dir>  repo root to validate instead of this repo`,
   json: 'result',

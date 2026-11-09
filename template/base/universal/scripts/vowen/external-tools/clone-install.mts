@@ -24,7 +24,7 @@
 import path from 'node:path'
 
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './child-process.mts'
 
 /**
  * A tool installed by cloning rather than by downloading a release asset.

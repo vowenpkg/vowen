@@ -1,6 +1,6 @@
 import { lstatSync } from 'node:fs'
 import path from 'node:path'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import { gitSync, withIsolatedIndex } from '../exec.mts'
 import { isGitObjectId } from '../object-id.mts'
 

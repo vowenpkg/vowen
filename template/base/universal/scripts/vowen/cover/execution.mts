@@ -19,6 +19,7 @@ import { sharedNodeModulesPnpmPath } from '../paths/util.mts'
 import {
   copyFileSync,
   existsSync,
+  globSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -29,16 +30,10 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { strictDeleteSync } from '../fs/strict.mts'
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { sleep } from '@fleet/lib-stable/promises/timers'
-import {
-  spawn,
-  spawnSync,
-} from '@fleet/lib-stable/process/spawn/child'
+import { debugNs } from './debug.mts'
+import { getScriptLogger } from '../process/script-output.mts'
+import { spawn, spawnSync } from '../process/child-process.mts'
 
 import { withMirrorLockLiftedSync } from '../fs/mirror-lock.mts'
 import type { CoverConfig, ResolvedSuite } from './discovery.mts'
@@ -67,12 +62,11 @@ import {
 } from '../paths.mts'
 import { resolveCoverageConfig } from '../../../.config/vowen/vitest.coverage.vowen.config.mts'
 import type { EnvSnapshot, SuiteResult, TestSuitesResult } from './run.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 import { readCoverageShardEmptyPartitions } from './shard/partitions.mts'
 
 const rootPath = REPO_ROOT
 
-const logger = getDefaultLogger()
+const logger = getScriptLogger()
 
 // Run a command quietly, capturing stdout/stderr and never throwing — a
 // non-zero exit becomes an exitCode in the returned result so callers can still
@@ -156,7 +150,7 @@ function persistScratchFinal(destPath: string, result: SuiteResult): boolean {
   }
   mkdirSync(path.dirname(destPath), { recursive: true })
   withMirrorLockLiftedSync(destPath, () => copyFileSync(scratchFinal, destPath))
-  safeDeleteSync(scratchFinal)
+  strictDeleteSync(scratchFinal, { base: path.dirname(scratchFinal) })
   return true
 }
 
@@ -188,7 +182,9 @@ export async function executeTestSuites(
   const deadline =
     budgetMs === undefined ? undefined : performance.now() + budgetMs
   const childRawDir = COVERAGE_CHILDREN_RAW_DIR
-  safeDeleteSync(COVERAGE_SCRATCH_DIR, { recursive: true })
+  strictDeleteSync(COVERAGE_SCRATCH_DIR, {
+    base: path.dirname(COVERAGE_SCRATCH_DIR),
+  })
   mkdirSync(childRawDir, { recursive: true })
   mkdirSync(COVERAGE_DIR, { recursive: true })
   for (const entry of readdirSync(COVERAGE_DIR)) {
@@ -246,7 +242,7 @@ export async function executeTestSuites(
             ...process.env,
             COVERAGE: 'true',
             KEEL_LANE: lane,
-            ...(getEnvValue('KEEL_COVER_SHARD_REPORT_DIR')
+            ...(process.env['KEEL_COVER_SHARD_REPORT_DIR']
               ? { KEEL_COVER_SHARD_SUITE: suite }
               : {}),
             ...(COVERAGE_SCOPE ? { KEEL_COVER_LANE: COVERAGE_SCOPE } : {}),
@@ -464,7 +460,10 @@ export function countCoverableFiles(
   try {
     return globSync(positive, {
       cwd: repoRoot,
-      ignore: [...ignore, '**/node_modules/**'],
+      exclude: pathValue =>
+        [...ignore, '**/node_modules/**'].some(pattern =>
+          path.matchesGlob(pathValue, pattern),
+        ),
     }).length
   } catch {
     // A malformed pattern is the config's problem, not this predicate's. Report
@@ -613,7 +612,7 @@ function realQuiescenceDeps(): QuiescenceDeps {
         return 0
       }
     },
-    sleep: ms => sleep(ms),
+    sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
   }
 }
 
@@ -810,7 +809,7 @@ function realDrainDeps(rawDir: string): DrainChildDeps {
         return 0
       }
     },
-    sleep: ms => sleep(ms),
+    sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
   }
 }
 
@@ -849,7 +848,7 @@ export async function buildChildrenCoverageReport(): Promise<boolean> {
   withMirrorLockLiftedSync(COVERAGE_FINAL_CHILDREN_PATH, () =>
     writeFileSync(COVERAGE_FINAL_CHILDREN_PATH, JSON.stringify(report)),
   )
-  safeDeleteSync(rawDir, { recursive: true })
+  strictDeleteSync(rawDir, { base: path.dirname(rawDir) })
   debugNs(
     'keel:cover',
     `Merged subprocess coverage from ${rawFiles.length} spawned child process(es).`,
@@ -925,10 +924,7 @@ export function resolveRunPlan(repoRoot: string): RunPlan {
     'runner' in resolvedRunner ? resolvedRunner.runner : DEFAULT_COVER_RUNNER
   const configErrors = [
     ...('error' in resolvedRunner ? [resolvedRunner.error] : []),
-    ...coverThresholdKeyErrors(
-      coverConfig,
-      configPath ?? '<no keel.json>',
-    ),
+    ...coverThresholdKeyErrors(coverConfig, configPath ?? '<no keel.json>'),
   ]
   const suites = resolveSuites(repoRoot, coverConfig)
   const explicitConfig = passthroughArgs.some(
@@ -978,12 +974,12 @@ export function resolveRunPlan(repoRoot: string): RunPlan {
 // --max-old-space-size (execArgv or NODE_OPTIONS) is left as the operator set it.
 const HEAP_ELEVATED_ENV = 'KEEL_COVER_HEAP_ELEVATED'
 export function reexecWithHeapHeadroom(entryPath: string): void {
-  if (getEnvValue(HEAP_ELEVATED_ENV)) {
+  if (process.env[HEAP_ELEVATED_ENV]) {
     return
   }
   const alreadyRaised = [
     ...process.execArgv,
-    ...(getEnvValue('NODE_OPTIONS') ?? '').split(/\s+/),
+    ...(process.env['NODE_OPTIONS'] ?? '').split(/\s+/),
   ].some(arg => arg.startsWith('--max-old-space-size'))
   if (alreadyRaised) {
     return

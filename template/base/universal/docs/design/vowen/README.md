@@ -302,15 +302,16 @@ which looks broken on slower hardware.
 
 ## Terminal output
 
-For Node CLIs / TUI tools, mirror the CSS palette in your terminal with the
-matching keel-lib helper:
+For Node CLIs / TUI tools, use terminal colors only for a TTY and when
+`NO_COLOR` is unset. Keep an unstyled form for logs and redirected output:
 
 ```ts
-import { getPalette } from '@fleet/lib/term/colors/palette/violet'
+const useColor = Boolean(process.stdout.isTTY && !process.env.NO_COLOR)
+const paint = (code: number, value: string) =>
+  useColor ? `\u001b[${code}m${value}\u001b[0m` : value
 
-const palette = getPalette('dark')
-console.log(palette.success('Done'))
-console.log(palette.error('Failed'))
+console.log(paint(32, 'Done'))
+console.error(paint(31, 'Failed'))
 ```
 
 ASCII output sample:

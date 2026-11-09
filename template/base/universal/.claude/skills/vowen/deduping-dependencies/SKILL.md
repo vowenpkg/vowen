@@ -2,7 +2,7 @@
 name: deduping-dependencies
 description: Reduce duplicate installs with overrides, hardened drop-ins, patches, consumer checks.
 user-invocable: true
-allowed-tools: Bash(node:*), Bash(git:*), Bash(grep:*), Bash(rg:*), Bash(ls:*), Bash(pnpm install:*), Bash(pnpm patch:*), Bash(pnpm patch-commit:*), Read, Edit, Write
+allowed-tools: Bash(node:*), Bash(git:*), Bash(grep:*), Bash(rg:*), Bash(ls:*), Bash(pnpm install:*), Bash(pnpm patch:*), Bash(pnpm patch-commit:*), Bash(pnpm run overrides:doctor:*), Bash(pnpm run overrides:sync:*), Read, Edit, Write
 model: claude-sonnet-5
 context: fork
 metadata:
@@ -88,6 +88,30 @@ Worked example - `isexe@4.0.0` (restore the isexe@2 callable + callback signatur
 ```
 
 Patches are **keel-canonical**: the `.patch` lives under `template/patches/` and `patchedDependencies` is cascaded with the override that forces the version - the two ship together: the patch is inert without the force, the force is unsafe without the patch.
+
+## Pastoralist ledger
+
+The dependency override source is the top-level `overrides:` block in the
+target repo's `pnpm-workspace.yaml`. Use Pastoralist to track its dependents
+and lifecycle in the target repo's `package.json` appendix; this does not move
+the pnpm overrides into `package.json`.
+
+From the Vowen checkout, preview the target workspace before and after editing
+its overrides:
+
+```bash
+pnpm run overrides:doctor --root <repo-root>
+```
+
+After reviewing the preview, sync the appendix explicitly:
+
+```bash
+pnpm run overrides:sync --root <repo-root>
+```
+
+Review the appendix diff separately from the `pnpm-workspace.yaml` change.
+Do not enable Pastoralist's security providers or postinstall hook in this
+workflow.
 
 ## Where edits land
 

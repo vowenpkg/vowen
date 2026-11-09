@@ -28,8 +28,8 @@
 import { getScriptLogger } from '../process/script-output.mts'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { debugNs } from './debug.mts'
+import { normalizePath } from '_shared/paths.mts'
 import { isTestFixture } from '../../../.claude/hooks/vowen/_shared/foreign-linters.mts'
 import { isGeneratedSourcePath } from '../constants/generated-globs.mts'
 import { gitSync } from '../git/exec.mts'

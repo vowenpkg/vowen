@@ -1,10 +1,10 @@
 /**
  * @file Claude Code PreToolUse hook — clone-reviewed-repo-nudge. When an agent
- *   reviews or references an EXTERNAL GitHub repo (one that is not a example-org
- *   keel member), it should clone the repo locally so it can `grep` / read /
- *   index the tree — rather than reading it only through the GitHub web/API a
- *   file at a time. The keel standardizes both WHERE the clone lands and HOW
- *   small it is: where: ~/.vowen/_keel/repo-clones/<org>-<repo>/
+ *   reviews or references an EXTERNAL GitHub repo (one that is not a
+ *   example-org keel member), it should clone the repo locally so it can `grep`
+ *   / read / index the tree — rather than reading it only through the GitHub
+ *   web/API a file at a time. The keel standardizes both WHERE the clone lands
+ *   and HOW small it is: where: ~/.vowen/_keel/repo-clones/<org>-<repo>/
  *   (lowercased + dash-cased; resolve via getKeelRepoClonesDir()). NEVER
  *   ~/projects/* — the keel's sibling-walk tooling treats those as member
  *   checkouts. How: `git clone` --depth=1 --single-branch --filter=blob:none
@@ -12,11 +12,11 @@
  *   practical footprint and fastest download; blobs fetched lazily on access).
  *   Two nudge arms, both stderr-only (this is a -nudge: it never blocks): (1)
  *   Reviewing an external repo through `gh` (`gh repo view <owner/repo>`, `gh
- *   pr … --repo <owner/repo>`) where <owner> is not example-org → nudge to clone
- *   it to the standard repo-clones dir first. (2) A `git clone` of an external
- *   GitHub repo that omits one or more of the smallest-practical flags → nudge
- *   to add the missing flags, and to target the repo-clones dir. The pure
- *   detection logic lives in ./detect.mts, unit-tested directly; command
+ *   pr … --repo <owner/repo>`) where <owner> is not example-org → nudge to
+ *   clone it to the standard repo-clones dir first. (2) A `git clone` of an
+ *   external GitHub repo that omits one or more of the smallest-practical flags
+ *   → nudge to add the missing flags, and to target the repo-clones dir. The
+ *   pure detection logic lives in ./detect.mts, unit-tested directly; command
  *   segments + args come from commandsFor()/findInvocation() (shell-quote
  *   tokenized), never a raw regex over the whole command line.
  */

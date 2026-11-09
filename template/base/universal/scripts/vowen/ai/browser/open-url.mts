@@ -20,8 +20,8 @@
  */
 
 import { existsSync } from 'node:fs'
+import { spawn as nodeSpawn } from 'node:child_process'
 import process from 'node:process'
-import { getNodeChildProcess } from '@fleet/lib-stable/node/child-process'
 
 import { CHROME_APP_BINARY } from './chrome-binary.mts'
 
@@ -145,13 +145,13 @@ export function openUrlInNewWindow(
   url: string,
   options?:
     | (Parameters<typeof resolveNewWindowBrowser>[0] & {
-        spawn?: ReturnType<typeof getNodeChildProcess>['spawn'] | undefined
+        spawn?: typeof nodeSpawn | undefined
       })
     | undefined,
 ): boolean {
   const opts = { __proto__: null, ...options } as NonNullable<typeof options>
   const platform = opts.platform ?? process.platform
-  const spawnFn = opts.spawn ?? getNodeChildProcess().spawn
+  const spawnFn = opts.spawn ?? nodeSpawn
   const invocation = buildOpenUrlInvocation(url, options)
   // Default-deny under a runner, with two ways through: an injected `spawn`,
   // since a caller passing its own spy is asking to observe the call, or the

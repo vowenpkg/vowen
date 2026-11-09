@@ -27,7 +27,7 @@
 import { getScriptArgs } from '../../../../process/script-output.mts'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../vowen-helpers.mts'
 
 import { isMainModule } from '../../../../process/is-main-module.mts'
 import { isJsonRequested, runMain } from '../../../../process/main/run.mts'
@@ -364,7 +364,7 @@ export async function expandKeelRegistryWorklist(): Promise<string[]> {
 export async function main(): Promise<void | ScriptResult> {
   const args = parseTrustedPublisherArgs(getScriptArgs())
   const packages = [...args.packages]
-  if (args.vowen-registry) {
+  if (args.keelRegistry) {
     packages.push(...(await expandKeelRegistryWorklist()))
   }
   if (packages.length === 0) {

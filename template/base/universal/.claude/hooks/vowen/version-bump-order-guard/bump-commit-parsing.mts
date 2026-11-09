@@ -1,7 +1,7 @@
 // Parsing helpers for version-bump-order-guard — recognizing a version-tag
 // command, a bump commit's message, and the files that commit will write.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 import path from 'node:path'
 
 import { gitSubcommand } from '../_shared/git-subcommand.mts'

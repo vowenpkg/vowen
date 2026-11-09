@@ -93,7 +93,7 @@ const DECORATION_SCAN_METHODS = [
 
 // Status glyph → the logger method that OWNS it. The method renders the glyph;
 // hand-writing it double-marks, and skips theme-aware color. Keep in lockstep
-// with @fleet/lib-stable/logger symbols-builder + the no-status-emoji rule.
+// with the Vowen logger symbol builder + the no-status-emoji rule.
 const GLYPH_OWNER: Readonly<Record<string, string>> = {
   '‼': 'warn',
   '×': 'fail',

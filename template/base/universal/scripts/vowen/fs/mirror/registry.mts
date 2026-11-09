@@ -6,7 +6,7 @@
  *   node:-only, and the dep-0 bootstrap bundle imports `lockFileReadonlySync`
  *   from it. The bundle runs on a bare clone with no `node_modules`, so
  *   anything it can reach must resolve without one. When the registry reader
- *   lived beside the lock helpers, its `@fleet/lib-stable` import came
+ *   lived beside the lock helpers, its package import came
  *   along through rolldown's whole-module pull and the bundle began importing a
  *   package that is not installed yet - every member's CI failed at
  *   `setup-and-install` with ERR_MODULE_NOT_FOUND before a byte was fetched.
@@ -15,7 +15,7 @@
 import { accessSync, constants, existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 import { REPO_ROOT } from '../../paths.mts'
 

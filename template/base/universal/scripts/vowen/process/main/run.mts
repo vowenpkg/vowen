@@ -24,8 +24,18 @@
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+const logger = {
+  log(message: string): void {
+    process.stdout.write(`${message}\n`)
+  },
+  error(message: string): void {
+    process.stderr.write(`${message}\n`)
+  },
+}
 
 import {
   bareDoubleDashMessage,
@@ -48,8 +58,6 @@ export type { ScriptMeta, DescribeIdentity } from '../script-meta.mts'
 
 import { renderScriptResult, ScriptExit } from '../script-result.mts'
 import type { ScriptResult } from '../script-result.mts'
-
-const logger = getDefaultLogger()
 
 /**
  * The shape of a script `main()`: it returns an exit code, or nothing

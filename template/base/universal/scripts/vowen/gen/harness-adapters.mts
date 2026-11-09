@@ -47,8 +47,8 @@ import { readOpencodeShellAskRules } from '../setup/opencode/run.mts'
 import { strictDeleteSync } from '../fs/strict.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { isPlainObject } from '../objects/plain-object.mts'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

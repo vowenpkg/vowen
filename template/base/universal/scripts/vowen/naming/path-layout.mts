@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { parseSync } from 'rolldown/utils'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { isNeverGated } from '../lint/format-scope.mts'
 
 export interface PathLayoutFinding {
@@ -273,7 +273,7 @@ export function inspectPathLayout(
       continue
     }
     const match =
-      /^((?:template\/(?:(?:base|generated|preset)\/(?:universal|conditional\/[^/]+)|overrides\/[^/]+)\/)?scripts\/(?:keel|repo)\/)(.+)\.[cm]?[jt]s$/.exec(
+      /^((?:template\/(?:base|generated|preset)\/(?:universal|conditional\/[^/]+)\/)?scripts\/(?:keel|repo)\/)(.+)\.[cm]?[jt]s$/.exec(
         normalizePath(file),
       )
     if (!match) {

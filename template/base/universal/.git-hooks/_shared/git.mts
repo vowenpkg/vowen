@@ -24,7 +24,7 @@
 // makes a security or correctness decision based on the result; an
 // empty array from a failed git invocation is a fail-open.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './runtime.mts'
 
 import { splitLines } from './scan-core.mts'
 

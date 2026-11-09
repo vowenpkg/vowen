@@ -30,15 +30,12 @@
 //   undefined = allow, no new deps, all clean, or non-dep file
 //   block(...) = block (malware detected by Keel.dev)
 
-import {
-  parseNpmSpecifier,
-  stringify,
-} from '@fleet-registry/packageurl-js-stable'
-import type { PackageURL } from '@fleet-registry/packageurl-js-stable'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { httpRequest } from '@fleet/lib-stable/http-request'
+import { parseNpmSpecifier, stringify } from '../_shared/package-url.mts'
+import type { PackageURL } from '../_shared/package-url.mts'
+import { errorMessage } from '../_shared/runtime-util.mts'
+import { getDefaultLogger } from '../_shared/runtime-util.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
+import { httpRequest } from '../_shared/runtime-util.mts'
 import type { MalwareCheckPackage } from '@fleet/sdk-stable'
 
 import { recordCheckOutcome } from './audit.mts'

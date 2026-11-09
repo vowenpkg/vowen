@@ -1,5 +1,5 @@
+import { spawn } from 'node:child_process'
 import process from 'node:process'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 export function isAttendedAppleSession(): boolean {
   return process.platform === 'darwin' && process.stdin.isTTY === true
@@ -23,14 +23,17 @@ export async function runApplePrivateCommand(
       stdio: ['pipe', 'ignore', 'pipe'],
       timeout: timeoutMs,
     })
-    child.process.stdin?.on('error', () => undefined)
+    child.stdin?.on('error', () => undefined)
     if (input === undefined) {
-      child.process.stdin?.end()
+      child.stdin?.end()
     } else {
-      child.process.stdin?.end(input)
+      child.stdin?.end(input)
     }
-    await child
-    return { code: 0, stdout: '' }
+    const code = await new Promise<number>(resolve => {
+      child.once('error', () => resolve(1))
+      child.once('close', exitCode => resolve(exitCode === 0 ? 0 : 1))
+    })
+    return { code, stdout: '' }
   } catch {
     return { code: 1, stdout: '' }
   }

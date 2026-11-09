@@ -93,7 +93,6 @@ export function resolveTranscriptPath(
     return found
   }
   const configured =
-    environment['CODEX_ROLLOUT_PATH'] ??
-    environment['KEEL_AUTHORIZATION_PATH']
+    environment['CODEX_ROLLOUT_PATH'] ?? environment['KEEL_AUTHORIZATION_PATH']
   return configured && existsSync(configured) ? configured : undefined
 }

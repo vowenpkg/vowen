@@ -6,7 +6,7 @@
  *   plus the path normalizer only.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 /**
  * True when a tarball-relative path is covered by a package.json `files`

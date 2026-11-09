@@ -4,8 +4,8 @@ import { Buffer } from 'node:buffer'
 import {
   httpRequest,
   HttpResponseError,
-} from '@fleet/lib-stable/http-request'
-import type { HttpResponse } from '@fleet/lib-stable/http-request'
+  type HttpResponse,
+} from './vowen-helpers.mts'
 import type { fetchVersionTrustInfo } from './registry.mts'
 
 const MAX_NPM_TARBALL_BYTES = 100_000_000

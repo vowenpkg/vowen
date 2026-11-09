@@ -47,8 +47,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { globSync } from '@fleet/lib-stable/globs/match'
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { globSync } from './_shared/utils.mts'
+import { debugNs } from './debug.mts'
 
 import {
   AI_SPAWN_SCAN_GLOBS,

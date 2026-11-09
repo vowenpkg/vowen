@@ -15,8 +15,8 @@
 
 import path from 'node:path'
 
-import { safeReadFileSync } from '@fleet/lib-stable/fs/read-file'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { safeReadFileSync } from '../_shared/safe-read-file.mts'
+import { normalizePath } from '../_shared/normalize-path.mts'
 
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import { resolveEditedText } from '../_shared/payload.mts'
@@ -26,7 +26,7 @@ import { verdictContinuation, verdictLine } from '../_shared/verdict.mts'
 const ANNOTATIONS_BASENAME = 'release-age-annotations.mts'
 
 // A version-pinned soak entry literal: `'name@1.2.3'` or `'@scope/name@1.2.3'`.
-// Scope globs (`@fleet/*`) + spreads carry no version pin, so they need
+// Scope globs + spreads carry no version pin, so they need
 // no date annotation and don't match (no `@<version>` segment after the name).
 const PIN_RE = /'((?:@[\w.-]+\/)?[\w.-]+@[\w.+~-]+)'/g
 

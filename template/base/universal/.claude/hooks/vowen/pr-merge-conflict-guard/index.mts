@@ -35,7 +35,7 @@
 // additionally return `undefined` so a parse/spawn error inside `check`
 // never reaches the runner as a block.
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import {
   bashGuard,

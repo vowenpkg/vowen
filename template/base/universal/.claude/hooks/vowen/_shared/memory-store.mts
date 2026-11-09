@@ -16,7 +16,7 @@
  *     scan over the whole store.
  */
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from './normalize-path.mts'
 
 // Memory-store entry, separator-normalized:
 // …/.claude/projects/<slug>/memory/<file>.md

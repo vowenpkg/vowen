@@ -13,7 +13,6 @@
     "shell-quote": "catalog:"
   },
   "devDependencies": {
-    "@fleet/lib-stable": "catalog:",
     "@types/node": "catalog:"
   }
 }

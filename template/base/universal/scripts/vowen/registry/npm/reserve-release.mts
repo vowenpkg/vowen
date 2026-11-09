@@ -2,7 +2,7 @@ import { copyFileSync, mkdtempSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
+import { safeDeleteSync } from './vowen-helpers.mts'
 
 import type { ReleaseSubject } from '../../release/subject.mts'
 import type { WorkspacePackage } from './workspace.mts'

@@ -24,7 +24,7 @@
 
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 /**
  * How long past the budget a companion process may live before it is reaped.

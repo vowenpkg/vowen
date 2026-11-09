@@ -5,7 +5,7 @@
 // reading an error message, `joinAnd(list)` renders "a, b, and c" and
 // `joinOr(list)` renders "a, b, or c" — locale-correct, Oxford comma, and
 // correct for the one- and two-item cases a bare join gets wrong ("a, b"
-// should read "a and b"). Both live in `@fleet/lib/arrays/join`
+// should read "a and b"). Both live in the Vowen runtime utilities
 // alongside the generalized `joinList`.
 //
 // A NUDGE, not a lint rule, on purpose. This was first built as an oxlint
@@ -64,7 +64,7 @@ export const check = editGuard((_filePath, content) => {
       'Which conjunction is true? EVERY item applies (missing, failed, ' +
       'unmet, uncovered) takes `joinAnd`; the reader PICKS one (valid ' +
       'values, known targets, allowed scopes) takes `joinOr`. Both come ' +
-      'from @fleet/lib/arrays/join and handle the Oxford comma ' +
+      'from the Vowen runtime utilities and handle the Oxford comma ' +
       'plus the one- and two-item cases. Data takes a serializer, not a ' +
       'conjunction: render a `key=value` diagnostic field with ' +
       'JSON.stringify, or util.inspect when the value holds a Map, a Set, or ' +

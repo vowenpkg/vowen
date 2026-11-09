@@ -6,7 +6,7 @@
 # `uses:` line; action-pins-are-current.mts tracks them for staleness.)
 
 name: 'Setup'
-description: 'Setup debug, Node.js, pnpm, Keel firewall shims, and bootstrap zero-dep foundation packages (@fleet/lib, @fleet/sdk, @fleet-registry/packageurl-js, @sinclair/typebox)'
+description: 'Setup debug, Node.js, pnpm, Keel firewall shims, and bootstrap zero-dependency foundation packages'
 
 # Dependencies:
 #   - ./.github/actions/debug

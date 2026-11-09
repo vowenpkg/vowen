@@ -21,7 +21,7 @@
  *   File-scope disables are banned per keel convention — every callsite needs
  *   an independent rationale visible in `git blame`. No autofix — the rewrite
  *   (`JSON.parse(JSON.stringify(x))` or a primordial- safe equivalent like
- *   `JSONParse(JSONStringify(x))` from `@fleet/lib/primordials/json`)
+ *   `JSONParse(JSONStringify(x))` from `Node JSON APIs`)
  *   is a judgment call about the value's shape that the linter can't make
  *   safely on its own. Reporting only.
  */

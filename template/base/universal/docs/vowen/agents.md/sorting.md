@@ -7,9 +7,8 @@ block, **fully re-sort it**. Don't append the new entry and leave the rest unsor
 
 ## What "alphanumeric" means here
 
-The one canonical comparator is `naturalCompare` from
-`@fleet/lib/sorts/natural`. Every `keel/sort-*` rule and the
-`alpha-sort-nudge` hook delegate to it, so all surfaces agree.
+Use a case-insensitive, numeric-aware comparison for natural ordering. Apply
+the same comparison to lint rules and edit-time nudges.
 
 1. **Natural numeric order.** `'name-2'` sorts **before** `'name-10'` (the
    embedded number is compared as a number, not character by character).
@@ -178,13 +177,13 @@ one unsorted that did costs a merge conflict later.
 
 ## Roadmap (not yet enforced)
 
-| Surface                                                              | Plan                                                                           |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `export { … }` lists                                                 | `keel/sort-named-exports` - mirror `sort-named-imports`.                     |
+| Surface                                                              | Plan                                                                               |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `export { … }` lists                                                 | `keel/sort-named-exports` - mirror `sort-named-imports`.                           |
 | TS string-literal unions                                             | `keel/sort-union-members` - with `// oxlint-disable-next-line union-order` escape. |
-| Module-scope const arrays                                            | `keel/sort-array-literals` - skip position-bearing arrays.                   |
-| Independent switch-case branches                                     | future rule; skip fall-through / early-return chains.                          |
-| `.claude/settings.json` permission lists, `external-tools.json` keys | commit-cascade sort check.                                                   |
+| Module-scope const arrays                                            | `keel/sort-array-literals` - skip position-bearing arrays.                         |
+| Independent switch-case branches                                     | future rule; skip fall-through / early-return chains.                              |
+| `.claude/settings.json` permission lists, `external-tools.json` keys | commit-cascade sort check.                                                         |
 
 ## Enforcement
 

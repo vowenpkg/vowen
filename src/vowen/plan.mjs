@@ -1,18 +1,28 @@
 import { realpathSync } from 'node:fs'
-import { contents, atomicWrite, json, sha256 } from './files.mjs'
+import path from 'node:path'
+import { contents, atomicWrite, json, sha256, stat } from './files.mjs'
 import { render, select } from './catalog.mjs'
+import { parseConfig } from './config.mjs'
+import { resolveRepositoryContext } from './context.mjs'
 const LOCK = '.vowen/snippets.lock.json'
 const CONFIG = '.vowen/config.json'
 function validateState(config, lock) {
+  parseConfig(config)
   if (
-    config.schemaVersion !== 1 ||
-    !Array.isArray(config.snippets) ||
     lock.schemaVersion !== 1 ||
     !lock.files ||
-    typeof lock.files !== 'object'
+    typeof lock.files !== 'object' ||
+    Array.isArray(lock.files)
   ) {
     throw new Error('Unsupported Vowen config or lock')
   }
+}
+function permissionStatus(root, file, status, readonly) {
+  if (!readonly || status !== 'unchanged') {
+    return status
+  }
+  const info = stat(path.join(root, file))
+  return info && (info.mode & 0o222) !== 0 ? 'update' : status
 }
 export function plan(root, requested = []) {
   root = realpathSync(root)
@@ -20,7 +30,12 @@ export function plan(root, requested = []) {
   const lockBefore = contents(root, LOCK)
   const config =
     configBefore === null
-      ? { schemaVersion: 1, snippets: [] }
+      ? {
+          $schema: './config.schema.json',
+          schemaVersion: 2,
+          snippets: [],
+          contexts: [],
+        }
       : JSON.parse(configBefore)
   const lock =
     lockBefore === null
@@ -28,7 +43,11 @@ export function plan(root, requested = []) {
       : JSON.parse(lockBefore)
   validateState(config, lock)
   const ids = select([...config.snippets, ...requested]).map(entry => entry.id)
-  const { files, sources } = render(ids)
+  const repositoryContext = resolveRepositoryContext({
+    ...config,
+    snippets: ids,
+  })
+  const { files, sources } = render(ids, repositoryContext)
   const changes = []
   const next = { ...lock.files }
   for (const [file, after] of files) {
@@ -40,11 +59,18 @@ export function plan(root, requested = []) {
       before !== null &&
       before !== after &&
       (!prior || sha256(before) !== prior)
+    const status = permissionStatus(
+      root,
+      file,
+      conflict ? 'conflict' : changeStatus(before, after),
+      true,
+    )
     changes.push({
       file,
       before,
       after,
-      status: conflict ? 'conflict' : changeStatus(before, after),
+      status,
+      readonly: true,
     })
     next[file] = { sha256: sha256(after) }
   }
@@ -52,7 +78,20 @@ export function plan(root, requested = []) {
     [CONFIG, configBefore, json({ ...config, snippets: ids })],
     [LOCK, lockBefore, json({ schemaVersion: 1, sources, files: next })],
   ]) {
-    changes.push({ file, before, after, status: changeStatus(before, after) })
+    const readonly = file === LOCK
+    const status = permissionStatus(
+      root,
+      file,
+      changeStatus(before, after),
+      readonly,
+    )
+    changes.push({
+      file,
+      before,
+      after,
+      status,
+      ...(readonly ? { readonly: true } : {}),
+    })
   }
   return { schemaVersion: 1, root, snippets: ids, changes }
 }
@@ -73,7 +112,12 @@ export function apply(proposal) {
     if (change.status === 'unchanged') {
       continue
     }
-    atomicWrite(proposal.root, change.file, change.after)
+    atomicWrite(
+      proposal.root,
+      change.file,
+      change.after,
+      change.readonly ? 0o444 : undefined,
+    )
     written.push(change.file)
   }
   return written

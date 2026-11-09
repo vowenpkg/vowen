@@ -34,9 +34,8 @@ import path from 'node:path'
 import process from 'node:process'
 import { createRequire } from 'node:module'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-
 import { REPO_ROOT } from '../../paths.mts'
+import { spawn } from '../../process/child-process.mts'
 import { withLocalDockerBuilder } from './docker.mts'
 import { prepareLocalCiRunnerImage } from './runner-image.mts'
 import { localCiKeelTokenEnvironment } from './vowen-token.mts'

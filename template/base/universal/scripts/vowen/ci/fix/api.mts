@@ -1,10 +1,3 @@
-import { fetchGitHub } from '@fleet/lib-stable/github/request'
-import {
-  getGitHubRateLimitSnapshot,
-  hasGitHubRateLimitBudget,
-  resetInSeconds,
-} from '@fleet/lib-stable/github/rate-limit'
-import type { GitHubRateLimitError } from '@fleet/lib-stable/github/types'
 import type { CiRun } from './wait.mts'
 
 export interface CiApiQuery {
@@ -24,20 +17,16 @@ export interface CiRunQuery extends CiApiQuery {
 }
 
 export interface CiMonitorApiDeps {
-  readonly fetch: typeof fetchGitHub
-  readonly snapshot: typeof getGitHubRateLimitSnapshot
-  readonly hasBudget: typeof hasGitHubRateLimitBudget
+  readonly fetch: typeof fetch
   readonly now: () => number
   readonly sleep: (milliseconds: number) => Promise<void>
 }
 
 const defaultDeps: CiMonitorApiDeps = {
-  fetch: fetchGitHub,
-  hasBudget: hasGitHubRateLimitBudget,
+  fetch,
   now: () => Date.now(),
   sleep: milliseconds =>
     new Promise(resolve => setTimeout(resolve, milliseconds)),
-  snapshot: getGitHubRateLimitSnapshot,
 }
 
 function ciMonitorFailure(detail: string): Error {
@@ -68,60 +57,43 @@ async function waitForCiApiReset(
   }
 }
 
-async function waitForCiApiBudget(
-  query: CiApiQuery,
-  deps: CiMonitorApiDeps,
-): Promise<void> {
-  if (!deps.hasBudget(1)) {
-    const seconds = resetInSeconds(deps.snapshot(), deps.now())
-    if (seconds === undefined || seconds > 0) {
-      await waitForCiApiReset(
-        seconds === undefined ? undefined : deps.now() + seconds * 1000,
-        query,
-        deps,
-      )
-    }
-  }
-}
-
 export async function fetchCiMonitorResponse<T>(
   url: string,
   query: CiApiQuery,
   deps: CiMonitorApiDeps = defaultDeps,
 ): Promise<T> {
-  await waitForCiApiBudget(query, deps)
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const remaining = query.deadlineMs - deps.now()
     if (remaining <= 0) {
       throw ciMonitorFailure('monitor deadline elapsed')
     }
-    try {
-      const response = await deps.fetch<T>(url, {
-        token: query.token,
-        timeout: Math.min(30_000, remaining),
-      })
-      if (deps.now() >= query.deadlineMs) {
-        throw ciMonitorFailure('response arrived after the monitor deadline')
-      }
-      return response
-    } catch (error) {
-      if (
-        !(error instanceof Error) ||
-        !('status' in error) ||
-        (error.status !== 403 && error.status !== 429)
-      ) {
-        throw error
-      }
-      const limited = error as GitHubRateLimitError
-      const resetMs =
-        limited.resetTime instanceof Date
-          ? limited.resetTime.getTime()
-          : undefined
-      if (attempt === 2) {
-        throw error
-      }
-      await waitForCiApiReset(resetMs, query, deps)
+    const response = await deps.fetch(url, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        ...(query.token ? { Authorization: `Bearer ${query.token}` } : {}),
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+      signal: AbortSignal.timeout(Math.min(30_000, remaining)),
+    })
+    if (deps.now() >= query.deadlineMs) {
+      throw ciMonitorFailure('response arrived after the monitor deadline')
     }
+    if (response.status === 403 || response.status === 429) {
+      const reset = Number(response.headers.get('x-ratelimit-reset'))
+      if (attempt === 2) {
+        throw ciMonitorFailure('rate-limit retry budget exhausted')
+      }
+      await waitForCiApiReset(
+        Number.isFinite(reset) && reset > 0 ? reset * 1000 : undefined,
+        query,
+        deps,
+      )
+      continue
+    }
+    if (!response.ok) {
+      throw new Error(`GitHub Actions API returned HTTP ${response.status}`)
+    }
+    return (await response.json()) as T
   }
   throw ciMonitorFailure('rate-limit retry budget exhausted')
 }

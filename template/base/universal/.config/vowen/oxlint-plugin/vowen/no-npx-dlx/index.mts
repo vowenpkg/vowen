@@ -22,8 +22,8 @@
  *   comment with `oxlint-disable-next-line keel/no-npx-dlx` — the canonical
  *   bypass marker, used by the lockdown skill spec. - The literal `pnpm dlx`
  *   inside a comment justifying a soak-time bypass (rare; case-by-case). - The
- *   CLAUDE.md keel block reference itself — string literals like `'`pnpm
- *   dlx`'` documenting the rule. Heuristic: skip when the literal is inside a
+ *   CLAUDE.md keel block reference itself — string literals like `'`pnpm dlx`'`
+ *   documenting the rule. Heuristic: skip when the literal is inside a
  *   backtick-wrapped phrase in the source text (i.e. the literal value starts
  *   and ends with a backtick).
  */

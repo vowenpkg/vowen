@@ -1,72 +1,22 @@
 /**
- * @file In the tooling trees (`scripts/`, `.claude/hooks/`, `.claude/skills/`,
- *   `.git-hooks/`), forbid importing the keel package that the current repo
- *   OWNS by its bare name — require the `-stable` alias instead. Why: a keel
- *   repo that publishes `@fleet/<X>` resolves the bare
- *   `@fleet/<X>` specifier to its own local `src/` (workspace link),
- *   which is work-in-progress and may be mid-edit / broken. Build scripts and
- *   git-hooks must run against a KNOWN-GOOD published copy, so the keel pins a
- *   `@fleet/<X>-stable` catalog alias (`npm:@fleet/<X>@<last
- *   published>`). Tooling imports the `-stable` alias; only the package's own
- *   source consumers use the bare name. Concrete failure this prevents:
- *   keel-lib's git-hooks imported `@fleet/lib/logger/default`
- *   (bare). In keel-lib that resolves to local `src/`, so during a version
- *   straddle the subpath didn't exist yet and every commit threw
- *   `ERR_PACKAGE_PATH_NOT_EXPORTED`. The `-stable` alias would have resolved to
- *   the published package that has the subpath. Scope: files under
- *   `**∕scripts/**`, `**∕.claude/hooks/**`, `**∕.claude/skills/**`, or
- *   `**∕.git-hooks/**` - every tree whose code runs as tooling rather than as
- *   the package's own source. The owned package name is read from the nearest
- *   ancestor `package.json` `name` field (walk-up from the linted file). Flags
- *   that package, PLUS every package in STABLE_ALIASED_PACKAGES — the keel
- *   packages that ship a `-stable` alias, which tooling reaches through the
- *   alias in every repo, owner or not. A package with no alias
- *   (`@fleet/odai`) stays bare: demanding one would name a specifier
- *   that cannot resolve. Autofix: rewrite the specifier's package segment from
- *   `@scope/name` to `@scope/name-stable`, preserving the subpath:
- *   `@fleet/lib/logger/default` →
- *   `@fleet/lib-stable/logger/default`. ALSO flags a relative import
- *   that reaches into the repo's own `src/` tree (e.g.
- *   `../../src/packages/read.ts`) from a tooling tree — same
- *   unpublished-vs-published hazard, just spelled as a relative path instead of
- *   the bare package name. 2026-06-04: a post-build script imported
- *   `../../src/packages/read.ts` during the 6.0.7 straddle; the bundler choked
- *   on the source's extensionless imports. No autofix for the relative form
- *   (the src→stable subpath mapping isn't mechanical); the message points at
- *   the `-stable` equivalent. Per
- *   https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
- *   — give scripted/AI-driven tooling a deterministic, published dependency
- *   surface rather than a moving local-src target, so generated edits build
- *   against a stable contract.
+ * @file In tooling trees, require published package owners to use their stable
+ *   package alias and block relative imports into local `src/`. Private
+ *   packages without a published stable alias are not assigned one.
  */
 
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 
 import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule-types.mts'
 
 /**
- * The packages the keel reaches through a `-stable` alias. Verified against
- * usage in this tree: lib (10025 imports), packageurl-js (38), sdk (36),
- * registry (15), build-infra (2).
- *
- * `-stable` is not a published name. It is an npm alias a manifest declares
- * (`"@fleet/lib-stable": "npm:@fleet/lib@6.7.0"`), so
- * `node_modules/@fleet/lib-stable` reports `@fleet/lib` as
- * its own name. The set is listed rather than derived from installed
- * dependencies because a repo can legitimately import an alias it has not
- * installed locally — `registry-stable` has 15 uses here with no
- * `node_modules` entry.
+ * Additional packages that this repository deliberately imports through
+ * `-stable` aliases. The owning package is detected from its nearest
+ * package.json below, so it does not need to be listed here.
  */
-export const STABLE_ALIASED_PACKAGES: readonly string[] = [
-  '@fleet-registry/packageurl-js',
-  '@fleet/build-infra',
-  '@fleet/lib',
-  '@fleet/registry',
-  '@fleet/sdk',
-]
+export const STABLE_ALIASED_PACKAGES: readonly string[] = []
 
 /**
  * Walk up from `startDir` to find the nearest `package.json` and return its
@@ -80,7 +30,7 @@ function findOwnedPackageName(startDir: string): string | undefined {
     if (existsSync(pkgPath)) {
       try {
         const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
-        if (typeof pkg.name === 'string' && pkg.name) {
+        if (pkg.private !== true && typeof pkg.name === 'string' && pkg.name) {
           return pkg.name
         }
       } catch {
@@ -97,7 +47,7 @@ const rule = {
     type: 'problem',
     docs: {
       description:
-        'In a tooling tree (scripts/, .claude/hooks/, .claude/skills/, .git-hooks/), import the repo-owned keel package via its `-stable` alias, not the bare name (the bare name resolves to local src).',
+        'In a tooling tree, import a published repo-owned package via its stable alias, not its bare name.',
       category: 'Best Practices',
       recommended: true,
     },
@@ -106,7 +56,7 @@ const rule = {
       preferStable:
         '`{{specifier}}` imports `{{owned}}` by name in a tooling tree; use the `{{owned}}-stable` alias: `{{fixed}}`.',
       noRelativeSrc:
-        '`{{specifier}}` reaches into src/; import the `-stable` subpath `@fleet/<owned>-stable/<subpath>` instead.',
+        '`{{specifier}}` reaches into src/; import the package-owned runtime subpath instead.',
     },
     schema: [],
   },

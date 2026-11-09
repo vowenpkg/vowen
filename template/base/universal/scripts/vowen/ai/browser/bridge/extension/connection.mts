@@ -1,5 +1,3 @@
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-
 import { BROWSER_BRIDGE_COMPATIBILITY } from '../compatibility.mts'
 import { extensionChrome } from './chrome.mts'
 import { handleBrowserBridgeRequest } from './dispatch.mts'
@@ -9,7 +7,7 @@ import { isBrowserBridgeKeepaliveAck } from '../native/protocol.mts'
 import type { BrowserBridgePort, BrowserBridgeRecord } from './chrome.mts'
 import type { BrowserBridgeRequest } from './types.mts'
 
-const logger = getDefaultLogger()
+const logger = { ...console, fail: console.error }
 const BROWSER_BRIDGE_HEARTBEAT_INTERVAL = 20_000
 const BROWSER_BRIDGE_HEARTBEAT_TIMEOUT = 5000
 const BROWSER_BRIDGE_INITIALIZATION_TIMEOUT = 10_000

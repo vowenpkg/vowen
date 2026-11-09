@@ -11,7 +11,7 @@
 import path from 'node:path'
 import process from 'node:process'
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../_shared/runtime.mts'
 import {
   isLinkedAgentWorktree,
   pathsOutsideAgentWorktreeScope,
@@ -569,8 +569,8 @@ function isLoggerExemptPath(file: string): boolean {
 function checkLoggerLeaks(stagedFiles: string[]): number {
   let errors = 0
   // Direct stream writes (process.stderr.write, process.stdout.write,
-  // console.*) in source files. Source code uses getDefaultLogger()
-  // from @fleet/lib-stable/logger/default; the logger-guard PreToolUse hook
+  // console.*) in source files. Source code uses the Vowen-owned structured
+  // logger; the logger-guard PreToolUse hook
   // catches these at edit time, this gate catches them at commit time
   // for edits made outside Claude.
   debugCheck('Checking for direct stream writes…')
@@ -602,7 +602,7 @@ function checkLoggerLeaks(stagedFiles: string[]): number {
         }
       }
       logger.info(
-        'Use `getDefaultLogger()` from `@fleet/lib-stable/logger/default`. ' +
+        'Use the Vowen-owned `getDefaultLogger()` helper. ' +
           'For documentation lines that need the literal call, append ' +
           `the marker \`${suppressionFor(file, 'logger')}\`.`,
       )
@@ -655,8 +655,8 @@ function checkCrossRepoPaths(stagedFiles: string[]): number {
       logger.info(
         'Cross-repo paths (`../<keel-repo>/…` or absolute `…/projects/<keel-repo>/…`) ' +
           'are forbidden — they assume sibling-clone layout and break in CI / fresh clones. ' +
-          'Import via the published npm package instead (`@fleet/lib-stable/<subpath>`, ' +
-          `\`@fleet/registry-stable/<subpath>\`). For documentation lines that need the ` +
+          'Use the Vowen-local shared implementation under `scripts/vowen/` or an ' +
+          'intentional package dependency. For documentation lines that need the ' +
           `literal path, append the marker \`${suppressionFor(file, 'cross-repo')}\`.`,
       )
       errors++

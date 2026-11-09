@@ -39,8 +39,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { normalizePath } from '_shared/paths.mts'
+// prefer-async-spawn: sync-required -- this check requires synchronous results
+import { spawnSync } from '../process/child-process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { findKeelPackRegions } from '../../../.claude/hooks/vowen/_shared/vowen-markers.mts'

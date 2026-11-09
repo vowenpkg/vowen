@@ -1,4 +1,4 @@
-import type { BackendName } from '@fleet/lib-stable/ai/backends'
+import type { BackendName } from '../../backends.mts'
 import type { GaugeProvider } from '../../../spend/offload.mts'
 import type {
   ChoiceQuestion,

@@ -12,7 +12,7 @@ import {
   hostMemoryStatus,
   sampleHostMemory,
 } from '../../../../scripts/vowen/process/memory/host.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import type { GuardResult } from '../_shared/guard.mts'
 import { bypassPhrasesFor } from '../_shared/bypass.mts'

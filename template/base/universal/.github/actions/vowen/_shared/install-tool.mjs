@@ -58,15 +58,15 @@ import { verifyIntegrityProvenance } from './verify-integrity-provenance.mjs'
 import { installToolAtomically } from './install/atomic.mjs'
 
 // Composite-action helper runs on the raw runner BEFORE setup-node finishes
-// resolving node_modules — `@fleet/lib-stable` is not on disk yet
+// resolving node_modules — the Vowen runtime package is not on disk yet
 // (the comments in the oxlint-disable directives below already document this
 // constraint). Fall back to a tiny inline logger that mirrors the bits of
-// @fleet/lib-stable/logger that this script uses (just `.fail` for
+// the Vowen logger that this script uses (just `.fail` for
 // the usage line). Switching back to the lib logger would require pre-
 // installing it, which defeats the whole point of this being a bootstrap
 // step.
 const logger = {
-  // pre-setup-node action; @fleet/lib-stable not installed yet.
+  // pre-setup-node action; the Vowen runtime is not installed yet.
   // oxlint-disable-next-line keel/no-console-prefer-logger -- no lib yet
   fail: msg => console.error(msg),
 }
@@ -397,7 +397,7 @@ async function run() {
         logger.fail(`× extraction failed: ${extractCmd} exited ${r.status}`)
         return 1
       }
-      // dep-0: pre-setup-node composite-action helper; @fleet/lib-stable
+      // dep-0: pre-setup-node composite-action helper; Vowen runtime
       // is not on disk yet, so safeDelete is unavailable.
       // oxlint-disable-next-line keel/prefer-safe-delete -- dep-0
       rmSync(archivePath, { force: true })

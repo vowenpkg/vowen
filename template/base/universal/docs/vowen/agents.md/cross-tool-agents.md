@@ -7,15 +7,15 @@ platform-aware.
 
 ## The surfaces, by portability
 
-| Surface                    | Claude Code                         | Codex CLI                     | OpenCode                                          | Kimi Code CLI                        | Ports?                                              |
-| -------------------------- | ----------------------------------- | ----------------------------- | ------------------------------------------------- | ------------------------------------ | --------------------------------------------------- |
+| Surface                    | Claude Code                         | Codex CLI                     | OpenCode                                          | Kimi Code CLI                        | Ports?                                                  |
+| -------------------------- | ----------------------------------- | ----------------------------- | ------------------------------------------------- | ------------------------------------ | ------------------------------------------------------- |
 | **Instructions**           | `CLAUDE.md` imports `AGENTS.md`     | `AGENTS.md`                   | `AGENTS.md`                                       | none (user config only)              | yes for Claude, Codex, and OpenCode through `AGENTS.md` |
-| **Skills**                 | `.claude/skills/<name>/SKILL.md`    | `.agents/skills/` (one level) | `.claude/skills/` + `.agents/skills/` (one level) | none                                 | yes for Codex/OpenCode via `.agents/skills/` mirror |
-| **Commands**               | `.claude/commands/`                 | Codex slash-commands          | OpenCode commands                                 | none                                 | no (per-tool format)                                |
-| **Hooks**                  | `.claude/hooks/` (stdin JSON)       | Codex Hooks                   | OpenCode plugins (event callbacks)                | none                                 | no (per-tool mechanism)                             |
-| **MCP servers**            | `.mcp.json`                         | `.codex/config.toml`          | `opencode.json`                                   | not generated (CLI is not routed to) | yes, generated from `.mcp.json`                     |
-| **Permissions**            | `.claude/settings.json`             | Codex config                  | OpenCode config                                   | `~/.kimi-code/config.toml`           | no (per-tool config)                                |
-| **Memory** (agent-written) | `~/.claude/projects/<slug>/memory/` | none                          | none                                              | none                                 | n/a (only Claude has it)                            |
+| **Skills**                 | `.claude/skills/<name>/SKILL.md`    | `.agents/skills/` (one level) | `.claude/skills/` + `.agents/skills/` (one level) | none                                 | yes for Codex/OpenCode via `.agents/skills/` mirror     |
+| **Commands**               | `.claude/commands/`                 | Codex slash-commands          | OpenCode commands                                 | none                                 | no (per-tool format)                                    |
+| **Hooks**                  | `.claude/hooks/` (stdin JSON)       | Codex Hooks                   | OpenCode plugins (event callbacks)                | none                                 | no (per-tool mechanism)                                 |
+| **MCP servers**            | `.mcp.json`                         | `.codex/config.toml`          | `opencode.json`                                   | not generated (CLI is not routed to) | yes, generated from `.mcp.json`                         |
+| **Permissions**            | `.claude/settings.json`             | Codex config                  | OpenCode config                                   | `~/.kimi-code/config.toml`           | no (per-tool config)                                    |
+| **Memory** (agent-written) | `~/.claude/projects/<slug>/memory/` | none                          | none                                              | none                                 | n/a (only Claude has it)                                |
 
 ## Instructions - `AGENTS.md` is authoritative
 
@@ -51,10 +51,10 @@ Author each role once under `.claude/agents/vowen/`. Run
 generator reads model choices from `scripts/vowen/ai/agent-offload.mts` and
 `model-choices.mts`. It does not maintain a second model list.
 
-| Client | Generated review role | Model source | Controls and limits |
-| --- | --- | --- | --- |
-| Codex | No active role. The generator keeps a `pr-review` candidate for validation. | `claude-sonnet-5` maps through `equivalentModel` to the OpenAI `code` role | Candidate settings disable shell, apps, plugins, memory, permission requests, and bundled skills. Parent MCP configuration is inherited and cannot be overridden by the agent. A verified launcher must enforce read-only or absent MCP before the generator can emit the role. |
-| OpenCode | `.opencode/agents/keel-code-reviewer.md` | The selected model from the existing OpenCode route | Uses `mode: subagent`; denies shell, edit, write, LSP, web fetch, task delegation, and MCP tools. Read tools are allowed. |
+| Client   | Generated review role                                                       | Model source                                                               | Controls and limits                                                                                                                                                                                                                                                             |
+| -------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Codex    | No active role. The generator keeps a `pr-review` candidate for validation. | `claude-sonnet-5` maps through `equivalentModel` to the OpenAI `code` role | Candidate settings disable shell, apps, plugins, memory, permission requests, and bundled skills. Parent MCP configuration is inherited and cannot be overridden by the agent. A verified launcher must enforce read-only or absent MCP before the generator can emit the role. |
+| OpenCode | `.opencode/agents/keel-code-reviewer.md`                                    | The selected model from the existing OpenCode route                        | Uses `mode: subagent`; denies shell, edit, write, LSP, web fetch, task delegation, and MCP tools. Read tools are allowed.                                                                                                                                                       |
 
 Generated names begin with `keel-`. A content receipt in `.codex/` and
 `.opencode/` tracks only generated files. The generator reports collisions and
@@ -123,26 +123,14 @@ OpenCode's `opencode.json`, both from the one committed `.mcp.json` authority.
 Add a Kimi projection back only alongside routing that uses it: a generated file
 no dispatch reads is drift with a build step attached.
 
-## Detection + paths - `@fleet/lib/ai/agent-context`
+## Detection and paths
 
-Hooks receive **no agent id in their stdin payload**; the running agent is
-identified by the **environment** it injects. Two helpers:
+Hooks receive **no agent id in their stdin payload**. The invoking tool may
+identify itself through environment variables. Read only the documented
+variables for the active tool and treat missing values as an unknown agent.
 
-- **`detectAgent()`** reports which agent is invoking this process. It reads
-  `AI_AGENT` (Claude Code sets `AI_AGENT=claude-code_<ver>_agent`) and falls back
-  to `CLAUDECODE` / `CODEX_*` / `OPENCODE`. It returns `{ agent, raw }`, or
-  `undefined` in a plain shell / CI. A `.claude/hooks/` script is Claude-invoked,
-  so this helper is most useful for scripts/skills that branch on the active
-  agent or on delegation.
-- **`agentPaths(agent, { cwd })`** returns the config dir (plus the memory dir,
-  claude-only) an agent uses on **this OS**. It builds on `getHome()` (HOME, then
-  USERPROFILE) and `getXdgConfigHome()` so a Windows path differs from mac/linux
-  correctly. Per agent: claude uses `~/.claude`; codex uses `$CODEX_HOME` or
-  `~/.codex`; opencode uses XDG `~/.config/opencode` (Windows `%APPDATA%`,
-  best-effort); gemini uses `~/.gemini`.
-
-It complements `discoverAiAgents()` (which agents are INSTALLED): agent-context
-answers which one is DRIVING and where it lives. Import from
-`@fleet/lib-stable/ai/agent-context` once a lib version carrying it is
-published and the `-stable` pin is bumped. It is unpublished as of authoring, so
-the keel hooks wire to it after that publish.
+The local `discoverAiAgents()` function in
+`scripts/vowen/ai-lint-fix/runtime.mts` finds installed agent executables on
+`PATH`. It does not identify the active agent or discover configuration
+directories. Keep those as separate behaviors. No local helper implements
+active-agent detection or cross-platform configuration-path discovery.

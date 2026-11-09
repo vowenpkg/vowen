@@ -62,7 +62,7 @@ export function closeKeelState(): void {
 // `_state` is the keel home's durable-private-config store, top-level rather
 // than under `_keel`, which holds clones and binaries. lib-stable owns
 // the whole resolution chain — setPath('socket-state-dir', …), then the
-// KEEL_STATE_DIR env var, then $KEEL_HOME/_state, then ~/.vowen/_state —
+// KEEL_STATE_DIR env var, then $VOWEN_HOME/_state, then ~/.vowen/_state —
 // so a test's redirect reaches it; that is what closeKeelState re-resolves
 // against. Hand-joining the segments here would honor only the last of those
 // four and skip normalizePath.

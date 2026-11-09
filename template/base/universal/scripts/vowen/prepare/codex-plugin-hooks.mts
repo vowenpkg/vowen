@@ -16,7 +16,7 @@ import path from 'node:path'
 
 import { errorMessage } from '@fleet/lib-stable/errors/message'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 

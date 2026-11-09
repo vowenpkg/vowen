@@ -2,7 +2,7 @@ import path from 'node:path'
 import os from 'node:os'
 import process from 'node:process'
 
-import { getFleetAppStateDir as getKeelAppStateDir } from '@fleet/lib-stable/paths/socket'
+import { getKeelAppStateDir } from './runtime.mts'
 
 export function credentialProfileDirectory(): string {
   return getKeelAppStateDir('credentials')

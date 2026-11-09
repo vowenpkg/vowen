@@ -8,7 +8,7 @@ import {
 } from './manifests.mts'
 import { parseActionReference } from './refs.mts'
 import type { ActionsReference } from './types.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 
 export type WorkflowSourceRole =
   | 'step'

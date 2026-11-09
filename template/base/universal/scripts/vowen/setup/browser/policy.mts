@@ -2,8 +2,8 @@ import { access } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { isPlainObject } from '../../objects/plain-object.mts'
+import { spawn } from './process.mts'
 
 import {
   BROWSER_BRIDGE_EXTENSION_ID,

@@ -3,23 +3,25 @@
 // Lives in its own file because installers.mts is at the 500-line soft cap;
 // the shim-writing phase is the largest single chunk of that file.
 
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { downloadBinary } from './local-helpers.mts'
+import {
+  getEnvValue,
+  getKeelHomePath,
+  isWin32,
+} from '../../../paths/runtime.mts'
 import { existsSync, promises as fs } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { downloadBinary } from '@fleet/lib-stable/dlx/binary'
+import { whichSync } from './executable.mts'
 import { getScriptLogger } from '../../../../../scripts/vowen/process/script-output.mts'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
-import { getFleetHomePath as getKeelHomePath } from '@fleet/lib-stable/paths/socket'
+import { normalizePath } from '../../../paths/normalize.mts'
 
 import { releaseTag, resolvePlatformEntry } from './installers.mts'
 import { SFW_ENTERPRISE, SFW_FREE } from './tool-config.mts'
 import { integrityValue } from '../../../../../scripts/vowen/external-tools/integrity.mts'
 
 import { isGhAssetOrigin } from '../../../../../scripts/vowen/lib/external-tools-schema.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 const logger = getScriptLogger()
 
@@ -175,9 +177,7 @@ export async function runSetupSfw(
 ): Promise<boolean> {
   const isEnterprise = !!apiToken
   const sfwConfig = isEnterprise ? SFW_ENTERPRISE : SFW_FREE
-  logger.log(
-    `=== Keel Firewall (${isEnterprise ? 'enterprise' : 'free'}) ===`,
-  )
+  logger.log(`=== Keel Firewall (${isEnterprise ? 'enterprise' : 'free'}) ===`)
 
   if (!isGhAssetOrigin(sfwConfig)) {
     logger.error('sfw: expected gh-asset origin in external-tools.json')

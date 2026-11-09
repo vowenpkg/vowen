@@ -22,7 +22,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
@@ -99,8 +99,7 @@ export function main(): void {
 }
 
 const SCRIPT_META: ScriptMeta = {
-  describe:
-    "checks that every keel subagent definition cites the repo's rules",
+  describe: "checks that every keel subagent definition cites the repo's rules",
   help: `Usage: node scripts/vowen/check/agents-have-rule-citations.mts [--quiet]
 
   --quiet  suppress the success line`,

@@ -6,7 +6,7 @@
 // this gate can offer is a reworded commit, which changes the commit's SHA, so
 // it has nothing to say about a commit a published tag has already frozen.
 
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
+import { getDefaultLogger } from '../runtime.mts'
 import { debugCheck } from '../check-output.mts'
 
 import { containsAiAttribution } from '../../../.claude/hooks/vowen/_shared/ai-attribution.mts'

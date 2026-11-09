@@ -10,7 +10,7 @@
 // Use this ONLY for local process-spawn timeouts. Do NOT wrap a NETWORK timeout
 // (an httpJson / `gh api` call): those must stay bounded so a blackout can't
 // hang the caller, and scaling a network budget by platform is simply wrong.
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
+import { isWin32 } from './runtime-util.mts'
 
 // A win32 process spawn runs single-digit-x slower than POSIX under CI load; 6x
 // turns the keel's standard 5s git probe into 30s on win32 while POSIX stays

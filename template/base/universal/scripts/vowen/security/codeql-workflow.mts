@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../objects/plain-object.mts'
 import { parseDocument } from 'yaml'
 import { hostedRunnerLabel } from '../github/runner-images.mts'
 

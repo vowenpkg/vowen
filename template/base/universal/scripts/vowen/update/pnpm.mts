@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { isObject } from '@fleet/lib-stable/objects/predicates'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { isObject } from '../objects/is-object.mts'
+import { spawn } from './process.mts'
 import { resolveSetupToolsManifest } from '../external-tools/_shared.mts'
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'
 import {

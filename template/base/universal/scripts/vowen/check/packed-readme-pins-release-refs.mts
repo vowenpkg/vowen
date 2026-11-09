@@ -5,7 +5,7 @@
  *
  *   `HEAD` follows the default branch. A ref pinned to it renders whatever is
  *   committed TODAY, so a frozen release page shows a moving image: the
- *   coverage badge on `@fleet/lib@7.0.0` reports a number from a
+ *   coverage badge on `@keel/lib@7.0.0` reports a number from a
  *   commit that release never contained. Absolute is not immutable.
  *
  *   `registry/pin-readme.mts` exists to close this at pack time, and the
@@ -49,7 +49,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

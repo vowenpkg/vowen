@@ -17,7 +17,7 @@
  *     - FAIL-CLOSED   — `continue-on-error` is forbidden anywhere in a
  *                       publishing workflow. A tolerated publish failure makes
  *                       a 1-of-N release look green — the shape that left
- *                       @fleet/cli 45 versions behind on the
+ *                       @keel/cli 45 versions behind on the
  *                       keel-cli v1.x line while its two siblings shipped.
  *     - MARKERS-FIRST — when the SAME workflow creates the v<version> tag or
  *                       the GitHub release, those steps come BEFORE the first
@@ -46,7 +46,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
+import { debugNs } from './debug.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

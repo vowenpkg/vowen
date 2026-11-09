@@ -25,7 +25,7 @@ import { gitSync } from '../git/exec.mts'
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '_shared/paths.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'

@@ -30,18 +30,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { httpJson } from '@fleet/lib-stable/http-request'
-import { pEach } from '@fleet/lib-stable/promises/iterate'
-import { isValidVersion } from '@fleet/lib-stable/versions/parse'
+import { httpJson, pEach, isValidVersion } from './_shared/utils.mts'
 
 import { NPM_REGISTRY_URL } from '../constants/npm-registry.mts'
 import { summarizeDeprecation } from '../lib/npm-version-policy.mts'
 import { parseCatalogBlock } from '../lib/workspace-yaml.mts'
-import {
-  KEEL_CATALOG_YAML,
-  PNPM_WORKSPACE_YAML,
-  REPO_ROOT,
-} from '../paths.mts'
+import { KEEL_CATALOG_YAML, PNPM_WORKSPACE_YAML, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'
 import { runMain } from '../process/main/run.mts'
 

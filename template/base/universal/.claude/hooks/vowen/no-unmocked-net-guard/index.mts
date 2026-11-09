@@ -25,7 +25,7 @@
 // Fails open on parse errors or non-test files — under-blocking beats blocking
 // on infrastructure problems.
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 
 // A path is a test file if its basename matches `*.test.*` / `*.spec.*` or it

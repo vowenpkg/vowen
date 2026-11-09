@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { mergeScriptCovs } from './coverage-v8.mjs'
 import convert from 'ast-v8-to-istanbul'
 import { globSync } from '@fleet/lib-stable/globs/match'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 import { parseAstAsync } from 'vitest/node'
 
 import { mergeFileFinal } from './coverage-merge.mts'

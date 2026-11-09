@@ -24,10 +24,7 @@
  *   docs/vowen/agents.md/release-tag-escape-hatch.md.
  */
 
-import {
-  httpJson,
-  HttpResponseError,
-} from '@fleet/lib-stable/http-request'
+import { httpJson, HttpResponseError } from './vowen-helpers.mts'
 
 import { NPM_REGISTRY_URL } from '../../constants/npm-registry.mts'
 import { readReservationAttestation } from '../../release/reservation/attestation.mts'

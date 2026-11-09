@@ -7,7 +7,6 @@
     ".": "./index.mts"
   },
   "devDependencies": {
-    "@fleet/lib-stable": "catalog:",
     "@types/node": "catalog:"
   }
 }

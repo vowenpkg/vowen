@@ -9,7 +9,7 @@
  *   landing conventions are its own.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './child-process.mts'
 
 /**
  * `OWNER/REPO` from any form `gh --repo` (or a git origin URL) carries:

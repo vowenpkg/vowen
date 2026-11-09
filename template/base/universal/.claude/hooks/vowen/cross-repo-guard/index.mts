@@ -5,7 +5,7 @@ import type { GuardResult } from '../_shared/guard.mts'
 
 import { fileURLToPath } from 'node:url'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../_shared/normalize-path.mts'
 import { block, defineHook, editGuard, runHook } from '../_shared/guard.mts'
 import { resolveEditedText } from '../_shared/payload.mts'
 import { verdictContinuation, verdictLine } from '../_shared/verdict.mts'

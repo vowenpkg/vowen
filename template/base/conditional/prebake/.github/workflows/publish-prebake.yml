@@ -6,9 +6,8 @@ run-name: 'publish: prebake'
 # and pushes immutable `build-<input-hash>` images, then promotes `latest` to
 # the verified digest. Builds on the runner via buildx + QEMU; the only auth is
 # the job's own GITHUB_TOKEN (packages: write) for the registry push.
-# The keel's shared trunk (base → node-base/c-base/…) uses its own
-# depot-backed variant (template/overrides/vowen/) — heavy
-# compiles need native arm64 builders, which QEMU is not.
+# Heavy shared-image builds need native arm64 builders rather than QEMU;
+# repository-specific runner choices belong in that repository's context.
 #
 # Manual dispatch only — a bake publishes multi-hundred-MB artifacts consumers
 # pull, so it stays a deliberate act. `only` scopes to an image-name list

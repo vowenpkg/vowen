@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import process from 'node:process'
 
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import { safeProcessEnv } from '../../process/safe-env.mts'
 import {
   CredentialKeychainReadError,
   credentialKeychainReadKey,

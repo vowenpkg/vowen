@@ -91,7 +91,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 // Composite-action helper runs on the raw runner BEFORE setup-node finishes
-// resolving node_modules — @fleet/lib-stable is not on disk yet, so
+// resolving node_modules — the Vowen runtime is not on disk yet, so
 // the logger.fail path the rest of the keel uses is unavailable. Fall back to
 // a tiny inline fail that mirrors install-tool.mjs's bootstrap logger.
 function fail(msg: string): void {

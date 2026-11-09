@@ -6,7 +6,7 @@ import process from 'node:process'
 import { parseArgs } from 'node:util'
 
 import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 import { REPO_ROOT } from '../../paths.mts'

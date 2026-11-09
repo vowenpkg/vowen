@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../paths/normalize.mts'
 import { repoGitHubSlug } from '../../github/raw-url.mts'
 import { REPO_ROOT } from '../../paths.mts'
 import { isMainModule } from '../../process/is-main-module.mts'

@@ -35,6 +35,9 @@ Thumbs.db
 /.node-version
 /.nvm
 /.pnpmfile.cjs
+/.vowen/*
+!/.vowen/config.json
+!/.vowen/snippets.lock.json
 
 # Build artifacts
 /.tap

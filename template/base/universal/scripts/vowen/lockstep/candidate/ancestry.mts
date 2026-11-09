@@ -1,4 +1,4 @@
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 import { gitIn } from '../git.mts'
 
 export interface LockstepAncestryOptions {

@@ -1,6 +1,6 @@
-import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
+import { safeProcessEnv } from '../../../process/safe-env.mts'
 import { isKeelTokenValue } from '../../../auth/one-password.mts'
-import { resolveKeelApiToken } from '../../../../../scripts/vowen/auth/vowen/token.mts'
+import { resolveKeelApiToken } from '../../../auth/socket/token.mts'
 import { readTokenFromKeychain } from './token-storage.mts'
 import type { SecretResolver } from '../../../auth/resolvers.mts'
 

@@ -1,16 +1,9 @@
 import crypto from 'node:crypto'
+import { mkdirSync, rmSync, statSync, utimesSync } from 'node:fs'
 import fs from 'node:fs/promises'
-import { safeDelete } from '@fleet/lib-stable/fs/safe'
+import { spawn } from 'node:child_process'
 import path from 'node:path'
 import process from 'node:process'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-
-import {
-  MILLISECONDS_PER_HOUR,
-  MILLISECONDS_PER_MINUTE,
-} from '@fleet/lib-stable/constants/time'
-import { processLock } from '@fleet/lib-stable/process/lock-instance'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 import {
   readCadenceStamp,
@@ -44,14 +37,82 @@ interface WorktreeSweepLifecycleOptions {
   listPaths?: ((repoRoot: string) => Promise<string[]>) | undefined
 }
 
+const MILLISECONDS_PER_MINUTE = 60_000
+const MILLISECONDS_PER_HOUR = 60 * MILLISECONDS_PER_MINUTE
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 async function readSweepGit(repoRoot: string, args: string[]): Promise<string> {
-  const result = await spawn('git', args, {
-    cwd: repoRoot,
-    stdio: 'pipe',
-    stdioString: true,
-    timeout: 500,
+  return await new Promise((resolve, reject) => {
+    const child = spawn('git', args, {
+      cwd: repoRoot,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    const output: Buffer[] = []
+    const errors: Buffer[] = []
+    child.stdout?.on('data', chunk => output.push(Buffer.from(chunk)))
+    child.stderr?.on('data', chunk => errors.push(Buffer.from(chunk)))
+    let timedOut = false
+    const timer = setTimeout(() => {
+      timedOut = true
+      child.kill('SIGTERM')
+    }, 500)
+    child.once('error', error => {
+      clearTimeout(timer)
+      reject(error)
+    })
+    child.once('close', (code, signal) => {
+      clearTimeout(timer)
+      if (timedOut) {
+        reject(
+          Object.assign(new Error('git command timed out'), {
+            code: 'ETIMEDOUT',
+            stderr: Buffer.concat(errors),
+          }),
+        )
+        return
+      }
+      if (code !== 0) {
+        reject(
+          Object.assign(new Error(`git exited with ${code ?? signal}`), {
+            code: code ?? 1,
+            stderr: Buffer.concat(errors),
+          }),
+        )
+        return
+      }
+      resolve(Buffer.concat(output).toString('utf8').trim())
+    })
   })
-  return result.stdout.trim()
+}
+
+async function acquireWorktreeSweepLock(lockPath: string): Promise<() => void> {
+  try {
+    const stat = statSync(lockPath, { throwIfNoEntry: false })
+    if (stat && Date.now() - stat.mtimeMs > 30_000) {
+      rmSync(lockPath, { recursive: true, force: true })
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error
+    }
+  }
+  mkdirSync(lockPath)
+  const timer = setInterval(() => {
+    try {
+      const now = Date.now() / 1000
+      utimesSync(lockPath, now, now)
+    } catch {}
+  }, 1000)
+  timer.unref()
+  return () => {
+    clearInterval(timer)
+    try {
+      rmSync(lockPath, { recursive: true, force: true })
+    } catch {}
+  }
 }
 
 async function readSweepTargets(filePath: string): Promise<string[]> {
@@ -82,7 +143,7 @@ async function rememberSweepTarget(
     await fs.writeFile(temporaryPath, targetRef)
     await fs.rename(temporaryPath, pendingPath)
   } finally {
-    await safeDelete(temporaryPath, { cwd: pendingDir })
+    await fs.rm(temporaryPath, { force: true })
   }
 }
 
@@ -123,7 +184,7 @@ async function consumeSweepTargets(config: {
   }
   for (let i = 0, { length } = pendingPaths; i < length; i += 1) {
     const pendingPath = pendingPaths[i]!
-    await safeDelete(pendingPath, { cwd: pendingDir })
+    await fs.rm(pendingPath, { force: true })
   }
   return uniqueTargets
 }
@@ -295,11 +356,7 @@ export async function sweepWorktreesOnLifecycle(
   }
   let release: () => void
   try {
-    release = await processLock.acquire(lockPath, {
-      retries: 0,
-      staleMs: 30_000,
-      touchIntervalMs: 1000,
-    })
+    release = await acquireWorktreeSweepLock(lockPath)
   } catch {
     return
   }

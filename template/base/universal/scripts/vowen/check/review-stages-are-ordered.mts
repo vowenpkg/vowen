@@ -5,8 +5,8 @@
 import { getScriptLogger } from '../process/script-output.mts'
 import process from 'node:process'
 
-import { debugNs } from '@fleet/lib-stable/debug/output'
-import { joinAnd } from '@fleet/lib-stable/arrays/join'
+import { debugNs } from './debug.mts'
+import { joinAnd } from './_shared/utils.mts'
 
 import { REVIEW_PIPELINE_STAGES } from '../ai/review/run.mts'
 import { isMainModule } from '../process/is-main-module.mts'

@@ -45,7 +45,7 @@ import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import type { AiEffort } from '@fleet/lib-stable/ai/types'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 
 import { REPO_ROOT } from './paths.mts'
 import { runDeterministicChain } from './weekly-update/deterministic-chain.mts'

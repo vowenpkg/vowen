@@ -183,7 +183,7 @@ export function sriFromShasums(shasumsText, asset) {
 // Fetch a nodejs.org dist resource as text, failing loud with the URL — the
 // two callers (release index, SHASUMS256.txt) share the error shape.
 async function fetchDistText(url) {
-  // pre-install composite-action helper; @fleet/lib-stable is not on
+  // pre-install composite-action helper; the Vowen runtime is not on
   // disk yet, only built-in fetch is available.
   // oxlint-disable-next-line keel/no-fetch-prefer-http-request -- fetch only
   const res = await fetch(url, { redirect: 'follow' })

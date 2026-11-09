@@ -11,7 +11,7 @@
 // Why this rule:
 //
 //   The keel's source code uses `getDefaultLogger()` from
-//   `@fleet/lib-stable/logger/default` for every output. Direct stream
+//   `../_shared/runtime-util.mts` for every output. Direct stream
 //   writes bypass color/theme handling, indentation tracking, stream
 //   redirection in tests, and spinner-counter increments — producing
 //   inconsistent output that breaks layout-sensitive workflows.
@@ -77,7 +77,7 @@ export function emitBlock(filePath: string, hits: Hit[]): string {
     verdictLine(
       'block',
       'logger-guard',
-      'direct stream write - use `getDefaultLogger()` from `@fleet/lib-stable/logger/default` (color/indent/redirection).',
+      'direct stream write - use `getDefaultLogger()` from `../_shared/runtime-util.mts` (color/indent/redirection).',
     ),
     `File: ${filePath} Line ${first.line}: ${first.text}${rest}`,
     `fix: replace \`${first.fullCall}(\` with \`${first.replacement}(\`; one-line opt-out: \`// oxlint-disable-next-line keel/no-console-prefer-logger\` (or \`keel/no-direct-stream-write\` for \`process.std{out,err}.write\`).`,

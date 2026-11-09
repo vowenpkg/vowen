@@ -6,8 +6,7 @@
  * but a few legacy / vendored repos still use master, and a script that
  * hard-codes main silently no-ops on those.
  *
- * Cross-platform: shells out to git via @fleet/lib/spawn, which works
- * the same on macOS / Linux / Windows.
+ * Cross-platform: shells out to git through Vowen's child-process helper.
  *
  * Also runnable as a one-line CLI so skill docs don't re-implement the fallback
  * chain in shell: `BASE=$(node .../git-default-branch.mts)`. Pass a repo path
@@ -17,13 +16,12 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
-import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
+import { spawn } from '../../../../../scripts/vowen/process/child-process.mts'
 
-const logger = getDefaultLogger()
+const logger = {
+  error: (message: string) => console.error(message),
+  log: (message: string) => console.log(message),
+}
 
 // Default working directory when the caller passes none: the agent-provided
 // project root, else this file's own location (`.claude/skills/vowen/_shared/
@@ -31,7 +29,7 @@ const logger = getDefaultLogger()
 // may invoke this from any directory (keel/no-process-cwd-in-scripts-hooks).
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const DEFAULT_CWD =
-  getEnvValue('CLAUDE_PROJECT_DIR') ??
+  process.env['CLAUDE_PROJECT_DIR'] ??
   path.join(HERE, '..', '..', '..', '..', '..')
 
 export type ResolveDefaultBranchOptions = {
@@ -53,8 +51,7 @@ export type ResolveDefaultBranchOptions = {
  * Resolution order:
  *
  * 1. `git symbolic-ref refs/remotes/<remote>/HEAD` — most reliable.
- * 2. Probe `refs/remotes/<remote>/main` — true on the vast majority of keel
- *    repos.
+ * 2. Probe `refs/remotes/<remote>/main` — true on the vast majority of keel repos.
  * 3. Probe `refs/remotes/<remote>/master` — legacy / vendored repos.
  * 4. Assume `main` and let the next git command fail loudly.
  */
@@ -105,15 +102,8 @@ async function branchExists(
 }
 
 async function runGit(args: readonly string[], cwd: string): Promise<string> {
-  try {
-    const result = await spawn('git', args, { cwd, stdioString: true })
-    return String(result.stdout ?? '').trim()
-  } catch (e) {
-    if (isSpawnError(e)) {
-      throw e
-    }
-    throw e
-  }
+  const result = await spawn('git', args, { cwd, stdioString: true })
+  return String(result.stdout ?? '').trim()
 }
 
 async function main(): Promise<void> {
@@ -124,6 +114,19 @@ async function main(): Promise<void> {
     logger.error(errorMessage(e))
     process.exitCode = 1
   }
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message || 'Unknown error'
+  }
+  if (error === null || error === undefined) {
+    return 'Unknown error'
+  }
+  const message = String(error)
+  return message === '' || message === '[object Object]'
+    ? 'Unknown error'
+    : message
 }
 
 // Run as a CLI only when invoked directly, not when imported by a sibling

@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import crypto from 'node:crypto'
 import path from 'node:path'
 
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../paths/normalize.mts'
 
 import { isCascadeMirrorPath } from '../fs/cascade-mirror-scope.mts'
 import { collectTrackedFiles } from '../fs/tracked-globs.mts'

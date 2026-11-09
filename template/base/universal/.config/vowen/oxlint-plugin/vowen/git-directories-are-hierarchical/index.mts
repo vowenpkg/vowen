@@ -1,4 +1,4 @@
-import { normalizePath } from '@fleet/lib-stable/paths/normalize'
+import { normalizePath } from '../../../../../scripts/vowen/paths/normalize.mts'
 import { isPluginSelfFile } from '../../lib/vowen-paths.mts'
 import type { AstNode, RuleContext } from '../../lib/rule-types.mts'
 

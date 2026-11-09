@@ -1,4 +1,3 @@
-import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { markerCompilesRust } from './lib/conditional-config.mts'
 import {
   COVERAGE_MEASUREMENT_ARTIFACTS,
@@ -40,10 +39,9 @@ import {
  *      `REPO_ROOT`, `CONFIG_DIR`, `TOOL_CACHE_DIR`. Importable as-is.
  *   2. RESOLVER FUNCTIONS — paths that need a search, multiple accepted locations
  *      or runtime input, a target directory, a package name. Example:
- *      `findKeelConfig(repoRoot)` resolves
- *      `.config/repo/keel.json` when it exists. Resolution from
- *      script call sites: every script anchors on its own location via
- *      `fileURLToPath(import.meta.url)`, then walks up to the
+ *      `findKeelConfig(repoRoot)` resolves `.config/repo/keel.json` when it
+ *      exists. Resolution from script call sites: every script anchors on its
+ *      own location via `fileURLToPath(import.meta.url)`, then walks up to the
  *      package.json-bearing ancestor. `process.cwd()` is forbidden in scripts/
  *      per keel rule (the user / Claude Code may invoke from any subdir).
  *
@@ -61,51 +59,41 @@ import {
   REPO_ROOT,
   TOOL_CACHE_DIR,
 } from './paths/runtime.mts'
+import {
+  getKeelHomePath,
+  getKeelDir,
+  getOsTmpDir,
+  getEnvValue,
+  isWin32,
+  clearPath,
+  invalidateCaches,
+  setPath,
+} from './paths/runtime.mts'
 
 export {
   CLAUDE_ACCOUNT_CONFIG,
   CLAUDE_HOME,
   KEEL_CACHE_DIR,
   KEEL_REPORTS_DIR,
-  getKeelStateDbPath,
   OPENCODE_HOME,
   REPO_ROOT,
   resolveRepoRoot,
   TOOL_CACHE_DIR,
   XDG_DATA_HOME,
+  getKeelStateDbPath,
 } from './paths/runtime.mts'
-
-import {
-  getOsTmpDir,
-  getFleetHomePath as getKeelHomePath,
-  getFleetRepoClonesDir as getKeelRepoClonesDir,
-  getFleetWheelhouseDir as getKeelDir,
-} from '@fleet/lib-stable/paths/socket'
 import { resolveGoogleChromeUserDataDir } from './paths/ai/browser/bridge/runtime.mts'
-import {
-  clearPath,
-  invalidateCaches,
-  setPath,
-} from '@fleet/lib-stable/paths/rewire'
 export { resolveGoogleChromeUserDataDir }
 import {
   sharedClaudeHooksKeelPath,
   sharedClaudeSettingsJsonPath,
 } from './paths/util.mts'
-import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 export * from './paths/chrome.mts'
 
-// The ONE reference for ~/.vowen and ~/.vowen/_keel resolution.
-// lib-stable owns the override chain (KEEL_HOME / setPath); every keel
-// consumer imports these from HERE rather than hand-joining os.homedir().
-// The test-override API (setPath/clearPath/invalidateCaches) is re-exported
-// here too, so tests and production code share the SAME lib-stable module
-// instance under pnpm's symlinked store — a test's setPath reaches the
-// getKeelHomePath cache that the production code reads.
-// getOsTmpDir sits here for the same reason as the rest: it is the ONE read of
-// the OS temp dir, and lib-stable makes it overridable with
-// setPath('tmpdir', …). A raw os.tmpdir() ignores that override, so a test
-// that redirects the temp root still writes into the operator's real /tmp.
+// The ONE reference for ~/.vowen and ~/.vowen/_keel resolution. Every keel
+// consumer imports these here rather than rebuilding the paths. Path getters
+// read overrides on every call; changing an override therefore needs no cache
+// invalidation.
 export {
   clearPath,
   getOsTmpDir,
@@ -249,10 +237,7 @@ export const NODE_MODULES_DIR = path.join(REPO_ROOT, 'node_modules')
 // Notion page backups before any notion-update-page call. The notion-backup-nudge
 // hook tells the agent to save fetched content here; the path is resolved ONCE
 // here (1 path, 1 reference), not hand-joined in the hook message.
-export const NOTION_BACKUPS_DIR = path.join(
-  getKeelDir(),
-  'notion-backups',
-)
+export const NOTION_BACKUPS_DIR = path.join(getKeelDir(), 'notion-backups')
 
 // Snapshots, traces and session dumps from the playwright MCP server. It sits
 // outside any repo because the server writes some artifacts to its output dir
@@ -608,8 +593,7 @@ export const PNPM_WORKSPACE_YAML = path.join(REPO_ROOT, 'pnpm-workspace.yaml')
  * slice every member carries. The `.vowen` infix keeps it from colliding with
  * the real `pnpm-workspace.yaml`, see the file's own header.
  */
-export const KEEL_CATALOG_YAML =
-  sharedKeelPnpmWorkspaceKeelYamlPath(CONFIG_DIR)
+export const KEEL_CATALOG_YAML = sharedKeelPnpmWorkspaceKeelYamlPath(CONFIG_DIR)
 
 /**
  * Absolute path to a given repo root's `package.json`.
@@ -679,9 +663,9 @@ export function isGlobalVirtualStore(repoRoot: string): boolean {
  * The resolved dependency ids for one workspace project, or undefined when this
  * repo is not on the global virtual store.
  *
- * Keys are dependency names, values are pnpm's resolved ids
- * (`@fleet/lib@6.7.0(typescript@7.0.2)`). `projectPath` is the
- * project's path relative to the repo root, `.` for the root itself.
+ * Keys are dependency names and values are pnpm's resolved package ids.
+ * `projectPath` is the project's path relative to the repo root, `.` for the
+ * root itself.
  *
  * This is the GVS answer to "what is installed", replacing a directory listing
  * of the virtual store.
@@ -860,10 +844,7 @@ export const KEEL_SCRIPTS_DIR: string = path.join('scripts', 'keel')
 /**
  * The keel type-check runner, relative to the repo root.
  */
-export const KEEL_TYPE_SCRIPT: string = path.join(
-  KEEL_SCRIPTS_DIR,
-  'type.mts',
-)
+export const KEEL_TYPE_SCRIPT: string = path.join(KEEL_SCRIPTS_DIR, 'type.mts')
 
 /**
  * The hook-bundle builder, as spawned.
@@ -950,14 +931,7 @@ export const SETTINGS_LOCAL_RELATIVE_PATH = '.claude/settings.local.json'
  */
 export const LINT_RULE_TEST_DIRS: readonly string[] = [
   path.join(REPO_ROOT, 'test', 'keel', 'unit', 'oxlint-plugin', 'keel'),
-  path.join(
-    REPO_ROOT,
-    'test',
-    'keel',
-    'integration',
-    'oxlint-plugin',
-    'keel',
-  ),
+  path.join(REPO_ROOT, 'test', 'keel', 'integration', 'oxlint-plugin', 'keel'),
   path.join(TEST_REPO_DIR, 'unit', 'lint-rules'),
   path.join(TEST_REPO_DIR, 'integration', 'lint-rules'),
   path.join(REPO_ROOT, 'test', 'keel', 'unit', 'lint', 'rules'),

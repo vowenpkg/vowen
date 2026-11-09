@@ -28,7 +28,7 @@
 //
 // Fires as a PreToolUse Bash hook; exits 0 always (reminder-only).
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../_shared/child-process.mts'
 
 import { actedOnPath } from '../_shared/vowen-context.mts'
 import { currentBranch, resolveDefaultBranch } from '../_shared/git-branch.mts'

@@ -1,4 +1,4 @@
-import { isPlainObject } from '@fleet/lib-stable/objects/predicates'
+import { isPlainObject } from '../../../../objects/plain-object.mts'
 
 export const BROWSER_MAINTENANCE_NATIVE_HOST =
   'dev.vowen.vowen.browser_maintenance'
