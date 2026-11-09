@@ -22,7 +22,7 @@ import process from 'node:process'
 import { parseFragment } from 'parse5'
 import type { DefaultTreeAdapterMap } from 'parse5'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { httpText } from '@fleet/lib-stable/http-request'
 import { spawn } from './process.mts'
 

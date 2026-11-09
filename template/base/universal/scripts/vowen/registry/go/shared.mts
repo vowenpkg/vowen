@@ -22,7 +22,7 @@
  *   findGoModFiles) are reused from ../../update/go.mts (1 helper, 1 home).
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { httpRequest } from '@fleet/lib-stable/http-request'
 
 // escapeModulePath (uppercase X → `!x`, so a case-insensitive filesystem can't

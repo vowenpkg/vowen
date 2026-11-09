@@ -21,7 +21,7 @@
 import { getScriptArgs } from '../../process/script-output.mts'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { parseArgs } from 'node:util'
 import { getScriptLogger } from '../../process/script-output.mts'
 

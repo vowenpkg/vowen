@@ -21,7 +21,7 @@ import { joinAnd, joinOr } from '@fleet/lib-stable/arrays/join'
 import process from 'node:process'
 
 import { parseArgs } from 'node:util'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { getScriptLogger } from './process/script-output.mts'
 
 import { select } from '@fleet/lib-stable/stdio/prompts'

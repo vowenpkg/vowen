@@ -4,7 +4,7 @@ import {
   getDefaultFormatting,
   stringifyWithFormatting,
 } from '@fleet/lib-stable/json/format'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import { planLockstepCandidate } from './plan.mts'
 import { verifyLockstepCandidate } from './verify.mts'

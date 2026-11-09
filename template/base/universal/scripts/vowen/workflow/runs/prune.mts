@@ -33,7 +33,7 @@ import process from 'node:process'
 
 import { parseArgs } from 'node:util'
 import { joinAnd } from '@fleet/lib-stable/arrays/join'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { getScriptLogger } from '../../process/script-output.mts'
 
 import { sleep } from '@fleet/lib-stable/promises/timers'

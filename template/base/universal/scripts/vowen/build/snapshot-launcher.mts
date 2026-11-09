@@ -74,7 +74,7 @@ import {
   withMirrorLockLiftedSync,
   writeThroughMirrorLock,
 } from '../fs/mirror-lock.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 const require = createRequire(import.meta.url)
 const { blobPath } = require(

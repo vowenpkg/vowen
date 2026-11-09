@@ -19,7 +19,7 @@
 import { getScriptArgs } from '../process/script-output.mts'
 import { reconcileManagedAiClients } from '../setup/ai-clients.mts'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import { assertKnownFlags, isDryRun, requireSoakDays } from './_shared.mts'

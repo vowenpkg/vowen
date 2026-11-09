@@ -30,7 +30,7 @@ import type {
 import type { Agent as HttpsAgent } from 'node:https'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import {
   OPENCODE_CHAT_PATHS,
   OPENCODE_HOST,

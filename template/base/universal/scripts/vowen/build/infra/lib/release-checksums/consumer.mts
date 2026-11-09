@@ -22,7 +22,7 @@ import { existsSync, promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../../errors/message.mts'
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import { safeMkdir } from '@fleet/lib-stable/fs/safe'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'

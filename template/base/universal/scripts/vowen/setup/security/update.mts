@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse as parseToml } from 'smol-toml'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import { spawn } from './lib/child-process.mts'
 import { getUpdateSoakDays } from '../../update/categories.mts'

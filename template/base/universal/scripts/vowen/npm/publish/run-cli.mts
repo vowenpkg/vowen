@@ -26,7 +26,7 @@ import {
 import { runStaged, verifyStagedEntry } from '../../registry/npm/staged.mts'
 import { reserveNpmRelease } from '../../registry/npm/reserve-release.mts'
 import { createReleaseRecordStore } from '../../release/record/github.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { ensureTagAndRelease } from '../../release/pipeline/reconcile/run.mts'
 import { extractChangelogSection } from '../../release/github/reconcile.mts'
 import { createNpmStageEvidenceRecorder } from './stage/followup/evidence.mts'

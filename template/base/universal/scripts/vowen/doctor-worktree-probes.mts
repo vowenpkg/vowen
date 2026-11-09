@@ -21,7 +21,7 @@ import { existsSync, lstatSync, readlinkSync } from 'node:fs'
 import path from 'node:path'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'

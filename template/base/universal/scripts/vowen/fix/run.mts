@@ -3,7 +3,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 import { isCascadeMirrorPath } from '../fs/cascade-mirror-scope.mts'

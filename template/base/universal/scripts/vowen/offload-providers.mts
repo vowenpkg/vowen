@@ -24,7 +24,7 @@
 import { getScriptArgs } from './process/script-output.mts'
 
 import { parseArgs } from 'node:util'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { getScriptLogger } from './process/script-output.mts'
 
 import { spawn } from '@fleet/lib-stable/process/spawn/child'

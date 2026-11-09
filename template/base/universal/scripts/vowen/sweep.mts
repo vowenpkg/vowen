@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { REPO_ROOT } from './paths.mts'
 import { isMainModule } from './process/is-main-module.mts'
 import { runMain } from './process/main/run.mts'

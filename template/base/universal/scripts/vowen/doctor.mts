@@ -58,7 +58,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
 import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { globSync } from '@fleet/lib-stable/globs/match'
 import { getScriptLogger } from './process/script-output.mts'
 

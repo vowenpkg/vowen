@@ -2,7 +2,7 @@
  * @file Gives Slack reads one adapter contract across browser control backends.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 
 import { readSlackThroughChromeDevTools } from './browser.mts'
 import { SlackSignInRequiredError } from './browser/errors.mts'

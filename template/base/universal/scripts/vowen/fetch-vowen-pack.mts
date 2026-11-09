@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs as parseNodeArgs } from 'node:util'
 
 import { hash } from '@fleet/lib-stable/crypto/hash'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { getScriptLogger } from './process/script-output.mts'
 

@@ -30,7 +30,7 @@ import { findImageInputs, replaceImageInputs } from './image-inputs.mts'
 
 import type { ScriptMeta } from '../../process/main/run.mts'
 import type { BalancerImageAssessor } from './image-inputs.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 
 const logger = getDefaultLogger()
 

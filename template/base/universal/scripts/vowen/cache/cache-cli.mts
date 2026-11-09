@@ -16,7 +16,7 @@ import { appendFileSync } from 'node:fs'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 
 const logger = getDefaultLogger()

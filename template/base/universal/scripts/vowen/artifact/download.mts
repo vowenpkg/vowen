@@ -11,7 +11,7 @@
 import { getScriptArgs } from '../process/script-output.mts'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'

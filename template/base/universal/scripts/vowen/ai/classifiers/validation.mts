@@ -1,5 +1,5 @@
 import { JUDGMENT_MODEL, JUDGMENT_PROFILES } from '../typed-judgment/policy.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { CLASSIFIER_REGISTRY } from './catalog.mts'
 import { validateClassifierRevision } from './revision.mts'
 import { CLASSIFIER_IDS } from './types.mts'

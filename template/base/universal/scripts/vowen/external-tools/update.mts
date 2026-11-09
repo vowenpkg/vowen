@@ -65,7 +65,7 @@ import { SOAK_MINUTES } from '../constants/soak.mts'
 import { getUpdateSoakDays } from '../update/categories.mts'
 import { runMain } from '../process/main/run.mts'
 import type { ScriptMeta } from '../process/main/run.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { reconcileGitSubmodules } from './git/submodule.mts'
 import { reconcileNpm } from '../update/npm.mts'
 

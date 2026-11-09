@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../../errors/message.mts'
 
 import {
   adminPushRecoveryKey,

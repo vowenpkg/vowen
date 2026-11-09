@@ -46,7 +46,7 @@ import { isMainModule } from '../../process/is-main-module.mts'
 import { runMain } from '../../process/main/run.mts'
 
 import type { ScriptMeta } from '../../process/main/run.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { normalizePath } from '../../paths/normalize.mts'
 import { spawnSync } from '../../process/child-process.mts'
 

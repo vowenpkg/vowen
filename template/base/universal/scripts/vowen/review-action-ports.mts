@@ -35,7 +35,7 @@ import { runMain } from './process/main/run.mts'
 import type { CompositePort } from './github/action-port-map.mts'
 import type { GitmodulesEntry } from './git/modules.mts'
 import type { ScriptMeta } from './process/main/run.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 
 const logger = getScriptLogger()
 

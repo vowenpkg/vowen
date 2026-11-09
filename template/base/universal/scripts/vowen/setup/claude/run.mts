@@ -25,7 +25,7 @@ import { isMainModule } from '../../process/is-main-module.mts'
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { getScriptLogger as getDefaultLogger } from '../../process/script-output.mts'
 
 import { CLAUDE_ACCOUNT_CONFIG, CLAUDE_USER_SETTINGS } from '../../paths.mts'

@@ -1,7 +1,7 @@
 import { rename } from 'node:fs/promises'
 
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 
 export interface BrowserBridgeActivationDependencies<ManifestSnapshot> {
   active: string

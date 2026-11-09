@@ -11,7 +11,7 @@ import {
 } from '../../../../state/db.mts'
 import type { AdminPushRepository } from '../github.mts'
 import type { AdminPushDestination, GitResult } from '../git.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../../errors/message.mts'
 import {
   adminProtectionChanges,
   AUDIT_EXEMPTION_PROPERTY,

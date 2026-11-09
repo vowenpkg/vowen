@@ -36,7 +36,7 @@ import path from 'node:path'
 
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import { safeDelete, safeMkdir } from '@fleet/lib-stable/fs/safe'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 import {
   extractVersionFromTag,

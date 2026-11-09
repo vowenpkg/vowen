@@ -19,7 +19,7 @@ import process from 'node:process'
 import { createHash } from 'node:crypto'
 
 import { parseArgs } from 'node:util'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import { sleep } from '@fleet/lib-stable/promises/timers'
 

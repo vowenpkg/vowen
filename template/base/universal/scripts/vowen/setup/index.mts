@@ -11,7 +11,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { isCI } from '@fleet/lib-stable/env/ci'
 import { getScriptLogger } from '../process/script-output.mts'
 

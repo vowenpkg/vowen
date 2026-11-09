@@ -10,7 +10,7 @@ import crypto from 'node:crypto'
 import process from 'node:process'
 
 import { PromiseQueue } from '@fleet/lib-stable/promises/queue'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 
 import { getScriptLogger } from '../../process/script-output.mts'
 

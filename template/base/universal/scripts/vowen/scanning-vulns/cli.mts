@@ -33,7 +33,7 @@ import {
   getDefaultFormatting,
   stringifyWithFormatting,
 } from '@fleet/lib-stable/json/format'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import {

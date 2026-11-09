@@ -39,7 +39,7 @@ import { getScriptArgs, getScriptLogger } from './process/script-output.mts'
 
 import { spawn } from './update/process.mts'
 import { isObject } from './objects/is-object.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 
 import {
   TAZE_PASS_JAVASCRIPT_BUILD_ARGS,

@@ -113,7 +113,7 @@ import { startMemorySentinel } from './memory-sentinel.mts'
 import type { BalancerUpstream, UpstreamAddress } from './transport.mts'
 
 import type { ScriptMeta } from '../../process/main/run.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { isErrnoException } from '@fleet/lib-stable/errors/predicates'
 
 const logger = getScriptLogger()

@@ -19,7 +19,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getScriptLogger as getDefaultLogger } from '../process/script-output.mts'
 
 import { RESEARCH_SAVE_DIR } from '../paths/researching-recency.mts'

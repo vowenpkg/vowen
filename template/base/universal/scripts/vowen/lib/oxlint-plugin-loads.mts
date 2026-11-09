@@ -20,7 +20,7 @@ import {
 import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 import type { Dirent } from 'node:fs'
 

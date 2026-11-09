@@ -16,7 +16,7 @@ import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import {
   getEnvValue,
   safeProcessEnv,

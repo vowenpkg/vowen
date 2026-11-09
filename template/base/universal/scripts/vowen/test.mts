@@ -45,7 +45,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { globSync } from '@fleet/lib-stable/globs/match'
 import { getScriptLogger } from './process/script-output.mts'
 

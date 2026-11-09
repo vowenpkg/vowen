@@ -39,7 +39,7 @@ import { fileURLToPath } from 'node:url'
 
 import { parseArgs } from 'node:util'
 import { whichLocalBin } from '@fleet/lib-stable/exe/path/which'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import { spawn } from '@fleet/lib-stable/process/spawn/child'

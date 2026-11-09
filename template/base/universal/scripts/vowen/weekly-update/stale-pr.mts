@@ -7,7 +7,7 @@ import { REPO_ROOT } from '../paths.mts'
 import { WEEKLY_UPDATE_BRANCH } from './delivery-policy.mts'
 import { prAuthorIsBot, prLabelNames } from './superseded-cli.mts'
 import { REQUIRED_LABELS } from './superseded.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 export type WeeklyUpdateGhJson = (args: readonly string[]) => Promise<unknown>
 

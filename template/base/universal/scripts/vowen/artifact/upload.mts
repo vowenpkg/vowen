@@ -10,7 +10,7 @@
 import { getScriptArgs } from '../process/script-output.mts'
 
 import { isErrnoException } from '@fleet/lib-stable/errors/predicates'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import { isMainModule } from '../process/is-main-module.mts'

@@ -44,7 +44,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { parseArgs } from 'node:util'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 
 import {
   buildModuleTag,

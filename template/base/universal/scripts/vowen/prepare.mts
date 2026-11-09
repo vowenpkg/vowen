@@ -17,7 +17,7 @@ import path from 'node:path'
 
 import { isCI } from '@fleet/lib-stable/env/ci'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { getScriptLogger } from './process/script-output.mts'
 
 import { getUserHomeDir } from '@fleet/lib-stable/paths/socket'

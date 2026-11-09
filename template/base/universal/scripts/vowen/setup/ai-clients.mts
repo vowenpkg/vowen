@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { spawn as spawnChild } from 'node:child_process'
 
 import { getScriptLogger } from '../process/script-output.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 import {
   AI_CLIENT_NAMES,

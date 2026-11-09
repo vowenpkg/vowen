@@ -27,7 +27,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 // A dep path — `<name>@<version>` where the name may be scoped (`@scope/pkg`)
 // and the version may carry repeated peer suffixes (`(peer@1.0.0)`). Group 1 is

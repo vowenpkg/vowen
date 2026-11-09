@@ -5,7 +5,7 @@ import {
 } from '../../checks/local-settings.mts'
 import { readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { isObject } from '../../objects/is-object.mts'
 
 import {

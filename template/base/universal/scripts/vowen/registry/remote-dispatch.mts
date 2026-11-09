@@ -13,7 +13,7 @@
  *   caller maps onto process.exitCode; nothing throws.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 import { logger, rootPath, runInherit } from './shared.mts'
 

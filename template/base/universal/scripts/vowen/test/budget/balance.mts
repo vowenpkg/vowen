@@ -7,7 +7,7 @@ import {
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 
 import process from 'node:process'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { parseBalanceArgs } from './balance/options.mts'
 import { isMainModule } from '../../process/is-main-module.mts'
 import { runMain } from '../../process/main/run.mts'

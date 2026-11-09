@@ -1,4 +1,4 @@
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 import { snapshotFixWrites } from './ownership.mts'
 import { prepareFixStepWrites } from './prepare-writes.mts'

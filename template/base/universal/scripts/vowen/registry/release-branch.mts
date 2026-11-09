@@ -7,7 +7,7 @@
  *   pull_requests:write. Shared by both registry lanes.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import {
   httpJson,
   HttpResponseError,

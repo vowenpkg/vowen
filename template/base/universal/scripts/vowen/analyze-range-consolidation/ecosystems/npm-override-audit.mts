@@ -29,7 +29,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { isValidVersion } from '@fleet/lib-stable/versions/parse'
 
 import { readPnpmLockfile } from '../../eco/pnpm-lockfile.mts'

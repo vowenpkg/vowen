@@ -12,7 +12,7 @@ import {
 import { isDeliveryAncestor, publishDelivery } from '../publish.mts'
 import { readDeliveryRecord, writeDeliveryRecord } from '../state.mts'
 import type { DeliveryRecord } from '../state.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../errors/message.mts'
 import { createWorktreeCommand } from '../../../worktree/command.mts'
 import { inspectLandedWorktree } from '../../../worktree/landed.mts'
 

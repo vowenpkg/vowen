@@ -40,7 +40,7 @@ import { isMainModule } from '../process/is-main-module.mts'
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'
 import { runMain } from '../process/main/run.mts'
 import { REPO_ROOT } from '../paths.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 import type { ScriptMeta } from '../process/main/run.mts'
 

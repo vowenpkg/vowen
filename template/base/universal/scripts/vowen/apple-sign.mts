@@ -18,7 +18,7 @@ import { existsSync, promises as fs } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'

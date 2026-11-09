@@ -18,7 +18,7 @@ import process from 'node:process'
 
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { resolveManagedAiClient } from '../../setup/ai-client-tools.mts'
 
 import { Type } from '@sinclair/typebox'

@@ -1,4 +1,4 @@
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { isPlainObject } from '../objects/plain-object.mts'
 
 export const MCP_PROTOCOL_VERSION = '2024-11-05'

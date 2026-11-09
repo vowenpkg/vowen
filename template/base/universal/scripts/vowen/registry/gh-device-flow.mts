@@ -17,7 +17,7 @@ import process from 'node:process'
 import { spawn } from 'node:child_process'
 
 import { debugNs } from '@fleet/lib-stable/debug/output'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 
 import { assertBrowserBridgeReady } from '../ai/browser/bridge.mts'

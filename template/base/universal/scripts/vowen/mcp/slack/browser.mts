@@ -7,7 +7,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { readFile } from 'node:fs/promises'
 
 import { isPlainObject } from '../../objects/plain-object.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { httpJson } from '@fleet/lib-stable/http-request'
 
 import {

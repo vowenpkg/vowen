@@ -10,7 +10,7 @@ import {
   protectionRestorationConflictMessage,
   sameProtectionValues,
 } from '../../protection/model.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../../../errors/message.mts'
 
 export interface AdminProtectionMutationPorts {
   patchProperties(properties: Readonly<Record<string, string | null>>): void

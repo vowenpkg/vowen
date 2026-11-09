@@ -9,7 +9,7 @@ import type {
   ActionsLockBlobReader,
   ActionsLockBlobRequest,
 } from './github.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 
 export interface RemoteActionsLockManifestSource {
   readonly workflowPath: string

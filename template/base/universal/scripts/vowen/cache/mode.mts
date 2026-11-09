@@ -1,5 +1,5 @@
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 export type CacheAccessMode = 'none' | 'read' | 'write' | 'write-only'
 export type CacheOperation = 'restore' | 'save'

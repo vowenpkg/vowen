@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 
 import { getScriptArgs } from '../process/script-output.mts'

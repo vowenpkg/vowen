@@ -32,7 +32,7 @@ import { getScriptArgs } from '../../process/script-output.mts'
 import { scriptStdio } from '../../process/script-output.mts'
 import process from 'node:process'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 
 import { spawn } from '@fleet/lib-stable/process/spawn/child'

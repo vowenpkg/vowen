@@ -22,7 +22,7 @@
  *   fixture repo.
  */
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { splitLines } from '../strings/lines.mts'
 
 /**

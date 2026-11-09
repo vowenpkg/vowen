@@ -33,7 +33,7 @@ import path from 'node:path'
 import process from 'node:process'
 import zlib from 'node:zlib'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { httpRequest } from '@fleet/lib-stable/http-request'
 import { getScriptLogger } from '../process/script-output.mts'
 

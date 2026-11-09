@@ -35,7 +35,7 @@ import {
 } from '../../process/script-output.mts'
 import { appendFileSync } from 'node:fs'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 import {
   httpJson,
   httpRequest,

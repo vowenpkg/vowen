@@ -16,7 +16,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 
 import { fetchVersionTrustInfo } from '../registry/npm/registry.mts'

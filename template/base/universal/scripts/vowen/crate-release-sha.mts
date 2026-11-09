@@ -16,7 +16,7 @@ import { request } from 'node:https'
 import process from 'node:process'
 import { gunzipSync } from 'node:zlib'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from './errors/message.mts'
 import { isPlainObject } from './objects/plain-object.mts'
 
 import { isMainModule } from './process/is-main-module.mts'

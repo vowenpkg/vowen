@@ -20,7 +20,7 @@ import type { EcosystemStepOptions } from '../ecosystems.mts'
 export interface SetupBlazeBundleOptions extends EcosystemStepOptions {
   env?: NodeJS.ProcessEnv | undefined
 }
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 
 export interface BlazeBundlePaths {
   root: string

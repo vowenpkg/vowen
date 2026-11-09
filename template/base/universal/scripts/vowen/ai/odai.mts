@@ -25,7 +25,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { whichSync } from '@fleet/lib-stable/exe/path/which'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import { spawn } from '@fleet/lib-stable/process/spawn/child'
 import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { spawn } from './process.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { REPO_ROOT } from '../paths.mts'
 import { SOAK_DAYS } from '../constants/soak.mts'
 import {

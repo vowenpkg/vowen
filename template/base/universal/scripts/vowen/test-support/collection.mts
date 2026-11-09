@@ -24,7 +24,7 @@ import { normalizePath } from '../paths/normalize.mts'
 
 import { toUnixPath } from '../fs/unix-path.mts'
 import { collectTrackedFiles } from '../fs/tracked-globs.mts'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 /**
  * Test runners the keel knows how to reason about.

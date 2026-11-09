@@ -48,7 +48,7 @@ import { npmAuthUsage, parseNpmAuthArgs } from './arguments.mts'
 import { saveExplicitNpmBrowserSelection } from './selection.mts'
 import { stripVTControlCharacters } from 'node:util'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../../errors/message.mts'
 
 import {
   getScriptArgs,

@@ -2,7 +2,7 @@ import path from 'node:path'
 import { existsSync } from 'node:fs'
 
 import { isCI } from '@fleet/lib-stable/env/ci'
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 
 import {
   DEFAULT_CREDENTIAL_SETUP_DEPENDENCIES,

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import { isAgentEnvironment } from '../../template/base/universal/.config/vowen/lib/agent-env.mts'
 import { errorMessage } from '../../template/base/universal/scripts/vowen/errors/message.mts'
@@ -9,12 +12,51 @@ import {
   stringComparator,
 } from '../../template/base/universal/.config/vowen/oxlint-plugin/lib/comparators.mts'
 
+function sourceFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const file = path.join(directory, entry.name)
+    if (entry.isDirectory()) {
+      return sourceFiles(file)
+    }
+    return entry.name.endsWith('.mts') ? [file] : []
+  })
+}
+
 test('agent environment detection uses the Vowen-supported environment signals', () => {
   assert.equal(isAgentEnvironment({}), false)
   assert.equal(isAgentEnvironment({ CLAUDECODE: '1' }), true)
   assert.equal(isAgentEnvironment({ CURSOR_AGENT: '1' }), true)
   assert.equal(isAgentEnvironment({ CODEX_CLI: '1' }), true)
   assert.equal(isAgentEnvironment({ GITHUB_COPILOT: '1' }), true)
+})
+
+test('runtime scripts use the Vowen-local error message helper', () => {
+  const root = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../template/base/universal/scripts/vowen',
+  )
+  const files = sourceFiles(root)
+  const imports = files.flatMap(file => {
+    const source = readFileSync(file, 'utf8')
+    if (source.includes('@fleet/lib-stable/errors/message')) {
+      return [path.relative(root, file)]
+    }
+    const specifiers = [
+      ...source.matchAll(
+        /import\s+\{\s*errorMessage\s*\}\s+from\s+['"]([^'"]+)['"]/g,
+      ),
+    ]
+      .map(match => match[1])
+      .filter(specifier => specifier.endsWith('/errors/message.mts'))
+    for (const specifier of specifiers) {
+      assert.ok(
+        existsSync(path.resolve(path.dirname(file), specifier)),
+        `${path.relative(root, file)} cannot resolve ${specifier}`,
+      )
+    }
+    return []
+  })
+  assert.deepEqual(imports, [])
 })
 
 test('natural string ordering remains case-insensitive and numeric-aware', () => {

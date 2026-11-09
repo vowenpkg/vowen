@@ -9,7 +9,7 @@
 
 import { getScriptArgs, writeScriptStdout } from '../process/script-output.mts'
 
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
 import {

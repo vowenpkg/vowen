@@ -1,4 +1,4 @@
-import { errorMessage } from '@fleet/lib-stable/errors/message'
+import { errorMessage } from '../errors/message.mts'
 import { sleep } from '@fleet/lib-stable/promises/timers'
 import { formatReleaseGapFailure } from '../release/gap-recovery.mts'
 import { ensureTagAndRelease } from '../release/pipeline/reconcile/run.mts'
