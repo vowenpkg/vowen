@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { ensureTool } from '../external-tools/manager.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import type { SpawnSyncOptions } from '@fleet/lib-stable/process/spawn/types'
+import { spawnSync } from '../process/child-process.mts'
+import type { SpawnSyncOptions } from 'node:child_process'
 
 // Keep these paths exact, portable, and free of traversal or glob syntax.
 const BUN_TEST_PATH_RE =

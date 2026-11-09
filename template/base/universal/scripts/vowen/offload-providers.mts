@@ -27,7 +27,7 @@ import { parseArgs } from 'node:util'
 import { errorMessage } from './errors/message.mts'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 
 import { isMainModule } from './process/is-main-module.mts'
 import { runMain } from './process/main/run.mts'

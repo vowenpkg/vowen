@@ -24,7 +24,7 @@
  */
 
 import { scriptStdio } from './process/script-output.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'

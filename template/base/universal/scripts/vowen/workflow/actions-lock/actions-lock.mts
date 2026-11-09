@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util'
 
 import { errorMessage } from '../../errors/message.mts'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 
 import { integrityValue } from '../../external-tools/integrity.mts'
 import { isGhAssetOrigin } from '../../lib/external-tools-schema.mts'

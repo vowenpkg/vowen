@@ -11,7 +11,7 @@
 import { scriptStdio } from '../process/script-output.mts'
 import path from 'node:path'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { getScriptLogger } from '../process/script-output.mts'
 

@@ -17,7 +17,7 @@
  *   CLICK, where one subprocess is affordable and a wrong answer is not.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 import {
   filterAllowedModelIds,
   isBlockedProviderReference,

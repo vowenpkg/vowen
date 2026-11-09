@@ -27,7 +27,7 @@
 // prefer-async-spawn: sync-required — sequential per-workflow gh subprocess +
 // git file-list; no async flow needed.
 import { getScriptArgs, scriptStdio } from './process/script-output.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 import { gitSync } from './git/exec.mts'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'

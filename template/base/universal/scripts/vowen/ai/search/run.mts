@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 import { createFffSearchBackend } from '../../mcp/fff/client.mts'
 import { REPO_ROOT } from '../../paths.mts'
 import { isMainModule } from '../../process/is-main-module.mts'

@@ -23,7 +23,7 @@ import { scriptStdio } from './process/script-output.mts'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 import { getScriptLogger } from './process/script-output.mts'
 
 import { isMainModule } from './process/is-main-module.mts'

@@ -25,7 +25,7 @@ import { performance } from 'node:perf_hooks'
 
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
 import { debugNs } from '@fleet/lib-stable/debug/output'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 import { acquireGitMutex } from './mutex.mts'
 import { isGitObjectId } from './object-id.mts'

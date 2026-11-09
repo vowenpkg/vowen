@@ -11,7 +11,7 @@ import {
 import process from 'node:process'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 
 import type { TestLane } from '../constants/test-budget.mts'

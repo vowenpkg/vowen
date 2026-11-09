@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 import { normalizePath } from '../paths/normalize.mts'
 
 import { REPO_ROOT, TSCONFIG_CHECK_PATH } from '../paths.mts'

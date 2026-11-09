@@ -1,5 +1,5 @@
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { getScriptArgs, scriptStdio } from '../process/script-output.mts'
 import { assertNoBrowserMcpArgs } from './browser-args.mts'

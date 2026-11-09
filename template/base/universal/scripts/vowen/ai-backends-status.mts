@@ -29,7 +29,7 @@ import path from 'node:path'
 import { detectAvailableBackends } from '@fleet/lib-stable/ai/backends'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 import { CODEX_HOME } from './paths.mts'
 import { isMainModule } from './process/is-main-module.mts'
 import { resolveOdaiBin } from './ai/odai.mts'

@@ -24,7 +24,7 @@ import process from 'node:process'
 
 import { getScriptLogger } from '../../process/script-output.mts'
 import { globSync } from '@fleet/lib-stable/globs/match'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 
 import { ensureTool } from '../../external-tools/manager.mts'
 import { isMainModule } from '../../process/is-main-module.mts'

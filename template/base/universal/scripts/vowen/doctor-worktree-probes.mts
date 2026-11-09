@@ -24,8 +24,8 @@ import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { errorMessage } from './errors/message.mts'
 import { safeDelete } from '@fleet/lib-stable/fs/safe'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
+import { spawn } from './process/child-process.mts'
+import { isSpawnError } from './process/child-process.mts'
 
 import type { DoctorFinding } from './doctor/catalog/gap.mts'
 import {

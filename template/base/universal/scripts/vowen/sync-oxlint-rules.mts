@@ -52,7 +52,7 @@ import process from 'node:process'
 
 // prefer-async-spawn: sync-required — this is a sequential CLI generator that
 // formats its output inline before the drift comparison; no concurrency.
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 
 import { REPO_ROOT } from './paths.mts'
 import { findRuleTests } from './lib/unit-test-scan.mts'

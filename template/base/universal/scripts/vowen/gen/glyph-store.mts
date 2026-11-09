@@ -3,7 +3,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { isPlainObject } from '../../objects/plain-object.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 import type { GlyphPart, RepoGlyph } from './glyph-types.mts'
 import type { LogomarkVariant } from './glyph-render.mts'

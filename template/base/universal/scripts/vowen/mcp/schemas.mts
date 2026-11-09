@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { KEEL_CACHE_DIR, nodeModulesBinPath, REPO_ROOT } from '../paths.mts'
 import { isMainModule } from '../process/is-main-module.mts'

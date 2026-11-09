@@ -29,7 +29,7 @@ import { parseArgs } from 'node:util'
 import { errorMessage } from './errors/message.mts'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 
 import { readBudgetConfig, scanUsage } from './spend/claude-usage.mts'
 import { escapeHtml, renderSpendReportHtml } from './spend/report/html.mts'

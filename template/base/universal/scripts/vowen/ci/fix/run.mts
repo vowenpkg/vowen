@@ -9,7 +9,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 
-import { spawn } from '../../../process/child-process.mts'
+import { spawn } from '../../process/child-process.mts'
 
 import { buildCiGatePlan, runCiGatePlan } from '../gates/run.mts'
 import { runFix } from '../../fix/run.mts'

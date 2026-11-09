@@ -24,6 +24,24 @@ export interface ChildPromise extends Promise<ChildResult> {
   readonly process: ChildProcess
 }
 
+export function isSpawnError(value: unknown): value is Error & {
+  code?: number | string
+  errno?: number | string
+  syscall?: string
+  stdout?: string | Buffer
+  stderr?: string | Buffer
+} {
+  if (!(value instanceof Error)) {
+    return false
+  }
+  const error = value as Error & Record<string, unknown>
+  return (
+    (Object.hasOwn(error, 'code') && error.code !== undefined) ||
+    (Object.hasOwn(error, 'errno') && error.errno !== undefined) ||
+    (Object.hasOwn(error, 'syscall') && typeof error.syscall === 'string')
+  )
+}
+
 export function spawn(
   command: string,
   args: readonly string[] = [],

@@ -30,7 +30,7 @@ test('agent environment detection uses the Vowen-supported environment signals',
   assert.equal(isAgentEnvironment({ GITHUB_COPILOT: '1' }), true)
 })
 
-test('runtime scripts use the Vowen-local error message helper', () => {
+test('runtime scripts use Vowen-local helpers for errors and processes', () => {
   const root = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     '../../template/base/universal/scripts/vowen',
@@ -38,7 +38,22 @@ test('runtime scripts use the Vowen-local error message helper', () => {
   const files = sourceFiles(root)
   const imports = files.flatMap(file => {
     const source = readFileSync(file, 'utf8')
-    if (source.includes('@fleet/lib-stable/errors/message')) {
+    const processImports = [
+      ...source.matchAll(
+        /(?:from\s+|import\()\s*['"]([^'"]*\/process\/child-process\.mts)['"]/g,
+      ),
+    ].map(match => match[1])
+    for (const specifier of processImports) {
+      assert.ok(
+        existsSync(path.resolve(path.dirname(file), specifier)),
+        `${path.relative(root, file)} cannot resolve ${specifier}`,
+      )
+    }
+    if (
+      /@fleet\/lib-stable\/(?:errors\/message|process\/spawn\/(?:child|errors|types))/.test(
+        source,
+      )
+    ) {
       return [path.relative(root, file)]
     }
     const specifiers = [

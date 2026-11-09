@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util'
 import { spawn } from 'node:child_process'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
+import { isSpawnError } from '../../process/child-process.mts'
 
 import { withBrowserTask } from '../../ai/browser/bridge.mts'
 import type { BrowserTask } from '../../ai/browser/bridge.mts'

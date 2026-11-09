@@ -3,7 +3,7 @@ import { constants } from 'node:fs'
 import { lstat, open, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { normalizePath } from '../../paths/normalize.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 
 import { READER_MAX_INPUT_BYTES } from './types.mts'
 import type { ReaderSource } from './types.mts'

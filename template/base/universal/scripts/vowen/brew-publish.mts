@@ -40,7 +40,7 @@ import path from 'node:path'
 
 import { parseArgs } from 'node:util'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 
 import { parseAssetChecksums, renderFormula } from './registry/brew/shared.mts'
 import type { FormulaSpec } from './registry/brew/shared.mts'

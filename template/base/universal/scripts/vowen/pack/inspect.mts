@@ -18,7 +18,7 @@ import path from 'node:path'
 
 // Pack, listing, and extraction are sequential by nature.
 // oxlint-disable-next-line keel/prefer-async-spawn -- sync CLI checks
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 
 import { tarExecutable } from '../archives/tar-executable.mts'

@@ -42,7 +42,7 @@ import { errorMessage } from './errors/message.mts'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 
 import {
   hasKeelCanonicalEndSentinel,

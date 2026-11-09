@@ -14,8 +14,8 @@ import { MILLISECONDS_PER_SECOND } from '@fleet/lib-stable/constants/time'
 import { debugNs } from '@fleet/lib-stable/debug/output'
 import { isAgent } from '@fleet/lib-stable/env/agents'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import type { SpawnSyncOptions } from '@fleet/lib-stable/process/spawn/types'
+import { spawnSync } from '../process/child-process.mts'
+import type { SpawnSyncOptions } from 'node:child_process'
 
 import {
   clearFailingScope,

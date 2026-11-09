@@ -26,7 +26,7 @@
  *     Residual offenders keep the check's exit 1.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 // One planned fix step: an argv-style command, never shell-interpolated.
 export interface UntrackAction {

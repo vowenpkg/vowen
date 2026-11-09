@@ -3,7 +3,7 @@ import { lstatSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 import { verifyTypeSafeLocalModels } from '../ai/balancer/typesafe-client.mts'
 import { evaluateJudgment } from '../ai/typed-judgment/client.mts'

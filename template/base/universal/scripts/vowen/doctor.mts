@@ -64,7 +64,7 @@ import { getScriptLogger } from './process/script-output.mts'
 
 import { getFleetDlxDir as getKeelDlxDir } from '@fleet/lib-stable/paths/socket'
 import { spawn, spawnSync } from './process/child-process.mts'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
+import { isSpawnError } from './process/child-process.mts'
 
 import { SOAK_DAYS } from './constants/soak.mts'
 import {

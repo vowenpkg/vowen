@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 
 import { SEED_REL } from './pack/fetcher.mts'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'

@@ -17,7 +17,7 @@
 
 // prefer-async-spawn: sync-required — top-level CLI runner, single oxfmt gate.
 import { getScriptArgs, writeScriptStdout } from './process/script-output.mts'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 import process from 'node:process'
 import { text } from 'node:stream/consumers'
 import type { Readable } from 'node:stream'

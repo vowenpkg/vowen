@@ -18,7 +18,7 @@ import { sharedFnmDataPath } from '../paths/util.mts'
 // entrypoint's own work runs; there is nothing to stream.
 // Sync by nature.
 // oxlint-disable-next-line keel/prefer-async-spawn -- startup re-exec
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 // The hard Node major the keel hooks assert (`Hook requires Node >= 24.0.0`).
 // A running node below this trips every hook + the tests that spawn them.

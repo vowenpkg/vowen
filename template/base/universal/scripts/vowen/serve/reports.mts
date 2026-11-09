@@ -42,7 +42,7 @@ import { whichLocalBin } from '@fleet/lib-stable/exe/path/which'
 import { errorMessage } from '../errors/message.mts'
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 import { sleep } from '@fleet/lib-stable/promises/timers'
 
 import { isMainModule } from '../process/is-main-module.mts'

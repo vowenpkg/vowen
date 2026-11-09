@@ -27,7 +27,7 @@ import {
 } from '@fleet/lib-stable/json/format'
 import { getScriptLogger } from '../process/script-output.mts'
 import { normalizePath } from '../paths/normalize.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { gitSync } from '../git/exec.mts'
 import { isMainModule } from '../process/is-main-module.mts'

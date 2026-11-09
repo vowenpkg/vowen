@@ -39,7 +39,7 @@ import { discoverAiAgents } from '@fleet/lib-stable/ai/discover'
 import { spawnAiAgent } from '@fleet/lib-stable/ai/spawn'
 import { getScriptLogger } from '../process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { REPO_ROOT } from '../paths.mts'
 import {

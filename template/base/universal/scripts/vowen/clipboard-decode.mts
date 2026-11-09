@@ -40,7 +40,7 @@ import {
 } from './process/script-output.mts'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 
 import { isMainModule } from './process/is-main-module.mts'
 import { runMain } from './process/main/run.mts'

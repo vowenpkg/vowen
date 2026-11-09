@@ -18,7 +18,7 @@ import process from 'node:process'
 import { errorMessage } from '../errors/message.mts'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { normalizePath } from '../paths/normalize.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 // tar reads the archive members from this file (relative to the archive
 // scratch dir) instead of argv, dodging command-length limits.

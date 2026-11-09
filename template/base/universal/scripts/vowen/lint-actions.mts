@@ -10,7 +10,7 @@ import { sharedGithubWorkflowsPath } from './paths/util.mts'
 import { existsSync } from 'node:fs'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 import { getScriptLogger } from './process/script-output.mts'
 import { managedJactionlintBinary } from './setup/security/lib/jactionlint.mts'
 

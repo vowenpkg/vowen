@@ -34,7 +34,7 @@ import process from 'node:process'
 import { errorMessage } from './errors/message.mts'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 
 import { SOAK_DAYS } from './constants/soak.mts'
 import { isMainModule } from './process/is-main-module.mts'

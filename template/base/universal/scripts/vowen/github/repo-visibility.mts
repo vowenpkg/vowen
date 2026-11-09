@@ -7,7 +7,7 @@
  *   TTL: 4 hours. Force refresh via `force roster refresh` bypass phrase.
  */
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 import { openKeelState, readPrivateRepoRoster } from '../state/db.mts'
 

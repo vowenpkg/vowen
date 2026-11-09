@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 
 import { readStdin } from '../../../.claude/hooks/vowen/_shared/transcript.mts'

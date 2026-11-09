@@ -1,4 +1,4 @@
-import { spawn as spawnCodex } from '@fleet/lib-stable/process/spawn/child'
+import { spawn as spawnCodex } from '../process/child-process.mts'
 import process from 'node:process'
 import { StringDecoder } from 'node:string_decoder'
 

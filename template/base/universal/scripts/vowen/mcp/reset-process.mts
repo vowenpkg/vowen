@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { getScriptLogger } from '../process/script-output.mts'
 
 // oxlint-disable-next-line keel/prefer-async-spawn -- recovery tool
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 const logger = getScriptLogger()
 const WILDCARD_LISTEN_HOSTS = new Set(['[::]', '[::0]', '*', '0.0.0.0'])

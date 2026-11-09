@@ -9,7 +9,7 @@ import {
   httpJson,
   HttpResponseError,
 } from '@fleet/lib-stable/http-request'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 import { readFleetApiTokenSync as readKeelApiTokenSync } from '@fleet/lib-stable/secrets/fleet-api-token'
 
 // `dead` means the service rejected it; `unknown` means the probe itself

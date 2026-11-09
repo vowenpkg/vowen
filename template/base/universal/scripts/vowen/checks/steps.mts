@@ -11,7 +11,7 @@ import { isCI } from '@fleet/lib-stable/env/ci'
 import process from 'node:process'
 
 import { errorMessage } from '../errors/message.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { withSfwChildEnv } from '../process/sfw-ca-env.mts'
 

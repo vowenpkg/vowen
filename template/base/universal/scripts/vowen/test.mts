@@ -49,8 +49,8 @@ import { errorMessage } from './errors/message.mts'
 import { globSync } from '@fleet/lib-stable/globs/match'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
-import type { SpawnSyncOptions } from '@fleet/lib-stable/process/spawn/types'
+import { spawnSync } from './process/child-process.mts'
+import type { SpawnSyncOptions } from 'node:child_process'
 
 import { hasLivePeerActiveRun } from './process/active-run-marker.mts'
 import { hasHeavyJobAdmission } from './process/job/heavy/admission.mts'

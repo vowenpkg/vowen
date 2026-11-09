@@ -1,7 +1,7 @@
 import { listCiJobsViaApi, listCiRunsViaApi, readCiRunViaApi } from './api.mts'
 export { listCiRunsViaApi } from './api.mts'
 import { normalizePath } from '../../paths/normalize.mts'
-import { spawn } from '../../../process/child-process.mts'
+import { spawn } from '../../process/child-process.mts'
 import process from 'node:process'
 
 import { commitStagedGithubChanges } from '../../github/commit.mts'

@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 import { gitSync } from '../git/exec.mts'
 
 import { writeThroughMirrorLock } from '../fs/mirror-lock.mts'

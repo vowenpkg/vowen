@@ -11,7 +11,7 @@ import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { whichSync } from '@fleet/lib-stable/exe/path/which'
 import { httpJson } from '@fleet/lib-stable/http-request'
 import { normalizePath } from '../../../paths/normalize.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../../process/child-process.mts'
 import { chromium } from 'playwright-core'
 
 import {

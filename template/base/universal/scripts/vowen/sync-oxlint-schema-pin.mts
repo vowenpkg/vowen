@@ -17,7 +17,7 @@ import { getScriptLogger } from './process/script-output.mts'
 
 // Single blocking ls-remote gates the whole run; nothing to parallelize.
 // oxlint-disable-next-line keel/prefer-async-spawn -- single blocking
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 
 import { REPO_ROOT } from './paths.mts'
 import { isMainModule } from './process/is-main-module.mts'

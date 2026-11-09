@@ -11,7 +11,7 @@ import {
 } from '@fleet/lib-stable/env/rewire'
 import { Logger } from '@fleet/lib-stable/logger'
 import { getFleetRackToolDir as getKeelRackToolDir } from '@fleet/lib-stable/paths/socket'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 
 import { getScriptArgs, scriptStdio } from '../../process/script-output.mts'
 import { isMainModule } from '../../process/is-main-module.mts'

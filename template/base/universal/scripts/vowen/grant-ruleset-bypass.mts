@@ -59,7 +59,7 @@ import { errorMessage } from './errors/message.mts'
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 
 import { isMainModule } from './process/is-main-module.mts'
 import { assertLocalSettingsUser } from './checks/local-settings.mts'

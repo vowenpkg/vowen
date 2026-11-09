@@ -20,7 +20,7 @@ import { getScriptLogger } from '../process/script-output.mts'
 // Sequential CLI probe loop; sync keeps the state machine trivial and the
 // process short-lived.
 // oxlint-disable-next-line keel/prefer-async-spawn -- sequential CLI probe
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 
 import { refreshGhHeartbeat } from '../gh-heartbeat.mts'
 import { REPO_ROOT } from '../paths.mts'

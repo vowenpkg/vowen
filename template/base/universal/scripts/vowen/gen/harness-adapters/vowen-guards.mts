@@ -29,7 +29,7 @@ import process from 'node:process'
 
 import { safeDeleteSync } from '@fleet/lib-stable/fs/safe'
 import { getDefaultLogger } from '@fleet/lib-stable/logger/default'
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../../process/child-process.mts'
 import { getEnvValue } from '@fleet/lib-stable/env/rewire'
 import { sharedKeelHookBundlePath } from '../../paths/util.mts'
 import {

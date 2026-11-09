@@ -34,7 +34,7 @@ import process from 'node:process'
 import { getScriptLogger } from './process/script-output.mts'
 
 // prefer-async-spawn: sync-required - top-level CLI runner, single oxfmt reformat.
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 
 import { buildOxfmtArgs } from './lint/format-scope.mts'
 import { nodeModulesBinPath, REPO_ROOT } from './paths.mts'

@@ -3,7 +3,7 @@
  */
 
 import { isPlainObject } from '../../objects/plain-object.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 import { whichSync } from '@fleet/lib-stable/exe/path/which'
 import { runClaudeNativeHook } from '../claude/hook.mts'
 import { MCP_PROVIDERS } from '../providers.mts'

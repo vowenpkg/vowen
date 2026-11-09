@@ -53,7 +53,7 @@ import process from 'node:process'
 
 import { getScriptLogger } from './process/script-output.mts'
 
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 
 import { isMainModule } from './process/is-main-module.mts'
 import { runMain } from './process/main/run.mts'

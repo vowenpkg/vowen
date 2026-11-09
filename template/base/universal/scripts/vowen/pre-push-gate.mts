@@ -22,7 +22,7 @@
 // Usage: node scripts/vowen/pre-push-gate.mts
 
 import { scriptStdio } from './process/script-output.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 import process from 'node:process'
 
 import { getScriptLogger } from './process/script-output.mts'

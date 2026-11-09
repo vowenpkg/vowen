@@ -9,7 +9,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { spawn, spawnSync, spawnSyncSanitized } from './child-process.mts'
+import {
+  isSpawnError,
+  spawn,
+  spawnSync,
+  spawnSyncSanitized,
+} from './child-process.mts'
 
 const fixtures: string[] = []
 
@@ -20,6 +25,13 @@ afterEach(() => {
 })
 
 describe('Vowen child processes', () => {
+  it('identifies process errors without classifying unrelated errors', () => {
+    expect(isSpawnError(Object.assign(new Error('missing'), { code: 'ENOENT' })))
+      .toBe(true)
+    expect(isSpawnError(new Error('unrelated'))).toBe(false)
+    expect(isSpawnError('missing')).toBe(false)
+  })
+
   it('captures string output and resolves non-zero exits when throws is false', async () => {
     const result = await spawn(
       process.execPath,

@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util'
 
 import { whichSync } from '@fleet/lib-stable/exe/path/which'
 import { normalizePath } from '../../paths/normalize.mts'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../../process/child-process.mts'
 
 import { REPO_ROOT } from '../../paths.mts'
 import { isMainModule } from '../../process/is-main-module.mts'

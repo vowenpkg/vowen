@@ -23,7 +23,7 @@ import {
 
 // prefer-async-spawn: sync-required — the lint runner is a top-level CLI whose
 // entire flow is sync, sequential gates, exit-code aggregation.
-import { spawnSync as spawnChildSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync as spawnChildSync } from '../process/child-process.mts'
 import type { SpawnSyncOptions } from 'node:child_process'
 import { withAuthoredBuildExceptions } from '../constants/generated-globs.mts'
 

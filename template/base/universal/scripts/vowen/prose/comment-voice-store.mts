@@ -31,7 +31,7 @@ export interface VoiceProfile {
  */
 export async function resolveUserIdentity(): Promise<string> {
   const { spawnSync } =
-    await import('@fleet/lib-stable/process/spawn/child')
+    await import('../process/child-process.mts')
   const result = spawnSync('gh', ['auth', 'status'], {
     stdio: ['ignore', 'pipe', 'ignore'],
     stdioString: true,

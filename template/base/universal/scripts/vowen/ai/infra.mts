@@ -11,7 +11,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from '../process/child-process.mts'
 
 import { PROBE_LOOPBACK_TIMEOUT_MS } from '../balancer/vowen-ports.mts'
 

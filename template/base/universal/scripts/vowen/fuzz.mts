@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util'
 
 import { isWin32 } from '@fleet/lib-stable/constants/platform'
 import { safeProcessEnv } from '@fleet/lib-stable/env/rewire'
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
+import { spawn } from './process/child-process.mts'
 
 import { withSfwChildEnv } from './process/sfw-ca-env.mts'
 import { getScriptArgs, getScriptLogger } from './process/script-output.mts'

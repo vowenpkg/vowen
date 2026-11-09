@@ -22,7 +22,7 @@ import { getScriptLogger } from './process/script-output.mts'
 // Single bounded probe in a tiny CLI; sync keeps the exit-code contract
 // trivial.
 // oxlint-disable-next-line keel/prefer-async-spawn -- single bounded probe
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from './process/child-process.mts'
 import { isMainModule } from './process/is-main-module.mts'
 import { writeThroughMirrorLock } from './fs/mirror-lock.mts'
 import { runMain } from './process/main/run.mts'

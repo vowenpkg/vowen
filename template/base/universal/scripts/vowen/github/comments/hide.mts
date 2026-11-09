@@ -25,8 +25,8 @@ import { errorMessage } from '../../errors/message.mts'
 import { parseArgs } from 'node:util'
 import { getScriptLogger } from '../../process/script-output.mts'
 
-import { spawn } from '@fleet/lib-stable/process/spawn/child'
-import { isSpawnError } from '@fleet/lib-stable/process/spawn/errors'
+import { spawn } from '../../process/child-process.mts'
+import { isSpawnError } from '../../process/child-process.mts'
 
 import { directiveFor } from '../../prose/bot-directives.mts'
 import { isMainModule } from '../../process/is-main-module.mts'

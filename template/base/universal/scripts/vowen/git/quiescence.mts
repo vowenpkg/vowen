@@ -24,7 +24,7 @@ import path from 'node:path'
 // synchronous snapshot by contract and the awaitQuiescence poll loop is already
 // sequential.
 // oxlint-disable-next-line keel/prefer-async-spawn -- a handful of blocking
-import { spawnSync } from '@fleet/lib-stable/process/spawn/child'
+import { spawnSync } from '../process/child-process.mts'
 import { sleep } from '@fleet/lib-stable/promises/timers'
 
 // Poll cadence + ceiling mirror the git-mutex constants so a lander waiting on
