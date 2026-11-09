@@ -37,6 +37,15 @@
     "version-bump-order-guard"
   ],
   "contextAssets": {
+    "model": {
+      "precedence": ["universal", "profile", "condition"],
+      "profileScope": "repository-relative-context-path",
+      "npm": {
+        "identification": ["packageManager-npm", "package-lock-or-shrinkwrap"],
+        "settings": "unsupported-no-canonical-asset"
+      },
+      "externalMultiRepository": "unknown-not-inferred"
+    },
     "universal": [
       {
         "source": "settings/editorconfig",

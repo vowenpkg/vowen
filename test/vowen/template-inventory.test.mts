@@ -123,6 +123,20 @@ test('context rendering emits only reviewed canonical assets, not conditional so
 })
 
 test('context settings use canonical catalog sources and no divergent template copies', () => {
+  assert.deepEqual(inventory.contextAssets.model.precedence, [
+    'universal',
+    'profile',
+    'condition',
+  ])
+  assert.equal(
+    inventory.contextAssets.model.npm.settings,
+    'unsupported-no-canonical-asset',
+  )
+  assert.equal(
+    inventory.contextAssets.model.externalMultiRepository,
+    'unknown-not-inferred',
+  )
+
   const assets = [
     ...inventory.contextAssets.universal,
     ...Object.values(inventory.contextAssets.profiles).flat(),

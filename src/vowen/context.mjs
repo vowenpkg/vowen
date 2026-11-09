@@ -11,6 +11,8 @@ export const PROFILE_LAYERS = Object.freeze({
   wasm: Object.freeze([]),
 })
 
+export const UNIVERSAL_LAYER = 'universal'
+
 function pathDepth(value) {
   return value === '.' ? 0 : value.split('/').length
 }
@@ -179,12 +181,13 @@ export function discoverRepositoryContexts(root) {
     schemaVersion: 1,
     contexts,
     topology: {
-      shape: workspaceRoots.length
-        ? 'mono'
-        : nestedRepositories.length ||
-            new Set(contexts.map(context => context.path)).size > 1
-          ? 'unknown'
-          : 'solo',
+      shape:
+        workspaceRoots.length && !nestedRepositories.length
+          ? 'mono'
+          : nestedRepositories.length ||
+              new Set(contexts.map(context => context.path)).size > 1
+            ? 'unknown'
+            : 'solo',
       workspaceRoots: [...new Set(workspaceRoots)].toSorted(compare),
       nestedRepositories: nestedRepositories.toSorted(compare),
       multiRepository: nestedRepositories.length
@@ -203,7 +206,11 @@ export function resolveRepositoryContext(value) {
         path: context.path,
         profile: context.profile,
         conditions,
-        layers: [...PROFILE_LAYERS[context.profile], ...conditions],
+        layers: [
+          UNIVERSAL_LAYER,
+          ...PROFILE_LAYERS[context.profile],
+          ...conditions,
+        ],
       }
     })
     .toSorted(
@@ -215,7 +222,7 @@ export function resolveRepositoryContext(value) {
 
   return {
     schemaVersion: 1,
-    universal: 'universal',
+    universal: UNIVERSAL_LAYER,
     snippets: select(config.snippets).map(entry => entry.id),
     contexts,
   }

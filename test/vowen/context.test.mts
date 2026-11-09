@@ -3,6 +3,7 @@ import {
   chmodSync,
   mkdtempSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -48,19 +49,19 @@ test('resolves universal, path-scoped profile layers, optional conditions, and s
         path: '.',
         profile: 'cpp',
         conditions: [],
-        layers: ['cpp'],
+        layers: ['universal', 'cpp'],
       },
       {
         path: 'crates/core',
         profile: 'rust',
         conditions: ['codeql'],
-        layers: ['rust', 'cargo', 'codeql'],
+        layers: ['universal', 'rust', 'cargo', 'codeql'],
       },
       {
         path: 'packages/ui',
         profile: 'javascript',
         conditions: ['napi', 'test'],
-        layers: ['napi', 'test'],
+        layers: ['universal', 'napi', 'test'],
       },
     ],
   })
@@ -125,6 +126,31 @@ test('rejects invalid and colliding context paths', () => {
   } finally {
     rmSync(workspace, { recursive: true, force: true })
   }
+})
+
+test('same-path mixed profiles retain separate deterministic layers', () => {
+  const resolved = resolveRepositoryContext({
+    schemaVersion: 2,
+    snippets: [],
+    contexts: [
+      { path: '.', profile: 'rust' },
+      { path: '.', profile: 'javascript', conditions: ['npm'] },
+    ],
+  })
+
+  assert.deepEqual(
+    resolved.contexts.map(({ profile, layers }) => ({ profile, layers })),
+    [
+      {
+        profile: 'javascript',
+        layers: ['universal', 'npm'],
+      },
+      {
+        profile: 'rust',
+        layers: ['universal', 'rust', 'cargo'],
+      },
+    ],
+  )
 })
 
 test('validates profile and condition identifiers with the ATA schema', () => {
@@ -229,6 +255,48 @@ test('does not infer npm from non-npm package managers or cross nested repositor
   })
 })
 
+test('discovers npm conditions only from npm markers and keeps npm settings unsupported', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vowen-npm-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  mkdirSync(path.join(root, 'packages/npm-app'), { recursive: true })
+  writeFileSync(path.join(root, 'packages/npm-app/package.json'), '{}')
+  writeFileSync(path.join(root, 'packages/npm-app/package-lock.json'), '{}')
+  mkdirSync(path.join(root, 'packages/unknown-app'), { recursive: true })
+  writeFileSync(path.join(root, 'packages/unknown-app/package.json'), '{}')
+
+  assert.deepEqual(discoverRepositoryContexts(root).contexts, [
+    { path: 'packages/npm-app', profile: 'javascript', conditions: ['npm'] },
+    { path: 'packages/unknown-app', profile: 'javascript', conditions: [] },
+  ])
+})
+
+test('nested Git roots are not scanned as workspace contexts and make topology unknown', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vowen-topology-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  writeFileSync(path.join(root, 'pnpm-workspace.yaml'), 'packages: []\n')
+  mkdirSync(path.join(root, 'packages/rust/.git'), { recursive: true })
+  writeFileSync(
+    path.join(root, 'packages/rust/Cargo.toml'),
+    '[package]\nname = "nested"\n',
+  )
+  mkdirSync(path.join(root, 'packages/service'), { recursive: true })
+  writeFileSync(
+    path.join(root, 'packages/service/go.mod'),
+    'module example.test/service\n',
+  )
+
+  const discovered = discoverRepositoryContexts(root)
+  assert.deepEqual(discovered.contexts, [
+    { path: 'packages/service', profile: 'go', conditions: [] },
+  ])
+  assert.deepEqual(discovered.topology, {
+    shape: 'unknown',
+    workspaceRoots: ['.'],
+    nestedRepositories: ['packages/rust'],
+    multiRepository: 'nested-repositories-detected',
+  })
+})
+
 test('reports invalid package metadata instead of guessing', t => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'vowen-discovery-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
@@ -237,6 +305,17 @@ test('reports invalid package metadata instead of guessing', t => {
     () => discoverRepositoryContexts(root),
     /Cannot inspect .*package\.json/,
   )
+})
+
+test('context discovery is read-only', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vowen-read-only-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  writeFileSync(path.join(root, 'go.mod'), 'module example.test/read-only\n')
+  const before = readdirSync(root).toSorted()
+
+  discoverRepositoryContexts(root)
+
+  assert.deepEqual(readdirSync(root).toSorted(), before)
 })
 
 test('validates migrated project policy in the canonical v2 config', () => {
@@ -351,7 +430,7 @@ test('snippet plans accept schema v2 and preserve context selections', t => {
       path: 'packages/core',
       profile: 'rust',
       conditions: [],
-      layers: ['rust', 'cargo'],
+      layers: ['universal', 'rust', 'cargo'],
     },
   ])
   for (const file of [
