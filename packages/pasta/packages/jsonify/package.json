@@ -1,0 +1,58 @@
+{
+  "name": "jsonify",
+  "version": "1.0.7",
+  "private": true,
+  "description": "Vowen local build replacement for jsonify",
+  "keywords": [
+    "local-build-replacement",
+    "vowen"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js",
+    "lib/*.d.ts",
+    "lib/*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json",
+    "./lib/parse.js": {
+      "types": "./lib/parse.d.ts",
+      "default": "./lib/parse.js"
+    },
+    "./lib/parse": {
+      "types": "./lib/parse.d.ts",
+      "default": "./lib/parse.js"
+    },
+    "./lib/stringify.js": {
+      "types": "./lib/stringify.d.ts",
+      "default": "./lib/stringify.js"
+    },
+    "./lib/stringify": {
+      "types": "./lib/stringify.d.ts",
+      "default": "./lib/stringify.js"
+    },
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "vowen": {
+    "replacementFor": "jsonify",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

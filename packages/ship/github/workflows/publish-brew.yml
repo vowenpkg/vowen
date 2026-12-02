@@ -1,0 +1,248 @@
+name: Publish Homebrew
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published immutable release tag (for example v0.2.0)
+        required: true
+        type: string
+      name:
+        description: Formula and binary name
+        required: true
+        type: string
+      tap:
+        description: Optional Homebrew tap repository (owner/homebrew-tap)
+        required: false
+        type: string
+      mode:
+        description: Tap update mode (pr stages a PR on protected main; push commits and tags directly)
+        required: false
+        default: pr
+        type: choice
+        options:
+          - pr
+          - push
+      dry_run:
+        description: Verify immutable release and render formula artifact without attesting or updating tap
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brew-publish-${{ inputs.name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify Release, Render, Attest & Publish Homebrew Formula
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: publish-brew
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Resolve Node.js version
+        id: toolchain
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const read = p =>
+              fs.existsSync(p)
+                ? fs.readFileSync(p, "utf8").split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith("#")) || ""
+                : "";
+            const pkg = fs.existsSync("package.json") ? JSON.parse(fs.readFileSync("package.json", "utf8")) : {};
+            const toList = v => (Array.isArray(v) ? v : v ? [v] : []);
+            const devNode = toList(pkg.devEngines?.runtime).find(e => e && e.name === "node" && typeof e.version === "string")?.version;
+            const nodeVer = (read(".node-version") || read(".nvmrc") || pkg.engines?.node || devNode || "24").replace(/[\r\n]+/g, " ").trim();
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `node=${nodeVer}\n`);
+          '
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v4.4.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+          package-manager-cache: false
+
+      - name: Verify published immutable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          NAME: ${{ inputs.name }}
+          TAP: ${{ inputs.tap }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::tag must be a valid SemVer tag (vX.Y.Z), got ${TAG}" >&2
+            exit 1
+          fi
+          if [[ ! "$NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            echo "::error::name must match ^[A-Za-z0-9][A-Za-z0-9._-]*$, got ${NAME}" >&2
+            exit 1
+          fi
+          if [[ -n "$TAP" && ! "$TAP" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::tap must be in owner/repo format, got ${TAP}" >&2
+            exit 1
+          fi
+          tag_ref_json=$(gh api "/repos/${REPO}/git/ref/tags/${TAG}")
+          node -e '
+            const refData = JSON.parse(process.argv[1]);
+            const expectedRef = `refs/tags/${process.argv[2]}`;
+            if (Array.isArray(refData) || refData.ref !== expectedRef) {
+              console.error(`Exact git tag ref ${expectedRef} does not exist on origin.`);
+              process.exit(1);
+            }
+          ' "$tag_ref_json" "$TAG"
+          if ! release_json=$(gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isImmutable 2>/tmp/brew-gh-err); then
+            if grep -qi "unknown json field" /tmp/brew-gh-err; then
+              release_json=$(gh release view "$TAG" --repo "$REPO" --json tagName,isDraft)
+            else
+              cat /tmp/brew-gh-err >&2
+              exit 1
+            fi
+          fi
+          node -e '
+            const data = JSON.parse(process.argv[1]);
+            const expectedTag = process.argv[2];
+            if (data.tagName !== expectedTag) {
+              console.error(`Release tag mismatch: expected ${expectedTag}, got ${data.tagName}`);
+              process.exit(1);
+            }
+            if (data.isDraft !== false) {
+              console.error(`GitHub Release ${expectedTag} is still a DRAFT. Publish the immutable release before running publish-brew.`);
+              process.exit(1);
+            }
+            if (data.isImmutable === false) {
+              console.error(`GitHub Release ${expectedTag} is NOT immutable (isImmutable=false). Enable Enforce immutable releases before running publish-brew.`);
+              process.exit(1);
+            }
+            console.log(`Verified published GitHub Release ${expectedTag} (isImmutable=${String(data.isImmutable ?? "unknown")}).`);
+          ' "$release_json" "$TAG"
+
+      - name: Render formula from release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          NAME: ${{ inputs.name }}
+        run: |
+          mkdir -p /tmp/brew-assets
+          gh release download "$TAG" --repo "$REPO" --dir /tmp/brew-assets --pattern "${NAME}-*"
+          sha_args=()
+          for pair in macos-arm:macos-arm64 macos-intel:macos-x86_64 linux-arm:linux-arm64 linux-intel:linux-x86_64; do
+            plat="${pair%%:*}"
+            suffix="${pair##*:}"
+            file="/tmp/brew-assets/${NAME}-${suffix}"
+            if [ -f "$file" ]; then
+              hex=$(sha256sum "$file" | awk '{print $1}')
+              sha_args+=(--sha "${plat}=${hex}")
+            fi
+          done
+          if [ "${#sha_args[@]}" -eq 0 ]; then
+            echo "::error::No platform binary assets matching ${NAME}-* found on release ${TAG}" >&2
+            exit 1
+          fi
+          node .vowen/scripts/publish/brew.mts \
+            --name "$NAME" \
+            --tag "$TAG" \
+            --release-repo "$REPO" \
+            "${sha_args[@]}" \
+            --out "/tmp/brew-assets/${NAME}.rb"
+
+      - name: Upload rendered formula artifact
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: brew-formula-${{ inputs.name }}-${{ inputs.tag }}
+          path: /tmp/brew-assets/${{ inputs.name }}.rb
+          if-no-files-found: error
+
+      - name: Attest formula build provenance
+        if: inputs.dry_run != true
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2 (2025-06-11)
+        with:
+          subject-path: /tmp/brew-assets/${{ inputs.name }}.rb
+
+      - name: Parse tap coordinates
+        id: tap_coords
+        if: inputs.dry_run != true && inputs.tap != ''
+        env:
+          TAP: ${{ inputs.tap }}
+        run: |
+          echo "owner=${TAP%%/*}" >> "$GITHUB_OUTPUT"
+          echo "repo=${TAP#*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Mint PR bot token for Homebrew tap
+        id: tap_pr_app
+        if: inputs.dry_run != true && inputs.tap != '' && inputs.mode == 'pr'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.VOWEN_PR_CLIENT_ID || vars.VOWEN_PR_CLIENT_ID || vars.AIAH_PR_BOT_APP_ID || secrets.VOWEN_RELEASE_CLIENT_ID || vars.VOWEN_RELEASE_CLIENT_ID || vars.AIAH_RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.VOWEN_PR_APP_PRIVATE_KEY || secrets.AIAH_PR_BOT_PRIVATE_KEY || secrets.VOWEN_RELEASE_APP_PRIVATE_KEY || secrets.AIAH_RELEASE_BOT_PRIVATE_KEY }}
+          owner: ${{ steps.tap_coords.outputs.owner }}
+          repositories: ${{ steps.tap_coords.outputs.repo }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Mint release bot token for Homebrew tap
+        id: tap_release_app
+        if: inputs.dry_run != true && inputs.tap != '' && inputs.mode == 'push'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.VOWEN_RELEASE_CLIENT_ID || vars.VOWEN_RELEASE_CLIENT_ID || vars.AIAH_RELEASE_BOT_APP_ID || secrets.VOWEN_PR_CLIENT_ID || vars.VOWEN_PR_CLIENT_ID || vars.AIAH_PR_BOT_APP_ID }}
+          private-key: ${{ secrets.VOWEN_RELEASE_APP_PRIVATE_KEY || secrets.AIAH_RELEASE_BOT_PRIVATE_KEY || secrets.VOWEN_PR_APP_PRIVATE_KEY || secrets.AIAH_PR_BOT_PRIVATE_KEY }}
+          owner: ${{ steps.tap_coords.outputs.owner }}
+          repositories: ${{ steps.tap_coords.outputs.repo }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Publish formula to Homebrew tap
+        if: inputs.dry_run != true && inputs.tap != ''
+        env:
+          GH_TOKEN: ${{ steps.tap_pr_app.outputs.token || steps.tap_release_app.outputs.token }}
+          RELEASE_GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NAME: ${{ inputs.name }}
+          TAG: ${{ inputs.tag }}
+          TAP: ${{ inputs.tap }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Failed to mint GitHub App bot token for ${TAP}" >&2
+            exit 1
+          fi
+          git config --global user.name "vowen-bot[bot]"
+          git config --global user.email "vowen-bot[bot]@users.noreply.github.com"
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          sha_args=()
+          for pair in macos-arm:macos-arm64 macos-intel:macos-x86_64 linux-arm:linux-arm64 linux-intel:linux-x86_64; do
+            plat="${pair%%:*}"
+            suffix="${pair##*:}"
+            file="/tmp/brew-assets/${NAME}-${suffix}"
+            if [ -f "$file" ]; then
+              hex=$(sha256sum "$file" | awk '{print $1}')
+              sha_args+=(--sha "${plat}=${hex}")
+            fi
+          done
+          pr_flag=()
+          if [ "$MODE" = "pr" ]; then
+            pr_flag+=(--pr)
+          fi
+          node .vowen/scripts/publish/brew.mts \
+            --name "$NAME" \
+            --tag "$TAG" \
+            --release-repo "$REPO" \
+            "${sha_args[@]}" \
+            --formula-file "/tmp/brew-assets/${NAME}.rb" \
+            --tap "$TAP" \
+            "${pr_flag[@]}" \
+            --apply

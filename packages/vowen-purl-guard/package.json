@@ -1,0 +1,71 @@
+{
+  "name": "@vowen/guard",
+  "version": "0.1.0",
+  "description": "First-party Vowen Guard for package malware checks",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/vowen-purl-guard"
+  },
+  "bin": {
+    "vowen-guard": "./dist/bin/vowen-guard.cjs",
+    "vowen-purl-guard": "./dist/bin/vowen-guard.cjs"
+  },
+  "files": [
+    "dist",
+    "data",
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml",
+    "rustfmt.toml",
+    ".cargo",
+    "src",
+    "README.md"
+  ],
+  "type": "module",
+  "main": "./dist/binary/resolve.cjs",
+  "types": "./dist/binary/resolve.d.cts",
+  "exports": {
+    ".": {
+      "types": "./dist/binary/resolve.d.cts",
+      "source": "./binary/resolve.mts",
+      "default": "./dist/binary/resolve.cjs"
+    },
+    "./action/setup": {
+      "types": "./dist/action/setup.d.cts",
+      "source": "./action/setup.mts",
+      "default": "./dist/action/setup.cjs"
+    },
+    "./binary/resolve": {
+      "types": "./dist/binary/resolve.d.cts",
+      "source": "./binary/resolve.mts",
+      "default": "./dist/binary/resolve.cjs"
+    },
+    "./shims": {
+      "types": "./dist/shims.d.cts",
+      "source": "./shims.mts",
+      "default": "./dist/shims.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prepublishOnly": "node -e \"if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('Publish through the npm workflow')\"",
+    "update-data-npm": "node scripts/update-data-npm.mts"
+  },
+  "devDependencies": {
+    "@types/pacote": "11.1.8",
+    "@types/validate-npm-package-name": "4.0.2",
+    "all-the-package-names": "2.0.2565",
+    "all-the-package-names-v1.3905.0": "npm:all-the-package-names@1.3905.0",
+    "pacote": "22.0.1",
+    "validate-npm-package-name": "8.0.0"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

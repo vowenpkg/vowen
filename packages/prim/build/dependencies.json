@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "dependencies": {
+    "diff": {
+      "name": "diff",
+      "version": "9.0.0",
+      "license": "BSD-3-Clause",
+      "licenseSha256": "eda81a415869e67809f6a9f3fd6056062cb83a462118e07eec5e92b2e0c40ce9"
+    },
+    "optique": {
+      "name": "@optique/core",
+      "version": "1.4.0",
+      "license": "MIT",
+      "licenseSha256": "186fb62c958db442a250a63fdc57eaf5eaa083cfe262c93627c637a303a09c1c"
+    },
+    "parser": {
+      "name": "@ultrathink/acorn.rs.wasm",
+      "version": "0.2.0",
+      "license": "MIT",
+      "wasmSha256": "30b56aff36d094717252f5b6d9e96e9dd427c7e5b7000d4ba33e15be5d4812d1"
+    }
+  }
+}

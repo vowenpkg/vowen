@@ -1,0 +1,8 @@
+{
+  "name": "@vowen-oxlint/rolldown-output-hygiene",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.mts"
+  }
+}

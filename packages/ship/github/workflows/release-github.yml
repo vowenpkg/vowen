@@ -1,0 +1,201 @@
+name: GitHub release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Cut the release for real (false = dry-run plan, the default).'
+        type: boolean
+        default: false
+      tag:
+        description: 'Tag to release. Required on dispatch (tag pushes use the pushed tag).'
+        type: string
+        default: ''
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+
+      - name: Resolve toolchain versions
+        id: toolchain
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const read = p =>
+              fs.existsSync(p)
+                ? fs.readFileSync(p, "utf8").split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith("#")) || ""
+                : "";
+            const pkg = fs.existsSync("package.json") ? JSON.parse(fs.readFileSync("package.json", "utf8")) : {};
+            const toList = v => (Array.isArray(v) ? v : v ? [v] : []);
+            const devNode = toList(pkg.devEngines?.runtime).find(e => e && e.name === "node" && typeof e.version === "string")?.version;
+            const nodeVer = (read(".node-version") || read(".nvmrc") || pkg.engines?.node || devNode || "24").replace(/[\r\n]+/g, " ").trim();
+            let pnpmVer = "";
+            if (!(typeof pkg.packageManager === "string" && pkg.packageManager.startsWith("pnpm@"))) {
+              const pnpmEntry = toList(pkg.devEngines?.packageManager).find(e => e && e.name === "pnpm" && typeof e.version === "string");
+              const raw = pnpmEntry?.version || pkg.engines?.pnpm || "12";
+              const pickClause = c => {
+                const lower = c.replace(/<=?\s*\d+(?:\.\d+(?:\.\d+)?)?(?:-[^\s]+)?/g, "");
+                const m = lower.match(/\d+(?:\.\d+(?:\.\d+)?)?/);
+                if (m) return m[0];
+                const lte = c.match(/<=\s*(\d+(?:\.\d+(?:\.\d+)?)?)/);
+                if (lte) return lte[1];
+                const lt = c.match(/<\s*(\d+)/);
+                if (lt) return String(Math.max(Number(lt[1]) - 1, 1));
+                return "";
+              };
+              const parseTuple = v => v.split(".").map(Number).concat(0, 0).slice(0, 3);
+              const candidates = raw.split("||").map(pickClause).filter(Boolean);
+              candidates.sort((a, b) => {
+                const pa = parseTuple(a), pb = parseTuple(b);
+                return pa[0] - pb[0] || pa[1] - pb[1] || pa[2] - pb[2];
+              });
+              pnpmVer = candidates.pop() || "12";
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `node=${nodeVer}\npnpm=${pnpmVer}\n`);
+          '
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ steps.toolchain.outputs.pnpm }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v4.4.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check release configuration
+        run: pnpm run check:release
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out release metadata
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Resolve Node.js version
+        id: toolchain
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const read = p =>
+              fs.existsSync(p)
+                ? fs.readFileSync(p, "utf8").split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith("#")) || ""
+                : "";
+            const pkg = fs.existsSync("package.json") ? JSON.parse(fs.readFileSync("package.json", "utf8")) : {};
+            const toList = v => (Array.isArray(v) ? v : v ? [v] : []);
+            const devNode = toList(pkg.devEngines?.runtime).find(e => e && e.name === "node" && typeof e.version === "string")?.version;
+            const nodeVer = (read(".node-version") || read(".nvmrc") || pkg.engines?.node || devNode || "24").replace(/[\r\n]+/g, " ").trim();
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `node=${nodeVer}\n`);
+          '
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v4.4.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+          package-manager-cache: false
+
+      - name: Resolve release target
+        id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          if [[ $EVENT_NAME == workflow_dispatch ]]; then
+            if [[ -z $INPUT_TAG ]]; then
+              echo "::error::tag input is required for workflow_dispatch" >&2
+              exit 1
+            fi
+            tag="$INPUT_TAG"
+            sha=$(git rev-parse "${tag}^{commit}")
+            cut_release=$([[ $INPUT_RELEASE == true ]] && echo true || echo false)
+          else
+            tag="$REF_NAME"
+            sha="$GITHUB_SHA"
+            cut_release=true
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "cut_release=$cut_release" >> "$GITHUB_OUTPUT"
+
+      - name: Verify release provenance before minting the release token
+        id: preflight
+        env:
+          RELEASE_CHECK_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.target.outputs.tag }}
+          RELEASE_SHA: ${{ steps.target.outputs.sha }}
+        run: node .vowen/scripts/release/github.mts preflight
+
+      - name: Print dry-run release plan
+        if: steps.target.outputs.cut_release != 'true'
+        env:
+          RELEASE_TAG: ${{ steps.target.outputs.tag }}
+          RELEASE_SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          echo "Dry-run only (release=false): would cut GitHub release ${RELEASE_TAG} at ${RELEASE_SHA}."
+
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        continue-on-error: true
+        if: steps.target.outputs.cut_release == 'true' && steps.preflight.outputs.existing != 'true' && (vars.VOWEN_RELEASE_CLIENT_ID != '' || vars.AIAH_RELEASE_BOT_APP_ID != '')
+        with:
+          client-id: ${{ vars.VOWEN_RELEASE_CLIENT_ID || vars.AIAH_RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.VOWEN_RELEASE_APP_PRIVATE_KEY || secrets.AIAH_RELEASE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Recheck the tag and CI immediately before release
+        id: boundary
+        if: steps.target.outputs.cut_release == 'true' && steps.preflight.outputs.existing != 'true'
+        env:
+          RELEASE_CHECK_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.target.outputs.tag }}
+          RELEASE_SHA: ${{ steps.target.outputs.sha }}
+        run: node .vowen/scripts/release/github.mts write-check
+
+      - name: Create GitHub release
+        if: steps.target.outputs.cut_release == 'true' && steps.boundary.outcome == 'success' && steps.boundary.outputs.existing == 'false'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          RELEASE_CHECK_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.target.outputs.tag }}
+          RELEASE_SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          version=${version%%+*}
+          if [[ $version == *-* ]]; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes --prerelease --latest=false
+          else
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes --latest
+          fi
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false

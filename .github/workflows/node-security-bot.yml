@@ -1,0 +1,56 @@
+name: Node Security Release Bot
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: node-security-bot
+  cancel-in-progress: false
+
+jobs:
+  node-security-bot:
+    name: Check Node.js security releases and sync reminders/PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Check PR bot credentials
+        id: pr_app_check
+        env:
+          CLIENT_ID: ${{ secrets.VOWEN_PR_CLIENT_ID || vars.VOWEN_PR_CLIENT_ID || vars.AIAH_PR_BOT_APP_ID }}
+          PRIVATE_KEY: ${{ secrets.VOWEN_PR_APP_PRIVATE_KEY || secrets.AIAH_PR_BOT_PRIVATE_KEY }}
+        run: |
+          if [ -n "$CLIENT_ID" ] && [ -n "$PRIVATE_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Mint PR bot token
+        id: pr_app
+        if: steps.pr_app_check.outputs.enabled == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.VOWEN_PR_CLIENT_ID || vars.VOWEN_PR_CLIENT_ID || vars.AIAH_PR_BOT_APP_ID }}
+          private-key: ${{ secrets.VOWEN_PR_APP_PRIVATE_KEY || secrets.AIAH_PR_BOT_PRIVATE_KEY }}
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          token: ${{ steps.pr_app.outputs.token || secrets.VOWEN_WORKFLOW_BOT_TOKEN || github.token }}
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Run Node.js security release bot
+        env:
+          GH_TOKEN: ${{ steps.pr_app.outputs.token || secrets.VOWEN_WORKFLOW_BOT_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/update/node/security/bot.mts

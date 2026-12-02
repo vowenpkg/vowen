@@ -1,0 +1,27 @@
+id: prefer-node-protocol
+language: TypeScript
+severity: error
+message: "Use the explicit 'node:' protocol for Node.js built-in module imports."
+note: "Prefixing Node.js built-ins with 'node:' avoids package shadowing and makes runtime imports explicit."
+files:
+  - src/**
+  - packages/**
+  - scripts/**
+ignores:
+  - '**/build/**'
+  - '**/dist/**'
+  - '**/node_modules/**'
+  - '**/test/**'
+  - '**/*.test.*'
+  - 'packages/pasta/codemods/**'
+  - 'packages/pasta/src/node/module.mts'
+rule:
+  kind: string_fragment
+  pattern: $MOD
+  matches: node-builtin-specifier
+  inside:
+    kind: string
+    inside:
+      kind: import_statement
+      field: source
+fix: 'node:$MOD'

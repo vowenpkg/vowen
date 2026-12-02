@@ -1,0 +1,9 @@
+# pnpm rejects CRLF shebangs when packing the CLI from a Windows checkout.
+* text=auto eol=lf
+
+/.vowen/context.json linguist-generated=true -diff
+/.vowen/snippets.lock.json linguist-generated=true -diff
+
+# Termless PTY SVG snapshots are checked in. Keep them in Git,
+# but treat the generated SVG source as opaque in diffs.
+/test/snapshots/termless/*.svg linguist-generated=true -diff

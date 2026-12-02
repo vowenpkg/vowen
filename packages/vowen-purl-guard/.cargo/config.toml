@@ -1,0 +1,6 @@
+# Keep Vowen's Cargo dependency age gate active for this standalone Rust member.
+[registry]
+global-min-publish-age = "7 days"
+
+[resolver]
+incompatible-publish-age = "deny"

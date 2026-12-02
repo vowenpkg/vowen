@@ -1,0 +1,82 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file GENERATED — do not edit by hand. Run `node
+ *   scripts/repo/build/post/make-primordials-defaults.mts` (also runs as part
+ *   of `pnpm run build`) to regenerate from the `globals` npm package's
+ *   globals.json crossed against src/primordials/*.ts `Ctor` exports. Source:
+ *   globals@<bumped via taze>, env = builtin ∪ node. Filter: identifiers
+ *   vowen exports as `<name>Ctor`.
+ */
+
+import { ObjectFreeze } from '../object.mts'
+
+/**
+ * Socket-canonical alias map: vowen mirrors standard JS + Node globals
+ * with a `Ctor` suffix. Downstream repos that destructure raw `primordials` use
+ * this map to resolve the source-side name to vowen's export.
+ */
+export const DEFAULT_ALIAS_MAP = ObjectFreeze({
+  __proto__: null,
+  AggregateError: 'AggregateErrorCtor',
+  Array: 'ArrayCtor',
+  ArrayBuffer: 'ArrayBufferCtor',
+  BigInt: 'BigIntCtor',
+  Boolean: 'BooleanCtor',
+  Buffer: 'BufferCtor',
+  DataView: 'DataViewCtor',
+  Date: 'DateCtor',
+  Error: 'ErrorCtor',
+  EvalError: 'EvalErrorCtor',
+  Float32Array: 'Float32ArrayCtor',
+  Float64Array: 'Float64ArrayCtor',
+  Int16Array: 'Int16ArrayCtor',
+  Int32Array: 'Int32ArrayCtor',
+  Int8Array: 'Int8ArrayCtor',
+  Map: 'MapCtor',
+  Number: 'NumberCtor',
+  Object: 'ObjectCtor',
+  Promise: 'PromiseCtor',
+  Proxy: 'ProxyCtor',
+  RangeError: 'RangeErrorCtor',
+  ReferenceError: 'ReferenceErrorCtor',
+  RegExp: 'RegExpCtor',
+  Set: 'SetCtor',
+  SharedArrayBuffer: 'SharedArrayBufferCtor',
+  String: 'StringCtor',
+  Symbol: 'SymbolCtor',
+  SyntaxError: 'SyntaxErrorCtor',
+  TypeError: 'TypeErrorCtor',
+  URIError: 'URIErrorCtor',
+  URL: 'URLCtor',
+  URLSearchParams: 'URLSearchParamsCtor',
+  Uint16Array: 'Uint16ArrayCtor',
+  Uint32Array: 'Uint32ArrayCtor',
+  Uint8Array: 'Uint8ArrayCtor',
+  Uint8ClampedArray: 'Uint8ClampedArrayCtor',
+  WeakMap: 'WeakMapCtor',
+  WeakRef: 'WeakRefCtor',
+  WeakSet: 'WeakSetCtor',
+  atob: 'GlobalAtob',
+  btoa: 'GlobalBtoa',
+  decodeURIComponent: 'GlobalDecodeUriComponent',
+  encodeURIComponent: 'GlobalEncodeUriComponent',
+  globalThis: 'GlobalThis',
+})
+
+/**
+ * Names that exist in Node's internal `primordials` but are intentionally NOT
+ * mirrored to vowen (mostly Safe* wrappers and prototype-method aliases).
+ * Adding to this set is a per-name decision; the list is hand-maintained.
+ */
+export const DEFAULT_NODE_INTERNAL_ONLY = ObjectFreeze([
+  'DataViewPrototypeGetInt32',
+  'DataViewPrototypeGetUint32',
+  'SafeMap',
+  'SafePromise',
+  'SafePromiseAllReturnVoid',
+  'SafePromiseAllSettled',
+  'SafeSet',
+  'SafeWeakMap',
+  'SafeWeakSet',
+])

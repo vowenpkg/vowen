@@ -1,0 +1,5 @@
+id: node-builtin-specifier
+language: TypeScript
+rule:
+  kind: string_fragment
+  regex: ^(?:assert|buffer|child_process|crypto|dns|events|fs|fs/promises|http|https|module|net|os|path|process|readline|stream|timers|timers/promises|url|util|zlib)$

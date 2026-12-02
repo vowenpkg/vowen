@@ -1,0 +1,83 @@
+# Layer 1 — leaf action (no internal example-org refs). Consumed by
+# `setup-and-install` (Layer 2b). When this file bumps, sync is:
+# 2b → 3 → 4 → external repos. See updating-workflows skill at
+# .claude/skills/updating-workflows/.
+# sync-data-deps: .github/actions/vowen/_shared
+# (read at runtime via ${GITHUB_ACTION_PATH}/../… — implicit edges with no
+# `uses:` line; action-pins-are-current.mts tracks them for staleness.)
+
+name: 'Install'
+description: 'Install pnpm dependencies and provision agentshield (PURL Guard shims are set up by the setup action)'
+
+inputs:
+  working-directory:
+    description: 'Working directory'
+    required: false
+    default: '.'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: | # zizmor: ignore[github-env]
+        if [ -z "$VPG_SHIM_DIR" ] || [ ! -d "$VPG_SHIM_DIR" ]; then
+          echo "Error: PURL Guard shims are not installed — run the setup-and-install action first" >&2
+          exit 1
+        fi
+        if [ "${npm_config_frozen_lockfile:-}" = 'false' ]; then
+          node scripts/repo/bootstrap/prepare.mts --hydrate-only
+          pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+        fi
+        node scripts/repo/bootstrap/prepare.mts --pipeline
+
+    - name: Verify installer floor and prepare AgentShield
+      # AgentShield is installed once, in scan-style jobs, not once per matrix cell.
+      if: strategy.job-total < 2
+      timeout-minutes: 10
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        set -euo pipefail
+        ADD_HELP="$(pnpm add --help)"
+        BIN_HELP="$(pnpm bin --help)"
+        ROOT_HELP="$(pnpm root --help)"
+        for option in --global --ignore-scripts; do
+          if ! grep -Fq -- "$option" <<< "$ADD_HELP"; then
+            echo "× pnpm add is below the Vowen installer floor: missing $option" >&2
+            exit 1
+          fi
+        done
+        for option in --global; do
+          if ! grep -Fq -- "$option" <<< "$BIN_HELP" || ! grep -Fq -- "$option" <<< "$ROOT_HELP"; then
+            echo "× pnpm global path commands are below the Vowen installer floor: missing $option" >&2
+            exit 1
+          fi
+        done
+        EXTERNAL_TOOLS="${GITHUB_WORKSPACE}/.vowen/scripts/setup/security/external-tools.json"
+        node "${GITHUB_ACTION_PATH}/prepare-agentshield.mjs" "$EXTERNAL_TOOLS"
+
+    - name: Install agentshield
+      # Auto-skip in matrix cells: AgentShield's scan is
+      # Node-version-indifferent and belongs in a single scan job
+      # (the check / lint / type-check jobs in the reusable ci-gates.yml),
+      # not replicated across every Node × OS matrix cell.
+      # `strategy.job-total` is empty for non-matrix jobs and `1` for
+      # 1×1 matrices, so `< 2` keeps scan-style jobs installing
+      # AgentShield while matrix test cells silently skip. No user-
+      # facing input — preventing PR authors from disabling the scan
+      # via workflow inputs.
+      if: strategy.job-total < 2
+      timeout-minutes: 10
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: | # zizmor: ignore[github-env]
+        set -euo pipefail
+        # pnpm installs the already SRI-verified archive. Its PURL Guard shim checks
+        # the dependency tree, and --ignore-scripts prevents package scripts.
+        pnpm add --global --ignore-scripts "$VOWEN_TOOL_AGENTSHIELD_TARBALL"
+        PNPM_GLOBAL_BIN="$(pnpm bin --global)"
+        PNPM_GLOBAL_ROOT="$(pnpm root --global)"
+        export PNPM_GLOBAL_BIN PNPM_GLOBAL_ROOT
+        node "${GITHUB_ACTION_PATH}/verify-agentshield-install.mjs"

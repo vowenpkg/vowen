@@ -1,0 +1,146 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file Bounded concurrency promise queue. Exports the `PromiseQueue` class,
+ *   which limits how many async tasks run simultaneously, supports an optional
+ *   max queue length (new tasks beyond the cap are rejected with "Task dropped:
+ *   queue length exceeded"), and exposes an idle-wait helper.
+ */
+
+import { ErrorCtor } from '../primordials/error.mts'
+import { PromiseCtor } from '../primordials/promise.mts'
+
+export class PromiseQueue {
+  queue = []
+  running = 0
+  idleResolvers = []
+
+  maxConcurrency
+  maxQueueLength
+
+  /**
+   * Creates a new PromiseQueue.
+   *
+   * @param maxConcurrency - Maximum number of promises that can run
+   *   concurrently.
+   * @param maxQueueLength - Maximum queue size; submissions past the cap reject
+   *   with "Task dropped: queue length exceeded" instead of evicting a caller
+   *   that has been waiting patiently. Callers must handle this rejection or
+   *   they'll see an unhandled rejection.
+   */
+  constructor(maxConcurrency, maxQueueLength) {
+    this.maxConcurrency = maxConcurrency
+    this.maxQueueLength = maxQueueLength
+    if (maxConcurrency < 1) {
+      throw new ErrorCtor('maxConcurrency must be at least 1')
+    }
+  }
+
+  /**
+   * Add a task to the queue.
+   *
+   * @param fn - Async function to execute.
+   *
+   * @returns Promise that resolves with the function's result, or rejects with
+   *   "Task dropped: queue length exceeded" if the queue is full.
+   */
+  async add(fn) {
+    return await new PromiseCtor((resolve, reject) => {
+      // Reject the newcomer rather than evicting an earlier-submitted task.
+      // FIFO fairness: the caller who waited longest gets served, not the
+      // caller who arrived last. Previously this dropped the queue head,
+      // which punished patient callers and violated typical
+      // bounded-queue semantics.
+      if (
+        this.maxQueueLength !== undefined &&
+        this.queue.length >= this.maxQueueLength
+      ) {
+        reject(new ErrorCtor('Task dropped: queue length exceeded'))
+        return
+      }
+
+      const task = { fn, resolve, reject }
+      this.queue.push(task)
+      this.runNext()
+    })
+  }
+
+  runNext() {
+    if (this.running >= this.maxConcurrency || this.queue.length === 0) {
+      this.notifyIdleIfNeeded()
+      return
+    }
+
+    const task = this.queue.shift()
+    if (!task) {
+      return
+    }
+
+    this.running++
+
+    // The async IIFE defers task.fn() by one microtask, which
+    // converts a synchronous throw inside task.fn() into a
+    // rejection routed to task.reject rather than escaping as an
+    // uncaught exception. Same semantics as the prior
+    // PromiseResolve().then(() => task.fn()) wrapper, just
+    // expressed as try/catch/finally.
+    ;(async () => {
+      try {
+        const result = await task.fn()
+        task.resolve(result)
+      } catch (err) {
+        task.reject(err)
+      } finally {
+        this.running--
+        this.runNext()
+      }
+    })()
+  }
+
+  notifyIdleIfNeeded() {
+    if (this.running === 0 && this.queue.length === 0) {
+      for (const resolve of this.idleResolvers) {
+        resolve()
+      }
+      this.idleResolvers = []
+    }
+  }
+
+  /**
+   * Wait for all queued and running tasks to complete.
+   */
+  async onIdle() {
+    if (this.running === 0 && this.queue.length === 0) {
+      return
+    }
+    return await new PromiseCtor(resolve => {
+      this.idleResolvers.push(resolve)
+    })
+  }
+
+  /**
+   * Get the number of tasks currently running.
+   */
+  get activeCount() {
+    return this.running
+  }
+
+  /**
+   * Get the number of tasks waiting in the queue.
+   */
+  get pendingCount() {
+    return this.queue.length
+  }
+
+  /**
+   * Clear all pending tasks from the queue; running tasks are unaffected.
+   */
+  clear() {
+    const pending = this.queue
+    this.queue = []
+    for (const task of pending) {
+      task.reject(new ErrorCtor('Task cancelled: queue cleared'))
+    }
+    this.notifyIdleIfNeeded()
+  }
+}

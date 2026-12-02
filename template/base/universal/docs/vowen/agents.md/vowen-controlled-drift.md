@@ -1,0 +1,80 @@
+# Template-controlled files must never drift from their selected source
+
+A **template-controlled** file is owned by a universal or conditional source
+and distributed to repositories selected by that context. Universal files
+apply to every repository; conditional files apply only when the repository
+declares the matching language, tool, or capability. Distribution channels
+must use the same canonical source for each selected file:
+
+1. **The GitHub-Release bundle.** `scripts/repo/make-publish-bundle.mts`
+   collects the byte-canonical mirror (`IDENTICAL_FILES`, from
+   `scripts/repo/commit-sync/manifest/bundle.json`'s `mirror[]`) plus every present
+   `OPTIONAL_IDENTICAL_FILES` entry, hashes each, and ships the tarball a member
+   fetches with the dep-0 bootstrap.
+2. **The commit sync.** `scripts/repo/commit-sync` mirrors the same set
+   into each member's working tree (delete-and-replace for dir entries,
+   byte-copy for file entries), resolving the universal base and the
+   conditionals declared by that repository.
+
+Change a universal file in its universal source and a conditional file in its
+matching conditional source, then re-run distribution. Repo-specific choices
+belong in that repository's `.vowen/` configuration; there is no central
+per-repository override source.
+
+## Why drift is a bug
+
+A vowen-controlled file that drifts breaks the vowen's single-source-of-truth
+guarantee:
+
+- The release bundle and the sync can ship DIFFERENT bytes for the same path.
+- A member's root copy stops matching what the vowen believes it distributes.
+- The drift is invisible until a downstream CI break traces back to it.
+
+## How a file is classified
+
+For hybrid files, declare the outer owner and follow
+[hybrid marker ownership](hybrid-ownership.md). sync-managed files use repo
+cutouts; seeded repo-owned files use vowen cutouts. A document uses one family.
+
+Every file under `template/base/universal/` MUST be reachable by exactly one
+channel. Conditional files are distributed only when their repository context
+is selected:
+
+- **`IDENTICAL_FILES` (mirror)** - byte-canonical everywhere; file entries and
+  delete-and-replace dir entries in `scripts/repo/commit-sync/manifest/bundle.json` `mirror[]`.
+- **`OPTIONAL_IDENTICAL_FILES`** - byte-canonical _when present_; missing is fine
+  (opt-in per member).
+- **`PRESET_FILES`** - seeded once from `template/preset/` (sources live there,
+  not in `template/base/universal`), then repo-owned.
+- **`CONDITIONAL_FILES`** - required when a marker / capability / build-type holds.
+- **`EXPECTED_FILES`** - must exist but content varies per repo (`package.json`,
+  `CLAUDE.md`, `.gitignore`, …).
+- **Repo-local configuration** - per-repository settings stay in that
+  repository and are not synced from a central Vowen override layer.
+- **A native handler** - a per-file sync handler outside the manifest byte
+  lists: `.claude/settings.json` (merge-aware `settings-merge`), `README.md`
+  (`readme-skeleton-drift`, per-repo content), and `.github/aw/actions-lock.json`
+  (gh-aw `gh aw compile` companion, generated + committed per repo).
+
+An unclassified `template/base/universal` file is a defect: it reaches no member and no
+release bundle, so it is authored-but-undistributed.
+
+## How to fix drift
+
+1. Edit the canonical file at `template/base/universal/<path>` (never the root copy).
+2. Re-sync: `node scripts/repo/sync.mts <target…>` (or the dogfood self-sync
+   `pnpm run dogfood:write`).
+3. If a file is genuinely vowen-controlled but classified into no channel,
+   add it to the right manifest list (mirror for byte-canonical, optional for
+   opt-in), the same promotion the release-workflow fix applied.
+
+## Enforcement
+
+- `.vowen/scripts/check/vowen-controlled-files-are-classified.mts` - the belt
+  scan. Assertion A (blocking) walks `template/base/universal` and fails when any file is
+  unclassified. Assertion B (report-only for now) reports a present root copy that
+  has drifted from its resolved template source.
+- `.claude/hooks/vowen/vowen-drift-guard/` - the write-time twin. Blocks an
+  Edit/MultiEdit/Write to a root copy of a byte-controlled path that WOULD drift
+  from the resolved template, pointing at `template/base/universal` + the re-sync.
+  Bypass: `Allow vowen-drift bypass`.

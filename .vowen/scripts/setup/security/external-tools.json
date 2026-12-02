@@ -1,0 +1,277 @@
+{
+  "$schema": "https://raw.githubusercontent.com/example-org/vowen/main/.vowen/scripts/build/infra/lib/external-tools-schema.json",
+  "description": "Security tools for Claude Code hooks (self-contained, no external deps)",
+  "tools": {
+    "agentshield": {
+      "description": "Claude AI config security scanner (prompt injection, secrets)",
+      "purl": "pkg:npm/ecc-agentshield@1.6.0",
+      "integrity": "sha512-lpeHG96DtEn7ofq7Iiyvq29piQOwParaiZOdDB206i4ZeCL4yjwT6xN5BSGI4yhCEAN0eO0f9F9hxHLBuRqf/g==",
+      "origin": "npm",
+      "version": "1.6.0"
+    },
+    "fnox": {
+      "description": "Secret and configuration manager for local development and automation. Reads configured providers such as the OS keychain and exposes selected values to a command.",
+      "version": "1.52.0",
+      "tag": "v1.52.0",
+      "repository": "github:jdx/fnox",
+      "versionDate": "2026-12-07",
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "fnox-aarch64-apple-darwin.tar.gz",
+          "integrity": "sha512-vpJ1B+/mNnDPac/71GQ6gQ0sT1LgqHs+3W8qyONv0ynm9BXODIkmLZnIwB+uoLBUfmdj4Ry5YQaW2GBfbQ7b4Q=="
+        },
+        "darwin-x64": {
+          "asset": "fnox-x86_64-apple-darwin.tar.gz",
+          "integrity": "sha512-TMA3HKq1LEFccAU4+H2V7px0eTbmr06BYp88pDKzd7Z1T5DjEmSEmEfAgTukfen4lwRDBL6hkb0RXGJDAXwjNQ=="
+        },
+        "linux-arm64": {
+          "asset": "fnox-aarch64-unknown-linux-gnu.tar.gz",
+          "integrity": "sha512-gIHLvU+4bGu7yGj4pyNxmgmb+hygZ0mjW8VOvMIZetgRXWsIJnboNik8NPaw8v6O5yLjcKMwRxpclZ5eDCIjdA=="
+        },
+        "linux-x64": {
+          "asset": "fnox-x86_64-unknown-linux-gnu.tar.gz",
+          "integrity": "sha512-GfFhKeOcy/b6fwXrSsvBOAY85xEjGHRzp01AEKmCtxmpr+0q2zKbKadLRVaFuxWBrLjd6YsplIk+e3YGQjhg6A=="
+        },
+        "win32-arm64": {
+          "asset": "fnox-aarch64-pc-windows-msvc.zip",
+          "integrity": "sha512-MQjOiH9s1sYYk+AdI6gOB0PzrhtNvT2ADSSlRCKveqg27zvELk25Q1zFcbT/JGCtmBPiSCSTMvGR/jketqhKtw=="
+        },
+        "win32-x64": {
+          "asset": "fnox-x86_64-pc-windows-msvc.zip",
+          "integrity": "sha512-jdxuJsHuJaEJRNUsCI6qHZ1pSnXASaUYikIYwEJN2TY+tzuIxXj37xh/iiSW5T5DjSnUN18l8ii88CB+dAXjgg=="
+        }
+      },
+      "origin": "gh-asset",
+      "soakBypass": {
+        "published": "2026-12-07",
+        "removable": "2026-12-14",
+        "version": "1.52.0"
+      }
+    },
+    "gh-actions-lock": {
+      "description": "GitHub's official GitHub Actions dependency lockfile CLI",
+      "version": "0.5.1",
+      "tag": "v0.5.1",
+      "versionDate": "2026-11-19",
+      "repository": "github:github/gh-actions-lock",
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "darwin-arm64",
+          "integrity": "sha512-rTbyhPUnPbtXIyYVTGwzFTLlfwDnD04nPjcqWylJ3vSAN4g0ZQ3YTBbpVctm4SU8w+FE/iy68rnzTyDgrcon2g=="
+        },
+        "darwin-x64": {
+          "asset": "darwin-amd64",
+          "integrity": "sha512-x4BILMtgPDggGzqzCCjGLfZegYghqxV1gtP7Vd51eVLzM3seBtImnFLh+BPGt1mwacNKOX243pu7lfyVttAX9w=="
+        },
+        "linux-arm64": {
+          "asset": "linux-arm64",
+          "integrity": "sha512-ygcbmR0DOMHSP8mmlI7aIvbVJv8aowsyTDd6w+DMSg4UTeDXat1tM04taKgB2FJxGR8e50P1FAfSL9HlxxPJcQ=="
+        },
+        "linux-x64": {
+          "asset": "linux-amd64",
+          "integrity": "sha512-M8A1MlPMqy2RabKLTyC8yFx+S99fEfJVtsNloLLmfxnqoA77Vglx/7e2A7bzXzytjQdSHpDcuGrL3NmjLeS2JQ=="
+        },
+        "win32-x64": {
+          "asset": "windows-amd64.exe",
+          "integrity": "sha512-I7eYW8D8Jb2xWpgzOPFPXd1/4UorWuRDVJTTsd1hpM5fZqpV9Zb5jjeedLhBjImT2jkZYPM/dkptWkbIryhAhg=="
+        }
+      },
+      "origin": "gh-asset"
+    },
+    "jactionlint": {
+      "binaryName": "jactionlint",
+      "checksums": {
+        "jactionlint-2.7.1-py3-none-macosx_10_9_x86_64.whl": "4674f7a6607121954ed57534c7421eb31cb8165ac9a0acd8a594cd11244cc123",
+        "jactionlint-2.7.1-py3-none-macosx_11_0_arm64.whl": "9b0f6a48b444d4f7e9a8c6ee8746beeb6ddb321eb5480136ec740980ac0c5a87",
+        "jactionlint-2.7.1-py3-none-manylinux_2_17_aarch64.whl": "f7ffc78a45a57c3dfa89f20a06cc018a620d9f48a423cdcc0c5bc1442967be79",
+        "jactionlint-2.7.1-py3-none-manylinux_2_17_x86_64.whl": "12bc2a6343568b07fe6594f874006f3e6fc5edb23207e9dc8d66698963472279",
+        "jactionlint-2.7.1-py3-none-win_amd64.whl": "8e39a29e0ba7e8acce762e8ea1f1d06d35af5224a68483158aabf0a4b5670fda",
+        "jactionlint-2.7.1-py3-none-win_arm64.whl": "a174033655063e5f68091a41eafc9ef40f923a2fe6923a577c88e41613886b27"
+      },
+      "description": "jactionlint — pinned static checker for workflow correctness and security. Installed from a locked uv project; wheel hashes are recorded here and in uv.lock.",
+      "origin": "pypi",
+      "purl": "pkg:pypi/jactionlint@2.7.1",
+      "version": "2.7.1",
+      "versionDate": "2026-12-05"
+    },
+    "opengrep": {
+      "description": "OpenGrep — semgrep fork used by socket-basics SAST workflow.",
+      "version": "2.1.0",
+      "tag": "v2.1.0",
+      "repository": "github:opengrep/opengrep",
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "opengrep_osx_arm64",
+          "integrity": "sha512-lEn/ypqpih40FRBoSfQaTJFzaDrplzGoX7PaRyO3+0SuGfCDL9tA96KrxqQjtpWwRCWWZ9iKJ3xj+8dpkhYq6A=="
+        },
+        "darwin-x64": {
+          "asset": "opengrep_osx_x86",
+          "integrity": "sha512-/jYvVFhOs5gLqm81GxubbG0i5voqPl7Ej4y/JhQQWdTaUomn0vFb96qn4r+hrmVz3NCYB+IAW2Hxg8Jna7An1g=="
+        },
+        "linux-arm64": {
+          "asset": "opengrep_linux_aarch64",
+          "integrity": "sha512-ZQQ+EUAjIxs0jtKfPtzIoGbiLZyHW2lMce1cI3Y1/cIFOFLh6F4UpkQoEPIlPr9E/sxA7uipLkXQ4ztlpb+JpQ=="
+        },
+        "linux-x64": {
+          "asset": "opengrep_linux_x86",
+          "integrity": "sha512-dimAg4uv3uGuyz/miWu1NBO0AcfhF+wfTrrk93jCzA/VguOoPeH5uqYInWIxMWeLC7C7RB0QFTdehajVIMLEPA=="
+        },
+        "win32-x64": {
+          "asset": "opengrep_windows_x86.zip",
+          "integrity": "sha512-tU0ZC6t4g8YWAvT7llUZ8UVM/N9soKVcT1Ohx1cfscZ1xSmfwp37ZGHRBKaS9ZN17J5xEdFHAfmZNTXAqtIPzQ=="
+        }
+      },
+      "origin": "gh-asset",
+      "versionDate": "2026-11-25"
+    },
+    "skillspector": {
+      "description": "NVIDIA's third-party skill scanner. The vowen pins the full upstream commit and installs through a locked uv project. Security scans disable LLM analysis and query OSV.dev for dependency advisories.",
+      "repository": "github:NVIDIA/skillspector",
+      "version": "59827668ac6286b3dd7209fa970855d0e9afa2be",
+      "versionDate": "2026-12-10",
+      "origin": "manager",
+      "manager": "uv",
+      "soakBypass": {
+        "published": "2026-12-10",
+        "removable": "2026-12-17",
+        "version": "59827668ac6286b3dd7209fa970855d0e9afa2be"
+      }
+    },
+    "trivy": {
+      "description": "Trivy — container/IaC/SBOM vuln scanner used by socket-basics.",
+      "version": "0.77.0",
+      "tag": "v0.77.0",
+      "repository": "github:aquasecurity/trivy",
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "trivy_0.77.0_macOS-ARM64.tar.gz",
+          "integrity": "sha512-U5vVN4EQsmH7ZCwADAhfA7eqzffYEEWL+Ql31JWcoMVxHhX8nnNTUzjbHIVKe3J0EFWxO85b+w6/itsPQ0XmMg=="
+        },
+        "darwin-x64": {
+          "asset": "trivy_0.77.0_macOS-64bit.tar.gz",
+          "integrity": "sha512-pX9CsG/W7S7E2EIJ7PAAJZpceofM3ljrSqlt5q6/Yz/ep6jc9CaEVDr8rNp7/CGBCI2Ub42jDq9CRXquRo0oEA=="
+        },
+        "linux-arm64": {
+          "asset": "trivy_0.77.0_Linux-ARM64.tar.gz",
+          "integrity": "sha512-R+EYk9fpv8e/jYpjv4sBJ2n7c371AavqmUHT5WqLPslXr23hE0jydPKGsyvDP0BgmKZkDb7+ZkrzruHG2dBaCg=="
+        },
+        "linux-x64": {
+          "asset": "trivy_0.77.0_Linux-64bit.tar.gz",
+          "integrity": "sha512-KcwHvAdMAIFTfM+LgRTRAtCwQYm2l7bRHlx4Vrq5PJVJQFXRvGyEXJcXzTW3ioAevnAXSXRZ/LavYB2yZLjvPg=="
+        },
+        "win32-x64": {
+          "asset": "trivy_0.77.0_windows-64bit.zip",
+          "integrity": "sha512-zt48Y7RU0AQY9zG9ClecOLqKnQ05OT8biki5Piz1QWNmxIqPqVBSLLRmWD/ZyIyf4uTKZ6yoBCaEEjZ/jXbwCg=="
+        }
+      },
+      "origin": "gh-asset",
+      "versionDate": "2026-12-01"
+    },
+    "trufflehog": {
+      "description": "TruffleHog — secrets scanner used by socket-basics SAST workflow. Per-platform SHA-verified; version-pinned + soaked (versionDate below) because trufflesecurity has a history of supply-chain incidents, so the pin + soak window are load-bearing.",
+      "version": "3.100.1",
+      "tag": "v3.100.1",
+      "versionDate": "2026-11-23",
+      "repository": "github:trufflesecurity/trufflehog",
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "trufflehog_3.100.1_darwin_arm64.tar.gz",
+          "integrity": "sha512-zUnjamyyBw8ZEroidBWKJH1eDOjeT5TgGjShQmOGTfr1djWJAqLVXCpjLrXdWf6CWpvMIxRPlr8t4wTD3TEUmg=="
+        },
+        "darwin-x64": {
+          "asset": "trufflehog_3.100.1_darwin_amd64.tar.gz",
+          "integrity": "sha512-PjmcNkVwl0WVbJfBENRRvSxyd/BaSbim39ALtQhaxACqIemXswZGoOJnjpv1UjE7iSkTwg5C3yprTNf5t/tDmg=="
+        },
+        "linux-arm64": {
+          "asset": "trufflehog_3.100.1_linux_arm64.tar.gz",
+          "integrity": "sha512-XM+V0Xw1P9bBeafHKacaOz9gnrAtEJxEJ2bRxxQ3sqWN2YWNPvJogvROehWKm11aCE61jm82jC9aPFfgIcMsLA=="
+        },
+        "linux-x64": {
+          "asset": "trufflehog_3.100.1_linux_amd64.tar.gz",
+          "integrity": "sha512-MOwz8P1+5Du9wnP3vEfElt+RhcPsBbE3aoYR5OVqC1LOMRXnAKIXGM5vXHpxGf/whNg7zJ9dLVpZ70DEYuQ3IA=="
+        },
+        "win32-x64": {
+          "asset": "trufflehog_3.100.1_windows_amd64.tar.gz",
+          "integrity": "sha512-jOfptfLnFPjNQtnBQ5M44hCoTxfuMB7+Ex24fTICdpoUCZUtLUvz8LuD5sXhiAqPBeev7cz4fXjrcUorxeBxWg=="
+        }
+      },
+      "origin": "gh-asset"
+    },
+    "uv": {
+      "notes": [
+        "uv (Astral) — the vowen's Python project tool. Installed in the bootstrap (release-asset, SRI-verified per platform, like codedb) so a hash-locked uv install is available BEFORE the security-tools step that needs it (SkillSpector installs via a uv project + uv.lock, no pipx — the vowen 'uv for projects' rule). external-tools/update.mts re-hashes the GitHub release assets on a bump.",
+        "The GitHub release is a known-publisher binary distribution. The installer uses the version as the release tag.",
+        "Security update: 0.13.4 adopts webpki-root-certs 1.0.10 after the eMudhra incident. https://github.com/astral-sh/uv/releases/tag/0.13.4"
+      ],
+      "description": "uv — Python package manager (Astral). Used by socket-basics for Python project bootstrap + the SkillSpector locked uv project. Pinned to the vowen-canonical version in .vowen/scripts/setup/external-tools.json.",
+      "repository": "github:astral-sh/uv",
+      "version": "0.13.14",
+      "tag": "0.13.14",
+      "versionDate": "2026-12-10",
+      "binaryName": "uv",
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "uv-aarch64-apple-darwin.tar.gz",
+          "integrity": "sha512-+Ws6JFTdnrO3VYaqJjRbs58igIaimrbX71Vr5Q2GRdFR7dlVJg1CjAOaS6TdJd1CV5kI2pLByxXOaPzm9coypg=="
+        },
+        "darwin-x64": {
+          "asset": "uv-x86_64-apple-darwin.tar.gz",
+          "integrity": "sha512-6QTrcsB2NOkm68liUtMwDCgFFysAvmvVSiEq9NHVqTlgNOJygEryJDDRXq90mFi1yfZQlD+/SoAm2MFYfxk4SQ=="
+        },
+        "linux-arm64": {
+          "asset": "uv-aarch64-unknown-linux-gnu.tar.gz",
+          "integrity": "sha512-7caCkaonjoJ9iXVBzkC9GzEKFukz1YS4cWuC6LJcx2GUpKcRdzVIEXxTCJ+gliEoN0iha0vbDMtqW8JeVMtY+Q=="
+        },
+        "linux-x64": {
+          "asset": "uv-x86_64-unknown-linux-gnu.tar.gz",
+          "integrity": "sha512-k9yskToNYoX28e/XOYb/VdRdXm0LhyG4ZudjqCjXvKOQcbiAX9f9py1xP4lLzi/RJxVYZBftqrzx9ip9d3M6RA=="
+        },
+        "win32-arm64": {
+          "asset": "uv-aarch64-pc-windows-msvc.zip",
+          "integrity": "sha512-0ze51qviEh9Q7H9+0TdajSITW8bALvQFJtBfMo+mFfVPtNXEtpBsrndbSctYtxMvnJbGC5rPIil0LF54qKCwcg=="
+        },
+        "win32-x64": {
+          "asset": "uv-x86_64-pc-windows-msvc.zip",
+          "integrity": "sha512-l5+4nNxkIIOf+SSl1cNHaCWAz/hecVYSvQyFiT9dHcC6ih2O+TODl6JqWtKjvB6gOGzt70DpOFJ04Q199HKqvQ=="
+        }
+      },
+      "origin": "gh-asset",
+      "soakBypass": {
+        "published": "2026-12-10",
+        "removable": "2026-12-17",
+        "version": "0.13.14"
+      }
+    },
+    "zizmor": {
+      "description": "GitHub Actions security scanner",
+      "version": "1.33.1",
+      "tag": "v1.33.1",
+      "repository": "github:zizmorcore/zizmor",
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "zizmor-aarch64-apple-darwin.tar.gz",
+          "integrity": "sha512-okHxZjFyALP3HQ7JFDXNkpncULC9FCLTSFAu8r7ET034jW5N6ofXTBbomKW1Nmt3QOkDqx1aK+A7bIcSAvjSjg=="
+        },
+        "darwin-x64": {
+          "asset": "zizmor-x86_64-apple-darwin.tar.gz",
+          "integrity": "sha512-r8YoTifMo4vmZW/7x/ZTM0PEAE4Attrbcat82183n9VPCaRhW6geSDAK1qyQMd/Qi+zuGj7t2gd1eL1vfYmi5A=="
+        },
+        "linux-arm64": {
+          "asset": "zizmor-aarch64-unknown-linux-gnu.tar.gz",
+          "integrity": "sha512-D6F0jgXV0vq754UzFlyWaA6GbN6Y1pD9qo5A8kA0BTC3krO+BFR0IHCrnHkSfAZ3+Dr4/LOoy78RQhm788PN6Q=="
+        },
+        "linux-x64": {
+          "asset": "zizmor-x86_64-unknown-linux-gnu.tar.gz",
+          "integrity": "sha512-hx3BOwxWGQZ/IoA+XyJV6BZDE4quinkiSSic2BW+tRbtBebY53INWnMiz03KFy8Ae9C9EG/x8T5fvDQUssfIaA=="
+        },
+        "win32-x64": {
+          "asset": "zizmor-x86_64-pc-windows-msvc.zip",
+          "integrity": "sha512-zkj8hhO8sAqHmpipThrkL4nddKlwqTq/91o0z7yCPBWUdDwC6HjP8HqKh6f3cq6IISOJtcFNxSheM+elOdYKmA=="
+        }
+      },
+      "origin": "gh-asset",
+      "checksums": {},
+      "versionDate": "2026-11-22"
+    }
+  }
+}

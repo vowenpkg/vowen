@@ -1,0 +1,224 @@
+/**
+ * @file Create a SIGNED commit on a branch via the GitHub git-objects API (blob
+ *   -> tree -> commit -> ref PATCH). Commits created through the API are
+ *   web-flow-verified ("Verified" / signed) WITHOUT a local GPG or SSH signing
+ *   key — the only way CI can land a commit on a branch whose protection
+ *   requires signed commits (the vowen rule: commits on main must be signed,
+ *   and CI has no signing key). The provenance workflow's bump stage uses this
+ *   to commit the version bump (package.json + CHANGELOG.md); vowen-registry's
+ *   local workflow reuses it for its monorepo bump. Generalizes the inline
+ *   "Commit lockfile if updated" step to N files and makes it unit-testable
+ *   (httpJson on Node uses node:http, so nock intercepts it). Pure of git: the
+ *   caller passes the parent commit + base tree SHAs (from `git rev-parse HEAD`
+ *   / `git rev-parse HEAD^{tree}`); this only talks to the API. After it
+ *   returns the new commit SHA the caller resets its checkout to it (`git
+ *   fetch` + `git reset --hard`).
+ */
+
+import { httpJson } from '../http-request.mts'
+
+import { updateBranchRef } from './github-git-refs.mts'
+
+const DEFAULT_API_URL = 'https://api.github.com'
+
+export interface CommitFile {
+  // UTF-8 text contents to write at `path`.
+  readonly content: string
+  // Repo-relative path, POSIX separators (e.g. 'package.json').
+  readonly path: string
+}
+
+export type CommitTreeEntry =
+  | {
+      readonly path: string
+      readonly mode: '100644' | '100755' | '120000'
+      readonly type: 'blob'
+      readonly content: Uint8Array | null
+    }
+  | {
+      readonly path: string
+      readonly mode: '160000'
+      readonly type: 'commit'
+      readonly sha: string | null
+    }
+
+export interface CommitViaGithubApiConfig {
+  readonly advanceBranch?: boolean | undefined
+  // Override the API origin (GitHub Enterprise / tests). Defaults to api.github.com.
+  readonly apiUrl?: string | undefined
+  // SHA of the tree to layer the new files onto (usually `HEAD^{tree}`).
+  readonly baseTreeSha: string
+  // Branch to advance (e.g. 'main').
+  readonly branch: string
+  // Files to write in the commit.
+  readonly files: readonly CommitFile[]
+  readonly entries?: readonly CommitTreeEntry[] | undefined
+  readonly expectedTreeSha?: string | undefined
+  // Commit message.
+  readonly message: string
+  // Parent commit SHA (usually `HEAD`).
+  readonly parentSha: string
+  // Repo in "owner/name" form.
+  readonly repo: string
+  // GitHub token (CI: github.token / GH_TOKEN).
+  readonly token: string
+}
+
+export interface SignedGithubApiCommitConfig {
+  readonly apiUrl?: string | undefined
+  readonly message: string
+  readonly parentSha?: string | undefined
+  readonly repo: string
+  readonly token: string
+  readonly treeSha: string
+}
+
+/**
+ * Create one verified commit object without changing any Git ref.
+ */
+export async function createSignedGithubApiCommit(
+  config: SignedGithubApiCommitConfig,
+): Promise<string> {
+  const cfg = { __proto__: null, ...config } as SignedGithubApiCommitConfig
+  const apiUrl = cfg.apiUrl ?? DEFAULT_API_URL
+  const parents = cfg.parentSha === undefined ? [] : [cfg.parentSha]
+  const commit = await httpJson<{
+    sha: string
+    tree: { sha: string }
+    parents: ReadonlyArray<{ sha: string }>
+    verification?: { verified?: boolean | undefined } | undefined
+  }>(`${apiUrl}/repos/${cfg.repo}/git/commits`, {
+    body: JSON.stringify({ message: cfg.message, parents, tree: cfg.treeSha }),
+    headers: {
+      accept: 'application/vnd.github+json',
+      authorization: `Bearer ${cfg.token}`,
+      'content-type': 'application/json',
+      'x-github-api-version': '2022-11-28',
+    },
+    method: 'POST',
+    timeout: 30_000,
+  })
+  if (commit.verification?.verified !== true) {
+    throw new Error(
+      'GitHub did not verify the commit signature. Use the repository GitHub App token before retrying.',
+    )
+  }
+  if (!commit.tree || commit.tree.sha !== cfg.treeSha) {
+    throw new Error(
+      'What: GitHub returned a commit for a different tree. Where: signed commit response. Saw: a different tree SHA; wanted the requested tree SHA. Fix: verify the input tree and retry.',
+    )
+  }
+  if (
+    !Array.isArray(commit.parents) ||
+    commit.parents.length !== parents.length ||
+    commit.parents.some((parent, index) => parent.sha !== parents[index])
+  ) {
+    throw new Error(
+      'What: GitHub returned a commit with different parents. Where: signed commit response. Saw: a different parent list; wanted the requested parent list. Fix: verify the input parent and retry.',
+    )
+  }
+  if (typeof commit.sha !== 'string' || commit.sha.length === 0) {
+    throw new Error(
+      'What: GitHub returned an invalid commit SHA. Where: signed commit response. Saw: an empty or missing SHA; wanted a commit SHA. Fix: inspect the GitHub API response and retry.',
+    )
+  }
+  return commit.sha
+}
+
+/**
+ * Build blob -> tree -> commit and advance `branch` to the new commit. Returns
+ * the new (verified) commit SHA. Throws on any non-2xx API response.
+ */
+export async function commitViaGithubApi(
+  config: CommitViaGithubApiConfig,
+): Promise<string> {
+  const cfg = { __proto__: null, ...config } as CommitViaGithubApiConfig
+  const apiUrl = cfg.apiUrl ?? DEFAULT_API_URL
+  const git = `${apiUrl}/repos/${cfg.repo}/git`
+  const headers = {
+    accept: 'application/vnd.github+json',
+    authorization: `Bearer ${cfg.token}`,
+    'content-type': 'application/json',
+    'x-github-api-version': '2022-11-28',
+  }
+  function post<T>(resource: string, body: unknown): Promise<T> {
+    return httpJson<T>(`${git}/${resource}`, {
+      body: JSON.stringify(body),
+      headers,
+      method: 'POST',
+      timeout: 30_000,
+    })
+  }
+
+  // 1. One blob per file (base64 so binary-safe).
+  const tree: Array<{
+    mode: string
+    path: string
+    sha: string | null
+    type: string
+  }> = []
+  for (let i = 0, { length } = cfg.files; i < length; i += 1) {
+    const file = cfg.files[i]!
+    // Blobs must exist before the tree references them; the file count is tiny
+    // (a bump touches 1-2 files).
+    // oxlint-disable-next-line no-await-in-loop -- blobs must exist before
+    const blob = await post<{ sha: string }>('blobs', {
+      content: Buffer.from(file.content, 'utf8').toString('base64'),
+      encoding: 'base64',
+    })
+    tree.push({ mode: '100644', path: file.path, sha: blob.sha, type: 'blob' })
+  }
+
+  for (const entry of cfg.entries ?? []) {
+    let sha: string | null
+    if (entry.type === 'commit') {
+      sha = entry.sha
+    } else if (entry.content === null) {
+      sha = entry.content
+    } else {
+      const blob = await post<{ sha: string }>('blobs', {
+        content: Buffer.from(entry.content).toString('base64'),
+        encoding: 'base64',
+      })
+      sha = blob.sha
+    }
+    tree.push({ mode: entry.mode, path: entry.path, sha, type: entry.type })
+  }
+
+  // 2. Tree layered on the base tree.
+  const newTree = await post<{ sha: string }>('trees', {
+    base_tree: cfg.baseTreeSha,
+    tree,
+  })
+  if (
+    cfg.expectedTreeSha !== undefined &&
+    newTree.sha !== cfg.expectedTreeSha
+  ) {
+    throw new Error(
+      'GitHub commit tree differs from the staged tree. Verify staged bytes and retry before pushing.',
+    )
+  }
+
+  // 3. Commit (API-created => verified/signed).
+  const commitSha = await createSignedGithubApiCommit({
+    apiUrl,
+    message: cfg.message,
+    parentSha: cfg.parentSha,
+    repo: cfg.repo,
+    token: cfg.token,
+    treeSha: newTree.sha,
+  })
+
+  // 4. Fast-forward the branch ref to the new commit.
+  if (cfg.advanceBranch !== false) {
+    await updateBranchRef({
+      apiUrl,
+      branch: cfg.branch,
+      repo: cfg.repo,
+      sha: commitSha,
+      token: cfg.token,
+    })
+  }
+
+  return commitSha
+}

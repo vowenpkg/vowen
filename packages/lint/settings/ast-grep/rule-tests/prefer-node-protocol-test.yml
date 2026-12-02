@@ -1,0 +1,12 @@
+id: prefer-node-protocol
+valid:
+  - |
+    import path from 'node:path'
+    import { readFileSync } from 'node:fs'
+  - |
+    import { parse } from 'yaml'
+invalid:
+  - |
+    import path from 'path'
+  - |
+    import { readFileSync } from 'fs'

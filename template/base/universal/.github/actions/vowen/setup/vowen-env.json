@@ -1,0 +1,70 @@
+{
+  "$comment": "The universal vowen no-phone-home / no-telemetry env knobs. This is THE list: shell setup, the CI setup action, telemetry-env-is-disabled.mts, and spawned AI agents derive from it; Claude settings and managed child-tool launchers are checked against or rendered from it. It lives beside the setup action rather than under .claude/hooks/ because the action reads it at RUNTIME on a bare runner, before a thin member has hydrated its vowen payload, so it has to sit on a path every member tracks. Sorted by name, per the vowen vowen/sort-* convention.",
+  "knobs": [
+    {
+      "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+      "value": "1",
+      "note": "Claude Code master no-phone-home switch (telemetry + error reporting + autoupdater + non-essential model calls). Set for completeness even though Claude Code also honors DO_NOT_TRACK."
+    },
+    {
+      "name": "COPILOT_OTEL_ENABLED",
+      "value": "false",
+      "note": "Disables GitHub Copilot CLI OpenTelemetry unless separately configured with an OTLP endpoint or file exporter. The managed shell wrapper also clears those environment triggers."
+    },
+    {
+      "name": "COREPACK_ENABLE_PROJECT_SPEC",
+      "value": "0",
+      "note": "Disable corepack — it is deprecated (removed from Node core) and the vowen never enables it. 0 makes corepack ignore package.json spec, so a stray shim cannot enforce a package manager; pnpm is declared via devEngines.packageManager and provisioned out-of-band."
+    },
+    {
+      "name": "DISABLE_TELEMETRY",
+      "value": "1",
+      "note": "Generic telemetry opt-out honored by Claude Code and several CLIs."
+    },
+    {
+      "name": "DO_NOT_TRACK",
+      "value": "true",
+      "note": "Cross-tool opt-out standard (consoledonottrack.com); honored by GitHub CLI, the Vowen runtime (the vendored Claude Code runtime), and any future tool that reads it."
+    },
+    {
+      "name": "FALLOW_TELEMETRY_DISABLED",
+      "value": "1",
+      "note": "Disables Fallow telemetry when Vowen invokes its repository analysis commands."
+    },
+    {
+      "name": "FALLOW_UPDATE_CHECK",
+      "value": "off",
+      "note": "Disables Fallow's update check when Vowen invokes its repository analysis commands."
+    },
+    {
+      "name": "GH_TELEMETRY",
+      "value": "false",
+      "note": "Disables GitHub CLI usage telemetry. This vendor-specific switch takes precedence over DO_NOT_TRACK and applies to gh itself, not third-party extensions."
+    },
+    {
+      "name": "LANGCHAIN_TRACING",
+      "value": "false",
+      "note": "Disables LangChain tracing for tools such as SkillSpector."
+    },
+    {
+      "name": "LANGCHAIN_TRACING_V2",
+      "value": "false",
+      "note": "Disables LangChain v2 tracing for tools such as SkillSpector."
+    },
+    {
+      "name": "LANGSMITH_TRACING",
+      "value": "false",
+      "note": "Disables LangSmith tracing for tools such as SkillSpector."
+    },
+    {
+      "name": "NO_UPDATE_NOTIFIER",
+      "value": "1",
+      "note": "Disables the npm + pnpm update-notifier registry phone-home. Universal (all platforms) — previously mis-scoped under the macOS-only list, which is why CI runners never received it."
+    },
+    {
+      "name": "OTEL_SDK_DISABLED",
+      "value": "true",
+      "note": "Master OpenTelemetry SDK no-op (spec-defined: the SDK reads this and exports nothing). The skillspector security tool bundles langgraph-api, whose closure ships opentelemetry-sdk + an OTLP exporter; this knob holds that exporter inert on every vowen surface. Value is the string \"true\" — the SDK does NOT treat \"1\" as disabled."
+    }
+  ]
+}

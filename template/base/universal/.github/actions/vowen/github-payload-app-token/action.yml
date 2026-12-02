@@ -1,0 +1,37 @@
+name: Read-only GitHub App token
+description: Mint a scoped contents:read installation token.
+
+inputs:
+  client-id:
+    description: GitHub App client ID.
+    required: true
+  private-key:
+    description: GitHub App private key.
+    required: true
+  owner:
+    description: Org or owner. Defaults to the current repository owner.
+    required: false
+    default: ''
+  repositories:
+    description: Repositories to scope the token to.
+    required: true
+
+outputs:
+  token:
+    description: Repository-scoped, read-only token.
+    value: ${{ steps.app-token.outputs.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Create read-only app token
+      id: app-token
+      shell: bash
+      env:
+        APP_PRIVATE_KEY: ${{ inputs.private-key }}
+        CLIENT_ID: ${{ inputs.client-id }}
+        OWNER: ${{ inputs.owner || github.repository_owner }}
+        PERMISSIONS: '{"contents":"read"}'
+        REPOSITORIES: ${{ inputs.repositories }}
+        GITHUB_ACTION_PATH: ${{ github.action_path }}
+      run: node "${GITHUB_ACTION_PATH}/mint-app-installation-token.mjs"

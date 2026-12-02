@@ -1,0 +1,12 @@
+# jactionlint's exact version is shared with external-tools.json. The committed
+# lock records every wheel hash so CI and developer installs use the same bytes.
+[project]
+name = "socket-jactionlint-pin"
+version = "0.0.0"
+description = "Vowen-pinned jactionlint installation."
+requires-python = ">=3.10"
+dependencies = ["jactionlint==2.7.1"]
+
+[tool.uv]
+exclude-newer = "7d"
+exclude-newer-package = { jactionlint = "2026-12-10T04:38:50.184Z" }

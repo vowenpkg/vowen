@@ -1,0 +1,414 @@
+name: Publish Vowen
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Pack, verify, and run pnpm publish with --dry-run (safe default)
+        type: boolean
+        required: false
+        default: true
+      dist_tag:
+        description: npm dist-tag to publish under (e.g. latest, next, alpha)
+        type: string
+        required: false
+        default: latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-vowen-${{ github.ref }}-${{ inputs.dry_run }}
+  cancel-in-progress: false
+
+jobs:
+  build-native:
+    name: Build native (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: darwin-arm64
+            runner: macos-15
+            rust_target: aarch64-apple-darwin
+            ext: ''
+          - platform: darwin-x64
+            runner: macos-15-intel
+            rust_target: x86_64-apple-darwin
+            ext: ''
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+            ext: ''
+          - platform: linux-arm64-musl
+            runner: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-musl
+            ext: ''
+            musl: true
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-gnu
+            ext: ''
+          - platform: linux-x64-musl
+            runner: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-musl
+            ext: ''
+            musl: true
+          - platform: win32-arm64
+            runner: windows-11-arm
+            rust_target: aarch64-pc-windows-msvc
+            ext: '.exe'
+          - platform: win32-x64
+            runner: windows-2025
+            rust_target: x86_64-pc-windows-msvc
+            ext: '.exe'
+
+    steps:
+      - name: Tune Linux ephemeral runner I/O and git checkout
+        # Inline port of nodiscard, sysctl, and git from
+        # https://github.com/lockyer-labs/github-actions-hacks
+        # Tracked as a shallow sparse reference at
+        # upstream/lockyer-labs--github-actions-hacks (hydrate via
+        # `node .vowen/scripts/git/submodule/partial.mts clone upstream/lockyer-labs--github-actions-hacks`).
+        if: runner.os == 'Linux' && runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if options="$(findmnt -no OPTIONS / 2>/dev/null)" && printf '%s\n' "$options" | tr ',' '\n' | grep -qx discard; then
+            sudo mount -o remount,nodiscard / >/dev/null 2>&1 || true
+          fi
+          # Setting ratio keys clears dirty_bytes/dirty_background_bytes automatically.
+          sudo sysctl -w \
+            vm.dirty_background_ratio=50 \
+            vm.dirty_ratio=80 \
+            vm.dirty_expire_centisecs=60000 \
+            vm.dirty_writeback_centisecs=60000 >/dev/null 2>&1 || true
+          sudo git config --system checkout.workers 0 >/dev/null 2>&1 || true
+
+      - name: Check out source
+        shell: bash
+        env:
+          CHECKOUT_REF: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "$REPOSITORY_URL"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')
+          fetch_status=0
+          for attempt in 1 2 3 4; do
+            if git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --tags origin "+refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH" "$CHECKOUT_REF"; then
+              fetch_status=0
+              break
+            else
+              fetch_status=$?
+            fi
+            if [[ "$attempt" -lt 4 ]]; then
+              delay=$((attempt * 5))
+              echo "::warning::git fetch failed (attempt $attempt/4, exit $fetch_status); retrying in ${delay}s..." >&2
+              sleep "$delay"
+            fi
+          done
+          if [[ "$fetch_status" -ne 0 ]]; then
+            echo "::error::git fetch failed after 4 attempts (exit $fetch_status)." >&2
+            exit "$fetch_status"
+          fi
+          git checkout --quiet --detach "$CHECKOUT_REF"
+
+      - name: Install Rust target
+        env:
+          RUST_TARGET: ${{ matrix.rust_target }}
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target "$RUST_TARGET"
+          rustup default 1.100.1
+        shell: bash
+
+      - name: Install musl linker
+        if: matrix.musl == true
+        run: sudo apt-get update && sudo apt-get install --yes musl-tools
+        shell: bash
+
+      - name: Build @vowen/guard and @vowen/scan release binaries
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          RUST_TARGET: ${{ matrix.rust_target }}
+        run: |
+          set -euo pipefail
+          cargo build --manifest-path packages/vowen-purl-guard/Cargo.toml --locked --release --target "$RUST_TARGET"
+          cargo build --manifest-path packages/check/native/Cargo.toml --release --target "$RUST_TARGET"
+        shell: bash
+
+      - name: Collect platform binaries
+        env:
+          EXT: ${{ matrix.ext }}
+          PLATFORM: ${{ matrix.platform }}
+          RUST_TARGET: ${{ matrix.rust_target }}
+          VOWEN_RUNNER_OS: ${{ runner.os }}
+        run: |
+          set -euo pipefail
+          TEMP_DIR="$RUNNER_TEMP"
+          if [[ "$VOWEN_RUNNER_OS" == "Windows" ]]; then
+            TEMP_DIR="$(cygpath -u "$RUNNER_TEMP")"
+          fi
+          OUT_DIR="$TEMP_DIR/native-artifacts/$PLATFORM"
+          mkdir -p "$OUT_DIR"
+          cp "packages/vowen-purl-guard/target/$RUST_TARGET/release/vowen-purl-guard$EXT" "$OUT_DIR/vowen-purl-guard$EXT"
+          cp "packages/check/native/target/$RUST_TARGET/release/vowen-scan$EXT" "$OUT_DIR/vowen-scan$EXT"
+          cp "packages/check/native/target/$RUST_TARGET/release/vowen-check-ctl$EXT" "$OUT_DIR/vowen-check-ctl$EXT"
+        shell: bash
+
+      - name: Upload platform binaries
+        uses: actions/upload-artifact@v5.0.0
+        with:
+          name: vowen-native-${{ matrix.platform }}
+          path: ${{ runner.temp }}/native-artifacts/${{ matrix.platform }}
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-native-npm:
+    name: Phase 1 — Stage @vowen/guard-* and @vowen/scan-* leaves
+    needs: [build-native]
+    runs-on: ubuntu-24.04
+    environment: publish-npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Enforce trusted-publishing posture
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          for var in NODE_AUTH_TOKEN NPM_TOKEN NPM_AUTH_TOKEN; do
+            if [[ -n "${!var:-}" ]]; then
+              echo "::error::Refusing publish with long-lived token $var set. CI must use OIDC trusted publishing only." >&2
+              exit 1
+            fi
+          done
+          if [[ "$DRY_RUN" != "true" ]]; then
+            if [[ "$RUN_ATTEMPT" != "1" ]]; then
+              echo "::error::Recover the original npm stage; workflow reruns cannot upload a version again." >&2
+              exit 1
+            fi
+            if [[ "$REPO" != "vowenpkg/vowen" || "$REF" != "refs/heads/main" ]]; then
+              echo "::error::Refusing non-dry-run publish from $REPO ($REF). Publish from vowenpkg/vowen main." >&2
+              exit 1
+            fi
+          fi
+        shell: bash
+
+      - name: Check out source
+        shell: bash
+        env:
+          CHECKOUT_REF: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "$REPOSITORY_URL"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')
+          fetch_status=0
+          for attempt in 1 2 3 4; do
+            if git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --tags origin "+refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH" "$CHECKOUT_REF"; then
+              fetch_status=0
+              break
+            else
+              fetch_status=$?
+            fi
+            if [[ "$attempt" -lt 4 ]]; then
+              delay=$((attempt * 5))
+              echo "::warning::git fetch failed (attempt $attempt/4, exit $fetch_status); retrying in ${delay}s..." >&2
+              sleep "$delay"
+            fi
+          done
+          if [[ "$fetch_status" -ne 0 ]]; then
+            echo "::error::git fetch failed after 4 attempts (exit $fetch_status)." >&2
+            exit "$fetch_status"
+          fi
+          git checkout --quiet --detach "$CHECKOUT_REF"
+
+      - name: Install release toolchain
+        shell: bash
+        run: bash scripts/setup/release-tools.sh
+
+      - name: Download all platform binaries
+        uses: actions/download-artifact@v5.0.0
+        with:
+          pattern: vowen-native-*
+          path: .cache/vowen/native-artifacts
+          merge-multiple: false
+
+      - name: Normalize downloaded artifact directory names
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          dirs=(.cache/vowen/native-artifacts/vowen-native-*)
+          if [[ ${#dirs[@]} -eq 0 ]]; then
+            echo "::error::No vowen-native-* artifacts downloaded." >&2
+            exit 1
+          fi
+          for dir in "${dirs[@]}"; do
+            slug="${dir##*vowen-native-}"
+            mv "$dir" ".cache/vowen/native-artifacts/$slug"
+          done
+        shell: bash
+
+      - name: Stage 16 npm optionalDependency packages
+        run: node scripts/publish/native-packages.mts --input=.cache/vowen/native-artifacts --out=.cache/vowen/npm-native-packages --require-all
+        shell: bash
+
+      - name: Pack, verify, and stage leaf platform packages
+        env:
+          DIST_TAG: ${{ inputs.dist_tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/publish/publish.mts --phase=native --native-dir=.cache/vowen/npm-native-packages
+        shell: bash
+
+  publish-workspace:
+    name: Phases 2-3 — Stage @vowen/* workspace packages and @vowen/cli
+    needs: [publish-native-npm]
+    runs-on: ubuntu-24.04
+    environment: publish-npm
+    outputs:
+      version: ${{ steps.pkg-version.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Enforce trusted-publishing posture
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          for var in NODE_AUTH_TOKEN NPM_TOKEN NPM_AUTH_TOKEN; do
+            if [[ -n "${!var:-}" ]]; then
+              echo "::error::Refusing publish with long-lived token $var set. CI must use OIDC trusted publishing only." >&2
+              exit 1
+            fi
+          done
+          if [[ "$DRY_RUN" != "true" ]]; then
+            if [[ "$RUN_ATTEMPT" != "1" ]]; then
+              echo "::error::Recover the original npm stage; workflow reruns cannot upload a version again." >&2
+              exit 1
+            fi
+            if [[ "$REPO" != "vowenpkg/vowen" || "$REF" != "refs/heads/main" ]]; then
+              echo "::error::Refusing non-dry-run publish from $REPO ($REF). Publish from vowenpkg/vowen main." >&2
+              exit 1
+            fi
+          fi
+        shell: bash
+
+      - name: Check out source
+        shell: bash
+        env:
+          CHECKOUT_REF: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "$REPOSITORY_URL"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')
+          fetch_status=0
+          for attempt in 1 2 3 4; do
+            if git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --tags origin "+refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH" "$CHECKOUT_REF"; then
+              fetch_status=0
+              break
+            else
+              fetch_status=$?
+            fi
+            if [[ "$attempt" -lt 4 ]]; then
+              delay=$((attempt * 5))
+              echo "::warning::git fetch failed (attempt $attempt/4, exit $fetch_status); retrying in ${delay}s..." >&2
+              sleep "$delay"
+            fi
+          done
+          if [[ "$fetch_status" -ne 0 ]]; then
+            echo "::error::git fetch failed after 4 attempts (exit $fetch_status)." >&2
+            exit "$fetch_status"
+          fi
+          git checkout --quiet --detach "$CHECKOUT_REF"
+
+      - name: Install release toolchain
+        shell: bash
+        run: bash scripts/setup/release-tools.sh
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+        shell: bash
+
+      - name: Print 3-phase publish plan
+        run: node scripts/publish/native-packages.mts --plan
+        shell: bash
+
+      - name: Build distribution and workspace packages
+        run: pnpm run build
+        shell: bash
+
+      - name: Inject exact-version native optionalDependencies into @vowen/guard and @vowen/check
+        run: node scripts/publish/native-packages.mts --inject-optional-deps
+        shell: bash
+
+      - name: Record release version
+        id: pkg-version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+      - name: Pack, verify, and stage workspace packages and @vowen/cli
+        env:
+          DIST_TAG: ${{ inputs.dist_tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/publish/publish.mts --phase=workspace
+        shell: bash
+
+  tag-release:
+    name: Tag release commit
+    needs: [publish-workspace]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Create or verify release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.publish-workspace.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          STATUS=$(curl -s -o /tmp/tag-ref.json -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG")
+          if [ "$STATUS" = "200" ]; then
+            EXISTING=$(node -p "require('/tmp/tag-ref.json').object.sha")
+            if [ "$EXISTING" = "$GITHUB_SHA" ]; then
+              echo "Tag $TAG already points to $GITHUB_SHA."
+              exit 0
+            fi
+            echo "::error::Tag $TAG points to $EXISTING, expected $GITHUB_SHA." >&2
+            exit 1
+          fi
+          if [ "$STATUS" != "404" ]; then
+            echo "::error::Unexpected GitHub API status $STATUS checking tag $TAG." >&2
+            exit 1
+          fi
+          curl -sfS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs" \
+            -d "{\"ref\":\"refs/tags/$TAG\",\"sha\":\"$GITHUB_SHA\"}" > /dev/null
+          echo "Created tag $TAG -> $GITHUB_SHA"
+        shell: bash

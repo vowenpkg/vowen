@@ -1,0 +1,29 @@
+[package]
+name = "vowen-check-native"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency native Rust scanner and daemon thin client for @vowen/check"
+license = "MIT"
+repository = "https://github.com/vowenpkg/vowen"
+
+[[bin]]
+name = "vowen-scan"
+path = "src/bin/vowen-scan.rs"
+
+[[bin]]
+name = "vowen-check-ctl"
+path = "src/bin/vowen-check-ctl.rs"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = 0
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "deny"

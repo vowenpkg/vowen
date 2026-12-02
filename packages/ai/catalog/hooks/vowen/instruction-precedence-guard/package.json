@@ -1,0 +1,11 @@
+{
+  "name": "instruction-precedence-guard",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,11 @@
+id: no-debugger-statement
+valid:
+  - |
+    export function ok(value: number): number {
+      return value + 1
+    }
+invalid:
+  - |
+    export function paused(): void {
+      debugger
+    }

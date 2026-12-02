@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-workflow/jouet/repo",
+  "version": "0.0.3",
+  "scope": "shared",
+  "requires": ["agent-workflow/jouet/runtime@0.0.3"],
+  "purpose": "Install Jouet's repo-shared agent hooks and jouet-init skill.",
+  "activation": {
+    "previewArgv": ["setup", "{agent}", "--shared", "--dry-run", "--json"],
+    "applyArgv": ["setup", "{agent}", "--shared", "--json"],
+    "executionRoot": "isolated-staging-checkout",
+    "stageOnlyAllowlistedRegularFiles": true,
+    "applyStageDeltaToTargetWithNoFollowAtomicWriter": true,
+    "neverApplyUpstreamUninstall": true,
+    "uninstallPlan": {
+      "implementation": "vowen-owned-diff",
+      "readOwnershipFromToolsLock": true,
+      "removeOnlySelectedAgentAndSharedScope": true,
+      "preserveClaudeProjectLocalSettings": true,
+      "removeSharedSkillOnlyWhenReferenceCountIsZero": true,
+      "previewEveryDeletionBeforeApply": true
+    },
+    "acceptOnlyChangesWithinCheckout": true,
+    "rejectHomeDirectoryPaths": true,
+    "previewAndApplyInIsolatedStagingCheckout": true
+  },
+  "repoPathAllowlist": [
+    ".vowen/.gitignore",
+    ".vowen/tools.lock.json",
+    ".agents/skills/jouet-init/SKILL.md",
+    ".agents/skills/jouet/SKILL.md",
+    ".claude/settings.json",
+    ".claude/skills/jouet-init/SKILL.md",
+    ".claude/skills/jouet/SKILL.md",
+    ".codex/hooks.json",
+    ".cursor/hooks.json",
+    ".gemini/settings.json",
+    ".github/hooks/jouet.json"
+  ],
+  "pathSafety": {
+    "stageUpstreamApplyOutsideTargetCheckout": true,
+    "applyStagedRegularFilesWithNoFollowAtomicWrites": true,
+    "rejectSymlinkTargetsAndParentDirectories": true,
+    "recheckPathsImmediatelyBeforeApply": true,
+    "validateEveryReportedPathIncludingKeepAndUnchanged": true,
+    "copyOnlyRegularFilesIntoStage": true,
+    "stageContainsNoSymlinks": true
+  },
+  "ownership": {
+    "key": "jouet:repo:{agent}",
+    "removeOnlyJouetEntriesForSelectedAgent": true,
+    "preserveUserEditedSkills": true,
+    "sharedFiles": {
+      ".agents/skills/jouet-init/SKILL.md": "retain while any enabled agent references it",
+      ".agents/skills/jouet/SKILL.md": "retain while any enabled agent references it",
+      ".claude/skills/jouet-init/SKILL.md": "retain while any enabled agent references it",
+      ".claude/skills/jouet/SKILL.md": "retain while any enabled agent references it"
+    },
+    "preserveClaudeProjectLocalSettings": true
+  },
+  "actionPolicy": {
+    "mutating": ["create", "update", "remove"],
+    "readOnly": ["keep", "unchanged"],
+    "rejectUnknownAction": true
+  },
+  "globalEffectsAllowed": false
+}

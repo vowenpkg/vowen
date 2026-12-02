@@ -1,0 +1,4 @@
+{
+  "$schema": "./image-optimization.schema.json",
+  "ignores": []
+}

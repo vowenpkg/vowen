@@ -1,0 +1,99 @@
+{
+  "repository": "vowenpkg/vowen/security-tools",
+  "tools": {
+    "zizmor": {
+      "baseVersion": "1.33.1",
+      "commit": "9c2ceb0e1fc21e88603e3af80f1e881e6d5b34bb",
+      "reason": "Pre-built zizmor with upstream #2598 bulk GitHub advisory checks (97% fewer API calls); auto-retires when external-tools.json zizmor.version advances past 1.33.1.",
+      "platforms": {
+        "darwin-arm64": {
+          "archive": "zizmor-darwin-arm64.tar.gz",
+          "sha256": "91fd4d6e1da5b10423ee3afc31f6e4d5912ceb76b6101b4a8f740279fd6117ab"
+        },
+        "darwin-x64": {
+          "archive": "zizmor-darwin-x64.tar.gz",
+          "sha256": "b9e6e167dabbaf4b68c9e17ae6534b1fcce9c9d09caefec81a0652b613681927"
+        },
+        "linux-arm64": {
+          "archive": "zizmor-linux-arm64.tar.gz",
+          "sha256": "43b9eb73c5d792f8e2673e0709402c088488ac58bc1d24c22f6dd77f6f0508b9"
+        },
+        "linux-x64": {
+          "archive": "zizmor-linux-x64.tar.gz",
+          "sha256": "94b138b639483f21c2f0d64381842d5a8362f88552b39917664db0104ecd69d1"
+        },
+        "win32-x64": {
+          "archive": "zizmor-win32-x64.zip",
+          "sha256": "cad9fe2a5202f5a86414ab924dfd25504dd7515c011097c2ba3834daa81b2978"
+        }
+      }
+    },
+    "skillspector": {
+      "baseVersion": "59827668ac6286b3dd7209fa970855d0e9afa2be",
+      "lockSha256": "4772dde2ca002efadfdfadfa421c9a685c1a99133ad30c16fa34f3edfc055910",
+      "patchSha256": "878e9f8ed4eb65406e9b02b3add67d7fdf58318c327429f27e34f4238ef12b2f",
+      "platforms": {
+        "darwin-arm64": {
+          "archive": "skillspector-darwin-arm64.tar.gz",
+          "sha256": "1be3512b75e33f9d71f68b7679b26e84bb899bdd6a695aa22f6e2a0a93e8cee2"
+        },
+        "darwin-x64": {
+          "archive": "skillspector-darwin-x64.tar.gz",
+          "sha256": "e49c048aa33aab9878819e15fcc7630e35ff63fc44ed7cbf38a18ced16329419"
+        },
+        "linux-arm64": {
+          "archive": "skillspector-linux-arm64.tar.gz",
+          "sha256": "76bacaec19147734eae1d1a2d9276e9259c8e27ca31fa4922d70c451f4af8ce9"
+        },
+        "linux-x64": {
+          "archive": "skillspector-linux-x64.tar.gz",
+          "sha256": "c90eb86a5016e94e4bf4f9823d19977745090712da7eb19faf6582b2109577c4"
+        },
+        "win32-x64": {
+          "archive": "skillspector-win32-x64.tar.gz",
+          "sha256": "b2c41e624af401e1b5f4015db14ec73e6caf3fc1bb405d83f6eab6fabff0bdfa"
+        }
+      }
+    },
+    "jactionlint": {
+      "baseVersion": "2.7.1",
+      "lockSha256": "dc735bc05ec45ffb0275bed9ac0f8177f878d38ee0fdda86a9a9c5a14ba945cd",
+      "platforms": {
+        "darwin-arm64": {
+          "archive": "jactionlint-2.7.1-py3-none-macosx_11_0_arm64.whl",
+          "sha256": "9b0f6a48b444d4f7e9a8c6ee8746beeb6ddb321eb5480136ec740980ac0c5a87"
+        },
+        "darwin-x64": {
+          "archive": "jactionlint-2.7.1-py3-none-macosx_10_9_x86_64.whl",
+          "sha256": "4674f7a6607121954ed57534c7421eb31cb8165ac9a0acd8a594cd11244cc123"
+        },
+        "linux-arm64": {
+          "archive": "jactionlint-2.7.1-py3-none-manylinux_2_17_aarch64.whl",
+          "sha256": "f7ffc78a45a57c3dfa89f20a06cc018a620d9f48a423cdcc0c5bc1442967be79"
+        },
+        "linux-x64": {
+          "archive": "jactionlint-2.7.1-py3-none-manylinux_2_17_x86_64.whl",
+          "sha256": "12bc2a6343568b07fe6594f874006f3e6fc5edb23207e9dc8d66698963472279"
+        },
+        "win32-arm64": {
+          "archive": "jactionlint-2.7.1-py3-none-win_arm64.whl",
+          "sha256": "a174033655063e5f68091a41eafc9ef40f923a2fe6923a577c88e41613886b27"
+        },
+        "win32-x64": {
+          "archive": "jactionlint-2.7.1-py3-none-win_amd64.whl",
+          "sha256": "8e39a29e0ba7e8acce762e8ea1f1d06d35af5224a68483158aabf0a4b5670fda"
+        }
+      }
+    },
+    "agentshield": {
+      "baseVersion": "1.6.0",
+      "integrity": "sha512-lpeHG96DtEn7ofq7Iiyvq29piQOwParaiZOdDB206i4ZeCL4yjwT6xN5BSGI4yhCEAN0eO0f9F9hxHLBuRqf/g==",
+      "platforms": {
+        "universal": {
+          "archive": "agentshield-1.6.0.tar.gz",
+          "sha256": "445382394e728717bf993fbea91c7b12415f2f8fda6e9189bfff780389ec6c7c"
+        }
+      }
+    }
+  }
+}

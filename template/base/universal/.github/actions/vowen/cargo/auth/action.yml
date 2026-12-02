@@ -1,0 +1,31 @@
+name: Request crates.io token
+description: >-
+  Mint a short-lived crates.io token through OIDC trusted publishing, with no
+  third-party action in the publish path. Replaces
+  rust-lang/crates-io-auth-action, whose floating `v1` tag was deleted out from
+  under our pin. The caller must revoke the token in an `if: always()` step: a
+  composite action cannot declare a `post` hook, so the revoke is a visible
+  workflow step rather than an implicit one.
+
+inputs:
+  url:
+    description: 'Registry base URL. Defaults to https://crates.io.'
+    required: false
+    default: 'https://crates.io'
+
+outputs:
+  token:
+    description: 'The short-lived registry token. Masked in the log.'
+    value: ${{ steps.mint.outputs.token }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Mint the crates.io token
+      id: mint
+      shell: bash
+      env:
+        REGISTRY_URL: ${{ inputs.url }}
+      run: |
+        set -euo pipefail
+        node .vowen/scripts/registry/crates-io-trusted-token.mts --url "$REGISTRY_URL"

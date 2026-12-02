@@ -1,0 +1,28 @@
+# Vowen Go lint defaults for golangci-lint v2. Review enabled checks for this project.
+version: '2'
+
+linters:
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - ineffassign
+    - unused
+    - revive # style + flag-parameter (boolean-trap port)
+    - gocritic # opinionated pattern lints
+    - forbidigo # forbid specific APIs (chdir / print doctrine ports)
+  settings:
+    revive:
+      rules:
+        # Port of vowen/no-boolean-trap-param: a bool param is a call-site trap.
+        - name: flag-parameter
+    forbidigo:
+      forbid:
+        # Port of vowen/no-process-chdir: process-global cwd mutation races
+        # under parallel goroutines and breaks relative-path assumptions.
+        - pattern: ^os\.Chdir$
+          msg: 'process-global chdir is a race; pass an explicit base path instead'
+        # Port of vowen/no-console-prefer-logger: use the project logger, not
+        # bare fmt printing, so output routing (stdout vs stderr) stays disciplined.
+        - pattern: ^fmt\.Print(ln|f)?$
+          msg: 'use the project logger, not fmt.Print*, so stdout stays for data'

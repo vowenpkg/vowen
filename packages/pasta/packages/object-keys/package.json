@@ -1,0 +1,48 @@
+{
+  "name": "object-keys",
+  "version": "1.0.8",
+  "private": true,
+  "description": "Vowen local build replacement for object-keys",
+  "keywords": [
+    "local-build-replacement",
+    "vowen"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./implementation": {
+      "types": "./implementation.d.ts",
+      "default": "./implementation.js"
+    },
+    "./isArguments": {
+      "types": "./isArguments.d.ts",
+      "default": "./isArguments.js"
+    },
+    "./package.json": "./package.json",
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "vowen": {
+    "replacementFor": "object-keys",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+import { object, or } from '@optique/core/constructs'
+import { command, constant, flag, option } from '@optique/core/primitives'
+import { multiple, optional, withDefault } from '@optique/core/modifiers'
+import { string } from '@optique/core/valueparser'
+import { message } from '@optique/core/message'
+import { runParserSync } from '@optique/core'
+
+export const HELP_REQUESTED = Symbol('help-requested')
+
+const common = () => ({
+  target: optional(option('--target', string())),
+  dir: optional(option('--dir', string())),
+  json: withDefault(flag('--json'), false),
+})
+
+const audit = command(
+  'audit',
+  object({
+    command: constant('audit'),
+    ...common(),
+    coverage: withDefault(flag('--coverage'), false),
+    gaps: withDefault(flag('--gaps'), false),
+    surface: optional(option('--surface', string())),
+  }),
+  { description: message`Find call sites where primordials apply.` },
+)
+
+const mod = command(
+  'mod',
+  object({
+    command: constant('mod'),
+    ...common(),
+    apply: withDefault(flag('--apply'), false),
+    diff: withDefault(flag('--diff'), false),
+    includeGuessed: withDefault(flag('--include-guessed'), false),
+    noValidate: withDefault(flag('--no-validate'), false),
+    surface: optional(option('--surface', string())),
+  }),
+  { description: message`Rewrite call sites to use primordials.` },
+)
+
+const lint = command(
+  'lint',
+  object({
+    command: constant('lint'),
+    ...common(),
+    primordialSources: multiple(option('--primordials-source', string())),
+  }),
+  { description: message`Check primordials style rules.` },
+)
+
+export const parser = or(
+  object({
+    command: constant(undefined),
+    target: optional(option('--target', string())),
+    json: withDefault(flag('--json'), false),
+    describe: withDefault(flag('--describe'), false),
+  }),
+  audit,
+  mod,
+  lint,
+)
+
+export function parseArgs({ args }) {
+  return runParserSync(parser, 'prim', args, {
+    help: { option: { names: ['-h', '--help'] }, onShow: () => HELP_REQUESTED },
+    onError: () => {
+      throw new Error('Invalid primordial command or options')
+    },
+  })
+}

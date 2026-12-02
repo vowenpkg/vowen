@@ -1,0 +1,4 @@
+{
+  "description": "Vowen session and spend statusline hooks",
+  "modules": ["./register.mts"]
+}

@@ -1,0 +1,237 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package(s) to publish in dependency order
+        type: string
+        default: all
+      dry_run:
+        description: Stage and validate without publishing to npm
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    name: Stage & verify packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Resolve toolchain versions
+        id: toolchain
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const read = p =>
+              fs.existsSync(p)
+                ? fs.readFileSync(p, "utf8").split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith("#")) || ""
+                : "";
+            const pkg = fs.existsSync("package.json") ? JSON.parse(fs.readFileSync("package.json", "utf8")) : {};
+            const toList = v => (Array.isArray(v) ? v : v ? [v] : []);
+            const devNode = toList(pkg.devEngines?.runtime).find(e => e && e.name === "node" && typeof e.version === "string")?.version;
+            const nodeVer = (read(".node-version") || read(".nvmrc") || pkg.engines?.node || devNode || "24").replace(/[\r\n]+/g, " ").trim();
+            let pnpmVer = "";
+            if (!(typeof pkg.packageManager === "string" && pkg.packageManager.startsWith("pnpm@"))) {
+              const pnpmEntry = toList(pkg.devEngines?.packageManager).find(e => e && e.name === "pnpm" && typeof e.version === "string");
+              const raw = pnpmEntry?.version || pkg.engines?.pnpm || "12";
+              const pickClause = c => {
+                const lower = c.replace(/<=?\s*\d+(?:\.\d+(?:\.\d+)?)?(?:-[^\s]+)?/g, "");
+                const m = lower.match(/\d+(?:\.\d+(?:\.\d+)?)?/);
+                if (m) return m[0];
+                const lte = c.match(/<=\s*(\d+(?:\.\d+(?:\.\d+)?)?)/);
+                if (lte) return lte[1];
+                const lt = c.match(/<\s*(\d+)/);
+                if (lt) return String(Math.max(Number(lt[1]) - 1, 1));
+                return "";
+              };
+              const parseTuple = v => v.split(".").map(Number).concat(0, 0).slice(0, 3);
+              const candidates = raw.split("||").map(pickClause).filter(Boolean);
+              candidates.sort((a, b) => {
+                const pa = parseTuple(a), pb = parseTuple(b);
+                return pa[0] - pb[0] || pa[1] - pb[1] || pa[2] - pb[2];
+              });
+              pnpmVer = candidates.pop() || "12";
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `node=${nodeVer}\npnpm=${pnpmVer}\n`);
+          '
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ steps.toolchain.outputs.pnpm }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v4.4.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Vowen checks
+        run: pnpm run check
+
+      - name: Check packed packages
+        run: pnpm run check:package
+
+      - name: Check publish configuration
+        run: pnpm run check:publish
+
+  publish:
+    name: Publish npm packages
+    needs: stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: publish-npm
+    outputs:
+      version: ${{ steps.pkg-version.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Resolve toolchain versions
+        id: toolchain
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const read = p =>
+              fs.existsSync(p)
+                ? fs.readFileSync(p, "utf8").split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith("#")) || ""
+                : "";
+            const pkg = fs.existsSync("package.json") ? JSON.parse(fs.readFileSync("package.json", "utf8")) : {};
+            const toList = v => (Array.isArray(v) ? v : v ? [v] : []);
+            const devNode = toList(pkg.devEngines?.runtime).find(e => e && e.name === "node" && typeof e.version === "string")?.version;
+            const nodeVer = (read(".node-version") || read(".nvmrc") || pkg.engines?.node || devNode || "24").replace(/[\r\n]+/g, " ").trim();
+            let pnpmVer = "";
+            if (!(typeof pkg.packageManager === "string" && pkg.packageManager.startsWith("pnpm@"))) {
+              const pnpmEntry = toList(pkg.devEngines?.packageManager).find(e => e && e.name === "pnpm" && typeof e.version === "string");
+              const raw = pnpmEntry?.version || pkg.engines?.pnpm || "12";
+              const pickClause = c => {
+                const lower = c.replace(/<=?\s*\d+(?:\.\d+(?:\.\d+)?)?(?:-[^\s]+)?/g, "");
+                const m = lower.match(/\d+(?:\.\d+(?:\.\d+)?)?/);
+                if (m) return m[0];
+                const lte = c.match(/<=\s*(\d+(?:\.\d+(?:\.\d+)?)?)/);
+                if (lte) return lte[1];
+                const lt = c.match(/<\s*(\d+)/);
+                if (lt) return String(Math.max(Number(lt[1]) - 1, 1));
+                return "";
+              };
+              const parseTuple = v => v.split(".").map(Number).concat(0, 0).slice(0, 3);
+              const candidates = raw.split("||").map(pickClause).filter(Boolean);
+              candidates.sort((a, b) => {
+                const pa = parseTuple(a), pb = parseTuple(b);
+                return pa[0] - pb[0] || pa[1] - pb[1] || pa[2] - pb[2];
+              });
+              pnpmVer = candidates.pop() || "12";
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `node=${nodeVer}\npnpm=${pnpmVer}\n`);
+          '
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ steps.toolchain.outputs.pnpm }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v4.4.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm run build
+
+      - name: Record release version
+        id: pkg-version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Publish packages
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          TARGET_PKG: ${{ inputs.package }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          version=${version%%+*}
+          if [[ $version == *-* ]]; then tag=next; else tag=latest; fi
+          flags=(--access public --provenance --no-git-checks --tag "$tag")
+          if [[ $DRY_RUN == true ]]; then flags+=(--dry-run); fi
+          for pkg_dir in . packages/*; do
+            [ -f "$pkg_dir/package.json" ] || continue
+            is_private=$(node -p "Boolean(require('./' + process.argv[1] + '/package.json').private)" "$pkg_dir")
+            [ "$is_private" = "false" ] || continue
+            pkg_name=$(node -p "require('./' + process.argv[1] + '/package.json').name || ''" "$pkg_dir")
+            [ -n "$pkg_name" ] || continue
+            if [[ $TARGET_PKG == all || $TARGET_PKG == "$pkg_name" ]]; then
+              (cd "$pkg_dir" && pnpm stage publish "${flags[@]}")
+            fi
+          done
+
+  tag-release:
+    name: Tag release commit
+    needs: [publish]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create or verify release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          STATUS=$(curl -s -o /tmp/tag-ref.json -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG")
+          if [ "$STATUS" = "200" ]; then
+            OBJ_TYPE=$(node -p "require('/tmp/tag-ref.json').object.type")
+            EXISTING=$(node -p "require('/tmp/tag-ref.json').object.sha")
+            if [ "$OBJ_TYPE" = "tag" ]; then
+              curl -sfS \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/git/tags/$EXISTING" \
+                -o /tmp/tag-obj.json
+              EXISTING=$(node -p "require('/tmp/tag-obj.json').object.sha")
+            fi
+            if [ "$EXISTING" = "$GITHUB_SHA" ]; then
+              echo "Tag $TAG already points to $GITHUB_SHA."
+              exit 0
+            fi
+            echo "::error::Tag $TAG points to $EXISTING, expected $GITHUB_SHA." >&2
+            exit 1
+          fi
+          if [ "$STATUS" != "404" ]; then
+            echo "::error::Unexpected GitHub API status $STATUS checking tag $TAG." >&2
+            exit 1
+          fi
+          curl -sfS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs" \
+            -d "{\"ref\":\"refs/tags/$TAG\",\"sha\":\"$GITHUB_SHA\"}" > /dev/null
+          echo "Created tag $TAG -> $GITHUB_SHA"
+        shell: bash

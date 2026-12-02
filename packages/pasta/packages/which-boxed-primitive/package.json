@@ -1,0 +1,40 @@
+{
+  "name": "which-boxed-primitive",
+  "version": "1.0.9",
+  "private": true,
+  "description": "Vowen local build replacement for which-boxed-primitive",
+  "keywords": [
+    "local-build-replacement",
+    "vowen"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "vowen": {
+    "replacementFor": "which-boxed-primitive",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

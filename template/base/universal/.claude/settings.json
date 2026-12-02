@@ -1,0 +1,100 @@
+{
+  "// <vowen>": "Managed by vowen; edit the template, then sync.",
+  "// auth": "No apiKeyHelper. Claude Code spawns that runner with neither env nor cwd, so it could never read AI_BALANCER_ENABLED, and a helper that returns nothing renders as 'apiKeyHelper failed: did not return a value' on every launch. The balancer route instead exports ANTHROPIC_API_KEY into CLAUDE_ENV_FILE from the ai-balancer-proxy-start SessionStart hook, which DOES receive the env and so can gate on the flag. Nothing persists in settings, so the claude.ai login is the default and needs no undo.",
+  "// env": "The vowen no-phone-home knobs, one copy per delivery surface. VOWEN_ENV (.github/actions/vowen/setup/vowen-env.json) is the source; the shell-rc bridge and CI setup action derive from it, and this block covers a Claude Code session and every tool it spawns. Kept in lockstep by agent/settings-env-matches-vowen-env.mts, so a knob added there fails this file until it is added here too.",
+  "env": {
+    "AI_BALANCER_ENABLED": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "COPILOT_OTEL_ENABLED": "false",
+    "COREPACK_ENABLE_PROJECT_SPEC": "0",
+    "DISABLE_TELEMETRY": "1",
+    "DO_NOT_TRACK": "true",
+    "FALLOW_TELEMETRY_DISABLED": "1",
+    "FALLOW_UPDATE_CHECK": "off",
+    "GH_TELEMETRY": "false",
+    "LANGCHAIN_TRACING": "false",
+    "LANGCHAIN_TRACING_V2": "false",
+    "LANGSMITH_TRACING": "false",
+    "NO_UPDATE_NOTIFIER": "1",
+    "OTEL_SDK_DISABLED": "true"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "vowen-hook-snapshot PostToolUse"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "vowen-hook-snapshot PreToolUse"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/repo/bootstrap/fetch-session.mts"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "vowen-hook-snapshot SessionStart"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "vowen-hook-snapshot Stop"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "vowen-hook-snapshot UserPromptSubmit"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": ["Bash(gh release create:*)", "SendMessage"],
+    "deny": [
+      "Bash(npm publish:*)",
+      "Bash(pnpm publish:*)",
+      "Bash(yarn publish:*)"
+    ],
+    "ask": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "script=\"$CLAUDE_PROJECT_DIR/.vowen/scripts/spend/statusline.mts\" && [ -f \"$script\" ] && node \"$script\" || true"
+  },
+  "// </vowen>": "Repository-owned Claude settings belong below this marker."
+}

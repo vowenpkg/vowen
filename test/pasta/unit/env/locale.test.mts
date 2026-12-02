@@ -1,0 +1,256 @@
+/**
+ * @file Unit tests for locale environment variable getters. Tests getLang() for
+ *   locale/language settings (LANG, LC_ALL, LC_MESSAGES). Returns locale string
+ *   (e.g., "en_US.UTF-8") or undefined if not set. Uses rewire for test
+ *   isolation. Critical for internationalization and character encoding.
+ */
+
+import process from 'node:process'
+
+import { afterEach, describe, expect, it } from 'vitest'
+
+import {
+  getLang,
+  getLcAll,
+  getLcMessages,
+} from '../../../../packages/pasta/src/env/locale.mts'
+import {
+  clearEnv,
+  resetEnv,
+  setEnv,
+} from '../../../../packages/pasta/src/env/rewire.mts'
+
+describe('env/locale', () => {
+  afterEach(() => {
+    resetEnv()
+  })
+
+  describe('getLang', () => {
+    it('should return LANG environment variable when set', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      expect(getLang()).toBe('en_US.UTF-8')
+    })
+
+    it('should fall back to process.env when override is cleared', () => {
+      clearEnv('LANG')
+      expect(getLang()).toBe(process.env['LANG'])
+    })
+
+    it('should handle various locale formats', () => {
+      setEnv('LANG', 'fr_FR.UTF-8')
+      expect(getLang()).toBe('fr_FR.UTF-8')
+
+      setEnv('LANG', 'de_DE')
+      expect(getLang()).toBe('de_DE')
+
+      setEnv('LANG', 'C')
+      expect(getLang()).toBe('C')
+
+      setEnv('LANG', 'POSIX')
+      expect(getLang()).toBe('POSIX')
+    })
+
+    it('should handle empty string', () => {
+      setEnv('LANG', '')
+      expect(getLang()).toBe('')
+    })
+
+    it('should handle locale with encoding', () => {
+      setEnv('LANG', 'ja_JP.eucJP')
+      expect(getLang()).toBe('ja_JP.eucJP')
+    })
+
+    it('should handle locale with variant', () => {
+      setEnv('LANG', 'en_US.UTF-8@latn')
+      expect(getLang()).toBe('en_US.UTF-8@latn')
+    })
+  })
+
+  describe('getLcAll', () => {
+    it('should return LC_ALL environment variable when set', () => {
+      setEnv('LC_ALL', 'en_US.UTF-8')
+      expect(getLcAll()).toBe('en_US.UTF-8')
+    })
+
+    it('should fall back to process.env when override is cleared', () => {
+      clearEnv('LC_ALL')
+      expect(getLcAll()).toBe(process.env['LC_ALL'])
+    })
+
+    it('should handle various locale formats', () => {
+      setEnv('LC_ALL', 'es_ES.UTF-8')
+      expect(getLcAll()).toBe('es_ES.UTF-8')
+
+      setEnv('LC_ALL', 'zh_CN.GB2312')
+      expect(getLcAll()).toBe('zh_CN.GB2312')
+
+      setEnv('LC_ALL', 'C')
+      expect(getLcAll()).toBe('C')
+    })
+
+    it('should handle empty string', () => {
+      setEnv('LC_ALL', '')
+      expect(getLcAll()).toBe('')
+    })
+
+    it('should be independent of LANG', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      setEnv('LC_ALL', 'fr_FR.UTF-8')
+      expect(getLang()).toBe('en_US.UTF-8')
+      expect(getLcAll()).toBe('fr_FR.UTF-8')
+    })
+
+    it('should handle locale override', () => {
+      setEnv('LC_ALL', 'it_IT.UTF-8')
+      expect(getLcAll()).toBe('it_IT.UTF-8')
+    })
+  })
+
+  describe('getLcMessages', () => {
+    it('should return LC_MESSAGES environment variable when set', () => {
+      setEnv('LC_MESSAGES', 'en_US.UTF-8')
+      expect(getLcMessages()).toBe('en_US.UTF-8')
+    })
+
+    it('should fall back to process.env when override is cleared', () => {
+      clearEnv('LC_MESSAGES')
+      expect(getLcMessages()).toBe(process.env['LC_MESSAGES'])
+    })
+
+    it('should handle various locale formats', () => {
+      setEnv('LC_MESSAGES', 'pt_BR.UTF-8')
+      expect(getLcMessages()).toBe('pt_BR.UTF-8')
+
+      setEnv('LC_MESSAGES', 'ru_RU.UTF-8')
+      expect(getLcMessages()).toBe('ru_RU.UTF-8')
+
+      setEnv('LC_MESSAGES', 'C')
+      expect(getLcMessages()).toBe('C')
+    })
+
+    it('should handle empty string', () => {
+      setEnv('LC_MESSAGES', '')
+      expect(getLcMessages()).toBe('')
+    })
+
+    it('should be independent of LANG and LC_ALL', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      setEnv('LC_ALL', 'fr_FR.UTF-8')
+      setEnv('LC_MESSAGES', 'de_DE.UTF-8')
+      expect(getLang()).toBe('en_US.UTF-8')
+      expect(getLcAll()).toBe('fr_FR.UTF-8')
+      expect(getLcMessages()).toBe('de_DE.UTF-8')
+    })
+
+    it('should handle message-specific locale', () => {
+      setEnv('LC_MESSAGES', 'ko_KR.UTF-8')
+      expect(getLcMessages()).toBe('ko_KR.UTF-8')
+    })
+  })
+
+  describe('locale interaction', () => {
+    it('should allow setting all locale variables independently', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      setEnv('LC_ALL', 'fr_FR.UTF-8')
+      setEnv('LC_MESSAGES', 'de_DE.UTF-8')
+
+      expect(getLang()).toBe('en_US.UTF-8')
+      expect(getLcAll()).toBe('fr_FR.UTF-8')
+      expect(getLcMessages()).toBe('de_DE.UTF-8')
+    })
+
+    it('should handle clearing individual locale variables', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      setEnv('LC_ALL', 'fr_FR.UTF-8')
+      setEnv('LC_MESSAGES', 'de_DE.UTF-8')
+
+      clearEnv('LC_ALL')
+
+      expect(getLang()).toBe('en_US.UTF-8')
+      expect(getLcAll()).toBe(process.env['LC_ALL'])
+      expect(getLcMessages()).toBe('de_DE.UTF-8')
+    })
+
+    it('should handle resetting all environment variables', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      setEnv('LC_ALL', 'fr_FR.UTF-8')
+      setEnv('LC_MESSAGES', 'de_DE.UTF-8')
+
+      resetEnv()
+
+      // After reset, values track actual process.env
+      expect(getLang()).toBe(process.env['LANG'])
+      expect(getLcAll()).toBe(process.env['LC_ALL'])
+      expect(getLcMessages()).toBe(process.env['LC_MESSAGES'])
+    })
+
+    it('should handle updating locale values', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      expect(getLang()).toBe('en_US.UTF-8')
+
+      setEnv('LANG', 'ja_JP.UTF-8')
+      expect(getLang()).toBe('ja_JP.UTF-8')
+
+      setEnv('LANG', 'zh_CN.UTF-8')
+      expect(getLang()).toBe('zh_CN.UTF-8')
+    })
+  })
+
+  describe('edge cases', () => {
+    it('should handle special characters in locale', () => {
+      setEnv('LANG', 'en_US.UTF-8@special')
+      expect(getLang()).toBe('en_US.UTF-8@special')
+    })
+
+    it('should handle numeric values as strings', () => {
+      setEnv('LANG', '12345')
+      expect(getLang()).toBe('12345')
+    })
+
+    it('should handle whitespace in values', () => {
+      setEnv('LANG', ' en_US.UTF-8 ')
+      expect(getLang()).toBe(' en_US.UTF-8 ')
+    })
+
+    it('should handle multiple clearing and setting', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      clearEnv('LANG')
+      expect(getLang()).toBe(process.env['LANG'])
+
+      setEnv('LANG', 'fr_FR.UTF-8')
+      expect(getLang()).toBe('fr_FR.UTF-8')
+
+      clearEnv('LANG')
+      expect(getLang()).toBe(process.env['LANG'])
+    })
+
+    it('should handle all three variables being unset', () => {
+      clearEnv('LANG')
+      clearEnv('LC_ALL')
+      clearEnv('LC_MESSAGES')
+
+      // After clearing overrides, all three fall back to process.env.
+      expect(getLang()).toBe(process.env['LANG'])
+      expect(getLcAll()).toBe(process.env['LC_ALL'])
+      expect(getLcMessages()).toBe(process.env['LC_MESSAGES'])
+    })
+
+    it('should handle consecutive reads', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+
+      expect(getLang()).toBe('en_US.UTF-8')
+      expect(getLang()).toBe('en_US.UTF-8')
+      expect(getLang()).toBe('en_US.UTF-8')
+    })
+
+    it('should handle alternating between variables', () => {
+      setEnv('LANG', 'en_US.UTF-8')
+      setEnv('LC_ALL', 'fr_FR.UTF-8')
+
+      expect(getLang()).toBe('en_US.UTF-8')
+      expect(getLcAll()).toBe('fr_FR.UTF-8')
+      expect(getLang()).toBe('en_US.UTF-8')
+      expect(getLcAll()).toBe('fr_FR.UTF-8')
+    })
+  })
+})

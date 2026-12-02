@@ -1,0 +1,9 @@
+# Vowen Rust lint defaults. Review prohibited APIs and thresholds for this project.
+max-fn-params-bools = 1
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true
+disallowed-methods = [
+  { path = "std::env::set_current_dir", reason = "process-wide chdir is a race; pass an explicit base path instead" },
+  { path = "std::env::current_dir", reason = "working directory is ambient state; pass an explicit base path instead" },
+  { path = "slice::to_vec", reason = "avoid heap-allocating slice copies on hot paths; iterate by index, borrow the slice, or opt out with #[allow(clippy::disallowed_methods)] + a reason comment" },
+]

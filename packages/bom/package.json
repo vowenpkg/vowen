@@ -1,0 +1,58 @@
+{
+  "name": "@vowen/bom",
+  "version": "0.1.0",
+  "description": "Type-safe CycloneDX and SPDX SBOM generator and CLI powered by @vowen/purl",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/bom"
+  },
+  "bin": {
+    "vowen-bom": "./dist/bin/bom.cjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.cts",
+      "source": "./index.mts",
+      "default": "./dist/index.cjs"
+    },
+    "./cli": {
+      "types": "./dist/src/cli.d.cts",
+      "source": "./src/cli.mts",
+      "default": "./dist/src/cli.cjs"
+    },
+    "./api/goog/deps": {
+      "types": "./dist/src/api/goog/deps.d.cts",
+      "source": "./src/api/goog/deps.mts",
+      "default": "./dist/src/api/goog/deps.cjs"
+    },
+    "./formats": {
+      "types": "./dist/src/formats.d.cts",
+      "source": "./src/formats.mts",
+      "default": "./dist/src/formats.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prepublishOnly": "node -e \"if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('Publish through the npm workflow')\""
+  },
+  "dependencies": {
+    "@vowen/purl": "workspace:*"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

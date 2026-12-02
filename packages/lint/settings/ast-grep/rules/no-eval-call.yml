@@ -1,0 +1,13 @@
+id: no-eval-call
+language: TypeScript
+severity: error
+message: Do not call eval(); use structured parsing or static dispatch instead.
+note: Direct eval executes arbitrary code strings and prevents static analysis and bundling.
+ignores:
+  - '**/build/**'
+  - '**/dist/**'
+  - '**/node_modules/**'
+  - '**/test/**'
+  - '**/*.test.*'
+rule:
+  pattern: eval($$$ARGS)

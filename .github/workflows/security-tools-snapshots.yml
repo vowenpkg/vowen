@@ -1,0 +1,564 @@
+name: Security tools snapshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish built scanner snapshots to GHCR
+        type: boolean
+        required: false
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '.vowen/scripts/setup/security/external-tools.json'
+      - '.vowen/scripts/setup/security/snapshots.json'
+      - '.vowen/scripts/setup/security/skillspector/**'
+      - '.vowen/scripts/setup/security/jactionlint/**'
+      - '.github/workflows/security-tools-snapshots.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-tools-snapshots-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  zizmor:
+    name: Zizmor snapshot (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: darwin-arm64
+            runner: macos-15
+            rust_target: aarch64-apple-darwin
+            ext: ''
+            archive: zizmor-darwin-arm64.tar.gz
+            oras_asset: oras_1.3.0_darwin_arm64.tar.gz
+            oras_sha: e10c6552c02d5a7c7eaf7170d3b6f7f094b675a98a1e0edf4d4478a909447245
+          - platform: darwin-x64
+            runner: macos-15-intel
+            rust_target: x86_64-apple-darwin
+            ext: ''
+            archive: zizmor-darwin-x64.tar.gz
+            oras_asset: oras_1.3.0_darwin_amd64.tar.gz
+            oras_sha: 82c33f7da8430ea7fa7e7bdf7721be0a0d0481e5ccb2472ea438490d5e8641a9
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+            ext: ''
+            archive: zizmor-linux-arm64.tar.gz
+            oras_asset: oras_1.3.0_linux_arm64.tar.gz
+            oras_sha: 7649738b48fde10542bcc8b0e9b460ba83936c75fb5be01ee6d4443764a14352
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-gnu
+            ext: ''
+            archive: zizmor-linux-x64.tar.gz
+            oras_asset: oras_1.3.0_linux_amd64.tar.gz
+            oras_sha: 6cdc692f929100feb08aa8de584d02f7bcc30ec7d88bc2adc2054d782db57c64
+          - platform: win32-x64
+            runner: windows-2025
+            rust_target: x86_64-pc-windows-msvc
+            ext: '.exe'
+            archive: zizmor-win32-x64.zip
+            oras_asset: oras_1.3.0_windows_amd64.zip
+            oras_sha: b050e93aa0dc7a79a61fa8e4074dfa302c41d4af01b634fe393c5dd687536aee
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune --depth 1 origin "${TRIGGER_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Check if zizmor snapshot is active
+        id: active
+        shell: bash
+        run: |
+          set -euo pipefail
+          pinned="$(jq -er '.tools.zizmor.version' .vowen/scripts/setup/security/external-tools.json)"
+          base="$(jq -er '.tools.zizmor.baseVersion' .vowen/scripts/setup/security/snapshots.json)"
+          commit="$(jq -er '.tools.zizmor.commit' .vowen/scripts/setup/security/snapshots.json)"
+          if [ "$pinned" = "$base" ] && [[ "$commit" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and package zizmor snapshot
+        if: steps.active.outputs.enabled == 'true'
+        shell: bash
+        env:
+          COMMIT: ${{ steps.active.outputs.commit }}
+          RUST_TARGET: ${{ matrix.rust_target }}
+          EXT: ${{ matrix.ext }}
+          ARCHIVE: ${{ matrix.archive }}
+          VOWEN_RUNNER_OS: ${{ runner.os }}
+        run: |
+          set -euo pipefail
+          TEMP_DIR="$RUNNER_TEMP"
+          if [[ "$VOWEN_RUNNER_OS" == "Windows" ]]; then
+            TEMP_DIR="$(cygpath -u "$RUNNER_TEMP")"
+          fi
+          sha256_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print $1}'
+            else
+              shasum -a 256 "$1" | awk '{print $1}'
+            fi
+          }
+          rustup target add "$RUST_TARGET"
+          src="$(mktemp -d "$TEMP_DIR/zizmor-src.XXXXXX")"
+          trap 'rm -rf "$src"' EXIT
+          git init -q "$src"
+          git -C "$src" fetch --no-tags --depth=1 https://github.com/zizmorcore/zizmor.git "$COMMIT"
+          git -C "$src" checkout -q --detach "$COMMIT"
+          (cd "$src" && cargo build --locked --release --target "$RUST_TARGET" --bin zizmor)
+          bin="$src/target/$RUST_TARGET/release/zizmor${EXT}"
+          out_dir="$TEMP_DIR/zizmor-pkg"
+          mkdir -p "$out_dir"
+          cp "$bin" "$out_dir/zizmor${EXT}"
+          if [[ "$ARCHIVE" == *.zip ]]; then
+            (cd "$out_dir" && 7z a -tzip "../$ARCHIVE" "zizmor${EXT}" >/dev/null)
+          else
+            tar -C "$out_dir" -czf "$TEMP_DIR/$ARCHIVE" "zizmor${EXT}"
+          fi
+          sha="$(sha256_file "$TEMP_DIR/$ARCHIVE")"
+          echo "archive=$ARCHIVE sha256=$sha"
+
+      - name: Publish zizmor snapshot to GHCR
+        if: steps.active.outputs.enabled == 'true' && github.repository == 'vowenpkg/vowen' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          PLATFORM: ${{ matrix.platform }}
+          ARCHIVE: ${{ matrix.archive }}
+          ORAS_ASSET: ${{ matrix.oras_asset }}
+          ORAS_SHA: ${{ matrix.oras_sha }}
+          REPOSITORY: ghcr.io/vowenpkg/vowen/security-tools
+          VOWEN_RUNNER_OS: ${{ runner.os }}
+        run: |
+          set -euo pipefail
+          TEMP_DIR="$RUNNER_TEMP"
+          if [[ "$VOWEN_RUNNER_OS" == "Windows" ]]; then
+            TEMP_DIR="$(cygpath -u "$RUNNER_TEMP")"
+          fi
+          sha256_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print $1}'
+            else
+              shasum -a 256 "$1" | awk '{print $1}'
+            fi
+          }
+          sha="$(sha256_file "$TEMP_DIR/$ARCHIVE")"
+          if command -v oras >/dev/null 2>&1; then
+            ORAS_BIN="$(command -v oras)"
+          else
+            curl -fsSL --retry 3 "https://github.com/oras-project/oras/releases/download/v1.3.0/$ORAS_ASSET" -o "$TEMP_DIR/$ORAS_ASSET"
+            actual_oras_sha="$(sha256_file "$TEMP_DIR/$ORAS_ASSET")"
+            [ "$actual_oras_sha" = "$ORAS_SHA" ]
+            if [[ "$ORAS_ASSET" == *.zip ]]; then
+              (cd "$TEMP_DIR" && 7z x -y "$ORAS_ASSET" oras.exe >/dev/null)
+              ORAS_BIN="$TEMP_DIR/oras.exe"
+            else
+              tar -xzf "$TEMP_DIR/$ORAS_ASSET" -C "$TEMP_DIR" oras
+              ORAS_BIN="$TEMP_DIR/oras"
+            fi
+          fi
+          printf '%s' "$GH_TOKEN" | "$ORAS_BIN" login ghcr.io --username "$GH_ACTOR" --password-stdin
+          tag="$REPOSITORY:zizmor-$PLATFORM-$sha"
+          if "$ORAS_BIN" manifest fetch "$tag" >/dev/null 2>&1; then
+            echo "Already published: $tag"
+            exit 0
+          fi
+          (cd "$TEMP_DIR" && "$ORAS_BIN" push --artifact-type application/vnd.vowen.security-tool.v1 \
+            --annotation "org.opencontainers.image.title=Vowen security tools" \
+            --annotation "org.opencontainers.image.description=Pre-built, SHA-256-verified security scanner archives (zizmor, SkillSpector, jactionlint, AgentShield) for Vowen." \
+            --annotation "org.opencontainers.image.revision=$GITHUB_SHA" \
+            "$tag" "$ARCHIVE:application/octet-stream")
+
+  jactionlint:
+    name: jactionlint wheel snapshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune --depth 1 origin "${TRIGGER_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Publish jactionlint wheels to GHCR
+        if: github.repository == 'vowenpkg/vowen' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          REPOSITORY: ghcr.io/vowenpkg/vowen/security-tools
+        run: |
+          set -euo pipefail
+          oras_asset="oras_1.3.0_linux_amd64.tar.gz"
+          oras_sha="6cdc692f929100feb08aa8de584d02f7bcc30ec7d88bc2adc2054d782db57c64"
+          curl -fsSL --retry 3 "https://github.com/oras-project/oras/releases/download/v1.3.0/$oras_asset" -o "$RUNNER_TEMP/$oras_asset"
+          printf '%s  %s\n' "$oras_sha" "$RUNNER_TEMP/$oras_asset" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$oras_asset" -C "$RUNNER_TEMP" oras
+          printf '%s' "$GH_TOKEN" | "$RUNNER_TEMP/oras" login ghcr.io --username "$GH_ACTOR" --password-stdin
+          version="$(jq -er '.tools.jactionlint.version' .vowen/scripts/setup/security/external-tools.json)"
+          pypi_json="$(curl -fsSL "https://pypi.org/pypi/jactionlint/${version}/json")"
+          while IFS=$'\t' read -r platform archive expected_sha; do
+            tag="$REPOSITORY:jactionlint-$platform-$expected_sha"
+            if "$RUNNER_TEMP/oras" manifest fetch "$tag" >/dev/null 2>&1; then
+              echo "Already published: $tag"
+              continue
+            fi
+            url="$(jq -er --arg f "$archive" '.urls[] | select(.filename == $f) | .url' <<<"$pypi_json")"
+            curl -fsSL --retry 3 "$url" -o "$RUNNER_TEMP/$archive"
+            printf '%s  %s\n' "$expected_sha" "$RUNNER_TEMP/$archive" | sha256sum -c -
+            (cd "$RUNNER_TEMP" && "$RUNNER_TEMP/oras" push --artifact-type application/vnd.vowen.security-tool.v1 \
+              --annotation "org.opencontainers.image.title=Vowen security tools" \
+              --annotation "org.opencontainers.image.description=Pre-built, SHA-256-verified security scanner archives (zizmor, SkillSpector, jactionlint, AgentShield) for Vowen." \
+              --annotation "org.opencontainers.image.revision=$GITHUB_SHA" \
+              "$tag" "$archive:application/zip")
+          done < <(jq -r '.tools.jactionlint.platforms | to_entries[] | [.key, .value.archive, .value.sha256] | @tsv' .vowen/scripts/setup/security/snapshots.json)
+
+  agentshield:
+    name: AgentShield snapshot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune --depth 1 origin "${TRIGGER_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Package and publish AgentShield snapshot
+        if: github.repository == 'vowenpkg/vowen' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          REPOSITORY: ghcr.io/vowenpkg/vowen/security-tools
+        run: |
+          set -euo pipefail
+          version="$(jq -er '.tools.agentshield.version' .vowen/scripts/setup/security/external-tools.json)"
+          archive="agentshield-${version}.tar.gz"
+          work="$RUNNER_TEMP/agentshield-pkg"
+          mkdir -p "$work"
+          npm --prefix "$work" install --no-save --ignore-scripts --no-audit --no-fund "ecc-agentshield@${version}"
+          test -x "$work/node_modules/.bin/agentshield"
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+            -C "$work" -cf - node_modules | gzip -n > "$RUNNER_TEMP/$archive"
+          sha="$(sha256sum "$RUNNER_TEMP/$archive" | awk '{print $1}')"
+          echo "archive=$archive sha256=$sha"
+          oras_asset="oras_1.3.0_linux_amd64.tar.gz"
+          oras_sha="6cdc692f929100feb08aa8de584d02f7bcc30ec7d88bc2adc2054d782db57c64"
+          curl -fsSL --retry 3 "https://github.com/oras-project/oras/releases/download/v1.3.0/$oras_asset" -o "$RUNNER_TEMP/$oras_asset"
+          printf '%s  %s\n' "$oras_sha" "$RUNNER_TEMP/$oras_asset" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$oras_asset" -C "$RUNNER_TEMP" oras
+          printf '%s' "$GH_TOKEN" | "$RUNNER_TEMP/oras" login ghcr.io --username "$GH_ACTOR" --password-stdin
+          tag="$REPOSITORY:agentshield-universal-$sha"
+          if "$RUNNER_TEMP/oras" manifest fetch "$tag" >/dev/null 2>&1; then
+            echo "Already published: $tag"
+            exit 0
+          fi
+          (cd "$RUNNER_TEMP" && "$RUNNER_TEMP/oras" push --artifact-type application/vnd.vowen.security-tool.v1 \
+            --annotation "org.opencontainers.image.title=Vowen security tools" \
+            --annotation "org.opencontainers.image.description=Pre-built, SHA-256-verified security scanner archives (zizmor, SkillSpector, jactionlint, AgentShield) for Vowen." \
+            --annotation "org.opencontainers.image.revision=$GITHUB_SHA" \
+            "$tag" "$archive:application/gzip")
+
+  skillspector:
+    name: SkillSpector snapshot (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: darwin-arm64
+            runner: macos-15
+            archive: skillspector-darwin-arm64.tar.gz
+            oras_asset: oras_1.3.0_darwin_arm64.tar.gz
+            oras_sha: e10c6552c02d5a7c7eaf7170d3b6f7f094b675a98a1e0edf4d4478a909447245
+          - platform: darwin-x64
+            runner: macos-15-intel
+            archive: skillspector-darwin-x64.tar.gz
+            oras_asset: oras_1.3.0_darwin_amd64.tar.gz
+            oras_sha: 82c33f7da8430ea7fa7e7bdf7721be0a0d0481e5ccb2472ea438490d5e8641a9
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            archive: skillspector-linux-arm64.tar.gz
+            oras_asset: oras_1.3.0_linux_arm64.tar.gz
+            oras_sha: 7649738b48fde10542bcc8b0e9b460ba83936c75fb5be01ee6d4443764a14352
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            archive: skillspector-linux-x64.tar.gz
+            oras_asset: oras_1.3.0_linux_amd64.tar.gz
+            oras_sha: 6cdc692f929100feb08aa8de584d02f7bcc30ec7d88bc2adc2054d782db57c64
+          - platform: win32-x64
+            runner: windows-2025
+            archive: skillspector-win32-x64.tar.gz
+            oras_asset: oras_1.3.0_windows_amd64.zip
+            oras_sha: b050e93aa0dc7a79a61fa8e4074dfa302c41d4af01b634fe393c5dd687536aee
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune --depth 1 origin "${TRIGGER_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Sync locked SkillSpector, apply backport, and package
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          ARCHIVE: ${{ matrix.archive }}
+          VOWEN_RUNNER_OS: ${{ runner.os }}
+        run: |
+          set -euo pipefail
+          TEMP_DIR="$RUNNER_TEMP"
+          if [[ "$VOWEN_RUNNER_OS" == "Windows" ]]; then
+            TEMP_DIR="$(cygpath -u "$RUNNER_TEMP")"
+          fi
+          sha256_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print $1}'
+            else
+              shasum -a 256 "$1" | awk '{print $1}'
+            fi
+          }
+          uv_version="$(jq -er '.tools.uv.version' .vowen/scripts/setup/security/external-tools.json)"
+          uv_tag="$(jq -er '.tools.uv.tag // .tools.uv.version' .vowen/scripts/setup/security/external-tools.json)"
+          if command -v uv >/dev/null 2>&1 && uv --version | grep -Fq "uv $uv_version"; then
+            UV_BIN="$(command -v uv)"
+          else
+            uv_asset="$(jq -er --arg p "$PLATFORM" '.tools.uv.platforms[$p].asset' .vowen/scripts/setup/security/external-tools.json)"
+            uv_sri="$(jq -er --arg p "$PLATFORM" '.tools.uv.platforms[$p].integrity' .vowen/scripts/setup/security/external-tools.json)"
+            curl -fsSL --retry 3 "https://github.com/astral-sh/uv/releases/download/${uv_tag}/${uv_asset}" -o "$TEMP_DIR/$uv_asset"
+            actual_uv_sri="sha512-$(openssl dgst -sha512 -binary "$TEMP_DIR/$uv_asset" | openssl base64 -A)"
+            [ "$actual_uv_sri" = "$uv_sri" ]
+            uv_dir="$TEMP_DIR/uv-bin"
+            mkdir -p "$uv_dir"
+            if [[ "$uv_asset" == *.zip ]]; then
+              (cd "$uv_dir" && 7z x -y "../$uv_asset" >/dev/null)
+              UV_BIN="$(find "$uv_dir" -type f -name 'uv.exe' | head -n 1)"
+            else
+              tar -xzf "$TEMP_DIR/$uv_asset" -C "$uv_dir"
+              UV_BIN="$(find "$uv_dir" -type f -name 'uv' | head -n 1)"
+            fi
+            test -n "$UV_BIN"
+          fi
+          project=".vowen/scripts/setup/security/skillspector"
+          venv="$TEMP_DIR/skillspector-venv"
+          uv_env_path="$venv"
+          if [[ "$VOWEN_RUNNER_OS" == "Windows" ]]; then
+            uv_env_path="$(cygpath -w "$venv")"
+          fi
+          UV_PROJECT_ENVIRONMENT="$uv_env_path" "$UV_BIN" sync --locked --python 3.13 --project "$project"
+          site="$(find "$venv" -type d -name site-packages | head -n 1)"
+          test -n "$site"
+          git -C "$site" apply --check -p2 "$PWD/$project/reuse-text-views.patch"
+          git -C "$site" apply -p2 "$PWD/$project/reuse-text-views.patch"
+          (cd "$venv" && tar -czf "../$ARCHIVE" .)
+          sha="$(sha256_file "$TEMP_DIR/$ARCHIVE")"
+          echo "archive=$ARCHIVE sha256=$sha"
+
+      - name: Publish SkillSpector snapshot to GHCR
+        if: github.repository == 'vowenpkg/vowen' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          PLATFORM: ${{ matrix.platform }}
+          ARCHIVE: ${{ matrix.archive }}
+          ORAS_ASSET: ${{ matrix.oras_asset }}
+          ORAS_SHA: ${{ matrix.oras_sha }}
+          REPOSITORY: ghcr.io/vowenpkg/vowen/security-tools
+          VOWEN_RUNNER_OS: ${{ runner.os }}
+        run: |
+          set -euo pipefail
+          TEMP_DIR="$RUNNER_TEMP"
+          if [[ "$VOWEN_RUNNER_OS" == "Windows" ]]; then
+            TEMP_DIR="$(cygpath -u "$RUNNER_TEMP")"
+          fi
+          sha256_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print $1}'
+            else
+              shasum -a 256 "$1" | awk '{print $1}'
+            fi
+          }
+          sha="$(sha256_file "$TEMP_DIR/$ARCHIVE")"
+          if command -v oras >/dev/null 2>&1; then
+            ORAS_BIN="$(command -v oras)"
+          else
+            curl -fsSL --retry 3 "https://github.com/oras-project/oras/releases/download/v1.3.0/$ORAS_ASSET" -o "$TEMP_DIR/$ORAS_ASSET"
+            actual_oras_sha="$(sha256_file "$TEMP_DIR/$ORAS_ASSET")"
+            [ "$actual_oras_sha" = "$ORAS_SHA" ]
+            if [[ "$ORAS_ASSET" == *.zip ]]; then
+              (cd "$TEMP_DIR" && 7z x -y "$ORAS_ASSET" oras.exe >/dev/null)
+              ORAS_BIN="$TEMP_DIR/oras.exe"
+            else
+              tar -xzf "$TEMP_DIR/$ORAS_ASSET" -C "$TEMP_DIR" oras
+              ORAS_BIN="$TEMP_DIR/oras"
+            fi
+          fi
+          printf '%s' "$GH_TOKEN" | "$ORAS_BIN" login ghcr.io --username "$GH_ACTOR" --password-stdin
+          tag="$REPOSITORY:skillspector-$PLATFORM-$sha"
+          if "$ORAS_BIN" manifest fetch "$tag" >/dev/null 2>&1; then
+            echo "Already published: $tag"
+            exit 0
+          fi
+          (cd "$TEMP_DIR" && "$ORAS_BIN" push --artifact-type application/vnd.vowen.security-tool.v1 \
+            --annotation "org.opencontainers.image.title=Vowen security tools" \
+            --annotation "org.opencontainers.image.description=Pre-built, SHA-256-verified security scanner archives (zizmor, SkillSpector, jactionlint, AgentShield) for Vowen." \
+            --annotation "org.opencontainers.image.revision=$GITHUB_SHA" \
+            "$tag" "$ARCHIVE:application/gzip")
+
+  verify-public:
+    name: Verify anonymous GHCR pull
+    needs: [zizmor, jactionlint, agentshield, skillspector]
+    if: github.repository == 'vowenpkg/vowen' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune --depth 1 origin "${TRIGGER_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Probe anonymous pull
+        shell: bash
+        env:
+          REPOSITORY: ghcr.io/vowenpkg/vowen/security-tools
+        run: |
+          set -euo pipefail
+          oras_asset="oras_1.3.0_linux_amd64.tar.gz"
+          oras_sha="6cdc692f929100feb08aa8de584d02f7bcc30ec7d88bc2adc2054d782db57c64"
+          curl -fsSL --retry 3 "https://github.com/oras-project/oras/releases/download/v1.3.0/$oras_asset" -o "$RUNNER_TEMP/$oras_asset"
+          printf '%s  %s\n' "$oras_sha" "$RUNNER_TEMP/$oras_asset" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$oras_asset" -C "$RUNNER_TEMP" oras
+          sha="$(jq -er '.tools.jactionlint.platforms["linux-x64"].sha256' .vowen/scripts/setup/security/snapshots.json)"
+          export DOCKER_CONFIG
+          DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          if ! "$RUNNER_TEMP/oras" manifest fetch --descriptor "$REPOSITORY:jactionlint-linux-x64-$sha" >/dev/null; then
+            echo "::error::Anonymous GHCR pull failed. Open vowenpkg/vowen/security-tools -> Package settings -> Change visibility -> Public, then rerun."
+            exit 1
+          fi

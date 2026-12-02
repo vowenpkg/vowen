@@ -1,0 +1,105 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file Windows environment variable getters. Provides access to
+ *   Windows-specific user directory paths.
+ */
+
+import { getNodePath } from '../node/path.mts'
+import { normalizePath } from '../paths/normalize.mts'
+
+import { getEnvValue } from './rewire.mts'
+
+/**
+ * APPDATA environment variable. Points to the Application Data directory on
+ * Windows.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getAppdata } from '@vowen/utilities/env/windows'
+ *
+ *   const appdata = getAppdata()
+ *   // e.g. 'C:\\Users\\Public\\AppData\\Roaming' or undefined
+ *   ```
+ *
+ * @returns The Windows AppData roaming directory, or `undefined` if not set
+ */
+export function getAppdata() {
+  return getEnvValue('APPDATA')
+}
+
+/**
+ * The Windows roaming Application Data directory, falling back to the
+ * conventional location under `homeDir` when APPDATA is unset. Sole owner of
+ * the `AppData/Roaming` tail: every caller reads it from here so a relocation
+ * is a one-file edit.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getAppdataDir } from '@vowen/utilities/env/windows'
+ *
+ *   const dir = getAppdataDir(os.homedir())
+ *   // e.g. 'C:\\Users\\Public\\AppData\\Roaming'
+ *   ```
+ *
+ * @param homeDir - The user home directory used for the fallback.
+ *
+ * @returns The roaming AppData directory path
+ */
+export function getAppdataDir(homeDir) {
+  const path = getNodePath()
+  return getAppdata() ?? normalizePath(path.join(homeDir, 'AppData', 'Roaming'))
+}
+
+/**
+ * COMSPEC environment variable. Points to the Windows command processor
+ * (typically cmd.exe).
+ *
+ * @example
+ *   ;```typescript
+ *   import { getComspec } from '@vowen/utilities/env/windows'
+ *
+ *   const comspec = getComspec()
+ *   // e.g. 'C:\\Windows\\system32\\cmd.exe' or undefined
+ *   ```
+ *
+ * @returns The path to the command processor, or `undefined` if not set
+ */
+export function getComspec() {
+  return getEnvValue('COMSPEC')
+}
+
+/**
+ * LOCALAPPDATA environment variable. Points to the Local Application Data
+ * directory on Windows.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getLocalappdata } from '@vowen/utilities/env/windows'
+ *
+ *   const localAppdata = getLocalappdata()
+ *   // e.g. 'C:\\Users\\Public\\AppData\\Local' or undefined
+ *   ```
+ *
+ * @returns The Windows local AppData directory, or `undefined` if not set
+ */
+export function getLocalappdata() {
+  return getEnvValue('LOCALAPPDATA')
+}
+
+/**
+ * USERPROFILE environment variable. Windows user home directory path.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getUserprofile } from '@vowen/utilities/env/windows'
+ *
+ *   const userprofile = getUserprofile()
+ *   // e.g. 'C:\\Users\\Public' or undefined
+ *   ```
+ *
+ * @returns The Windows user profile directory, or `undefined` if not set
+ */
+export function getUserprofile() {
+  return getEnvValue('USERPROFILE')
+}

@@ -1,0 +1,24 @@
+# Static pnpm 12.30+ configDependencies patch pack for Vowen workspaces.
+# Consumers adopt this package via:
+#   configDependencies:
+#     '@vowen/security-patches': 0.1.0+sha512-<digest>
+#   include:
+#     '@vowen/security-patches':
+#       - patchedDependencies
+#
+# No JavaScript hooks are shipped; pnpm reads only static patchedDependencies
+# rules via package.json "pnpm": { "config": "./patches/config.yaml" }.
+# Security backport entries should also declare `fixes: [GHSA-...]` so
+# `pnpm audit` suppresses resolved advisories.
+patchedDependencies:
+  unused: ignore
+  rules:
+    # dedup: restore @polka/url@0.5 callable default export on 1.0.0-next.29 while keeping named parse for sirv
+    '@polka/url@1.0.0-next.29':
+      path: ./@polka__url@1.0.0-next.29.patch
+    # dedup: restore CJS and ESM default export on brace-expansion@5.0.12 so overrides to the fixed 5.0.12 release stay compatible
+    'brace-expansion@5.0.12':
+      path: ./brace-expansion@5.0.12.patch
+    # dedup: restore CJS and ESM default export on minimatch@10.2.6 so overrides to the fixed v10 major stay compatible
+    'minimatch@10.2.6':
+      path: ./minimatch@10.2.6.patch

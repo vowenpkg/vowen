@@ -1,0 +1,11 @@
+id: no-eval-call
+valid:
+  - |
+    export function parseData(text: string): unknown {
+      return JSON.parse(text)
+    }
+invalid:
+  - |
+    export function runDynamic(code: string): unknown {
+      return eval(code)
+    }

@@ -1,0 +1,131 @@
+/*
+ * @file Reading the Vowen API token directly from `process.env` misses the
+ *   keychain fallback and the legacy-alias chain. Use `resolveVowenApiToken()`
+ *   from `.vowen/scripts/auth/socket/token.mts` in async code. Detects direct env
+ *   reads:
+ *
+ *   - `process.env.SOCKET_API_TOKEN`
+ *   - `process.env['SOCKET_API_TOKEN']`
+ *   - `process.env.SOCKET_API_KEY` (legacy alias — also covered by
+ *     `vowen-api-token-env`, but flagged here for the helper-getter rewrite)
+ *     Skipped (allowed):
+ *   - Files at `src/secrets/...` — the helper itself + its implementation must
+ *     read `process.env`.
+ *   - Lines marked with `vowen-api-token-getter: allow direct-env` adjacent
+ *     comment — the bootstrap/setup hooks that legitimately read env before the
+ *     lib helper is available (CI runners, install scripts). No autofix: the
+ *     The right variant
+ *     (`readVowenApiToken` vs `readVowenApiTokenSync`) depends on whether the
+ *     caller is async-capable. Reporting only.
+ */
+
+import { normalizePath } from '../../../../.vowen/scripts/paths/normalize.mts'
+
+import { makeLineMatcher } from '../../lib/comment/markers.mts'
+import type { AstNode, RuleContext } from '../../lib/rule/types.mts'
+
+const FLAGGED_PROPERTIES = new Set(['SOCKET_API_KEY', 'SOCKET_API_TOKEN'])
+
+export function isProcessEnv(node: AstNode): boolean {
+  if (node.type !== 'MemberExpression') {
+    return false
+  }
+  const obj = (node as { object?: AstNode | undefined }).object
+  const prop = (node as { property?: AstNode | undefined }).property
+  if (!obj || !prop) {
+    return false
+  }
+  if (
+    obj.type !== 'Identifier' ||
+    (obj as { name?: string | undefined }).name !== 'process'
+  ) {
+    return false
+  }
+  if (
+    prop.type !== 'Identifier' ||
+    (prop as { name?: string | undefined }).name !== 'env'
+  ) {
+    return false
+  }
+  return true
+}
+
+// This rule's opt-out is its OWN marker family, spelled after the getter it
+// steers callers toward rather than `vowen/<rule>`. It stays a regex reader:
+// the vowen suppression table covers `oxlint-disable`-shaped waivers, and
+// folding a differently-named marker into it would make one table describe two
+// grammars.
+const BYPASS_RE = /vowen-api-token-getter:\s*allow direct-env/
+
+const rule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Use resolveVowenApiToken from .vowen/scripts/auth/socket/token.mts in async code; make synchronous callers async to preserve keychain fallback.',
+      category: 'Best Practices',
+      recommended: true,
+    },
+    messages: {
+      directEnv:
+        'Use `resolveVowenApiToken()` from `.vowen/scripts/auth/socket/token.mts`; make this caller async to preserve keychain fallback.',
+    },
+    schema: [],
+  },
+  create(context: RuleContext) {
+    const filename =
+      (context as { filename?: string | undefined }).filename ??
+      (
+        context as { getFilename?: (() => string) | undefined }
+      ).getFilename?.() ??
+      ''
+
+    if (/\/src\/secrets\//.test(normalizePath(filename))) {
+      return {}
+    }
+
+    const hasBypassComment = makeLineMatcher(context, BYPASS_RE)
+
+    function reportName(node: AstNode, name: string) {
+      if (hasBypassComment(node)) {
+        return
+      }
+      context.report({
+        node,
+        messageId: 'directEnv',
+        data: { name },
+      })
+    }
+
+    return {
+      MemberExpression(node: AstNode<'MemberExpression'>) {
+        const obj = (node as { object?: AstNode | undefined }).object
+        if (!obj || !isProcessEnv(obj)) {
+          return
+        }
+        const prop = (node as { property?: AstNode | undefined }).property
+        if (!prop) {
+          return
+        }
+        const computed = (node as { computed?: boolean | undefined }).computed
+        if (!computed && prop.type === 'Identifier') {
+          const name = (prop as { name?: string | undefined }).name ?? ''
+          if (FLAGGED_PROPERTIES.has(name)) {
+            reportName(node, name)
+          }
+          return
+        }
+        if (computed && prop.type === 'Literal') {
+          const v = (prop as { value?: unknown | undefined }).value
+          if (typeof v === 'string' && FLAGGED_PROPERTIES.has(v)) {
+            reportName(node, v)
+          }
+        }
+      },
+    }
+  },
+}
+
+// Oxlint plugin contract requires default-exported rule object.
+// oxlint-disable-next-line vowen/no-default-export -- oxlint plugin contract
+export default rule

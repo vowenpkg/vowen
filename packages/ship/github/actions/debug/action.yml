@@ -1,0 +1,45 @@
+name: 'Set up debugging'
+description: 'Parse a debug input and export VOWEN_DEBUG'
+
+inputs:
+  debug:
+    description: 'Debug input - accepts 0, 1, or DEBUG="..." format'
+    required: false
+    default: '0'
+
+outputs:
+  vowen_debug:
+    description: 'The processed VOWEN_DEBUG value'
+    value: ${{ steps.parse.outputs.vowen_debug }}
+  debug_value:
+    description: 'The processed DEBUG value'
+    value: ${{ steps.parse.outputs.debug_value }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Parse debug input
+      id: parse
+      shell: bash
+      env:
+        DEBUG_INPUT: ${{ inputs.debug }}
+      run: |
+        if [[ "$DEBUG_INPUT" =~ ^DEBUG=[\'\"]*(.+)[\'\"]*$ ]]; then
+          debug_value="${BASH_REMATCH[1]}"
+        else
+          debug_value="$DEBUG_INPUT"
+        fi
+        if [[ "$debug_value" == *$'\n'* || "$debug_value" == *$'\r'* ]]; then
+          echo '::error::debug input must be a single line' >&2
+          exit 1
+        fi
+        {
+          printf 'vowen_debug=%s\n' "$debug_value"
+          printf 'debug_value=%s\n' "$debug_value"
+        } >> "$GITHUB_OUTPUT"
+        if [[ -n "$debug_value" && "$debug_value" != "0" ]]; then
+          {
+            printf 'DEBUG=%s\n' "$debug_value"
+            printf 'VOWEN_DEBUG=%s\n' "$debug_value"
+          } >> "$GITHUB_ENV"
+        fi

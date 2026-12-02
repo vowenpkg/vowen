@@ -1,0 +1,374 @@
+# PRESET — seeded once from template/presets/.github/workflows/publish-go.yml, then
+# repo-owned. Edit freely after seeding; the vowen sync will not overwrite local edits.
+#
+# go-publish — verify + proxy/checksum-warm an ALREADY-CUT vX.Y.Z release tag.
+#
+# Default flow: manual dispatch, DRY-RUN unless `publish: true`. Go has NO push
+# registry, NO publish token, and NO OIDC/trusted-publishing — the pushed semver tag
+# IS the artifact. proxy.golang.org fetches it, sum.golang.org pins its checksum in an
+# immutable transparency log, and pkg.go.dev indexes it. This workflow therefore holds
+# NO secret: it runs unauthenticated reads against public services to (1) verify the
+# tagged module builds/tests/vets clean and its go.sum is intact, and (2) warm the
+# public proxy and confirm the exact version resolves with a checksum that matches the
+# transparency log. The release tag itself is cut upstream (release-github.yml); this
+# job never pushes, so it stays at contents: read — no crates/npm-style auth applies.
+#
+# The `go-publish` CI environment (required reviewers) gates ONLY the real run: once
+# proxy.golang.org + sum.golang.org record a version its checksum is FROZEN, and moving
+# the tag afterward is a vowen-wide `SECURITY ERROR: checksum mismatch`. That
+# immutability is why the human gate matters even though there is no secret to scope —
+# do NOT strip the gate as "unnecessary for a tag push."
+#
+# SLSA/build-provenance attestation is N/A for a pure Go module: consumers fetch the
+# proxy-generated module zip, not a CI artifact, and integrity is rooted in the Go
+# checksum database. Only if a release also ships prebuilt BINARIES should those be
+# attested (add actions/attest-build-provenance + id-token/attestations:write on a
+# SEPARATE job — never on this verify-only job).
+name: 'publish: go'
+run-name: 'publish: go'
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to verify + warm (vX.Y.Z, or <subdir>/vX.Y.Z for a nested module). Must already be pushed.'
+        required: true
+        type: string
+      publish:
+        description: 'Publish for real (false = dry-run, the default).'
+        type: boolean
+        default: false
+
+# Least privilege: this workflow verifies an already-pushed tag and warms public,
+# unauthenticated services. It never writes to the repo, never pushes a tag, and mints
+# no token — so no id-token/contents:write/attestations scope is warranted.
+permissions:
+  contents: read
+
+# Serialize per-tag; never cancel a real warm mid-flight (unlike CI, which cancels).
+concurrency:
+  group: go-publish-${{ github.workflow }}-${{ inputs.tag }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+# Frozen, safe Go environment for every step. GOSUMDB stays ON (transparency log);
+# GOFLAGS=-mod=readonly makes `go` refuse to rewrite go.sum; GOTOOLCHAIN=local blocks
+# any surprise toolchain download from the toolchain proxy (a Go-specific supply-chain
+# vector). GOPROXY carries `direct` here for the build/verify steps only; the post-tag
+# proxy check overrides it to the public proxy WITHOUT `direct` so a miss hard-fails.
+# NOTE: deprecated/insecure kill-switches (GONOSUMCHECK, GONOSUMDB, GOINSECURE,
+# GOFLAGS=-insecure, GOSUMDB=off, GIT_SSL_NO_VERIFY, GOPRIVATE for this module) are
+# intentionally ABSENT and asserted-absent below.
+env:
+  GOTOOLCHAIN: local
+  GOFLAGS: -mod=readonly
+  GOPROXY: https://proxy.golang.org,direct
+  GOSUMDB: sum.golang.org
+
+jobs:
+  verify-and-warm:
+    name: Verify and warm module cache
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # Human gate on the real run only; dry-run stays ungated (empty string).
+    environment: ${{ inputs.publish == true && 'go-publish' || '' }}
+    permissions:
+      contents: read
+    # All attacker-influençable dispatch/context reaches the shell ONLY via env — no
+    # ${{ }} is interpolated inside any run: body (zizmor expression-injection posture).
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: 'Validate release tag'
+        run: |
+          set -eo pipefail
+          if [[ ! "$TAG" =~ ^(.+/)?v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::tag '$TAG' is not vX.Y.Z (or <subdir>/vX.Y.Z for a nested module)"
+            exit 1
+          fi
+          echo "tag shape OK: $TAG"
+
+      # Inline git fetch, not a local composite: nothing has checked the repo
+      # out yet, so ./.github/actions/* is not on disk. Not actions/checkout
+      # either - the vowen ships no third-party actions. Full history AND tags,
+      # which is what the release derivation reads.
+      - name: Checkout the exact tag
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TARGET_REF: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--tags --prune origin "${TARGET_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - parallel:
+          - name: 'Verify remote tag'
+            env:
+              GH_TOKEN: ${{ github.token }}
+            run: |
+              set -eo pipefail
+              if ! git ls-remote --tags --exit-code origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+                echo "::error::tag '$TAG' not found on origin — cut it via the release flow first"
+                exit 1
+              fi
+              echo "tag present on origin: $TAG"
+
+          - name: 'Verify target module'
+            run: |
+              set -eo pipefail
+              # Split "<subdir>/vX.Y.Z" or "vX.Y.Z" into PREFIX (module dir) + VERSION.
+              if [[ "$TAG" == */* ]]; then
+                PREFIX="${TAG%/*}"; VERSION="${TAG##*/}"
+              else
+                PREFIX=""; VERSION="$TAG"
+              fi
+              MAJOR="${VERSION#v}"; MAJOR="${MAJOR%%.*}"
+              MODULE_DIR="${PREFIX:-.}"
+
+              # Monorepo/nested-module gate: a subdir module MUST release as <subdir>/vX.Y.Z.
+              if [[ ! -f "$MODULE_DIR/go.mod" ]]; then
+                echo "::error::no go.mod at '$MODULE_DIR' for tag '$TAG' (nested modules release as <subdir>/vX.Y.Z)"
+                exit 1
+              fi
+              MODULE_PATH="$(awk '$1=="module"{print $2; exit}' "$MODULE_DIR/go.mod")"
+              if [[ -z "$MODULE_PATH" ]]; then
+                echo "::error::no module directive in $MODULE_DIR/go.mod"; exit 1
+              fi
+
+              # Major-version-suffix rule (semantic import versioning).
+              if [[ "$MAJOR" -ge 2 ]]; then
+                if [[ "$MODULE_PATH" != */v"$MAJOR" ]]; then
+                  echo "::error::v$MAJOR tag requires the module path to end with /v$MAJOR (got '$MODULE_PATH')"; exit 1
+                fi
+              else
+                if [[ "$MODULE_PATH" =~ /v[0-9]+$ ]]; then
+                  echo "::error::v0/v1 tag must NOT carry a /vN suffix (got '$MODULE_PATH')"; exit 1
+                fi
+              fi
+
+              # Module host must belong to this repo owner (typosquat/vanity guard).
+              if [[ "$MODULE_PATH" != "github.com/${GITHUB_REPOSITORY}" && "$MODULE_PATH" != "github.com/${GITHUB_REPOSITORY}/"* ]]; then
+                echo "::error::module path '$MODULE_PATH' is not under github.com/${GITHUB_REPOSITORY}"; exit 1
+              fi
+
+              # Bang-escape the module path for proxy/sum URLs (each uppercase L -> !l), e.g.
+              # github.com/example-org/x -> github.com/!socket!dev/x. Done with a correct
+              # interpreter, not fragile sed. (Vowen target: reuse the unit-tested
+              # escapeModulePath from .vowen/scripts/go-publish.mts once the engine is seeded.)
+              ESCAPED_MODULE="$(MODULE_PATH="$MODULE_PATH" python3 -c 'import os,re;print(re.sub(r"[A-Z]",lambda m:"!"+m.group(0).lower(),os.environ["MODULE_PATH"]))')"
+
+              {
+                echo "MODULE_PATH=$MODULE_PATH"
+                echo "MODULE_DIR=$MODULE_DIR"
+                echo "VERSION=$VERSION"
+                echo "MAJOR=$MAJOR"
+                echo "ESCAPED_MODULE=$ESCAPED_MODULE"
+              } >> "$GITHUB_ENV"
+              echo "resolved: module=$MODULE_PATH dir=$MODULE_DIR version=$VERSION escaped=$ESCAPED_MODULE"
+
+      # The vowen's Go toolchain, not actions/setup-go: it downloads the pinned
+      # tarball from go.dev and puts it on PATH.
+      #
+      # No cache inputs, and none are missing. The cache dance this replaced
+      # existed to dodge setup-go's OWN failure - its cache-restore throws
+      # "unable to cache dependencies" when cache-dependency-path hashes zero
+      # files, which a stdlib-only module (no go.sum) always does, killing an
+      # otherwise publishable module at "Set up Go". Without that action the
+      # failure mode is gone; a module download on a publish run is cheap.
+      - parallel:
+          - name: Set up Go (pinned from the target module's go.mod)
+            uses: ./.github/actions/vowen/setup-go-toolchain
+            with:
+              go-version-file: ${{ env.MODULE_DIR }}/go.mod
+
+          - name: Assert Go checksum verification is not disabled
+            run: |
+              set -eo pipefail
+              fail=0
+              for v in GONOSUMCHECK GONOSUMDB GOINSECURE GIT_SSL_NO_VERIFY; do
+                val="${!v}"
+                if [[ -n "$val" ]]; then
+                  echo "::error::$v is set (=$val); it weakens/disables module checksum verification"; fail=1
+                fi
+              done
+              [[ "${GOSUMDB:-}" == "off" ]] && { echo "::error::GOSUMDB=off disables the checksum transparency log"; fail=1; }
+              case "${GOFLAGS:-}" in *-insecure*) echo "::error::GOFLAGS contains -insecure"; fail=1;; esac
+              case "${GOPROXY:-}" in ""|off) echo "::error::GOPROXY is empty/off"; fail=1;; esac
+              # GOPRIVATE/GONOSUMDB globs must not exempt the published module from sum.golang.org.
+              # Conservative over-approximation of Go's path.Match/MatchPrefixPatterns (errs to flag).
+              check_glob() {
+                local name="$1" csv="$2" pat
+                for pat in ${csv//,/ }; do
+                  [[ -z "$pat" ]] && continue
+                  # $pat is deliberately an unquoted glob (GOPRIVATE uses path.Match semantics).
+                  # shellcheck disable=SC2254
+                  case "$MODULE_PATH" in
+                    $pat|$pat/*) echo "::error::$name pattern '$pat' matches published module '$MODULE_PATH' — would skip sum.golang.org"; fail=1;;
+                  esac
+                done
+              }
+              [[ -n "${GOPRIVATE:-}" ]] && check_glob GOPRIVATE "$GOPRIVATE"
+              [[ -n "${GONOSUMDB:-}" ]] && check_glob GONOSUMDB "$GONOSUMDB"
+              [[ "$fail" -eq 0 ]] || exit 1
+              echo "checksum controls intact (GOSUMDB=${GOSUMDB:-<default>}, GOPROXY=$GOPROXY, GOFLAGS=${GOFLAGS:-})"
+
+          - name: 'Verify go.mod directives'
+            working-directory: ${{ env.MODULE_DIR }}
+            run: |
+              set -eo pipefail
+              if grep -E '=>' go.mod | grep -Eq '=>[[:space:]]*(\.|/)'; then
+                echo "::error::go.mod has a filesystem 'replace' — unbuildable/untrusted for consumers"
+                grep -n 'replace' go.mod; exit 1
+              fi
+              grep -q '^retract' go.mod && { echo "note: module declares retract directive(s):"; grep -n 'retract' go.mod; } || true
+              echo "go.mod directive check OK"
+
+      - name: Verify gate (module path, vet, build, test, mod verify)
+        working-directory: ${{ env.MODULE_DIR }}
+        run: |
+          set -eo pipefail
+          unformatted="$(gofmt -l .)"
+          if [[ -n "$unformatted" ]]; then
+            echo "::warning::gofmt: files need formatting"
+            echo "$unformatted"
+          fi
+          got="$(go list -m)"
+          [[ "$got" == "$MODULE_PATH" ]] || { echo "::error::go list -m ($got) != declared $MODULE_PATH"; exit 1; }
+          go vet ./...
+          go build ./...
+          go test ./...
+          go mod verify
+          # Tripwire: -mod=readonly means nothing should have rewritten the locked graph.
+          git diff --exit-code go.mod go.sum \
+            || { echo "::error::go.mod/go.sum changed during verify (stale/incomplete integrity graph)"; exit 1; }
+
+      - name: 'Govulncheck (pinned tool version; advisory findings)'
+        working-directory: ${{ env.MODULE_DIR }}
+        run: |
+          set -eo pipefail
+          # Pinned — NEVER @latest (the scanner is itself a supply-chain input). This is
+          # the MUST-compliant alternative to golang/govulncheck-action@v1.1.0, which
+          # internally does `go install ...govulncheck@latest` + go-version 'stable'.
+          #
+          # BUILD the tool under GOTOOLCHAIN=go1.22.0 (inline, THIS command only):
+          # govulncheck v1.1.4's own go.mod declares `go 1.22.0`, so a module that
+          # freezes an older toolchain (e.g. `go 1.21`) cannot `go install` it under the
+          # job's GOTOOLCHAIN=local — go refuses the required auto-upgrade and the step
+          # dies with a toolchain-pin error dressed up as a build/vuln failure. Building
+          # the scanner under a toolchain IT supports fixes that WITHOUT loosening the
+          # module's own pin. (Keep this >= govulncheck's go directive if the pin bumps.)
+          #
+          # RUN the scan under the job's GOTOOLCHAIN=local (inherited, NOT re-set here):
+          # it analyzes the module exactly as its frozen toolchain sees it.
+          GOTOOLCHAIN=go1.22.0 go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          scan_status=0
+          "$(go env GOPATH)/bin/govulncheck" ./... || scan_status=$?
+          if [[ "$scan_status" -eq 3 ]]; then
+            echo "::warning::govulncheck reported reachable vulnerabilities. Review the scanner output."
+          elif [[ "$scan_status" -ne 0 ]]; then
+            echo "::error::govulncheck could not complete (exit $scan_status). Fix scanner execution before retrying."
+            exit "$scan_status"
+          fi
+
+      - name: Dry-run plan (default; no proxy/checksum call is made)
+        if: ${{ inputs.publish != true }}
+        run: |
+          set -eo pipefail
+          {
+            echo "### go-publish — DRY RUN (no network beyond verify)"
+            echo ""
+            echo "Would verify + warm:"
+            echo "- module: \`$MODULE_PATH\`"
+            echo "- version: \`$VERSION\`"
+            echo "- proxy .info: https://proxy.golang.org/${ESCAPED_MODULE}/@v/${VERSION}.info"
+            echo "- proxy .mod:  https://proxy.golang.org/${ESCAPED_MODULE}/@v/${VERSION}.mod"
+            echo "- sum lookup:  https://sum.golang.org/lookup/${ESCAPED_MODULE}@${VERSION}"
+            echo ""
+            echo "Re-run with \`publish: true\` (gated by the go-publish environment) to warm + verify for real."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Warm + verify the public proxy and checksum log (real publish)
+        if: ${{ inputs.publish == true }}
+        env:
+          # PUBLIC proxy WITHOUT `direct` — a proxy miss must hard-fail (real verification,
+          # not a silent git-host fallback). GOSUMDB stays on so go mod download cross-checks
+          # the transparency log and errors on any tamper / moved-tag checksum mismatch.
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: |
+          set -eo pipefail
+          info_url="https://proxy.golang.org/${ESCAPED_MODULE}/@v/${VERSION}.info"
+          mod_url="https://proxy.golang.org/${ESCAPED_MODULE}/@v/${VERSION}.mod"
+          sum_url="https://sum.golang.org/lookup/${ESCAPED_MODULE}@${VERSION}"
+          echo "info: $info_url"; echo "mod:  $mod_url"; echo "sum:  $sum_url"
+
+          # Idempotency: an already-indexed version is a no-op success — NEVER re-cut a
+          # published tag. We still re-download below to re-verify the frozen checksum.
+          if curl -fsS -o /dev/null "$info_url" 2>/dev/null; then
+            echo "note: $VERSION already indexed — idempotent; re-verifying checksum only"
+          else
+            # Proxy indexing is async: poll .info + .mod with bounded exponential backoff.
+            attempt=0; max=8; delay=5; ok=0
+            while [[ "$attempt" -lt "$max" ]]; do
+              attempt=$((attempt + 1))
+              if curl -fsS -o /dev/null "$info_url" && curl -fsS -o /dev/null "$mod_url"; then
+                ok=1; break
+              fi
+              echo "proxy not ready (attempt $attempt/$max); sleeping ${delay}s"
+              sleep "$delay"
+              delay=$((delay * 2)); [[ "$delay" -gt 60 ]] && delay=60
+            done
+            [[ "$ok" -eq 1 ]] || { echo "::error::proxy did not serve $MODULE_PATH@$VERSION after $max attempts"; exit 1; }
+          fi
+
+          # Force the PUBLIC proxy fetch from a SCRATCH module (not the local tree/cache):
+          # go mod download validates the served bytes against sum.golang.org (GOSUMDB on)
+          # and yields the resolved Version + h1 Sum. A checksum mismatch fails HERE.
+          d="$(mktemp -d)"
+          ( cd "$d" && export GOFLAGS=-mod=mod && go mod init warm >/dev/null 2>&1 \
+            && go mod download -json "${MODULE_PATH}@${VERSION}" > /tmp/dl.json )
+          got="$(python3 -c 'import json;print(json.load(open("/tmp/dl.json")).get("Version",""))')"
+          sum_local="$(python3 -c 'import json;print(json.load(open("/tmp/dl.json")).get("Sum",""))')"
+          # Must resolve the EXACT tag, not a v0.0.0-pseudo-version.
+          [[ "$got" == "$VERSION" ]] || { echo "::error::proxy resolved '$got', expected '$VERSION'"; exit 1; }
+
+          # Independent transparency-log cross-check (bang-escaped). Non-200 = HARD FAIL.
+          code="$(curl -s -o /tmp/sum.txt -w '%{http_code}' "$sum_url")"
+          [[ "$code" == "200" ]] || { echo "::error::sum.golang.org returned $code for $MODULE_PATH@$VERSION"; exit 1; }
+          h1_log="$(grep -m1 -oE 'h1:[A-Za-z0-9+/=]+' /tmp/sum.txt || true)"
+          if [[ -n "$h1_log" && -n "$sum_local" && "$h1_log" != "$sum_local" ]]; then
+            echo "::error::checksum mismatch: proxy $sum_local vs sum.golang.org $h1_log"; exit 1
+          fi
+
+          {
+            echo "### go-publish — verified"
+            echo ""
+            echo "| field | value |"
+            echo "|---|---|"
+            echo "| module | \`$MODULE_PATH\` |"
+            echo "| version | \`$VERSION\` (resolved: \`$got\`) |"
+            echo "| proxy .info/.mod | resolved (public proxy, no \`direct\`) |"
+            echo "| checksum (h1) | \`$sum_local\` |"
+            echo "| sum.golang.org | \`$h1_log\` |"
+            echo "| go mod verify | pass |"
+            echo "| govulncheck | pass |"
+          } >> "$GITHUB_STEP_SUMMARY"

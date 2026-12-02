@@ -1,0 +1,7 @@
+# Cargo/rustc toolchain for repository builds and CI. Blaze has its own pin; it ignores this file.
+# Includes incremental-cache cleanup from https://github.com/rust-lang/rust/pull/162240.
+# Cargo dependency soak remains mandatory.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

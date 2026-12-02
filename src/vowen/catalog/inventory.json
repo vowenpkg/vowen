@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "coreSafetyHookCandidates": [
+    "claude-lockdown-guard",
+    "gh-token-hygiene-guard",
+    "git-config-write-guard",
+    "history-rewrite-guard",
+    "instruction-precedence-guard",
+    "mass-delete-guard",
+    "no-blind-keychain-read-guard",
+    "no-credential-file-read-guard",
+    "no-force-push-guard",
+    "no-raw-gh-auth-login-guard",
+    "no-shell-injection-bypass-guard",
+    "no-shrinking-overwrite-guard",
+    "no-token-in-dotenv-guard",
+    "no-unsafe-delete-guard",
+    "no-vault-read-guard",
+    "proc-environ-exfil-guard",
+    "prompt-injection-guard",
+    "secret-content-guard",
+    "stale-tree-clobber-guard",
+    "trust-downgrade-guard",
+    "untrusted-coauthor-guard"
+  ],
+  "coreSafetyDelivery": "excluded-until-independent-bundle",
+  "developmentOnlyHookPackages": [
+    "dogfood-sync-nudge",
+    "land-fast-nudge",
+    "no-version-bump-pr-guard",
+    "no-vowen-pr-guard",
+    "no-vowen-pr-to-main-guard",
+    "prefer-script-emission-guard",
+    "pr-vs-push-default-nudge",
+    "squash-freeze-boundary-guard",
+    "squash-history-nudge",
+    "version-bump-order-guard"
+  ],
+  "contextAssets": {
+    "model": {
+      "precedence": ["universal", "profile", "condition"],
+      "profileScope": "repository-relative-context-path",
+      "npm": {
+        "identification": ["packageManager-npm", "package-lock-or-shrinkwrap"],
+        "settings": "unsupported-no-canonical-asset"
+      },
+      "externalMultiRepository": "unknown-not-inferred"
+    },
+    "universal": [
+      {
+        "source": "packages/fmt/settings/editorconfig",
+        "target": ".editorconfig"
+      }
+    ],
+    "profiles": {
+      "rust": [
+        {
+          "source": "packages/fmt/settings/rustfmt.toml",
+          "target": "rustfmt.toml"
+        },
+        {
+          "source": "packages/lint/settings/clippy.toml",
+          "target": "clippy.toml"
+        }
+      ],
+      "cpp": [
+        {
+          "source": "packages/fmt/settings/clang-format",
+          "target": ".clang-format"
+        },
+        {
+          "source": "packages/lint/settings/clang-tidy",
+          "target": ".clang-tidy"
+        }
+      ],
+      "go": [
+        {
+          "source": "packages/lint/settings/golangci.yml",
+          "target": ".golangci.yml"
+        }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "source": "agent-assets",
+      "category": "agent-assets-source-catalog",
+      "delivery": "source-only-no-auto-install"
+    },
+    {
+      "source": "base/conditional",
+      "category": "conditional-source",
+      "delivery": "excluded-not-portable"
+    },
+    {
+      "source": "base/conditional/bundles-vendored-deps",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/conditional/cpp/docs/vowen/development",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/conditional/go/docs/vowen/development",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/conditional/napi/docs/vowen/development",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/conditional/rust/blaze",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/conditional/rust/docs/vowen/development",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/.claude/output-styles",
+      "category": "agent-output-styles",
+      "delivery": "opt-in-review-required"
+    },
+    {
+      "source": "base/universal/.claude/plugins",
+      "category": "agent-plugin-source",
+      "delivery": "opt-in-review-required"
+    },
+    {
+      "source": "base/universal/.claude/settings.json",
+      "category": "repository-owned-agent-settings",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/.claude/workflows",
+      "category": "agent-workflows",
+      "delivery": "opt-in-review-required"
+    },
+    {
+      "source": "base/universal/.config",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/.vowen/scripts/constants/vowen-pack-version.generated.mts",
+      "category": "vowen-generated-runtime",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/.git-hooks",
+      "category": "repository-hooks",
+      "delivery": "opt-in"
+    },
+    {
+      "source": "base/universal/.gitattributes",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/.github",
+      "category": "repository-owned",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/.github/actions",
+      "category": "github-actions",
+      "delivery": "opt-in"
+    },
+    {
+      "source": "base/universal/.gitignore",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/.mcp.json",
+      "category": "repository-owned",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/assets",
+      "category": "vowen-branding",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/docs",
+      "category": "vowen-documentation",
+      "delivery": "opt-in"
+    },
+    {
+      "source": "base/universal/patches",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/README.md",
+      "category": "repository-starter",
+      "delivery": "new-repository-only"
+    },
+    {
+      "source": "base/universal/scripts",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    },
+    {
+      "source": "base/universal/test",
+      "category": "vowen-development",
+      "delivery": "excluded"
+    }
+  ],
+  "agentAssets": {
+    "manifest": "packages/ai/catalog/manifest.json",
+    "catalogRoot": "agent-assets",
+    "discovery": "MCP discover_assets and inspect_asset",
+    "installation": "disabled-until-explicit-review",
+    "policy": "Source catalog only; hooks are withheld-unbundled and not executable"
+  }
+}

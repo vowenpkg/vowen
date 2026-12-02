@@ -1,0 +1,14 @@
+id: no-debugger-statement
+language: TypeScript
+severity: error
+message: Remove debugger statements from source files.
+note: Debugger statements pause execution in development and break production runs.
+ignores:
+  - '**/build/**'
+  - '**/dist/**'
+  - '**/node_modules/**'
+  - '**/test/**'
+  - '**/*.test.*'
+rule:
+  kind: debugger_statement
+fix: ''

@@ -1,0 +1,14 @@
+{
+  "$schema": "../github-settings.schema.json",
+  "description": "Vowen example posture copied as a reference only. Do not apply this profile to Vowen or a consumer without reviewing repository visibility, owner type, and plan support.",
+  "schemaVersion": 1,
+  "interactionLimit": {
+    "limit": "existing_users",
+    "expiry": "six_months"
+  },
+  "pullRequestLimit": {
+    "restrictToWriteAccess": true,
+    "maxOpenPerUser": 5
+  },
+  "commitComments": false
+}

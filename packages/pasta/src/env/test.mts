@@ -1,0 +1,66 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file Test environment variable getters and detection. Provides access to
+ *   test framework environment variables and utilities.
+ */
+
+import { envAsBoolean } from './boolean.mts'
+import { envAsString } from './string.mts'
+import { getNodeEnv } from './node/env.mts'
+import { getEnvValue } from './rewire.mts'
+
+/**
+ * JEST_WORKER_ID environment variable. Set when running tests with Jest.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getJestWorkerId } from '@vowen/utilities/env/test'
+ *
+ *   const workerId = getJestWorkerId()
+ *   // e.g. '1' when running in Jest, or ''
+ *   ```
+ *
+ * @returns The Jest worker ID string, or empty string if not set
+ */
+export function getJestWorkerId() {
+  return envAsString(getEnvValue('JEST_WORKER_ID'))
+}
+
+/**
+ * VITEST environment variable. Set when running tests with Vitest.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getVitest } from '@vowen/utilities/env/test'
+ *
+ *   if (getVitest()) {
+ *     console.log('Running in Vitest')
+ *   }
+ *   ```
+ *
+ * @returns `true` if running in Vitest, `false` otherwise
+ */
+export function getVitest() {
+  return envAsBoolean(getEnvValue('VITEST'))
+}
+
+/**
+ * Check if code is running in a test environment. Checks NODE_ENV, VITEST, and
+ * JEST_WORKER_ID.
+ *
+ * @example
+ *   ;```typescript
+ *   import { isTest } from '@vowen/utilities/env/test'
+ *
+ *   if (isTest()) {
+ *     console.log('Running in test environment')
+ *   }
+ *   ```
+ *
+ * @returns `true` if running in a test environment, `false` otherwise
+ */
+export function isTest() {
+  const nodeEnv = envAsString(getNodeEnv())
+  return nodeEnv === 'test' || getVitest() || !!getJestWorkerId()
+}

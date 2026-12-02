@@ -1,0 +1,89 @@
+{
+  "outputs": [
+    {
+      "output": "data/scripts-catalog.generated.json",
+      "generator": "packages/check/codify/catalog.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "data/actions-registry.generated.json",
+      "generator": "packages/check/codify/route.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/check/codify/dist/codify.generated.mjs",
+      "generator": "packages/check/codify/build-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/check/codify/dist/codify-scoped.generated.mjs",
+      "generator": "packages/check/codify/build-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/check/codify/dist/codify-hook.generated.mjs",
+      "generator": "packages/check/codify/build-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".vowen/scripts/constants/model-pricing.generated.mts",
+      "generator": ".vowen/scripts/gen/model-pricing-module.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".vowen/scripts/constants/vowen-pack-version.generated.mts",
+      "generator": ".vowen/scripts/gen/vowen-pack-version.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "template/base/universal/.vowen/scripts/constants/vowen-pack-version.generated.mts",
+      "generator": ".vowen/scripts/gen/vowen-pack-version.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/vowen/shared/dispatch-manifest.generated.json",
+      "generator": ".vowen/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/vowen/shared/dispatch-table.excluded.generated.mts",
+      "generator": ".vowen/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/vowen/shared/dispatch-table.generated.mts",
+      "generator": ".vowen/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/vowen/shared/dispatch-table.snapshot.generated.mts",
+      "generator": ".vowen/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/vowen/shared/validators.generated.mts",
+      "generator": ".vowen/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/vowen-purl-guard/data/npm/legacy-names.generated.json",
+      "generator": "packages/vowen-purl-guard/scripts/update-data-npm.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".claude/hooks/vowen/dist/vowen-pack.excluded.generated.cjs",
+      "generator": ".vowen/scripts/build/hook-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".claude/hooks/vowen/dist/vowen-pack.generated.cjs",
+      "generator": ".vowen/scripts/build/hook-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".claude/hooks/vowen/dist/vowen-pack.snapshot.generated.cjs",
+      "generator": ".vowen/scripts/build/hook-bundle.mts",
+      "checkArgs": ["--check"]
+    }
+  ]
+}

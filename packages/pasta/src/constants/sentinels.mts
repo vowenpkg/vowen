@@ -1,0 +1,33 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file Core primitives and fundamental constants. Holds sentinels,
+ *   unknown/empty tokens, the internals symbol, and a few shared env-var name
+ *   strings. Intentionally kept small - prefer moving constants to a more
+ *   specific `src/constants/*` module when possible.
+ */
+
+// Internal implementation symbol.
+export const kInternalsSymbol = Symbol('vowen.constants.internals')
+
+// Sentinel values.
+export const LOOP_SENTINEL = 1_000_000
+
+// Error and unknown values.
+export const UNKNOWN_ERROR = 'Unknown error'
+export const UNKNOWN_VALUE = '<unknown>'
+
+// Empty values.
+export const EMPTY_FILE = '/* empty */\n'
+export const EMPTY_VALUE = '<value>'
+
+// Undefined token.
+export const UNDEFINED_TOKEN = undefined
+
+// Miscellaneous.
+export const COLUMN_LIMIT = 80
+export const V = 'v'
+
+// Environment variable name constants.
+export const NODE_AUTH_TOKEN = 'NODE_AUTH_TOKEN'
+export const NODE_ENV = 'NODE_ENV'
