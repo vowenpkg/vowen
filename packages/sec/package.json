@@ -1,0 +1,37 @@
+{
+  "name": "@vowen/sec",
+  "version": "0.1.0",
+  "description": "Vowen security presets, supply-chain scanners, and PURL Guard helpers",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/sec"
+  },
+  "files": [
+    "index.mts",
+    "presets.mts",
+    "scanners.mts",
+    "vpg.mts",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.mts",
+    "./presets": "./presets.mts",
+    "./scanners": "./scanners.mts",
+    "./vpg": "./vpg.mts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@vowen/aube-security-scanner": "workspace:*",
+    "@vowen/bun-security-scanner": "workspace:*",
+    "@vowen/purl-guard": "workspace:*",
+    "@vowen/security-scanner-core": "workspace:*"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

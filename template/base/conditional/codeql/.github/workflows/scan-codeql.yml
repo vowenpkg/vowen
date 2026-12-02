@@ -1,0 +1,109 @@
+name: 'scan: codeql'
+run-name: 'scan: codeql'
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  schedule:
+    - cron: '37 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  plan:
+    cache-mode: none
+    name: Plan analysis
+    if: github.event_name != 'push' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref_protected
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.languages.outputs.matrix }}
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "${TRIGGER_SHA}" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          git init -q
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+          git fetch --no-tags --depth=1 origin "${TRIGGER_SHA}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Detect source languages
+        id: languages
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process'
+          import { appendFileSync } from 'node:fs'
+          import { planCodeqlMatrix } from './.github/actions/vowen/_shared/codeql-languages.mts'
+          const paths = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\0')
+          appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(planCodeqlMatrix(paths))}\n`)
+          NODE
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "${TRIGGER_SHA}" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          git init -q
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+          git fetch --no-tags --depth=1 origin "${TRIGGER_SHA}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9 (2026-08-26)
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.language == 'swift' && hashFiles('.github/actions/repo/codeql-swift-build/run.sh') != '' && 'manual' || matrix.build-mode }}
+          dependency-caching: true
+          tools: linked
+          config: |
+            threat-models: [remote]
+      - name: Build repository Swift sources
+        if: matrix.language == 'swift' && hashFiles('.github/actions/repo/codeql-swift-build/run.sh') != ''
+        shell: bash
+        run: bash .github/actions/repo/codeql-swift-build/run.sh
+      - name: Analyze CodeQL
+        uses: github/codeql-action/analyze@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9 (2026-08-26)
+        with:
+          category: /language:${{ matrix.language }}
+          upload: always

@@ -1,0 +1,14 @@
+{
+  "description": "Codex CLI lifecycle hook wiring the vowen generates into .codex/hooks.json. Every event routes to the same cross-CLI runner, so the command and timeout are declared once. An event carrying a matcher applies to every tool.",
+  "target": ".codex/hooks.json",
+  "generatedDescription": "Vowen lifecycle guards generated from the canonical Claude hook registry.",
+  "command": "node .vowen/scripts/cross-cli/run.mts",
+  "timeoutSeconds": 10,
+  "events": {
+    "PostToolUse": { "matcher": ".*" },
+    "PreToolUse": { "matcher": ".*" },
+    "SessionStart": {},
+    "Stop": {},
+    "UserPromptSubmit": {}
+  }
+}

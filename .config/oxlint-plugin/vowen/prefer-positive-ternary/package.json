@@ -1,0 +1,9 @@
+{
+  "name": "prefer-positive-ternary",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  }
+}

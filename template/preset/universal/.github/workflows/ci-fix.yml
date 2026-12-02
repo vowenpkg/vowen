@@ -1,0 +1,212 @@
+name: 'ci: fix'
+run-name: 'ci: fix'
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Operation to run'
+        required: true
+        type: choice
+        options: [repair, observe, initialize-store]
+        default: repair
+      branch:
+        description: 'Branch to repair (defaults to the repository default branch)'
+        required: false
+        type: string
+        default: ''
+      loglevel:
+        description: 'Command output level; each level includes lower levels'
+        required: false
+        type: choice
+        options: [verbose, info, warnings, errors]
+        default: errors
+      run-id:
+        description: 'Actions run ID to observe (required for observe)'
+        required: false
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  ACTIONS_STEP_DEBUG: ${{ inputs.loglevel == 'verbose' }}
+
+concurrency:
+  group: ci-fix-${{ inputs.branch || github.event.repository.default_branch }}
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: ${{ inputs.operation == 'repair' }}
+    cache-mode: none
+    name: Repair
+    runs-on: ubuntu-26.04
+    env:
+      SOCKET_API_KEY: ${{ secrets.SOCKET_API_TOKEN }}
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ inputs.branch || github.event.repository.default_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git check-ref-format "refs/heads/${TRIGGER_REF}"
+          git check-ref-format "refs/heads/${DEFAULT_BRANCH}"
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune origin "+refs/heads/${TRIGGER_REF}:refs/remotes/origin/${TRIGGER_REF}")
+          if [ "${TRIGGER_REF}" != "${DEFAULT_BRANCH}" ]; then
+            FETCH_ARGS+=("+refs/heads/${DEFAULT_BRANCH}:refs/remotes/origin/${DEFAULT_BRANCH}")
+          fi
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach "refs/remotes/origin/${TRIGGER_REF}"
+
+      - name: 'Set up and install'
+        uses: ./.github/actions/vowen/setup-and-install
+        with:
+          checkout: 'false'
+          socket-api-token: ${{ secrets.SOCKET_API_TOKEN }}
+
+      - name: Mint release token
+        if: ${{ inputs.branch == '' || inputs.branch == github.event.repository.default_branch }}
+        id: release-app
+        uses: ./.github/actions/vowen/github-ci-fix-app-token
+        with:
+          client-id: ${{ secrets.VOWEN_RELEASE_CLIENT_ID || vars.VOWEN_RELEASE_CLIENT_ID }}
+          private-key: ${{ secrets.VOWEN_RELEASE_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Mint PR branch token
+        if: ${{ inputs.branch != '' && inputs.branch != github.event.repository.default_branch }}
+        id: pr-branch-app
+        uses: ./.github/actions/vowen/github-pr-branch-app-token
+        with:
+          client-id: ${{ secrets.VOWEN_PR_CLIENT_ID || vars.VOWEN_PR_CLIENT_ID }}
+          private-key: ${{ secrets.VOWEN_PR_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Mint PR token
+        if: ${{ inputs.branch != '' && inputs.branch != github.event.repository.default_branch }}
+        id: pr-app
+        uses: ./.github/actions/vowen/github-pr-app-token
+        with:
+          client-id: ${{ secrets.VOWEN_PR_CLIENT_ID || vars.VOWEN_PR_CLIENT_ID }}
+          private-key: ${{ secrets.VOWEN_PR_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Repair and verify
+        id: repair
+        env:
+          SOURCE_BRANCH: ${{ inputs.branch || github.event.repository.default_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CI_LOGLEVEL: ${{ inputs.loglevel || 'errors' }}
+          CI_FIX_RELEASE_TOKEN: ${{ steps.release-app.outputs.token }}
+          CI_FIX_PR_BRANCH_TOKEN: ${{ steps.pr-branch-app.outputs.token }}
+          CI_FIX_PR_TOKEN: ${{ steps.pr-app.outputs.token }}
+          CI_FIX_MONITOR_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set +e
+          log_file="$(mktemp)"
+          trap 'rm -f "$log_file"' EXIT
+          if [ "$CI_LOGLEVEL" = verbose ]; then export DEBUG='*'; fi
+          pnpm run ci:fix --branch "$SOURCE_BRANCH" --deliver --json >"$log_file" 2>&1
+          exit_code=$?
+          node .github/actions/vowen/run-script/filter-output.mts --input "$log_file" --loglevel "$CI_LOGLEVEL"
+          filter_code=$?
+          if [ "$filter_code" -ne 0 ]; then exit "$filter_code"; fi
+          if [ "$exit_code" -ne 0 ]; then
+            echo "::error::Repair command exited with status $exit_code; output was filtered at log level $CI_LOGLEVEL."
+          fi
+          exit "$exit_code"
+
+      - name: Preserve failure evidence
+        if: ${{ failure() && steps.repair.outputs.diagnostics-path != '' }}
+        uses: ./.github/actions/vowen/upload-artifact
+        with:
+          name: ci-fix-failure-${{ github.run_attempt }}
+          path: ${{ steps.repair.outputs.diagnostics-path }}
+          if-no-files-found: error
+
+  observe:
+    if: ${{ inputs.operation == 'observe' || inputs.operation == 'initialize-store' }}
+    cache-mode: none
+    name: Observe CI fix state
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Bootstrap trusted default branch checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git check-ref-format "refs/heads/${DEFAULT_BRANCH}"
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}.git"
+          AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+          git fetch --no-tags --depth=1 origin "+refs/heads/${DEFAULT_BRANCH}:refs/remotes/origin/${DEFAULT_BRANCH}"
+          git checkout -q --detach "refs/remotes/origin/${DEFAULT_BRANCH}"
+
+      - name: Set up and install from the trusted default branch
+        uses: ./.github/actions/vowen/setup-and-install
+        with:
+          checkout: 'false'
+          socket-api-token: ${{ secrets.SOCKET_API_TOKEN }}
+
+      - name: Mint state-store token
+        id: state-app
+        uses: ./.github/actions/vowen/github-ci-fix-app-token
+        with:
+          client-id: ${{ secrets.VOWEN_RELEASE_CLIENT_ID || vars.VOWEN_RELEASE_CLIENT_ID }}
+          private-key: ${{ secrets.VOWEN_RELEASE_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Observe run
+        if: ${{ inputs.operation == 'observe' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CI_FIX_STORE_TOKEN: ${{ steps.state-app.outputs.token }}
+          CI_FIX_STORE_APP_ID: ${{ steps.state-app.outputs.app-id }}
+          CI_FIX_STORE_INSTALLATION_ID: ${{ steps.state-app.outputs.installation-id }}
+          RUN_ID: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::run-id must be a positive Actions run ID for observe.'
+            exit 2
+          fi
+          pnpm run ci:fix:observe --run-id "$RUN_ID" --json
+
+      - name: Initialize store
+        if: ${{ inputs.operation == 'initialize-store' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CI_FIX_STORE_TOKEN: ${{ steps.state-app.outputs.token }}
+          CI_FIX_STORE_APP_ID: ${{ steps.state-app.outputs.app-id }}
+          CI_FIX_STORE_INSTALLATION_ID: ${{ steps.state-app.outputs.installation-id }}
+        run: pnpm run ci:fix:store:init --json

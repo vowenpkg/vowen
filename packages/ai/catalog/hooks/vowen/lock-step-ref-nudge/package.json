@@ -1,0 +1,16 @@
+{
+  "name": "lock-step-ref-nudge",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

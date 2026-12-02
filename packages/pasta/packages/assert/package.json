@@ -1,0 +1,69 @@
+{
+  "name": "assert",
+  "version": "1.0.23",
+  "private": true,
+  "description": "Vowen local build replacement for assert",
+  "keywords": [
+    "local-build-replacement",
+    "vowen"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.cjs",
+    "*.d.ts",
+    "**/*.js",
+    "**/LICENSE",
+    "**/LICENSE.original"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./assert.d.ts",
+        "default": "./index.cjs"
+      },
+      "default": {
+        "types": "./assert.d.ts",
+        "default": "./package/build/assert.js"
+      }
+    },
+    "./package.json": "./package.json",
+    "./assert.js": {
+      "types": "./assert.d.ts",
+      "default": "./index.cjs"
+    },
+    "./build/assert.js": {
+      "types": "./assert.d.ts",
+      "default": "./package/build/assert.js"
+    },
+    "./build/*": {
+      "types": "./assert.d.ts",
+      "default": "./package/build/*.js"
+    },
+    "./assert": {
+      "types": "./assert.d.ts",
+      "default": "./index.cjs"
+    },
+    "./build/*.js": {
+      "types": "./assert.d.ts",
+      "default": "./package/build/*.js"
+    },
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "vowen": {
+    "replacementFor": "assert",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

@@ -1,0 +1,279 @@
+name: 'publish: prebake'
+run-name: 'publish: prebake'
+
+# Generic repo-owned prebake publisher: bakes every image declared in the
+# repo's own `.config/repo/vowen.json` `docker.prebake` section
+# and pushes immutable `build-<input-hash>` images, then promotes `latest` to
+# the verified digest. Builds on the runner via buildx + QEMU; the only auth is
+# the job's own GITHUB_TOKEN (packages: write) for the registry push.
+# Heavy shared-image builds need native arm64 builders rather than QEMU;
+# repository-specific runner choices belong in that repository's context.
+#
+# Manual dispatch only — a bake publishes multi-hundred-MB artifacts consumers
+# pull, so it stays a deliberate act. `only` scopes to an image-name list
+# (declared manifest order is bottom-up); empty bakes everything declared.
+# Tags are serialized per repository. A rerun may reuse an immutable tag only
+# after checking every platform and attested input label; it never overwrites it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Comma-separated image-name list (empty = all declared).'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: prebake-publish-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  bake:
+    name: Bake + push prebake
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune origin "refs/heads/${DEFAULT_BRANCH}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach "${TRIGGER_REF}"
+          test "$(git rev-parse HEAD)" = "${TRIGGER_REF}"
+
+      - name: Checkout
+        uses: ./.github/actions/vowen/checkout
+
+      - name: Setup QEMU
+        env:
+          BINFMT_IMAGE: docker.io/tonistiigi/binfmt:qemu-v10.2.3-68@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 # 2026-06-08
+        run: docker run --privileged --rm "$BINFMT_IMAGE" --install all
+
+      - name: Setup buildx
+        run: |
+          docker buildx create --name vowen-prebake --driver docker-container --use
+          docker buildx inspect --bootstrap
+
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+      - name: Bake + push
+        shell: bash
+        env:
+          ONLY: ${{ inputs.only }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          config=.config/repo/vowen.json
+          registry="$(jq -er '.docker.prebake.registry' "$config")"
+          source_revision="$(git rev-parse HEAD)"
+          source_tree="$(git rev-parse 'HEAD^{tree}')"
+          publisher_version=1
+          publisher_recipe="$(git hash-object .github/workflows/publish-prebake.yml)"
+
+          if [ -n "$ONLY" ]; then
+            if [[ ! "$ONLY" =~ ^[A-Za-z0-9._,-]+$ ]]; then
+              echo "invalid only list: $ONLY" >&2
+              exit 1
+            fi
+            IFS=',' read -r -a requested_names <<< "$ONLY"
+            for requested_name in "${requested_names[@]}"; do
+              if ! jq -e --arg name "$requested_name" \
+                '.docker.prebake.prebake[] | select(.name == $name)' \
+                "$config" >/dev/null; then
+                echo "unknown prebake in only list: $requested_name" >&2
+                exit 1
+              fi
+            done
+          fi
+
+          image_digest() {
+            docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$1"
+          }
+
+          verify_image() {
+            local image_ref="$1"
+            local input_hash="$2"
+            local package="$3"
+            local layer="$4"
+            local parent_digest="$5"
+            local platforms="$6"
+            local expected actual platform image_platform label
+            expected="$(printf '%s\n' "$platforms" | awk -F/ 'NF >= 2 { print $1 "/" $2 }' | sort -u)"
+            actual="$(docker buildx imagetools inspect --format '{{range .Manifest.Manifests}}{{if .Platform.OS}}{{printf "%s/%s\n" .Platform.OS .Platform.Architecture}}{{end}}{{end}}' "$image_ref" | grep -v '^unknown/unknown$' | sort -u)"
+            if [ "$actual" != "$expected" ]; then
+              echo "platform mismatch for $image_ref: got [$actual], wanted [$expected]" >&2
+              return 1
+            fi
+            while IFS= read -r platform; do
+              [ -n "$platform" ] || continue
+              docker pull --platform "$platform" "$image_ref" >/dev/null
+              image_platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image_ref")"
+              if [ "$image_platform" != "$platform" ]; then
+                echo "platform mismatch for $image_ref: got $image_platform, wanted $platform" >&2
+                return 1
+              fi
+              for label in \
+                "org.opencontainers.image.source=$SOURCE_URL" \
+                "org.opencontainers.image.revision=$source_revision" \
+                "dev.vowen.prebake.input-hash=$input_hash" \
+                "dev.vowen.prebake.package=$package" \
+                "dev.vowen.prebake.layer=$layer" \
+                "dev.vowen.prebake.parent-digest=$parent_digest" \
+                "dev.vowen.prebake.publisher-recipe=$publisher_recipe"; do
+                local key="${label%%=*}"
+                local wanted="${label#*=}"
+                local observed
+                observed="$(docker image inspect --format "{{index .Config.Labels \"$key\"}}" "$image_ref")"
+                if [ "$observed" != "$wanted" ]; then
+                  echo "label mismatch for $image_ref: $key=$observed, wanted $wanted" >&2
+                  return 1
+                fi
+              done
+            done < <(printf '%s\n' "$platforms" | tr ',' '\n')
+          }
+
+          declare -A published_digests=()
+          while IFS= read -r entry; do
+            name="$(jq -r '.name' <<<"$entry")"
+            package="$(jq -er '.package' <<<"$entry")"
+            if [ -n "$ONLY" ] && ! printf ',%s,' "$ONLY" | grep -qF ",$name,"; then
+              echo "skipping $name (not in only=$ONLY)"
+              continue
+            fi
+            dockerfile="$(jq -er '.dockerfile' <<<"$entry")"
+            platforms="$(jq -r '(.platforms // ["linux/amd64","linux/arm64"]) | join(",")' <<<"$entry")"
+            from="$(jq -er '.from' <<<"$entry")"
+            parent_name="$(jq -r --arg from "$from" '.docker.prebake.prebake[] | select(.name == $from) | .name' "$config" | head -n 1)"
+            if [ -n "$parent_name" ]; then
+              parent_package="$(jq -er --arg name "$parent_name" '.docker.prebake.prebake[] | select(.name == $name) | .package' "$config")"
+              parent_digest="${published_digests[$parent_name]-}"
+              if [ -z "$parent_digest" ]; then
+                echo "parent $parent_name must be declared and published before $name" >&2
+                exit 1
+              fi
+              parent_ref="$registry/$parent_package@$parent_digest"
+            else
+              if [[ "$from" == *@sha256:* ]]; then
+                parent_ref="$from"
+                parent_digest="${from##*@}"
+              else
+                parent_digest="$(image_digest "$from")"
+                parent_ref="$from@$parent_digest"
+              fi
+            fi
+            normalized_entry="$(jq -Sc --arg name "$name" '.docker.prebake.prebake[] | select(.name == $name) | {name, package, from, dockerfile, platforms:(.platforms // ["linux/amd64","linux/arm64"])}' "$config")"
+            input_hash="$(printf 'publisher=%s\nrecipe=%s\nrevision=%s\ntree=%s\nparent=%s\nentry=%s\n' "$publisher_version" "$publisher_recipe" "$source_revision" "$source_tree" "$parent_digest" "$normalized_entry" | sha256sum | awk '{print $1}')"
+            image="$registry/$package"
+            immutable_ref="$image:build-$input_hash"
+            latest_ref="$image:latest"
+            echo "publishing $name as $immutable_ref ($platforms)…"
+            if inspect_output="$(image_digest "$immutable_ref" 2>&1)"; then
+              build_digest="$inspect_output"
+              verify_image "$immutable_ref" "$input_hash" "$package" "$name" "$parent_digest" "$platforms"
+            else
+              if ! grep -Eiq '(404|not found|manifest unknown)' <<<"$inspect_output"; then
+                printf '%s\n' "$inspect_output" >&2
+                exit 1
+              fi
+              docker buildx build \
+                -f "$dockerfile" \
+                -t "$immutable_ref" \
+                --platform "$platforms" \
+                --build-arg "VOWEN_BASE=$parent_ref" \
+                --label "org.opencontainers.image.source=$SOURCE_URL" \
+                --label "org.opencontainers.image.revision=$source_revision" \
+                --label "dev.vowen.prebake.input-hash=$input_hash" \
+                --label "dev.vowen.prebake.package=$package" \
+                --label "dev.vowen.prebake.layer=$name" \
+                --label "dev.vowen.prebake.parent-digest=$parent_digest" \
+                --label "dev.vowen.prebake.publisher-recipe=$publisher_recipe" \
+                --push .
+              build_digest="$(image_digest "$immutable_ref")"
+              verify_image "$immutable_ref" "$input_hash" "$package" "$name" "$parent_digest" "$platforms"
+            fi
+            if ! [[ "$build_digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+              echo "invalid immutable digest for $immutable_ref: $build_digest" >&2
+              exit 1
+            fi
+            published_digests[$name]="$build_digest"
+
+            promote_latest=true
+            if latest_info="$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$latest_ref" 2>&1)"; then
+              latest_digest="$latest_info"
+              latest_platforms="$(docker buildx imagetools inspect --format '{{range .Manifest.Manifests}}{{if .Platform.OS}}{{printf "%s/%s\n" .Platform.OS .Platform.Architecture}}{{end}}{{end}}' "$latest_ref" | grep -v '^unknown/unknown$' | sort -u)"
+              latest_revisions=()
+              while IFS= read -r platform; do
+                [ -n "$platform" ] || continue
+                docker pull --platform "$platform" "$latest_ref" >/dev/null
+                revision="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$latest_ref")"
+                if ! [[ "$revision" =~ ^[a-f0-9]{40}$ ]]; then
+                  echo "latest tag lacks a verified source revision: $latest_ref" >&2
+                  exit 1
+                fi
+                latest_revisions+=("$revision")
+              done <<<"$latest_platforms"
+              if [ "${#latest_revisions[@]}" -eq 0 ]; then
+                echo "latest tag has no platform records: $latest_ref" >&2
+                exit 1
+              fi
+              latest_revision="${latest_revisions[0]}"
+              if [ "$(printf '%s\n' "${latest_revisions[@]}" | sort -u | wc -l | tr -d ' ')" -ne 1 ]; then
+                echo "latest tag contains mixed source revisions: $latest_ref" >&2
+                exit 1
+              fi
+              if git merge-base --is-ancestor "$latest_revision" "$source_revision"; then
+                :
+              elif git merge-base --is-ancestor "$source_revision" "$latest_revision"; then
+                echo "keeping newer latest tag for $name at $latest_revision"
+                promote_latest=false
+              else
+                echo "cannot prove latest revision $latest_revision is an ancestor of $source_revision" >&2
+                exit 1
+              fi
+            else
+              if ! grep -Eiq '(404|not found|manifest unknown)' <<<"$latest_info"; then
+                printf '%s\n' "$latest_info" >&2
+                exit 1
+              fi
+              latest_digest=''
+            fi
+            if [ "$promote_latest" = true ]; then
+              if [ "$latest_digest" != "$build_digest" ]; then
+                docker buildx imagetools create --tag "$latest_ref" "$image@$build_digest"
+              fi
+              promoted_digest="$(image_digest "$latest_ref")"
+              if [ "$promoted_digest" != "$build_digest" ]; then
+                echo "latest promotion mismatch for $latest_ref: got $promoted_digest, wanted $build_digest" >&2
+                exit 1
+              fi
+              verify_image "$latest_ref" "$input_hash" "$package" "$name" "$parent_digest" "$platforms"
+            fi
+          done < <(jq -c '.docker.prebake.prebake[]' "$config")

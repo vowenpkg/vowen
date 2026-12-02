@@ -1,0 +1,25 @@
+{
+  "name": "@vowen/opencode-security-plugin",
+  "version": "0.1.0",
+  "description": "OpenCode security scanner plugin backed by the public PURL malware API",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/opencode-security-plugin"
+  },
+  "files": [
+    "index.mts"
+  ],
+  "type": "module",
+  "exports": "./index.mts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@vowen/security-scanner-core": "workspace:*"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

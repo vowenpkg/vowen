@@ -1,0 +1,1165 @@
+{
+  "PostToolUse": [
+    {
+      "matcher": "",
+      "hooks": [
+        "vowen/anti-prose-guard/index.mts",
+        "vowen/auto-land-on-edit/index.mts",
+        "vowen/codify-footgun-nudge/index.mts",
+        "vowen/long-running-task-nudge/index.mts",
+        {
+          "path": "vowen/no-vowen-pr-link-guard/index.mts",
+          "triggers": [
+            "pull/new"
+          ]
+        },
+        "vowen/uncommitted-sweep-nudge/index.mts",
+        "vowen/worktree-sweep/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash",
+      "hooks": [
+        "vowen/active-edits-bash-recorder/index.mts",
+        "vowen/dirty-lockfile-nudge/index.mts",
+        "vowen/enterprise-push-nudge/index.mts",
+        "vowen/land-as-you-go-nudge/index.mts",
+        {
+          "path": "vowen/pnpm-filter-zero-match-nudge/index.mts",
+          "triggers": [
+            "--filter"
+          ]
+        },
+        {
+          "path": "vowen/post-push-ci-monitor-nudge/index.mts",
+          "triggers": [
+            "push"
+          ]
+        },
+        {
+          "path": "vowen/pr-merge-conflict-guard/index.mts",
+          "triggers": [
+            "gh pr view",
+            "gh pr diff",
+            "gh pr checkout"
+          ]
+        },
+        "vowen/repeat-action-needs-a-script-nudge/index.mts",
+        "vowen/resource-lease-recorder/index.mts",
+        "vowen/rust-target-sweep-nudge/index.mts",
+        "vowen/stale-node-modules-nudge/index.mts",
+        "vowen/worktree-remove-relink-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|MultiEdit|Write",
+      "hooks": [
+        {
+          "path": "vowen/code-as-law-nudge/index.mts",
+          "triggers": [
+            "aware",
+            "smarter",
+            "teach",
+            "understand"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Bash|WebFetch|WebSearch",
+      "hooks": [
+        {
+          "path": "vowen/untrusted-content-directive-nudge/index.mts",
+          "triggers": [
+            "WebFetch",
+            "WebSearch",
+            "curl",
+            "gh",
+            "wget"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Edit|MultiEdit|Write",
+      "hooks": [
+        "vowen/dep-derived-source-nudge/index.mts",
+        "vowen/generic-export-name-nudge/index.mts",
+        "vowen/memory-codify-nudge/index.mts",
+        "vowen/prefer-join-helpers-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|NotebookEdit|Write",
+      "hooks": [
+        "vowen/active-edits-ledger/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        "vowen/jactionlint-on-workflow-edit/index.mts",
+        "vowen/oxlint-plugin-load-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write|MultiEdit",
+      "hooks": [
+        "vowen/prose-code-format-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Write",
+      "hooks": [
+        "vowen/clipboard-snippet-nudge/index.mts"
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "",
+      "hooks": [
+        "vowen/anti-prose-guard/index.mts",
+        "vowen/no-vault-read-guard/index.mts",
+        "vowen/notion-backup-nudge/index.mts",
+        "vowen/notion-replace-content-guard/index.mts",
+        "vowen/read-orientation-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Agent|Edit|MultiEdit|SendMessage|Task|Write",
+      "hooks": [
+        "vowen/authorization-phrase-emission-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Agent|Task|Workflow|Bash",
+      "hooks": [
+        "vowen/model-spawn-policy-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "AskUserQuestion",
+      "hooks": [
+        "vowen/ask-suppression-nudge/index.mts",
+        "vowen/instruction-precedence-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "AskUserQuestion|Bash|Edit|MultiEdit|NotebookEdit|Task|Workflow|Write",
+      "hooks": [
+        "vowen/agent-session-budget-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash",
+      "hooks": [
+        "vowen/attribution-rewrite-nudge/index.mts",
+        "vowen/avoid-cd-nudge/index.mts",
+        "vowen/bash-file-write-guard/index.mts",
+        "vowen/bash-timeout-nudge/index.mts",
+        "vowen/brew-supply-chain-is-hardened-at-edit/index.mts",
+        "vowen/ci-poll-throttle-nudge/index.mts",
+        "vowen/claude-lockdown-guard/index.mts",
+        "vowen/clone-reviewed-repo-nudge/index.mts",
+        "vowen/codex-no-write-guard/index.mts",
+        "vowen/commit-author-guard/index.mts",
+        {
+          "path": "vowen/commit-message-format-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        "vowen/commit-size-nudge/index.mts",
+        {
+          "path": "vowen/convo-prose-nudge/index.mts",
+          "triggers": [
+            "gh issue",
+            "gh pr"
+          ]
+        },
+        "vowen/corepack-guard/index.mts",
+        "vowen/corrupt-rebase-guard/index.mts",
+        "vowen/default-branch-guard/index.mts",
+        "vowen/detached-head-write-guard/index.mts",
+        "vowen/fetch-allowlist-is-respected-at-edit/index.mts",
+        "vowen/fixes-need-tests-nudge/index.mts",
+        {
+          "path": "vowen/gh-body-code-format-guard/index.mts",
+          "triggers": [
+            "gh",
+            "--body",
+            "--body-file",
+            "--field",
+            "--raw-field"
+          ]
+        },
+        {
+          "path": "vowen/gh-token-hygiene-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        {
+          "path": "vowen/history-rewrite-guard/index.mts",
+          "triggers": [
+            "commit-tree",
+            "filter-branch",
+            "filter-repo"
+          ]
+        },
+        {
+          "path": "vowen/issue-autolink-nudge/index.mts",
+          "triggers": [
+            "gh",
+            "git"
+          ]
+        },
+        {
+          "path": "vowen/mass-delete-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        "vowen/memory-pressure-guard/index.mts",
+        {
+          "path": "vowen/mixed-clock-recency-guard/index.mts",
+          "triggers": [
+            "stat"
+          ]
+        },
+        {
+          "path": "vowen/no-amend-peer-commit-guard/index.mts",
+          "triggers": [
+            "--amend"
+          ]
+        },
+        {
+          "path": "vowen/no-blind-keychain-read-guard/index.mts",
+          "triggers": [
+            "ConvertFrom-SecureString",
+            "Get-StoredCredential",
+            "find-generic-password",
+            "find-internet-password",
+            "keyring",
+            "secret-tool"
+          ]
+        },
+        "vowen/no-branch-reuse-nudge/index.mts",
+        {
+          "path": "vowen/no-chained-pausing-git-guard/index.mts",
+          "triggers": [
+            "rebase",
+            "merge",
+            "cherry-pick",
+            "am",
+            "revert"
+          ]
+        },
+        "vowen/no-ci-env-install-guard/index.mts",
+        {
+          "path": "vowen/no-clipboard-access-guard/index.mts",
+          "triggers": [
+            "]52;",
+            "pbpaste",
+            "wl-paste",
+            "xclip",
+            "xsel"
+          ]
+        },
+        {
+          "path": "vowen/no-commit-ai-attribution-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        {
+          "path": "vowen/no-corepack-guard/index.mts",
+          "triggers": [
+            "corepack"
+          ]
+        },
+        "vowen/no-credential-file-read-guard/index.mts",
+        "vowen/no-direct-linter-guard/index.mts",
+        {
+          "path": "vowen/no-duplicate-pr-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        "vowen/no-empty-commit-guard/index.mts",
+        {
+          "path": "vowen/no-ext-issue-ref-guard/index.mts",
+          "triggers": [
+            "commit",
+            "gh"
+          ]
+        },
+        {
+          "path": "vowen/no-force-push-guard/index.mts",
+          "triggers": [
+            "push"
+          ]
+        },
+        "vowen/no-non-vowen-push-guard/index.mts",
+        {
+          "path": "vowen/no-npm-otp-flag-guard/index.mts",
+          "triggers": [
+            "--otp"
+          ]
+        },
+        "vowen/no-placeholder-commit-subject-guard/index.mts",
+        "vowen/no-pm-exec-guard/index.mts",
+        {
+          "path": "vowen/no-pr-assets-in-branch-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        "vowen/no-pr-from-default-branch-guard/index.mts",
+        "vowen/no-pr-from-default-checkout-guard/index.mts",
+        {
+          "path": "vowen/no-pr-in-squash-repo-guard/index.mts",
+          "triggers": [
+            "pr"
+          ]
+        },
+        {
+          "path": "vowen/no-pr-review-verdict-guard/index.mts",
+          "triggers": [
+            "pr review"
+          ]
+        },
+        {
+          "path": "vowen/no-premature-commit-kill-guard/index.mts",
+          "triggers": [
+            "git",
+            "kill",
+            "pause-on-failure"
+          ]
+        },
+        {
+          "path": "vowen/no-primary-branch-switch/index.mts",
+          "triggers": [
+            "checkout",
+            "switch"
+          ]
+        },
+        {
+          "path": "vowen/no-private-repo-leak-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        "vowen/no-raw-gh-auth-login-guard/index.mts",
+        {
+          "path": "vowen/no-revert-guard/index.mts",
+          "triggers": [
+            "--no-gpg-sign",
+            "--no-verify",
+            "HUSKY",
+            "SKIP_ASSET_DOWNLOAD",
+            "cat",
+            "commit.gpgsign",
+            "dd",
+            "git",
+            "python",
+            "sed",
+            "tee"
+          ]
+        },
+        {
+          "path": "vowen/no-screenshot-guard/index.mts",
+          "triggers": [
+            "SnippingTool.exe",
+            "flameshot",
+            "gnome-screenshot",
+            "grim",
+            "import",
+            "maim",
+            "screencapture",
+            "scrot",
+            "snippingtool",
+            "spectacle"
+          ]
+        },
+        {
+          "path": "vowen/no-self-referential-symlink-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        {
+          "path": "vowen/no-shell-injection-bypass-guard/index.mts",
+          "triggers": [
+            "(",
+            "=",
+            "emulate",
+            "sysopen",
+            "sysread",
+            "sysseek",
+            "syswrite",
+            "zmodload",
+            "zpty",
+            "ztcp"
+          ]
+        },
+        "vowen/no-stdin-flag-without-input-guard/index.mts",
+        "vowen/no-strip-types-guard/index.mts",
+        {
+          "path": "vowen/no-subagent-publish-guard/index.mts",
+          "triggers": [
+            "git",
+            "gh"
+          ]
+        },
+        "vowen/no-sync-transient-git-guard/index.mts",
+        "vowen/no-tail-install-out-guard/index.mts",
+        {
+          "path": "vowen/no-total-squash-guard/index.mts",
+          "triggers": [
+            "push"
+          ]
+        },
+        {
+          "path": "vowen/no-tsx-guard/index.mts",
+          "triggers": [
+            "tsx",
+            "ts-node"
+          ]
+        },
+        {
+          "path": "vowen/no-unasked-non-vowen-pr-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        "vowen/no-unsafe-delete-guard/index.mts",
+        "vowen/no-verify-format-nudge/index.mts",
+        {
+          "path": "vowen/no-version-bump-pr-guard/index.mts",
+          "triggers": [
+            "pr",
+            "pulls"
+          ]
+        },
+        {
+          "path": "vowen/no-vitest-double-dash-guard/index.mts",
+          "triggers": [
+            "npm",
+            "pnpm",
+            "vitest",
+            "yarn"
+          ]
+        },
+        {
+          "path": "vowen/no-vowen-pr-guard/index.mts",
+          "triggers": [
+            "pr"
+          ]
+        },
+        {
+          "path": "vowen/no-vowen-pr-to-main-guard/index.mts",
+          "triggers": [
+            "pr"
+          ]
+        },
+        {
+          "path": "vowen/no-vowen-scope-in-non-member-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        {
+          "path": "vowen/node-modules-staging-guard/index.mts",
+          "triggers": [
+            "git add",
+            "node_modules",
+            "package-lock.json",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "vowen/non-vowen-pr-issue-ask-guard/index.mts",
+        {
+          "path": "vowen/npm-2fa-needs-pty-guard/index.mts",
+          "triggers": [
+            "npm"
+          ]
+        },
+        "vowen/npm-otp-flow-nudge/index.mts",
+        {
+          "path": "vowen/operate-from-repo-root-guard/index.mts",
+          "triggers": [
+            "npm",
+            "yarn"
+          ]
+        },
+        {
+          "path": "vowen/overeager-staging-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        "vowen/package-manager-auto-update-is-disabled-at-edit/index.mts",
+        "vowen/peer-resource-lease-guard/index.mts",
+        {
+          "path": "vowen/pr-body-style-guard/index.mts",
+          "triggers": [
+            "gh issue",
+            "gh pr"
+          ]
+        },
+        {
+          "path": "vowen/pr-comment-brevity-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        {
+          "path": "vowen/pr-comment-shape-nudge/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        "vowen/pr-vs-push-default-nudge/index.mts",
+        "vowen/pre-commit-race-nudge/index.mts",
+        "vowen/prefer-pnpm-over-npm-guard/index.mts",
+        "vowen/prefer-rebase-over-revert-nudge/index.mts",
+        {
+          "path": "vowen/prefer-vitest-guard/index.mts",
+          "triggers": [
+            "--test",
+            "ts-node",
+            "tsx",
+            "vitest"
+          ]
+        },
+        {
+          "path": "vowen/primary-checkout-branch-guard/index.mts",
+          "triggers": [
+            "checkout",
+            "switch"
+          ]
+        },
+        {
+          "path": "vowen/private-name-nudge/index.mts",
+          "triggers": [
+            "gh",
+            "git"
+          ]
+        },
+        "vowen/proc-environ-exfil-guard/index.mts",
+        {
+          "path": "vowen/public-surface-nudge/index.mts",
+          "triggers": [
+            "gh",
+            "git"
+          ]
+        },
+        {
+          "path": "vowen/push-protected-branch-guard/index.mts",
+          "triggers": [
+            "push"
+          ]
+        },
+        "vowen/rebase-during-merge-guard/index.mts",
+        {
+          "path": "vowen/release-commit-subject-guard/index.mts",
+          "triggers": [
+            "release"
+          ]
+        },
+        {
+          "path": "vowen/release-defers-to-script-guard/index.mts",
+          "triggers": [
+            "cargo",
+            "docker",
+            "gh",
+            "git",
+            "node",
+            "npm",
+            "oras",
+            "package.json",
+            "pnpm",
+            "podman",
+            "yarn"
+          ]
+        },
+        {
+          "path": "vowen/release-tag-tied-guard/index.mts",
+          "triggers": [
+            "release"
+          ]
+        },
+        {
+          "path": "vowen/release-workflow-guard/index.mts",
+          "triggers": [
+            "dispatches",
+            "workflow"
+          ]
+        },
+        {
+          "path": "vowen/rg-replace-flag-guard/index.mts",
+          "triggers": [
+            "rg"
+          ]
+        },
+        "vowen/sabotage-target-guard/index.mts",
+        {
+          "path": "vowen/scan-label-in-commit-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        "vowen/sed-in-place-guard/index.mts",
+        {
+          "path": "vowen/shallow-clone-guard/index.mts",
+          "triggers": [
+            "clone"
+          ]
+        },
+        {
+          "path": "vowen/shell-substitution-in-message-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        {
+          "path": "vowen/single-lander-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        "vowen/small-pr-nudge/index.mts",
+        {
+          "path": "vowen/squash-freeze-boundary-guard/index.mts",
+          "triggers": [
+            "reset",
+            "rebase",
+            "commit-tree"
+          ]
+        },
+        "vowen/stale-log-read-nudge/index.mts",
+        {
+          "path": "vowen/stale-tree-clobber-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        "vowen/task-scope-guard/index.mts",
+        "vowen/token-guard/index.mts",
+        "vowen/token-spend-guard/index.mts",
+        {
+          "path": "vowen/tsc-canonical-tsconfig-guard/index.mts",
+          "triggers": [
+            "tsc"
+          ]
+        },
+        "vowen/untrusted-coauthor-guard/index.mts",
+        {
+          "path": "vowen/upstream-gitlinks-are-absent-at-edit/index.mts",
+          "triggers": [
+            "upstream/"
+          ]
+        },
+        {
+          "path": "vowen/use-repo-test-script-guard/index.mts",
+          "triggers": [
+            "vitest",
+            "jest",
+            "mocha",
+            "--test",
+            "ava"
+          ]
+        },
+        "vowen/use-the-script-guard/index.mts",
+        {
+          "path": "vowen/verify-before-publish-guard/index.mts",
+          "triggers": [
+            "publish"
+          ]
+        },
+        "vowen/verify-render-pre-commit-nudge/index.mts",
+        "vowen/version-bump-order-guard/index.mts",
+        {
+          "path": "vowen/waiting-discipline-nudge/index.mts",
+          "triggers": [
+            "--remote",
+            "sleep",
+            "watch",
+            "checks"
+          ]
+        },
+        {
+          "path": "vowen/worktree-create-defers-to-script-guard/index.mts",
+          "triggers": [
+            "worktree"
+          ]
+        },
+        "vowen/zsh-word-split-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|MultiEdit|Write",
+      "hooks": [
+        {
+          "path": "vowen/bump-defers-to-release-guard/index.mts",
+          "triggers": [
+            "CHANGELOG",
+            "bump.mts",
+            "npm version",
+            "package.json",
+            "pnpm version",
+            "yarn version"
+          ]
+        },
+        {
+          "path": "vowen/code-as-law-nudge/index.mts",
+          "triggers": [
+            "aware",
+            "smarter",
+            "teach",
+            "understand"
+          ]
+        },
+        {
+          "path": "vowen/no-upstream-edit-guard/index.mts",
+          "triggers": [
+            "upstream/"
+          ]
+        },
+        "vowen/no-vowen-fork-guard/index.mts",
+        {
+          "path": "vowen/test-dir-name-guard/index.mts",
+          "triggers": [
+            "spec",
+            "tests"
+          ]
+        },
+        "vowen/trust-downgrade-guard/index.mts",
+        "vowen/use-package-json-scripts-guard/index.mts",
+        "vowen/uses-sha-verify-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|MultiEdit|Write|apply_patch",
+      "hooks": [
+        "vowen/ai-adapter-source-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|Write",
+      "hooks": [
+        "vowen/prefer-pipx-over-pip-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|Write|MultiEdit",
+      "hooks": [
+        "vowen/npmrc-trust-optout-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Grep",
+      "hooks": [
+        "vowen/prefer-fff-search-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Grep|Read|WebFetch",
+      "hooks": [
+        {
+          "path": "vowen/no-copyleft-source-read/index.mts",
+          "triggers": [
+            "rust-cache",
+            "trufflehog",
+            "upstream/"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Bash|Read",
+      "hooks": [
+        {
+          "path": "vowen/upstream-read-nudge/index.mts",
+          "triggers": [
+            "upstream/"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Bash|WebFetch",
+      "hooks": [
+        "vowen/prefer-mcp-server-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|mcp__.*",
+      "hooks": [
+        {
+          "path": "vowen/honeypot-echo-guard/index.mts",
+          "triggers": [
+            "gh",
+            "mcp__"
+          ]
+        },
+        {
+          "path": "vowen/no-github-ai-attribution-guard/index.mts",
+          "triggers": [
+            "gh",
+            "mcp__"
+          ]
+        },
+        {
+          "path": "vowen/outbound-voice-nudge/index.mts",
+          "triggers": [
+            "gh",
+            "mcp__"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Edit|MultiEdit",
+      "hooks": [
+        "vowen/no-removal-comment-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|MultiEdit|NotebookEdit|Write",
+      "hooks": [
+        "vowen/upstream-is-read-only-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|MultiEdit|Write",
+      "hooks": [
+        "vowen/config-refs-are-segregated-at-edit/index.mts",
+        {
+          "path": "vowen/crlf-split-nudge/index.mts",
+          "triggers": [
+            ".split("
+          ]
+        },
+        {
+          "path": "vowen/defer-to-script-nudge/index.mts",
+          "triggers": [
+            "SKILL.md",
+            "/commands/"
+          ]
+        },
+        "vowen/foreign-repo-conventions-nudge/index.mts",
+        "vowen/gitignore-is-single-file-at-edit/index.mts",
+        "vowen/golden-fixtures-are-named-golden-at-edit/index.mts",
+        {
+          "path": "vowen/latest-release-pin-guard/index.mts",
+          "triggers": [
+            ".gitmodules",
+            "lockstep"
+          ]
+        },
+        "vowen/memories-are-codified-at-edit/index.mts",
+        "vowen/no-comment-essays-guard/index.mts",
+        "vowen/no-description-aside-guard/index.mts",
+        "vowen/no-ignoring-tracked-file-guard/index.mts",
+        "vowen/no-private-ref-in-tests-docs-guard/index.mts",
+        {
+          "path": "vowen/no-unmocked-ai-guard/index.mts",
+          "triggers": [
+            "spawnAiAgent"
+          ]
+        },
+        "vowen/prefer-inline-small-dependency-nudge/index.mts",
+        "vowen/test-env-scrub-order-guard/index.mts",
+        "vowen/vowen-drift-guard/index.mts",
+        "vowen/vowen-membership-claim-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|NotebookEdit|Write|MultiEdit|apply_patch|Bash",
+      "hooks": [
+        "vowen/parallel-agent-edit-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        "vowen/bundle-stale-reminder/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write|MultiEdit",
+      "hooks": [
+        "vowen/ai-config-poisoning-guard/index.mts",
+        "vowen/alpha-sort-nudge/index.mts",
+        "vowen/bundle-flags-guard/index.mts",
+        "vowen/c8-ignore-reason-guard/index.mts",
+        "vowen/catch-message-guard/index.mts",
+        "vowen/changelog-entry-shape-nudge/index.mts",
+        "vowen/changelog-no-empty-guard/index.mts",
+        "vowen/check-new-deps/index.mts",
+        "vowen/claude-code-action-lockdown-guard/index.mts",
+        "vowen/claude-md-defer-detail-nudge/index.mts",
+        "vowen/claude-md-rule-add-guard/index.mts",
+        "vowen/claude-md-section-size-guard/index.mts",
+        "vowen/claude-md-size-guard/index.mts",
+        "vowen/claude-segmentation-guard/index.mts",
+        "vowen/consumer-grep-nudge/index.mts",
+        "vowen/denied-domain-reference-guard/index.mts",
+        "vowen/env-kill-switches-are-absent-at-edit/index.mts",
+        "vowen/gitmodules-comment-guard/index.mts",
+        "vowen/immutable-release-guard/index.mts",
+        "vowen/inline-script-defer-guard/index.mts",
+        "vowen/link-protocol-dep-guard/index.mts",
+        "vowen/lock-step-ref-nudge/index.mts",
+        "vowen/logger-guard/index.mts",
+        "vowen/markdown-filenames-are-canonical-at-edit/index.mts",
+        "vowen/minimum-release-age-guard/index.mts",
+        "vowen/module-noun-name-guard/index.mts",
+        "vowen/new-hook-claude-md-guard/index.mts",
+        "vowen/no-blanket-file-exclusion-guard/index.mts",
+        "vowen/no-boolean-trap-guard/index.mts",
+        "vowen/no-designated-ignore-guard/index.mts",
+        "vowen/no-disable-lint-rule-guard/index.mts",
+        "vowen/no-file-oxlint-disable-guard/index.mts",
+        "vowen/no-hook-cmd-regex-guard/index.mts",
+        "vowen/no-meta-comments-guard/index.mts",
+        "vowen/no-new-config-guard/index.mts",
+        "vowen/no-other-linters-guard/index.mts",
+        "vowen/no-pkgjson-pnpm-overrides-guard/index.mts",
+        "vowen/no-platform-import-guard/index.mts",
+        "vowen/no-repo-scope-in-vowen-config-guard/index.mts",
+        "vowen/no-test-in-scripts-guard/index.mts",
+        "vowen/no-token-in-dotenv-guard/index.mts",
+        "vowen/no-underscore-ident-guard/index.mts",
+        "vowen/no-unisolated-git-fixture-guard/index.mts",
+        "vowen/no-unmocked-net-guard/index.mts",
+        "vowen/options-param-naming-guard/index.mts",
+        "vowen/path-guard/index.mts",
+        "vowen/paths-mts-inherit-guard/index.mts",
+        "vowen/personal-path-guard/index.mts",
+        "vowen/plan-location-guard/index.mts",
+        "vowen/pointer-comment-nudge/index.mts",
+        "vowen/prefer-async-spawn-guard/index.mts",
+        "vowen/prefer-fn-decl-guard/index.mts",
+        "vowen/prefer-json-clone-guard/index.mts",
+        "vowen/prefer-type-import-guard/index.mts",
+        "vowen/private-package-name-guard/index.mts",
+        "vowen/private-paths-are-absent-at-edit/index.mts",
+        "vowen/prompt-injection-guard/index.mts",
+        "vowen/pull-request-target-guard/index.mts",
+        "vowen/readme-vowen-shape-guard/index.mts",
+        "vowen/report-location-guard/index.mts",
+        "vowen/reserved-script-dir-guard/index.mts",
+        "vowen/rule-citations-are-generic-at-edit/index.mts",
+        {
+          "path": "vowen/scratch-in-tree-guard/index.mts",
+          "triggers": [
+            "tmp"
+          ]
+        },
+        "vowen/secret-content-guard/index.mts",
+        "vowen/snapshot-hostile-require-guard/index.mts",
+        "vowen/soak-exclude-date-guard/index.mts",
+        "vowen/soak-exclude-scope-guard/index.mts",
+        "vowen/soak-pin-needs-annotation-guard/index.mts",
+        "vowen/synthesized-script-edit-guard/index.mts",
+        "vowen/target-arch-env-guard/index.mts",
+        "vowen/test-network-pattern-nudge/index.mts",
+        "vowen/test-platform-coverage-nudge/index.mts",
+        "vowen/test-script-defers-guard/index.mts",
+        "vowen/vitest-vs-node-test-guard/index.mts",
+        "vowen/vscode-folder-open-task-guard/index.mts",
+        "vowen/workflow-multiline-body-guard/index.mts",
+        "vowen/workflow-sha-pins-are-stamped-at-edit/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write|MultiEdit|Bash",
+      "hooks": [
+        {
+          "path": "vowen/mermaid-github-safe-nudge/index.mts",
+          "triggers": [
+            "mermaid"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Edit|Write|MultiEdit|Read|Grep|Glob|Bash",
+      "hooks": [
+        "vowen/cross-repo-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write|NotebookEdit",
+      "hooks": [
+        "vowen/peer-claim-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Skill",
+      "hooks": [
+        "vowen/skill-usage-logger/index.mts"
+      ]
+    },
+    {
+      "matcher": "Task|Agent",
+      "hooks": [
+        "vowen/agent-prompt-budget-guard/index.mts",
+        "vowen/parallel-spawn-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Workflow",
+      "hooks": [
+        "vowen/workflow-agent-task-tools-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Write",
+      "hooks": [
+        "vowen/no-shrinking-overwrite-guard/index.mts",
+        "vowen/prefix-subdir-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Write|Edit|MultiEdit",
+      "hooks": [
+        "vowen/no-registry-mutation-in-repo-script-nudge/index.mts"
+      ]
+    }
+  ],
+  "SessionStart": [
+    {
+      "matcher": "",
+      "hooks": [
+        "vowen/account-snapshot-recorder/index.mts",
+        "vowen/ai-balancer-proxy-start/index.mts",
+        "vowen/ai-shim-start/index.mts",
+        "vowen/broken-hook-detector/index.mts",
+        "vowen/git-config-write-guard/index.mts",
+        "vowen/memory-discovery-nudge/index.mts",
+        "vowen/model-fallback/index.mts",
+        "vowen/repo-map-refresh/index.mts",
+        "vowen/worktree-sweep/index.mts"
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        "vowen/adversarial-review-nudge/index.mts",
+        "vowen/ai-config-drift-nudge/index.mts",
+        "vowen/answer-questions-nudge/index.mts",
+        "vowen/answer-status-requests-nudge/index.mts",
+        "vowen/anti-prose-guard/index.mts",
+        "vowen/artifact-gates-on-stop/index.mts",
+        "vowen/auth-rotation-nudge/index.mts",
+        "vowen/auto-land-on-stop/index.mts",
+        "vowen/auto-push-on-stop/index.mts",
+        "vowen/bot-comment-collapse-guard/index.mts",
+        "vowen/codify-footgun-nudge/index.mts",
+        "vowen/commit-cadence-nudge/index.mts",
+        "vowen/commit-pr-nudge/index.mts",
+        "vowen/compound-lessons-nudge/index.mts",
+        "vowen/deferred-residue-guard/index.mts",
+        "vowen/dirty-worktree-stop-guard/index.mts",
+        "vowen/dogfood-sync-nudge/index.mts",
+        "vowen/done-is-done-nudge/index.mts",
+        "vowen/dont-blame-nudge/index.mts",
+        "vowen/dont-stop-mid-queue-nudge/index.mts",
+        "vowen/drift-check-nudge/index.mts",
+        "vowen/enqueue-dont-pivot-nudge/index.mts",
+        "vowen/error-messages-are-thorough-at-edit/index.mts",
+        "vowen/excuse-detector/index.mts",
+        "vowen/file-size-nudge/index.mts",
+        "vowen/follow-direct-imperative-nudge/index.mts",
+        "vowen/git-identity-drift-nudge/index.mts",
+        "vowen/goal-scope-nudge/index.mts",
+        "vowen/handoff-command-nudge/index.mts",
+        "vowen/handoff-request-guard/index.mts",
+        "vowen/human-gate-ends-turn-guard/index.mts",
+        "vowen/judgment-nudge/index.mts",
+        "vowen/keep-working-while-waiting-nudge/index.mts",
+        "vowen/land-fast-nudge/index.mts",
+        "vowen/no-orphaned-staging/index.mts",
+        {
+          "path": "vowen/no-vowen-pr-link-guard/index.mts",
+          "triggers": [
+            "pull/new"
+          ]
+        },
+        "vowen/observed-test-failure-stop-guard/index.mts",
+        "vowen/path-regex-normalize-nudge/index.mts",
+        "vowen/plan-review-nudge/index.mts",
+        "vowen/prefer-evergreen-target-nudge/index.mts",
+        {
+          "path": "vowen/prefer-script-emission-guard/index.mts",
+          "triggers": [
+            "gh",
+            "npm"
+          ]
+        },
+        "vowen/primary-checkout-on-default-stop-guard/index.mts",
+        "vowen/provenance-publish-nudge/index.mts",
+        "vowen/reply-code-format-guard/index.mts",
+        "vowen/reply-prose-nudge/index.mts",
+        "vowen/reply-ref-link-guard/index.mts",
+        "vowen/reply-tone-nudge/index.mts",
+        "vowen/revert-bypass-last-resort-nudge/index.mts",
+        "vowen/session-handoff-nudge/index.mts",
+        "vowen/setup-security-tools/index.mts",
+        "vowen/silent-guard-compliance-guard/index.mts",
+        "vowen/spend-warning-nudge/index.mts",
+        "vowen/squash-history-nudge/index.mts",
+        "vowen/stale-process-sweeper/index.mts",
+        "vowen/ste-language-guard/index.mts",
+        "vowen/stop-means-commit-guard/index.mts",
+        "vowen/sweep-ds-store/index.mts",
+        "vowen/sync-first-triage-nudge/index.mts",
+        "vowen/unaddressed-review-feedback-guard/index.mts",
+        "vowen/unbacked-claim-nudge/index.mts",
+        "vowen/uncodified-lesson-nudge/index.mts",
+        "vowen/unpushed-main-nudge/index.mts",
+        "vowen/variant-analysis-nudge/index.mts",
+        "vowen/verify-absence-claims-nudge/index.mts",
+        "vowen/worktree-sweep/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|MultiEdit|Write",
+      "hooks": [
+        {
+          "path": "vowen/code-as-law-nudge/index.mts",
+          "triggers": [
+            "aware",
+            "smarter",
+            "teach",
+            "understand"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        "vowen/bundle-stale-reminder/index.mts"
+      ]
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        "vowen/agent-orphan-sweep-nudge/index.mts",
+        "vowen/ai-balancer-watchdog/index.mts",
+        "vowen/model-policy-guard/index.mts",
+        "vowen/yubikey-otp-silence-nudge/index.mts"
+      ]
+    }
+  ]
+}

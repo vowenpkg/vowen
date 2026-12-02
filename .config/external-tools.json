@@ -1,0 +1,113 @@
+{
+  "$schema": "./external-tools.schema.json",
+  "tools": {
+    "cjxl": {
+      "description": "Optional JPEG XL lossless optimizer; install the pinned minimum with the OS package manager.",
+      "version": "0.13.0",
+      "origin": "system"
+    },
+    "cmake": {
+      "description": "CMake for the vowen C++ base image with TLS certificate verification enabled.",
+      "version": "4.4.4",
+      "tag": "v4.4.4",
+      "versionDate": "2026-10-02",
+      "repository": "github:Kitware/CMake",
+      "origin": "gh-asset",
+      "binaryName": "bin/cmake",
+      "archiveLayout": "preserve",
+      "archivePrefixes": ["share/"],
+      "requiredBinaries": ["bin/cmake", "bin/cpack", "bin/ctest"],
+      "platforms": {
+        "linux-arm64": {
+          "asset": "cmake-4.4.4-linux-aarch64.tar.gz",
+          "integrity": "sha512-TdbOhF9lisdGvRmtmhqKSWg3mv+2lVbIyPfpycEBv08x9BnJzQrddmobIyvbSLKLDrU3F+54yw21csfkvfezsQ=="
+        },
+        "linux-x64": {
+          "asset": "cmake-4.4.4-linux-x86_64.tar.gz",
+          "integrity": "sha512-chrNW7HTPxJPMMRmMJAYFlJh/vwmvHiN8B6Fu/3Gw9zPUrOeNXZ4ld2i9W3V7rjkb+oHRet3H7bkvlzNoznE/g=="
+        }
+      }
+    },
+    "llvm": {
+      "description": "Matching compiler and coverage tools, installed only when C++ coverage requests them. macOS x64 and musl hosts require a supported runner.",
+      "version": "22.1.8",
+      "tag": "llvmorg-22.1.8",
+      "repository": "github:llvm/llvm-project",
+      "origin": "gh-asset",
+      "binaryName": "bin/clang",
+      "archiveLayout": "preserve",
+      "archivePrefixes": ["include/llvm-c/", "include/llvm/Config/", "lib/"],
+      "requiredBinaries": [
+        "bin/clang",
+        "bin/clang++",
+        "bin/llvm-config",
+        "bin/llvm-cov",
+        "bin/llvm-nm",
+        "bin/llvm-profdata"
+      ],
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "LLVM-22.1.8-macOS-ARM64.tar.xz",
+          "integrity": "sha256-8mD098DUMIKKga6KOCah1j/Alj7CRZSJMIzCOx9+q08="
+        },
+        "linux-arm64": {
+          "asset": "LLVM-22.1.8-Linux-ARM64.tar.xz",
+          "integrity": "sha256-gF760ruRy0ln+laeCIHRDA9pwERhz2cczLrhn1R6zDQ="
+        },
+        "linux-x64": {
+          "asset": "LLVM-22.1.8-Linux-X64.tar.xz",
+          "integrity": "sha256-3w4ezxbK80iaJype6k7smw2Ch49kd/owlQT5GKAAY4Q="
+        },
+        "win32-arm64": {
+          "asset": "clang+llvm-22.1.8-aarch64-pc-windows-msvc.tar.xz",
+          "integrity": "sha256-3nGMWOu8X2HVjBe5BFf89CmDvCxKSro+AQ0QhxO/1/E=",
+          "requiredFiles": [
+            "bin/LLVM-C.dll",
+            "bin/llvm-readobj.exe",
+            "include/llvm/Support/LICENSE.TXT"
+          ]
+        },
+        "win32-x64": {
+          "asset": "clang+llvm-22.1.8-x86_64-pc-windows-msvc.tar.xz",
+          "integrity": "sha256-2WwswXNvTrf6Q8ubvfVtk1UamuCpqtucmcPDsrcSojQ=",
+          "requiredFiles": [
+            "bin/LLVM-C.dll",
+            "bin/llvm-readobj.exe",
+            "include/llvm/Support/LICENSE.TXT"
+          ]
+        }
+      }
+    },
+    "oxipng": {
+      "description": "Lossless PNG optimizer written in Rust",
+      "version": "10.2.1",
+      "tag": "v10.2.1",
+      "versionDate": "2026-09-02",
+      "repository": "github:oxipng/oxipng",
+      "platforms": {
+        "darwin-arm64": {
+          "asset": "oxipng-10.2.1-aarch64-apple-darwin.tar.gz",
+          "integrity": "sha512-sbfDs4cFagSM9CWcauHglSk22vWeW4YgVE9f+MOlcWqDYNFcJOchcv9al7WL4Nck3Mux3m0LvOajP3maHm0qPA=="
+        },
+        "darwin-x64": {
+          "asset": "oxipng-10.2.1-x86_64-apple-darwin.tar.gz",
+          "integrity": "sha512-kc+xVfxkjZ+7ZVsyktnTq8AyYgYS5RkfopEGP+w5Ja/6UjmyGxQTyK3ujcRa+MW5AzAfv2fgxUBOzaRqWXCYww=="
+        },
+        "linux-x64-musl": {
+          "asset": "oxipng-10.2.1-x86_64-unknown-linux-musl.tar.gz",
+          "integrity": "sha512-oPhln04777Kuho3jZLR1gO5OpkQKFJ+NIW7l7oxO9ttYORXZ45GJM+xrbUZlruiCBz7f6ZG9eT4rAeiaqYzscg=="
+        },
+        "win32-x64": {
+          "asset": "oxipng-10.2.1-x86_64-pc-windows-msvc.zip",
+          "integrity": "sha512-1gTJ0rWr4gPRGV3m9RUili7iXrShM1SEbpfy2RUKDdF5qX8YAbIk8DZXiO5vjqXd3JoUY9NuPeOaMS1yh8S5YA=="
+        }
+      },
+      "origin": "gh-asset"
+    },
+    "pngquant": {
+      "description": "Optional lossy-compression enhancement for png/optimize.mts. No maintained cross-platform prebuilt binary source (upstream kornelski/pngquant ships no GitHub Release assets), so it is OS-installed only: brew install pngquant / apt install pngquant. Not foundational - png/optimize.mts falls back to oxipng (cross-platform, always vowen-installed) when this is absent.",
+      "version": "3.0.0",
+      "origin": "system"
+    }
+  }
+}

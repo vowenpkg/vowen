@@ -1,0 +1,28 @@
+{
+  "name": "@vowen/fmt",
+  "version": "0.1.0",
+  "description": "Vowen formatting presets for Oxfmt, Rustfmt, Clang-Format, EditorConfig, and asset optimization",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/fmt"
+  },
+  "files": [
+    "index.mts",
+    "presets.mts",
+    "settings",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.mts",
+    "./presets": "./presets.mts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

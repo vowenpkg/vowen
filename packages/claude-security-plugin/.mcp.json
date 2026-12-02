@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "vowen": {
+      "command": "vowen-mcp"
+    }
+  }
+}

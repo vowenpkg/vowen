@@ -1,0 +1,115 @@
+import { definePolicyRules } from '../define.mts'
+
+export const TECHNICAL_RULES = definePolicyRules(
+  {
+    family: 'Technical communication',
+    surfaces: [
+      'detailed-answer',
+      'documentation',
+      'external-message',
+      'cli-text',
+      'repository-audit',
+    ],
+    exclusions: ['protected spans retain their exact bytes'],
+    subject: 'repository',
+    evaluator: 'rules/technical.mts + review.mts',
+    owner: 'technical',
+    testSuite: 'test/repo/unit/prose/rules/technical.test.mts',
+  },
+  [
+    [
+      'TC-01',
+      'Format identifiers, commands, paths, and literals appropriately.',
+      ['G-code'],
+      ['deterministic', 'review'],
+      'Flag an ambiguous plain API identifier; do not code-format every ordinary noun.',
+      [
+        'format identifiers',
+        'format commands',
+        'format paths',
+        'format literals',
+        'leave ordinary nouns unformatted',
+      ],
+    ],
+    [
+      'TC-02',
+      'Keep commands exact and use canonical repository entrypoints.',
+      ['G-code', 'F'],
+      ['deterministic', 'review'],
+      'Fail replacement of a wrapped script with a raw tool; never execute examples during checking.',
+      [
+        'preserve command bytes',
+        'require canonical repository entrypoints',
+        'never execute checked examples',
+      ],
+    ],
+    [
+      'TC-03',
+      'Refer to UI elements by their actual labels.',
+      ['G-ui'],
+      ['deterministic', 'review'],
+      'Flag an invented button label; identify the environment and exact label.',
+      ['identify the UI environment', 'use exact UI labels'],
+    ],
+    [
+      'TC-04',
+      'Define placeholders and separate them from literal input.',
+      ['G-code', 'F'],
+      ['deterministic', 'review'],
+      'Fail an unexplained credential-shaped value; use a sanctioned placeholder.',
+      [
+        'define placeholders',
+        'distinguish placeholders from literal input',
+        'use sanctioned credential placeholders',
+      ],
+    ],
+    [
+      'TC-05',
+      'Make errors actionable through the existing four-part contract.',
+      ['F'],
+      ['deterministic', 'review'],
+      'Fail a generic error alone; identify what, where, observed/expected state, and fix.',
+      [
+        'state what failed',
+        'state where it failed',
+        'state observed and expected values',
+        'state the correction',
+      ],
+    ],
+    [
+      'TC-06',
+      'Place relevant warnings and conditions before dependent actions.',
+      ['G-procedures', 'G-notices', 'STE'],
+      ['review'],
+      'Fail a warning after the protected action; omit irrelevant warnings.',
+      [
+        'identify relevant warnings and conditions',
+        'place them before dependent actions',
+        'omit irrelevant warnings',
+      ],
+    ],
+    [
+      'TC-07',
+      'Separate actions from accurate expected results.',
+      ['G-procedures'],
+      ['review'],
+      'Fail immediate-success wording for an asynchronous action; describe pending state.',
+      [
+        'separate actions from results',
+        'describe asynchronous pending state accurately',
+      ],
+    ],
+    [
+      'TC-08',
+      'Keep examples consistent with the documented implementation.',
+      ['G-code', 'F'],
+      ['deterministic', 'review'],
+      'Fail a removed API example; require existing doctest/build evidence or explicit review.',
+      [
+        'compare examples with the implementation',
+        'require doctest or build evidence',
+        'require review when executable evidence is absent',
+      ],
+    ],
+  ],
+)

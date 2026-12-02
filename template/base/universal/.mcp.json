@@ -1,0 +1,119 @@
+{
+  "mcpServers": {
+    "vowen": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".vowen/scripts/mcp/vowen/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "vowen-1password": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".vowen/scripts/mcp/1password/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "vowen-fallow": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".vowen/scripts/mcp/fallow/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "vowen-fff": {
+      "args": [".config/mcp/launch-node.sh", ".vowen/scripts/mcp/fff/run.mts"],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "vowen-grafana": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".vowen/scripts/mcp/grafana/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "vowen-linear": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp"
+    },
+    "vowen-notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp"
+    },
+    "vowen-agent-browser": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".vowen/scripts/mcp/agent-browser/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "vowen-browser": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".vowen/scripts/mcp/browser/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "vowen-agent-desktop": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".vowen/scripts/mcp/agent-desktop/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "vowen-readme": {
+      "type": "http",
+      "url": "https://docs.readme.com/mcp"
+    },
+    "vowen-refero": {
+      "type": "http",
+      "url": "https://api.refero.design/mcp"
+    },
+    "vowen-sanity": {
+      "type": "http",
+      "url": "https://mcp.sanity.io"
+    },
+    "vowen-slack": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".vowen/scripts/mcp/slack/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "VOWEN_MCP_CLIENT": "claude"
+      }
+    },
+    "feet-slack": {
+      "oauth": {
+        "clientId": "1601185624273.8899143856786",
+        "callbackPort": 3118
+      },
+      "type": "http",
+      "url": "https://mcp.slack.com/mcp"
+    }
+  }
+}

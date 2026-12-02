@@ -1,0 +1,28 @@
+name: Setup odai
+description: Pull the initialized public odai image and require offline Gemma inference.
+inputs:
+  prebaked-image:
+    description: Immutable image digest; defaults to the verified vowen bundle metadata.
+    required: false
+  optional:
+    description: Skip setup when the image binding is unavailable.
+    required: false
+    default: 'false'
+outputs:
+  ready:
+    description: 'true after successful offline inference.'
+    value: ${{ steps.setup.outputs.ready || 'false' }}
+  image:
+    description: Verified public image digest.
+    value: ${{ steps.setup.outputs.image }}
+runs:
+  using: composite
+  steps:
+    - name: Prepare offline odai
+      id: setup
+      if: ${{ runner.os == 'Linux' }}
+      shell: bash
+      env:
+        ODAI_PREBAKED_IMAGE: ${{ inputs.prebaked-image }}
+        ODAI_CI_SETUP_OPTIONAL: ${{ inputs.optional }}
+      run: pnpm run ai:odai:ci setup

@@ -1,0 +1,13 @@
+{
+  "name": "socket-vowen-local",
+  "description": "Vowen vowen statusline for Claude Code.",
+  "owner": {
+    "name": "Vowen vowen"
+  },
+  "plugins": [
+    {
+      "name": "vowen-statusline",
+      "source": "./plugin"
+    }
+  ]
+}

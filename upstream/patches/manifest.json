@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "entries": {
+    "promises/retry.mts": {
+      "source": "patches/promise-retry.mts",
+      "reason": "Preserve arbitrary thrown values, including undefined, across retry exhaustion."
+    },
+    "primordials/array.mts": {
+      "source": "patches/primordial-array.mts",
+      "reason": "Match native toSpliced argument-count and numeric-coercion semantics when modern copying-array builtins are absent."
+    },
+    "paths/packages.mts": {
+      "source": "patches/package-paths.mts",
+      "reason": "Interpret POSIX, Windows drive and UNC paths lexically across hosts without converting drive-relative paths to absolute paths."
+    },
+    "eco/manifest/find-packages.mts": {
+      "source": "patches/find-packages.mts",
+      "reason": "Match each package independently and preserve caller global/sticky RegExp state."
+    },
+    "env/rewire.mts": {
+      "source": "patches/env-rewire.mts",
+      "reason": "Each physical copy owns its test overrides and scoped context; no global registry connects projects."
+    },
+    "paths/rewire.mts": {
+      "source": "patches/paths-rewire.mts",
+      "reason": "Each physical copy owns its path overrides and cache callbacks; no global registry connects projects."
+    }
+  }
+}

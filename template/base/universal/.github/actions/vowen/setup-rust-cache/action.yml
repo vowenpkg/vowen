@@ -1,0 +1,419 @@
+# Vowen-canonical composite: edit HERE in template/base/universal and sync.
+#
+# Vowen-original, and it must stay that way. The third-party action it spares
+# consumers from allowlisting, Swatinem/rust-cache, is LGPL-3.0 and is listed
+# in COPYLEFT_UPSTREAMS as run-and-observe-only: reading its implementation
+# would make this a derivative work and pull that license onto every repo the
+# composite syncs into. Evolve the key strategy below against
+# actions/cache's own docs and against what this action does in CI — never by
+# reading that source.
+#
+# Take care when changing the key: a wrong key is a silent cache MISS, which
+# reads as "CI got slower" rather than as a failure.
+# Resource-sample ordering was reviewed against
+# https://github.com/jdx/mr-boxington-action/commit/d0825fbaf3cc36ca2609aa38e71046265a1f1e37 # v1.7.1 (2026-10-04).
+
+name: 'Set up Rust cache'
+description: |
+  Cache the cargo registry, git index, and one or more target/ directories
+  via the vowen cache CLIs (.vowen/scripts/cache/{restore,save}.mts — the
+  native port of the actions/cache steps over the first-party cache-service
+  client in .vowen/scripts/cache/client.mts).
+  Replaces the third-party `Swatinem/rust-cache` action so the consumer's
+  GH Actions allowlist doesn't need `Swatinem/rust-cache@*`, and no
+  third-party cache action at all.
+
+  The cache key is computed from:
+    - prefix-key (caller-supplied, distinguishes matrix slots)
+    - the runner OS and architecture
+    - the rustc version (so toolchain upgrades invalidate the cache)
+    - the hash of each workspace's Cargo.lock
+
+  TWO-PHASE CONTRACT (a composite has no post step to save at job end the
+  way the upstream actions/cache action did): call this action once after
+  the toolchain step (default `phase: restore` — computes the key, restores,
+  and exports RUST_CACHE_* job env), and once more with `phase: save` as the
+  job's LAST step (reads that env and saves, gated by `save-if` and skipped
+  on an exact-key hit). A caller can run the save phase after a failed job
+  step by setting its workflow step condition to `!cancelled()`. Each phase
+  waits for resource samples, takes a final sample, then writes one bounded
+  diagnostic record to the GitHub run summary.
+
+inputs:
+  phase:
+    description: |
+      'restore' (the default) computes the key, restores, and exports the
+      RUST_CACHE_* job env. 'save' reads that env and saves the cache — call
+      it as the job's last step. Only the restore phase reads the other
+      inputs.
+    required: false
+    default: 'restore'
+  workspaces:
+    description: |
+      Newline-or-space-separated list of cargo workspace paths. Required for
+      the restore phase (validated there); the save phase ignores it.
+      Each entry can be:
+        "path"                       — caches path/target
+        "path -> target-dir"         — explicit target dir relative to workspace
+      Examples:
+        "packages/foo"                                 (caches packages/foo/target)
+        "packages/foo -> target/release/build-cache"   (explicit target dir)
+    required: false
+    default: ''
+  prefix-key:
+    description: |
+      Caller-supplied cache key prefix. Combined with OS + architecture + rustc version
+      to form the final key. Callers typically build it from their matrix
+      axes, so each matrix slot gets its own cache entry.
+
+      Write the value at the call site, not here: GitHub evaluates every
+      expression in this file when it loads the action, and `matrix` is not
+      in scope at load time — an expression written here fails the action
+      for every caller, even one that never passes this input.
+    required: false
+    default: 'rust'
+  save-if:
+    description: |
+      When "true" (the default) the `phase: save` call saves the cache;
+      when "false" it skips, so the job only restores. Useful for matrix
+      slots that only consume. Read at restore time and carried in
+      RUST_CACHE_SAVE_IF, so the save call needs no inputs.
+    required: false
+    default: 'true'
+
+runs:
+  using: 'composite'
+  steps:
+    # The runner injects the cache-service credentials into JS actions only;
+    # this bridge exposes them to the run: steps below so the first-party
+    # cache client can reach the v2 service.
+    - name: Expose the Actions runtime credentials
+      uses: ./.github/actions/vowen/expose-actions-runtime
+    - name: Resolve rustc version for cache key
+      id: rustc-version
+      if: inputs.phase == 'restore'
+      shell: bash
+      run: |
+        set -euo pipefail
+        # rustc -V => "rustc 1.89.0 (29483883e 2025-08-04)" — strip to
+        # the version + commit hash so toolchain bumps invalidate the
+        # cache.
+        if ! command -v rustc >/dev/null 2>&1; then
+          echo "× rustc not on PATH — call setup-rust-toolchain before setup-rust-cache." >&2
+          exit 1
+        fi
+        VERSION="$(rustc -V | awk '{print $2"-"$3}' | tr -d '()')"
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "rustc version: $VERSION"
+
+    - name: Compose target-dir list + cache key
+      id: paths
+      if: inputs.phase == 'restore'
+      shell: bash
+      env:
+        WORKSPACES: ${{ inputs.workspaces }}
+        PREFIX_KEY: ${{ inputs.prefix-key }}
+        RUSTC_VERSION: ${{ steps.rustc-version.outputs.version }}
+      run: |
+        set -euo pipefail
+
+        # workspaces went optional when the save phase arrived (a save call
+        # needs no inputs), so the restore phase owns the required-ness.
+        if [ -z "${WORKSPACES// /}" ]; then
+          echo "× setup-rust-cache: the restore phase needs the workspaces input. Saw: empty. Fix: pass workspaces: <path> (or 'path -> target-dir')." >&2
+          exit 1
+        fi
+
+        # Compose the list of paths to cache. Always include the
+        # global cargo registry + git index — those are workspace-
+        # independent. Then add each workspace's target dir.
+        CACHE_PATHS=()
+        CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+        CACHE_PATHS+=("$CARGO_HOME/registry")
+        CACHE_PATHS+=("$CARGO_HOME/git")
+
+        LOCKFILE_HASHES=""
+        while IFS= read -r line; do
+          if [[ "$line" != *'->'* ]]; then
+            line="$(printf '%s' "$line" | tr -s ' ' '\n')"
+          fi
+          while IFS= read -r entry; do
+            [ -z "$entry" ] && continue
+            # Entry shape: "path" or "path -> target-dir".
+            if echo "$entry" | grep -q '\->'; then
+              WORKSPACE_PATH="$(echo "$entry" | awk -F '->' '{print $1}' | xargs)"
+              TARGET_DIR="$(echo "$entry" | awk -F '->' '{print $2}' | xargs)"
+              if [ -z "$WORKSPACE_PATH" ] || [ -z "$TARGET_DIR" ] || [[ "$entry" == *'->'*'->'* ]]; then
+                echo "Invalid Rust cache mapping: expected a nonempty workspace and target directory." >&2
+                exit 1
+              fi
+              CACHE_PATHS+=("$WORKSPACE_PATH/$TARGET_DIR")
+            else
+              WORKSPACE_PATH="$(echo "$entry" | xargs)"
+              CACHE_PATHS+=("$WORKSPACE_PATH/target")
+            fi
+            # Mix the workspace's Cargo.lock into the key when present.
+            if [ -f "$WORKSPACE_PATH/Cargo.lock" ]; then
+              LOCK_HASH="$(node --input-type=module -e 'import { createHash } from "node:crypto"; import { readFileSync } from "node:fs"; console.log(createHash("sha256").update(readFileSync(process.argv[1])).digest("hex"))' "$WORKSPACE_PATH/Cargo.lock")"
+              LOCKFILE_HASHES="${LOCKFILE_HASHES}${LOCK_HASH:0:12}-"
+            fi
+          done <<<"$line"
+        done <<<"$WORKSPACES"
+
+        # Emit one path per line — actions/cache@v5 accepts that shape.
+        {
+          echo "paths<<EOF"
+          for p in "${CACHE_PATHS[@]}"; do
+            echo "$p"
+          done
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+        # Final cache key combines prefix + os + architecture + rustc + lockfile hashes.
+        # Trim trailing dash from LOCKFILE_HASHES for cleanliness.
+        LOCKFILE_HASHES="${LOCKFILE_HASHES%-}"
+        KEY="${PREFIX_KEY}-${RUNNER_OS}-${RUNNER_ARCH}-rust-${RUSTC_VERSION}-${LOCKFILE_HASHES:-no-lock}"
+        echo "key=$KEY" >> "$GITHUB_OUTPUT"
+        # Restore key drops the lockfile-hash trailing chunk so a
+        # rebuild on a fresh Cargo.lock can still warm from the
+        # most-recent same-toolchain cache.
+        echo "restore-key=${PREFIX_KEY}-${RUNNER_OS}-${RUNNER_ARCH}-rust-${RUSTC_VERSION}-" >> "$GITHUB_OUTPUT"
+        echo "Cache key: $KEY"
+
+    - name: Restore Cargo + target cache
+      id: cache
+      if: inputs.phase == 'restore'
+      shell: bash
+      env:
+        CACHE_PATHS: ${{ steps.paths.outputs.paths }}
+        CACHE_KEY: ${{ steps.paths.outputs.key }}
+        RESTORE_KEY: ${{ steps.paths.outputs.restore-key }}
+        RUST_CACHE_RESTORE_SCRIPT: .vowen/scripts/cache/restore.mts
+      run: |
+        set -euo pipefail
+        cat > "$RUNNER_TEMP/rust-cache-resource-runner.mjs" <<'NODE'
+        import { appendFile, lstat, readdir, statfs } from 'node:fs/promises'
+        import { spawn } from 'node:child_process'
+        import path from 'node:path'
+        import process from 'node:process'
+
+        const phase = process.argv[2]
+        const restore = phase === 'restore'
+        if (!restore && phase !== 'save') throw new Error('Invalid Rust cache phase.')
+
+        const cachePaths = (restore ? process.env.CACHE_PATHS : process.env.RUST_CACHE_PATHS ?? '')
+          .split('\n')
+          .map(value => value.trim())
+          .filter(Boolean)
+        const cacheKey = restore ? process.env.CACHE_KEY : process.env.RUST_CACHE_KEY
+        const restoreKey = process.env.RESTORE_KEY
+        if (!cacheKey) throw new Error('Rust cache key is missing.')
+        if (restore && !restoreKey) throw new Error('Rust cache restore key is missing.')
+
+        const command = restore
+          ? process.env.RUST_CACHE_RESTORE_SCRIPT ?? '.vowen/scripts/cache/restore.mts'
+          : process.env.RUST_CACHE_SAVE_SCRIPT ?? '.vowen/scripts/cache/save.mts'
+        const args = ['--key', cacheKey]
+        if (restore) args.push('--restore-key', restoreKey)
+        for (const cachePath of cachePaths) args.push('--path', cachePath)
+
+        const runnerTemp = process.env.RUNNER_TEMP ?? ''
+        const samplePaths = [
+          ...(runnerTemp ? [{ role: 'runnerTemp', path: runnerTemp }] : []),
+          ...cachePaths.map((cachePath, index) => ({ role: `cachePath${index}`, path: cachePath })),
+        ]
+        const intervalValue = Number(process.env.RUST_CACHE_SAMPLE_INTERVAL_MS)
+        const sampleIntervalMs = Number.isSafeInteger(intervalValue) && intervalValue > 0
+          ? intervalValue
+          : 15000
+        const minima = new Map()
+        const sampleFailures = { count: 0, firstCode: null }
+        const archives = { observed: false, samples: 0, maxApparentBytes: null, maxAllocatedBytes: null }
+        const baselineArchives = new Map()
+        let sampleCount = 0
+        let inFlightSample
+
+        function failureCode(error) {
+          const code = typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string'
+            ? error.code
+            : 'sampling-error'
+          return /^[A-Z0-9_]+$/.test(code) ? code : 'sampling-error'
+        }
+
+        function recordFailure(error) {
+          sampleFailures.count = Math.min(sampleFailures.count + 1, 20)
+          sampleFailures.firstCode ??= failureCode(error)
+        }
+
+        async function stagedArchives() {
+          const found = []
+          const names = ['cache.tar', 'cache.tgz', 'cache.tzst']
+          if (!runnerTemp) return found
+          const entries = await readdir(runnerTemp, { withFileTypes: true })
+          const directories = [runnerTemp]
+          for (const entry of entries.slice(0, 256)) {
+            if (entry.isDirectory()) directories.push(path.join(runnerTemp, entry.name))
+          }
+          for (const directory of directories) {
+            for (const name of names) {
+              const archivePath = path.join(directory, name)
+              try {
+                const info = await lstat(archivePath, { bigint: true })
+                if (!info.isFile()) continue
+                found.push({
+                  identity: archivePath,
+                  signature: `${info.size}:${info.mtimeNs}`,
+                  apparentBytes: info.size,
+                  allocatedBytes: typeof info.blocks === 'bigint' ? info.blocks * 512n : 0n,
+                })
+              } catch (error) {
+                if (failureCode(error) !== 'ENOENT') recordFailure(error)
+              }
+            }
+          }
+          return found
+        }
+
+        try {
+          for (const archive of await stagedArchives()) {
+            baselineArchives.set(archive.identity, archive.signature)
+          }
+        } catch (error) {
+          recordFailure(error)
+        }
+
+        async function sample() {
+          if (inFlightSample) return inFlightSample
+          const pending = (async () => {
+            sampleCount++
+            for (const samplePath of samplePaths) {
+              try {
+                const usage = await statfs(samplePath.path, { bigint: true })
+                const freeBytes = usage.bavail * usage.bsize
+                const freeInodes = usage.ffree
+                const current = minima.get(samplePath.role)
+                if (!current) {
+                  minima.set(samplePath.role, { role: samplePath.role, freeBytes, freeInodes })
+                } else {
+                  if (freeBytes < current.freeBytes) current.freeBytes = freeBytes
+                  if (freeInodes < current.freeInodes) current.freeInodes = freeInodes
+                }
+              } catch (error) {
+                if (failureCode(error) !== 'ENOENT') recordFailure(error)
+              }
+            }
+            try {
+              for (const archive of await stagedArchives()) {
+                if (baselineArchives.get(archive.identity) === archive.signature) continue
+                archives.observed = true
+                archives.samples++
+                const currentApparent = BigInt(archives.maxApparentBytes ?? '0')
+                const currentAllocated = BigInt(archives.maxAllocatedBytes ?? '0')
+                if (archive.apparentBytes > currentApparent) archives.maxApparentBytes = archive.apparentBytes.toString()
+                if (archive.allocatedBytes > currentAllocated) archives.maxAllocatedBytes = archive.allocatedBytes.toString()
+              }
+            } catch (error) {
+              recordFailure(error)
+            }
+          })()
+          inFlightSample = pending
+          try {
+            await pending
+          } finally {
+            if (inFlightSample === pending) inFlightSample = undefined
+          }
+        }
+
+        function runCacheCommand() {
+          return new Promise((resolve, reject) => {
+            const child = spawn(process.execPath, [command, ...args], { stdio: 'inherit' })
+            child.once('error', reject)
+            child.once('close', (code, signal) => resolve(code ?? (signal ? 1 : 1)))
+          })
+        }
+
+        await sample()
+        const timer = setInterval(() => {
+          if (!inFlightSample) void sample()
+        }, sampleIntervalMs)
+        let status = 1
+        let operationError
+        try {
+          status = await runCacheCommand()
+        } catch (error) {
+          operationError = error
+        } finally {
+          clearInterval(timer)
+          if (inFlightSample) await inFlightSample
+          await sample()
+          const record = {
+            schema: 1,
+            phase,
+            sampleIntervalMs,
+            sampleCount,
+            samplingFailures: sampleFailures,
+            filesystems: [...minima.values()].map(value => ({
+              role: value.role,
+              freeBytes: value.freeBytes.toString(),
+              freeInodes: value.freeInodes.toString(),
+            })),
+            cacheArchiveStaging: archives,
+          }
+          const summaryPath = process.env.GITHUB_STEP_SUMMARY
+          if (summaryPath) {
+            try {
+              const fence = String.fromCharCode(96).repeat(3)
+              await appendFile(summaryPath, `### Rust cache resources (${phase})\n\n${fence}json\n${JSON.stringify(record)}\n${fence}\n\n`)
+            } catch {}
+          }
+          console.log(`Rust cache resources ${JSON.stringify(record)}`)
+        }
+        if (operationError) throw operationError
+        process.exitCode = status
+        NODE
+        node "$RUNNER_TEMP/rust-cache-resource-runner.mjs" restore
+
+    - name: Export the cache verdict for the save phase
+      if: inputs.phase == 'restore'
+      shell: bash
+      env:
+        CACHE_PATHS: ${{ steps.paths.outputs.paths }}
+        CACHE_KEY: ${{ steps.paths.outputs.key }}
+        CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        SAVE_IF: ${{ inputs.save-if }}
+      run: | # zizmor: ignore[github-env] - key/paths composed above from the caller's own inputs, not runtime-attacker data.
+        # The save phase is a SECOND invocation of this composite, so step
+        # outputs are out of scope there — job env is the only channel that
+        # spans both, the same shape cache-pnpm-store uses for its
+        # setup-and-install save step.
+        {
+          echo 'RUST_CACHE_PATHS<<RUST_CACHE_PATHS_EOF'
+          echo "$CACHE_PATHS"
+          echo 'RUST_CACHE_PATHS_EOF'
+          echo "RUST_CACHE_KEY=${CACHE_KEY}"
+          echo "RUST_CACHE_HIT=${CACHE_HIT}"
+          echo "RUST_CACHE_SAVE_IF=${SAVE_IF}"
+        } >> "$GITHUB_ENV"
+
+    - name: Save Cargo + target cache
+      if: ${{ !cancelled() && inputs.phase == 'save' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        # Reads the RUST_CACHE_* job env the restore phase exported. Skips
+        # (with the reason) when the restore hit the exact key — saving an
+        # existing key is a rejected no-op — or when the caller asked for
+        # restore-only via save-if.
+        if [ -z "${RUST_CACHE_KEY:-}" ]; then
+          echo "× setup-rust-cache: phase 'save' found no RUST_CACHE_KEY in the job env. Saw: no restore phase ran in this job. Fix: call setup-rust-cache (default phase) after the toolchain step, then phase: save last." >&2
+          exit 1
+        fi
+        if [ "${RUST_CACHE_SAVE_IF:-true}" != 'true' ]; then
+          echo "save-if is '${RUST_CACHE_SAVE_IF}' — restore-only slot, skipping the save."
+          exit 0
+        fi
+        if [ "${RUST_CACHE_HIT:-}" = 'true' ]; then
+          echo "Exact-key cache hit on restore — the entry already exists, skipping the save."
+          exit 0
+        fi
+        node "$RUNNER_TEMP/rust-cache-resource-runner.mjs" save

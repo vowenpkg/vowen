@@ -1,0 +1,103 @@
+import { definePolicyRules } from '../define.mts'
+
+export const NUMBER_RULES = definePolicyRules(
+  {
+    family: 'Numbers and exact values',
+    surfaces: [
+      'agent-progress',
+      'agent-status',
+      'agent-final',
+      'detailed-answer',
+      'documentation',
+      'external-message',
+      'cli-text',
+    ],
+    exclusions: ['protected spans retain their exact bytes'],
+    subject: 'content',
+    evaluator: 'rules/numbers.mts + review.mts',
+    owner: 'numbers',
+    testSuite: 'test/repo/unit/prose/rules/numbers.test.mts',
+  },
+  [
+    [
+      'NM-01',
+      'Preserve exact identifiers and consequential values.',
+      ['F'],
+      ['deterministic', 'review'],
+      'Fail a change from 7.0.2 to 2.0.7; retain the accepted value.',
+      ['preserve exact identifiers', 'preserve consequential values'],
+    ],
+    [
+      'NM-02',
+      'Label meaningful comparisons consistently.',
+      ['F'],
+      ['deterministic', 'review'],
+      'Flag two unlabelled versions; accept current and target labels.',
+      [
+        'identify meaningful comparisons',
+        'require consistent comparison labels',
+      ],
+    ],
+    [
+      'NM-03',
+      'Render versions and prerelease state exactly.',
+      ['G-numbers', 'F'],
+      ['deterministic', 'review'],
+      "Fail a dropped prerelease suffix; respect the ecosystem's version syntax.",
+      [
+        'preserve version values',
+        'preserve prerelease state',
+        'respect ecosystem version syntax',
+      ],
+    ],
+    [
+      'NM-04',
+      'Attach units and currency to quantities.',
+      ['G-numbers', 'F'],
+      ['deterministic', 'review'],
+      'Flag 180 without its timing unit; accept 180 seconds.',
+      ['attach units to quantities', 'attach currency to monetary quantities'],
+    ],
+    [
+      'NM-05',
+      'Use unambiguous dates and relevant time zones.',
+      ['G-dates'],
+      ['deterministic', 'review'],
+      'Flag an ambiguous numeric deadline; accept a month name and zone.',
+      ['use unambiguous dates', 'include relevant time zones'],
+    ],
+    [
+      'NM-06',
+      'Pair task references with a subject and useful link.',
+      ['F'],
+      ['deterministic', 'review'],
+      'Flag an opaque first reference; accept a linked reference with its subject.',
+      ['name the task subject', 'provide a useful task link'],
+    ],
+    [
+      'NM-07',
+      'Report metric scope, denominators, and appropriate precision.',
+      ['G-numbers', 'F'],
+      ['deterministic', 'review'],
+      'Flag an unexplained coverage number; distinguish percent from percentage points.',
+      [
+        'report metric scope',
+        'report denominators',
+        'use appropriate precision',
+        'distinguish percent from percentage points',
+      ],
+    ],
+    [
+      'NM-08',
+      'Preserve accepted numeric intent and expose new consequential conflicts.',
+      ['F'],
+      ['deterministic', 'review'],
+      'Fail silent target replacement; ask in words only when a new conflict matters.',
+      [
+        'preserve accepted numeric intent',
+        'report new consequential conflicts',
+        'avoid redundant numeric confirmation',
+      ],
+    ],
+  ],
+)

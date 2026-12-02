@@ -1,0 +1,33 @@
+{
+  "name": "@vowen/check",
+  "version": "0.1.0",
+  "description": "Vowen repository invariant checks and quality gate presets",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/check"
+  },
+  "files": [
+    "code-is-law",
+    "coverage",
+    "git",
+    "index.mts",
+    "presets.mts",
+    "quality",
+    "repo",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.mts",
+    "./code-is-law": "./code-is-law/index.mts",
+    "./presets": "./presets.mts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

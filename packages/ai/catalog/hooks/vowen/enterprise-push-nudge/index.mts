@@ -1,0 +1,222 @@
+#!/usr/bin/env node
+// Claude Code PostToolUse hook — enterprise-push-nudge.
+//
+// After a Bash `git push` fails the enterprise PR rule, show its supported
+// temporary review-property path. Workflow requirements stay with GitHub.
+//
+// This hook detects:
+//   1. Bash tool calls
+//   2. Containing `git push` (or `git push --no-verify`, etc.)
+//   3. Whose output rejects the push because changes must go through a PR
+//
+// On match, it writes a stderr reminder to Claude with:
+//   - The property name + required value (`"true"` literal string)
+//   - The current value of that property (via `gh api`)
+//   - A link to docs/vowen/agents.md/push-policy.md
+//
+// The hook does NOT modify the property or retry the push — the
+// operator decides whether the bypass is appropriate.
+//
+// PostToolUse, not PreToolUse: we react to the rejection, we don't
+// try to predict it. Server-side rulesets are the ground truth.
+//
+// Fail-open on hook bugs: notify, never blocks, so a bad deploy
+// can't suppress legitimate push errors.
+
+import { spawnSync } from '../_shared/child-process.mts'
+
+import { bashGuard, defineHook, notify, runHook } from '../_shared/guard.mts'
+import { findInvocation } from '../_shared/shell/command.mts'
+import { spawnTimeoutMs } from '../_shared/spawn-timeout.mts'
+import { verdictLine } from '../_shared/verdict.mts'
+
+// Requiring the enterprise header and PR rule avoids generic push failures.
+const RULESET_HEADER = /Repository rule violations found/
+const PR_RULE = /Changes must be made through a pull request/
+
+export const PR_ESCAPE_PROPERTY = 'temporarily-doesnt-touch-customers'
+
+export interface RulesetRejection {
+  readonly pr: boolean
+}
+
+// One violated rule + the custom property that clears it.
+export interface EscapeProperty {
+  readonly name: string
+  readonly rule: string
+  readonly value: string | undefined
+}
+
+// Detects `git push` invocations via the shell parser (sees through
+// chains / `$(…)`; ignores a quoted "`git push`" in a message). The hook
+// scopes to push commands only — pulls/fetches/commits don't trip the
+// enterprise ruleset.
+function isGitPush(command: string): boolean {
+  return findInvocation(command, { binary: 'git', subcommand: 'push' })
+}
+
+// Read the tool_response into a string for pattern matching. Bash's
+// tool_response shape is typically `{ stdout: string, stderr: string,
+// interrupted: boolean, isImage: boolean }` but harness variants may
+// pass it as a bare string. Walk both shapes.
+export function extractOutput(value: unknown): string {
+  if (typeof value === 'string') {
+    return value
+  }
+  if (value !== null && typeof value === 'object') {
+    const obj = value as Record<string, unknown>
+    const parts: string[] = []
+    for (const key of ['stdout', 'stderr', 'output', 'content']) {
+      const v = obj[key]
+      if (typeof v === 'string') {
+        parts.push(v)
+      }
+    }
+    return parts.join('\n')
+  }
+  return ''
+}
+
+// Return the supported PR-property path, or undefined for other failures.
+export function rulesetRejection(output: string): RulesetRejection | undefined {
+  if (!RULESET_HEADER.test(output)) {
+    return undefined
+  }
+  const pr = PR_RULE.test(output)
+  if (!pr) {
+    return undefined
+  }
+  return { pr }
+}
+
+export function isEnterpriseRulesetFailure(output: string): boolean {
+  return rulesetRejection(output) !== undefined
+}
+
+// Parse `owner/repo` from a GitHub remote URL string.
+// SSH form: git@github.com:owner/repo.git
+// HTTPS form: https://github.com/owner/repo(.git)?
+// Returns undefined when the URL isn't a recognised GitHub shape.
+export function parseGitHubSlug(url: string): string | undefined {
+  const sshMatch = /git@github\.com:(?<owner>[^/]+)\/(?<repo>[^/.]+)/.exec(url)
+  if (sshMatch) {
+    return `${sshMatch.groups!['owner']}/${sshMatch.groups!['repo']}`
+  }
+  const httpsMatch = /github\.com\/(?<owner>[^/]+)\/(?<repo>[^/.]+)/.exec(url)
+  if (httpsMatch) {
+    return `${httpsMatch.groups!['owner']}/${httpsMatch.groups!['repo']}`
+  }
+  return undefined
+}
+
+// Read `owner/repo` from the current `git remote get-url origin`
+// output. Returns undefined if the URL isn't a recognized
+// SSH/HTTPS GitHub shape — the hook just won't surface the
+// per-repo property state in that case.
+export function getCurrentRepoSlug(): string | undefined {
+  const r = spawnSync('git', ['remote', 'get-url', 'origin'], {
+    encoding: 'utf8',
+    timeout: spawnTimeoutMs(2000),
+  })
+  /* c8 ignore start - git failure requires a broken environment */
+  if (r.status !== 0 || typeof r.stdout !== 'string') {
+    return undefined
+  }
+  /* c8 ignore stop */
+  return parseGitHubSlug(r.stdout.trim())
+}
+
+// Query the current value of a named custom property via `gh api`. Returns
+// the value string or undefined on any failure (no auth, API blocked by
+// firewall, property not set, etc.). The reminder treats undefined as
+// "unknown, instruct the operator to set it explicitly".
+export function getPropertyValue(
+  slug: string,
+  propertyName: string,
+): string | undefined {
+  const r = spawnSync(
+    'gh',
+    [
+      'api',
+      `repos/${slug}/properties/values`,
+      '--jq',
+      `.[] | select(.property_name == "${propertyName}") | .value`,
+    ],
+    {
+      encoding: 'utf8',
+      // win-timeout: network — bounded `gh api` call; keep it fixed, don't scale by platform.
+      timeout: 5000,
+    },
+  )
+  /* c8 ignore start - gh auth failure in test env always exits non-zero */
+  if (r.status !== 0) {
+    return undefined
+  }
+  const value = String(r.stdout ?? '').trim()
+  return value.length > 0 ? value : undefined
+  /* c8 ignore stop */
+}
+
+export function formatReminder(
+  slug: string | undefined,
+  escapes: readonly EscapeProperty[],
+): string {
+  const where = slug
+    ? ` at https://github.com/${slug}/settings/properties`
+    : ' via the repo custom properties'
+  const lines: string[] = [
+    verdictLine(
+      'block',
+      'enterprise-push-nudge',
+      `git push rejected by the enterprise PR rule — set the property below to the literal string "true"${where}, retry the push, then restore its prior value (docs/vowen/agents.md/push-policy.md)`,
+    ),
+  ]
+  for (let i = 0, { length } = escapes; i < length; i += 1) {
+    const e = escapes[i]!
+    const current = slug
+      ? ` (current value: ${e.value === undefined ? '<unset or unreadable via gh api>' : `"${e.value}"`})`
+      : ''
+    lines.push(`  ${e.rule} → \`${e.name}\` = "true"${current}`)
+  }
+  return lines.join('\n')
+}
+
+export const check = bashGuard((command, payload) => {
+  // PostToolUse-only: we react to a push's enterprise-ruleset rejection carried
+  // in tool_response. A non-PostToolUse event (defensive) passes silently.
+  if (
+    (payload as { hook_event_name?: unknown | undefined }).hook_event_name !==
+    'PostToolUse'
+  ) {
+    return undefined
+  }
+  if (!isGitPush(command)) {
+    return undefined
+  }
+  const toolResponse = (payload as { tool_response?: unknown | undefined })
+    .tool_response
+  const output = extractOutput(toolResponse)
+  const rejection = rulesetRejection(output)
+  if (!rejection) {
+    return undefined
+  }
+  const slug = getCurrentRepoSlug()
+  const escapes: EscapeProperty[] = []
+  if (rejection.pr) {
+    escapes.push({
+      name: PR_ESCAPE_PROPERTY,
+      rule: 'Changes must be made through a pull request',
+      /* c8 ignore next - slug is undefined only when git remote is misconfigured; unreachable in a valid checkout */
+      value: slug ? getPropertyValue(slug, PR_ESCAPE_PROPERTY) : undefined,
+    })
+  }
+  return notify(formatReminder(slug, escapes))
+})
+
+export const hook = defineHook({
+  check,
+  event: 'PostToolUse',
+  matcher: ['Bash'],
+  type: 'nudge',
+})
+void runHook(hook, import.meta.url)

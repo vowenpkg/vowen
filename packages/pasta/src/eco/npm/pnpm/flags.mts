@@ -1,0 +1,87 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file Pnpm CLI flag predicates. pnpm reuses npm's `--loglevel` flag verbatim,
+ *   so isPnpmLoglevelFlag is an explicit alias of isNpmLoglevelFlag rather than
+ *   a separate implementation.
+ */
+
+import { SetCtor } from '../../../primordials/map-set.mts'
+import { isNpmLoglevelFlag } from '../npm-cli/flags.mts'
+
+const pnpmIgnoreScriptsFlags = new SetCtor([
+  '--ignore-scripts',
+  '--no-ignore-scripts',
+])
+
+const pnpmFrozenLockfileFlags = new SetCtor([
+  '--frozen-lockfile',
+  '--no-frozen-lockfile',
+])
+
+const pnpmInstallCommands = new SetCtor(['install', 'i'])
+
+/**
+ * Check if a command argument is a pnpm frozen-lockfile flag.
+ *
+ * @example
+ *   ;```typescript
+ *   isPnpmFrozenLockfileFlag('--frozen-lockfile') // true
+ *   isPnpmFrozenLockfileFlag('--no-frozen-lockfile') // true
+ *   isPnpmFrozenLockfileFlag('--save') // false
+ *   ```
+ */
+export function isPnpmFrozenLockfileFlag(cmdArg) {
+  return pnpmFrozenLockfileFlags.has(cmdArg)
+}
+
+/**
+ * Check if a command argument is a pnpm ignore-scripts flag.
+ *
+ * @example
+ *   ;```typescript
+ *   isPnpmIgnoreScriptsFlag('--ignore-scripts') // true
+ *   isPnpmIgnoreScriptsFlag('--no-ignore-scripts') // true
+ *   isPnpmIgnoreScriptsFlag('--save') // false
+ *   ```
+ */
+export function isPnpmIgnoreScriptsFlag(cmdArg) {
+  return pnpmIgnoreScriptsFlags.has(cmdArg)
+}
+
+/**
+ * Check if a command argument is a `pnpm install` command.
+ *
+ * @example
+ *   ;```typescript
+ *   isPnpmInstallCommand('install') // true
+ *   isPnpmInstallCommand('i') // true
+ *   isPnpmInstallCommand('run') // false
+ *   ```
+ */
+export function isPnpmInstallCommand(cmdArg) {
+  return pnpmInstallCommands.has(cmdArg)
+}
+
+/**
+ * Alias for isNpmLoglevelFlag — pnpm uses the same `--loglevel` surface.
+ */
+export const isPnpmLoglevelFlag = isNpmLoglevelFlag
+
+// Internal: commands that support --ignore-scripts in pnpm.
+// Installation-related: install, add, update, remove, link, unlink, import, rebuild.
+export const PNPM_INSTALL_LIKE_COMMANDS = new SetCtor([
+  'install',
+  'i',
+  'add',
+  'update',
+  'up',
+  'remove',
+  'rm',
+  'link',
+  'ln',
+  'unlink',
+  'import',
+  'rebuild',
+  'rb',
+])

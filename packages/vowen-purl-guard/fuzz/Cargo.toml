@@ -1,0 +1,36 @@
+[workspace]
+
+[package]
+name = "vowen-purl-guard-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+vowen-purl-guard = { path = ".." }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
+
+[profile.release]
+debug = 1
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "canonicalize_path"
+path = "targets/canonicalize_path.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "from_registry_url"
+path = "targets/from_registry_url.rs"
+test = false
+doc = false
+bench = false

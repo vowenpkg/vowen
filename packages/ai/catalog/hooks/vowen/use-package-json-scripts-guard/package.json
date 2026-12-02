@@ -1,0 +1,13 @@
+{
+  "name": "use-package-json-scripts-guard",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

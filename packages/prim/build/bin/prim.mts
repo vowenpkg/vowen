@@ -1,0 +1,20814 @@
+#!/usr/bin/env node
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import process$1 from "node:process";
+import { S as getDefaultLogger, a as lintSource, d as getSmolPrimordial, f as auditDirectory, i as formatLintFindings, l as formatValidationReport, n as parseExports, o as applyCodemod, t as loadPrimordialsSurface, u as uncurryThis } from "../chunks/surface-CRR__7eg.mts";
+// packages/pasta/src/stdio/stderr.mts
+/**
+* @file Standard error stream utilities. Provides utilities for writing to
+*   stderr with formatting and control.
+*/
+const stderr = process$1.stderr;
+/**
+* Write text to stderr without adding a newline.
+*
+* @example
+*   ;```ts
+*   writeError('Downloading...')
+*   // Later update progress
+*   ```
+*
+* @param text - Text to write.
+*/
+function writeError(text) {
+	stderr.write(text);
+}
+// packages/pasta/src/stdio/stdout.mts
+/**
+* @file Standard output stream utilities. Provides utilities for writing to
+*   stdout with formatting and control.
+*/
+const stdout = process$1.stdout;
+/**
+* Write text to stdout without adding a newline.
+*
+* @example
+*   ;```ts
+*   write('Loading...')
+*   // Later: clear and update
+*   ```
+*
+* @param text - Text to write.
+*/
+function write(text) {
+	stdout.write(text);
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/annotations.js
+/**
+* Runtime context extension system for Optique parsers.
+*
+* This module provides the annotations system that allows external runtime data
+* to be passed to parsers during the parsing session. This enables use cases like
+* config file fallbacks, environment-based validation, and shared context.
+*
+* @module
+* @since 0.10.0
+*/
+/**
+* Annotation key symbol for storing data in parser state.
+* @since 0.10.0
+*/
+const annotationKey = Symbol.for("@optique/core/parser/annotation");
+/**
+* Internal key for preserving primitive parser state values when annotations
+* are injected into non-object states.
+* @internal
+*/
+const annotationStateValueKey = Symbol.for("@optique/core/parser/annotationStateValue");
+/**
+* Internal marker key that indicates annotation wrapping was injected by
+* Optique internals for non-object states.
+* @internal
+*/
+const annotationWrapperKey = Symbol.for("@optique/core/parser/annotationWrapper");
+/**
+* Internal symbol keys that define Optique's primitive-state annotation
+* wrapper shape.
+* @internal
+*/
+const annotationWrapperKeys = /* @__PURE__ */ new Set([
+	annotationKey,
+	annotationStateValueKey,
+	annotationWrapperKey
+]);
+const injectedAnnotationWrappers = /* @__PURE__ */ new WeakSet();
+function hasInjectedAnnotationWrapperShape(value) {
+	const valueRecord = value;
+	if (valueRecord[annotationWrapperKey] !== true) return false;
+	const ownKeys = Reflect.ownKeys(valueRecord);
+	if (ownKeys.length !== 3 || !ownKeys.every((key) => annotationWrapperKeys.has(key))) return false;
+	const annotations = Object.getOwnPropertyDescriptor(value, annotationKey);
+	const wrappedState = Object.getOwnPropertyDescriptor(value, annotationStateValueKey);
+	const wrapper = Object.getOwnPropertyDescriptor(value, annotationWrapperKey);
+	return annotations?.enumerable === true && annotations.writable === true && annotations.configurable === true && annotations.value != null && typeof annotations.value === "object" && wrappedState?.enumerable === false && wrappedState.writable === true && wrappedState.configurable === true && wrapper?.enumerable === false && wrapper.writable === true && wrapper.configurable === true && wrapper.value === true;
+}
+/**
+* Extracts annotations from parser state.
+*
+* @param state Parser state that may contain annotations
+* @returns Annotations object or undefined if no annotations are present
+* @since 0.10.0
+*
+* @example
+* ```typescript
+* const annotations = getAnnotations(state);
+* const myData = annotations?.[myDataKey];
+* ```
+*/
+function getAnnotations(state) {
+	if (state == null || typeof state !== "object") return void 0;
+	const annotations = state[annotationKey];
+	if (annotations != null && typeof annotations === "object") return annotations;
+}
+/**
+* Reattaches annotations to a freshly created array state.
+*
+* Array spread copies elements but drops symbol properties, so parsers that
+* rebuild array states need to copy annotations back explicitly.
+*
+* @param source The original state that may carry annotations.
+* @param target The freshly created array state.
+* @returns The target array, with annotations copied when available.
+* @internal
+*/
+function annotateFreshArray(source, target) {
+	const annotations = getAnnotations(source);
+	if (annotations === void 0) return target;
+	const annotated = target;
+	annotated[annotationKey] = annotations;
+	return annotated;
+}
+/**
+* Propagates annotations from one parser state to another.
+*
+* This is mainly used by parsers that rebuild array states with spread syntax.
+* Array spread copies elements but drops custom symbol properties, so we need
+* to reattach annotations explicitly when present. `inheritAnnotations()`
+* supports primitive and nullish targets via wrapper injection, plus arrays,
+* plain objects, and built-in container/value types that Optique clones
+* explicitly (`Date`, `Map`, `Set`, and `RegExp`). Non-plain custom objects
+* are returned unchanged to avoid mutating shared parser state.
+*
+* @param source The original state that may carry annotations.
+* @param target The new state to receive annotations when it is a supported
+*               target shape.
+* @returns A cloned or wrapped target with annotations copied when available,
+*          or the original unsupported non-plain target unchanged.
+* @since 1.0.0
+*/
+function inheritAnnotations(source, target) {
+	const annotations = getAnnotations(source);
+	if (annotations === void 0) return target;
+	if (target == null || typeof target !== "object") return injectAnnotations(target, annotations);
+	if (isInjectedAnnotationWrapper(target)) return injectAnnotations(target, annotations);
+	if (Array.isArray(target)) {
+		const cloned$1 = [...target];
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (target instanceof Date) {
+		const cloned$1 = new Date(target.getTime());
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (target instanceof Map) {
+		const cloned$1 = new Map(target);
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (target instanceof Set) {
+		const cloned$1 = new Set(target);
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (target instanceof RegExp) {
+		const cloned$1 = new RegExp(target);
+		cloned$1.lastIndex = target.lastIndex;
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (Object.getPrototypeOf(target) !== Object.prototype && Object.getPrototypeOf(target) !== null) return target;
+	const cloned = Object.create(Object.getPrototypeOf(target), Object.getOwnPropertyDescriptors(target));
+	cloned[annotationKey] = annotations;
+	return cloned;
+}
+/**
+* Returns whether an annotations record carries at least one own symbol key.
+*
+* An annotations object with no own symbol keys is treated as a no-op by the
+* injection pipeline: it should behave identically to omitting the
+* `annotations` option entirely.  `null` and `undefined` are accepted for
+* call-site convenience and always return `false`.
+*
+* @param annotations The annotations record to check.
+* @returns `true` when the record has at least one own symbol key.
+* @internal
+*/
+function hasMeaningfulAnnotations(annotations) {
+	return annotations != null && Object.getOwnPropertySymbols(annotations).length > 0;
+}
+/**
+* Injects annotations into parser state while preserving state shape.
+*
+* - Primitive, null, and undefined states are wrapped with internal metadata.
+* - Array states are cloned and annotated without mutating the original.
+* - Plain object states are shallow-cloned with annotations attached.
+* - Built-in object states (Date/Map/Set/RegExp) are cloned by constructor.
+* - Other non-plain object states are cloned via prototype/descriptors.
+* - If the `annotations` record is nullish or has no own symbol keys, the
+*   state is returned unchanged.
+*
+* @param state The parser state to annotate.
+* @param annotations The annotations to inject.
+* @returns Annotated state.
+* @since 1.0.0
+*/
+function injectAnnotations(state, annotations) {
+	if (!hasMeaningfulAnnotations(annotations)) return state;
+	if (state == null || typeof state !== "object") {
+		const wrapper = {};
+		Object.defineProperties(wrapper, {
+			[annotationKey]: {
+				value: annotations,
+				enumerable: true,
+				writable: true,
+				configurable: true
+			},
+			[annotationStateValueKey]: {
+				value: state,
+				enumerable: false,
+				writable: true,
+				configurable: true
+			},
+			[annotationWrapperKey]: {
+				value: true,
+				enumerable: false,
+				writable: true,
+				configurable: true
+			}
+		});
+		injectedAnnotationWrappers.add(wrapper);
+		return wrapper;
+	}
+	if (Array.isArray(state)) {
+		const cloned$1 = [...state];
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (isInjectedAnnotationWrapper(state)) {
+		const unwrapped = unwrapInjectedAnnotationWrapper(state);
+		if (unwrapped !== state) return injectAnnotations(unwrapped, annotations);
+		const cloned$1 = Object.create(Object.getPrototypeOf(state), Object.getOwnPropertyDescriptors(state));
+		cloned$1[annotationKey] = annotations;
+		injectedAnnotationWrappers.add(cloned$1);
+		return cloned$1;
+	}
+	if (state instanceof Date) {
+		const cloned$1 = new Date(state.getTime());
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (state instanceof Map) {
+		const cloned$1 = new Map(state);
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (state instanceof Set) {
+		const cloned$1 = new Set(state);
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	if (state instanceof RegExp) {
+		const cloned$1 = new RegExp(state);
+		cloned$1.lastIndex = state.lastIndex;
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	const proto = Object.getPrototypeOf(state);
+	if (proto === Object.prototype || proto === null) {
+		const cloned$1 = Object.create(proto, Object.getOwnPropertyDescriptors(state));
+		cloned$1[annotationKey] = annotations;
+		return cloned$1;
+	}
+	const cloned = Object.create(proto, Object.getOwnPropertyDescriptors(state));
+	cloned[annotationKey] = annotations;
+	return cloned;
+}
+/**
+* Unwraps a primitive-state annotation wrapper injected by Optique internals.
+*
+* @param value Value to potentially unwrap.
+* @returns The unwrapped primitive value when the input is an injected wrapper;
+*          otherwise the original value.
+* @internal
+*/
+function unwrapInjectedAnnotationWrapper(value) {
+	if (value == null || typeof value !== "object") return value;
+	if (!hasInjectedAnnotationWrapperShape(value)) return value;
+	return value[annotationStateValueKey];
+}
+/**
+* Returns whether the given value is an internal primitive-state annotation
+* wrapper that was injected by Optique.
+*
+* @param value Value to check.
+* @returns `true` if the value is an injected internal wrapper.
+* @internal
+*/
+function isInjectedAnnotationWrapper(value) {
+	return value != null && typeof value === "object" && (injectedAnnotationWrappers.has(value) || hasInjectedAnnotationWrapperShape(value));
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/command-doc-policy.js
+const policyKey = Symbol("commandDocPolicy");
+const barePolicyKey = Symbol("bareCommandDocPolicy");
+function policy(exec) {
+	return exec?.[policyKey];
+}
+function samePath(a, b) {
+	return a.length === b.length && a.every((part, i) => part === b[i]);
+}
+/**
+* Enables command policy tracking for document generation only.
+* @param exec The initial execution context.
+* @returns A context with an empty immutable policy trace.
+* @internal
+* @since 1.4.0
+*/
+function trackCommandDocPolicy(exec) {
+	return {
+		...exec,
+		[policyKey]: { records: [] }
+	};
+}
+/**
+* Records a successfully matched command occurrence.
+* @param exec The command's execution context.
+* @param id The constructor identity.
+* @param showUsage The declared command policy.
+* @returns A new context when tracking is enabled, otherwise the original.
+* @internal
+* @since 1.4.0
+*/
+function matchCommandDocPolicy(exec, id, showUsage) {
+	const current = policy(exec);
+	if (exec == null || current == null) return exec;
+	const scope = {
+		id,
+		path: [...exec.path],
+		parent: current.active,
+		showUsage
+	};
+	return {
+		...exec,
+		[policyKey]: {
+			...current,
+			records: [...current.records, scope]
+		}
+	};
+}
+/**
+* Enters the actual parent command while delegating to its inner parser.
+* @param exec The context before appending the inner command path.
+* @param id The command constructor identity.
+* @returns A child context with the matching occurrence as active scope.
+* @internal
+* @since 1.4.0
+*/
+function enterCommandDocPolicy(exec, id) {
+	const current = policy(exec);
+	if (exec == null || current == null) return exec;
+	const active = current.records.findLast((scope) => scope.id === id && samePath(scope.path, exec.path));
+	return {
+		...exec,
+		[policyKey]: {
+			...current,
+			active
+		}
+	};
+}
+/**
+* Transfers the selected child's policy and restores the caller's scope.
+* Empty child records deliberately replace previous records.
+* @param parent The caller's context.
+* @param child The selected child's context.
+* @param merged The otherwise merged context.
+* @returns The merged context with document policy forwarding.
+* @internal
+* @since 1.4.0
+*/
+function mergeCommandDocPolicy(parent, child, merged) {
+	const parentPolicy = policy(parent);
+	const childPolicy = policy(child);
+	if (parentPolicy == null && childPolicy == null) return merged;
+	return {
+		...merged,
+		[policyKey]: {
+			active: parentPolicy?.active,
+			records: childPolicy?.records ?? []
+		}
+	};
+}
+/**
+* Removes an abandoned parser branch from a speculative context copy.
+* @param exec The context before trying a replacement branch.
+* @param path The structural path of the abandoned branch.
+* @returns A context containing only retained scope occurrences.
+* @internal
+* @since 1.4.0
+*/
+function withoutCommandDocPolicySubtree(exec, path) {
+	const current = policy(exec);
+	if (exec == null || current == null) return exec;
+	const retained = /* @__PURE__ */ new Set();
+	const records = current.records.filter((scope) => {
+		if (scope.path.length >= path.length && path.every((part, i) => part === scope.path[i]) || scope.parent != null && !retained.has(scope.parent)) return false;
+		retained.add(scope);
+		return true;
+	});
+	let active = current.active;
+	while (active != null && !retained.has(active)) active = active.parent;
+	return {
+		...exec,
+		[policyKey]: {
+			active,
+			records
+		}
+	};
+}
+/**
+* Resolves the selected command's nearest explicit ancestor policy.
+* @param exec The final successful document parsing context.
+* @returns A command default, or undefined when no selected command sets one.
+* @internal
+* @since 1.4.0
+*/
+function getCommandDocPolicy(exec) {
+	let scope = policy(exec)?.records.at(-1);
+	while (scope != null) {
+		if (scope.showUsage != null) return scope.showUsage;
+		scope = scope.parent;
+	}
+}
+/**
+* Stores a bare command's static default, preserved by transparent spreads.
+* @param parser The newly constructed command parser.
+* @param showUsage Its declared policy.
+* @internal
+* @since 1.4.0
+*/
+function defineBareCommandDocPolicy(parser, showUsage) {
+	Object.defineProperty(parser, barePolicyKey, {
+		value: showUsage,
+		enumerable: true
+	});
+}
+/**
+* Reads static policy after the existing bare-command brand check.
+* @param parser The branded command parser.
+* @returns Its declared policy, or undefined.
+* @internal
+* @since 1.4.0
+*/
+function getBareCommandDocPolicy(parser) {
+	const value = Reflect.get(parser, barePolicyKey);
+	return typeof value === "boolean" ? value : void 0;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/command-usage.js
+const commandUsageIds = /* @__PURE__ */ new WeakMap();
+/** Associates a command usage leaf with its parser occurrence. @internal */
+function identifyCommandUsage(term, id) {
+	commandUsageIds.set(term, id);
+	return term;
+}
+/** Reads a command usage leaf's private identity. @internal */
+function getCommandUsageId(term) {
+	return commandUsageIds.get(term);
+}
+/** Preserves private identity when cloning a usage leaf. @internal */
+function copyCommandUsageId(source, target) {
+	const id = commandUsageIds.get(source);
+	if (id != null) commandUsageIds.set(target, id);
+	return target;
+}
+/** Distinguishes repeated uses of one parser in different children. @internal */
+function scopeCommandUsageId(scope, id) {
+	let scoped = scope.get(id);
+	if (scoped == null) {
+		scoped = {};
+		scope.set(id, scoped);
+	}
+	return scoped;
+}
+/** Copies usage with identities scoped to this child occurrence. @internal */
+function scopeCommandUsage(usage, scope) {
+	return usage.map((term) => {
+		if (term.type === "command") {
+			const id = getCommandUsageId(term);
+			return id == null ? term : identifyCommandUsage({ ...term }, scopeCommandUsageId(scope, id));
+		}
+		if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") return {
+			...term,
+			terms: scopeCommandUsage(term.terms, scope)
+		};
+		if (term.type === "exclusive") return {
+			...term,
+			terms: term.terms.map((branch) => scopeCommandUsage(branch, scope))
+		};
+		return term;
+	});
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/command-doc-metadata.js
+const selectedCommandUsage = /* @__PURE__ */ new WeakMap();
+/** Reads command occurrences selected by final parser state. @internal */
+function getSelectedCommandUsage(metadata) {
+	return metadata == null ? [] : selectedCommandUsage.get(metadata) ?? [];
+}
+/** Attaches selection without adding public metadata properties. @internal */
+function withSelectedCommandUsage(metadata, selected) {
+	const result = withOrigin(metadata ?? {}, metadata?.origin ?? "entry");
+	selectedCommandUsage.set(result, selected);
+	return result;
+}
+/** Maps selected commands to the same child scope as its usage. @internal */
+function scopeCommandDocMetadata(metadata, scope) {
+	return metadata == null ? void 0 : withSelectedCommandUsage(metadata, getSelectedCommandUsage(metadata).map((id) => scopeCommandUsageId(scope, id)));
+}
+function withOrigin(metadata, origin) {
+	const result = { ...metadata };
+	selectedCommandUsage.set(result, getSelectedCommandUsage(metadata));
+	Object.defineProperty(result, "origin", {
+		value: origin,
+		enumerable: false
+	});
+	return result;
+}
+const commandDocMetadata = Symbol.for("@optique/core/commandDocMetadata");
+const commandDocCarrier = Symbol.for("@optique/core/commandDocMetadataCarrier");
+/**
+* Reads effective page metadata, including custom collection-level fields.
+* @param docs The child's documentation.
+* @returns Its selected-command metadata, if any.
+*/
+function getCommandDocMetadata(docs) {
+	const carrier = docs.fragments[commandDocCarrier];
+	if (carrier != null) {
+		const brief = docs.brief === carrier.brief ? carrier.metadata.brief : docs.brief;
+		const origin = carrier.metadata.origin ?? "entry";
+		const customPage = origin === "entry" && (docs.brief !== carrier.brief || docs.footer !== carrier.footer);
+		const description = origin === "entry" && !customPage || docs.description === carrier.description ? carrier.metadata.description : docs.description;
+		const footer = docs.footer === carrier.footer ? carrier.metadata.footer : docs.footer;
+		return withSelectedCommandUsage(withOrigin({
+			...brief == null ? {} : { brief },
+			...description == null ? {} : { description },
+			...footer == null ? {} : { footer }
+		}, customPage ? "custom" : origin), getSelectedCommandUsage(carrier.metadata));
+	}
+	const metadata = docs[commandDocMetadata];
+	if (metadata != null) return metadata;
+	return docs.brief != null || docs.description != null || docs.footer != null ? withOrigin({
+		brief: docs.brief,
+		description: docs.description,
+		footer: docs.footer
+	}, "custom") : void 0;
+}
+/**
+* Preserves selected-command metadata when rebuilding documentation fragments.
+* @param docs The rebuilt documentation.
+* @param metadata The selected-command metadata to preserve.
+* @returns Documentation with the internal metadata attached.
+*/
+function withCommandDocMetadata(docs, metadata) {
+	if (metadata == null) return docs;
+	metadata = withOrigin(metadata, metadata.origin ?? "entry");
+	const fragments = [...docs.fragments];
+	Object.defineProperty(fragments, commandDocCarrier, { value: {
+		metadata,
+		brief: docs.brief,
+		description: docs.description,
+		footer: docs.footer
+	} });
+	const result = {
+		...docs,
+		fragments
+	};
+	Object.defineProperty(result, commandDocMetadata, { value: metadata });
+	return result;
+}
+/**
+* Collects selected-command metadata in documentation traversal order.
+* @param current Metadata from earlier children.
+* @param docs The next child's documentation.
+* @param includeCustom Whether to retain custom page fields inside merge().
+* @returns The first defined value from children with the same origin.
+*/
+function collectCommandPageMetadata(current, docs, includeCustom = false) {
+	const next = getCommandDocMetadata(docs);
+	if (next == null) return current;
+	const origin = next.origin ?? "entry";
+	if (origin === "entry" || origin === "custom" && !includeCustom) return current ?? withOrigin({}, "entry");
+	if (current?.origin === "command" && origin !== "command") return current;
+	if (current?.origin !== origin) current = void 0;
+	const brief = current?.brief ?? next.brief;
+	const description = current?.description ?? next.description;
+	const footer = current?.footer ?? next.footer;
+	return withOrigin({
+		...brief == null ? {} : { brief },
+		...description == null ? {} : { description },
+		...footer == null ? {} : { footer }
+	}, origin);
+}
+/** Collects page fields and all selected command occurrences. @internal */
+function collectCommandDocMetadata(current, docs, includeCustom = false, scope) {
+	const selected = getSelectedCommandUsage(getCommandDocMetadata(docs));
+	const result = collectCommandPageMetadata(current, docs, includeCustom);
+	const combined = [...getSelectedCommandUsage(current), ...scope == null ? selected : selected.map((id) => scopeCommandUsageId(scope, id))];
+	return combined.length === 0 ? result : withSelectedCommandUsage(result, combined);
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/validate.js
+/**
+* Matches Unicode control characters: C0 (U+0000–U+001F), DEL (U+007F),
+* C1 (U+0080–U+009F), and line separators (U+2028, U+2029).
+*/
+const CONTROL_CHAR_RE = /[\x00-\x1f\x7f-\x9f\u2028\u2029]/;
+const CONTROL_CHAR_RE_GLOBAL = new RegExp(CONTROL_CHAR_RE.source, "g");
+/**
+* Escapes control characters in a string for readable error messages.
+*
+* @param value The string to escape.
+* @returns The escaped string with control characters replaced by escape
+*          sequences.
+*/
+function escapeControlChars(value) {
+	return value.replace(CONTROL_CHAR_RE_GLOBAL, (ch) => {
+		const code = ch.charCodeAt(0);
+		switch (code) {
+			case 9: return "\\t";
+			case 10: return "\\n";
+			case 13: return "\\r";
+			default: return code > 255 ? `\\u${code.toString(16).padStart(4, "0")}` : `\\x${code.toString(16).padStart(2, "0")}`;
+		}
+	});
+}
+/**
+* Validates option names at runtime.
+*
+* @param names The option names to validate.
+* @param label A human-readable label for error messages (e.g.,
+*              `"Option"`, `"Flag"`, `"Help option"`).
+* @throws {TypeError} If the names array is empty, or any name is empty,
+*         lacks a valid prefix, or contains whitespace or control characters.
+*/
+function validateOptionNames(names, label) {
+	if (names.length === 0) throw new TypeError(`Expected at least one ${label.toLowerCase()} name.`);
+	for (const name of names) {
+		if (name === "") throw new TypeError(`${label} name must not be empty.`);
+		if (/^\s+$/.test(name)) throw new TypeError(`${label} name must not be whitespace-only: "${escapeControlChars(name)}".`);
+		if (CONTROL_CHAR_RE.test(name)) throw new TypeError(`${label} name must not contain control characters: "${escapeControlChars(name)}".`);
+		if (/\s/.test(name)) throw new TypeError(`${label} name must not contain whitespace: "${escapeControlChars(name)}".`);
+		if (!/^(--|[-/+])/.test(name)) throw new TypeError(`${label} name must start with "--", "-", "/", or "+": "${name}".`);
+		if (name === "--") throw new TypeError(`${label} name must not be the options terminator "--".`);
+	}
+}
+/**
+* Validates command names at runtime.
+*
+* @param names The command names to validate.
+* @param label A human-readable label for error messages (e.g.,
+*              `"Help command"`).
+* @throws {TypeError} If the names array is empty, or any name is empty,
+*         whitespace-only, or contains whitespace or control characters.
+*/
+function validateCommandNames(names, label) {
+	if (names.length === 0) throw new TypeError(`Expected at least one ${label.toLowerCase()} name.`);
+	for (const name of names) {
+		if (name === "") throw new TypeError(`${label} name must not be empty.`);
+		if (/^\s+$/.test(name)) throw new TypeError(`${label} name must not be whitespace-only: "${escapeControlChars(name)}".`);
+		if (CONTROL_CHAR_RE.test(name)) throw new TypeError(`${label} name must not contain control characters: "${escapeControlChars(name)}".`);
+		if (/\s/.test(name)) throw new TypeError(`${label} name must not contain whitespace: "${escapeControlChars(name)}".`);
+	}
+}
+/**
+* Validates that there are no name collisions among active meta features
+* (help, version, completion).
+*
+* User parser names are accepted even when they overlap with meta names.
+* Runtime parsing resolves those cases parser-first so ordinary parser data
+* can shadow built-in meta behavior.
+*
+* Meta-vs-meta collisions are always checked in a unified namespace,
+* because a meta command named `"--help"` and a meta option named
+* `"--help"` both compete for the same token.
+*
+* @param metaEntries Active meta feature entries annotated with their kind.
+* @throws {TypeError} If any meta/meta collision or duplicate is detected.
+* @since 1.0.0
+*/
+function validateMetaNameCollisions(metaEntries) {
+	for (const [, label, names] of metaEntries) {
+		const seen = /* @__PURE__ */ new Set();
+		for (const name of names) {
+			if (seen.has(name)) throw new TypeError(`${capitalize(label)} has a duplicate name: "${name}"`);
+			seen.add(name);
+		}
+	}
+	const nameToLabel = /* @__PURE__ */ new Map();
+	for (const [, label, names] of metaEntries) for (const name of names) {
+		const existingLabel = nameToLabel.get(name);
+		if (existingLabel != null) throw new TypeError(`Name "${name}" is used by both ${existingLabel} and ${label}.`);
+		nameToLabel.set(name, label);
+	}
+	for (let i = 0; i < metaEntries.length; i++) {
+		const [, label, names, prefixMatch] = metaEntries[i];
+		if (!prefixMatch) continue;
+		for (const name of names) {
+			const prefix = name + "=";
+			for (let j = 0; j < metaEntries.length; j++) {
+				const [, otherLabel, otherNames] = metaEntries[j];
+				for (const otherName of otherNames) {
+					if (i === j && otherName === name) continue;
+					if (!otherName.startsWith(prefix)) continue;
+					throw new TypeError("The prefix form of name \"" + name + "\" in " + label + " shadows \"" + otherName + "\" in " + otherLabel + ".");
+				}
+			}
+		}
+	}
+}
+function capitalize(s) {
+	return s.charAt(0).toUpperCase() + s.slice(1);
+}
+/**
+* Validates a program name at runtime.
+*
+* Program names may contain spaces (e.g., file paths), but must not be empty,
+* whitespace-only, or contain control characters.
+*
+* @param programName The program name to validate.
+* @throws {TypeError} If the value is not a string, is empty,
+*         whitespace-only, or contains control characters.
+*/
+function validateProgramName$1(programName) {
+	if (typeof programName !== "string") throw new TypeError("Program name must be a string.");
+	if (programName === "") throw new TypeError("Program name must not be empty.");
+	if (/^\s+$/.test(programName)) throw new TypeError(`Program name must not be whitespace-only: "${escapeControlChars(programName)}".`);
+	if (CONTROL_CHAR_RE.test(programName)) throw new TypeError(`Program name must not contain control characters: "${escapeControlChars(programName)}".`);
+}
+/**
+* Validates a label at runtime.
+*
+* Labels are used as section titles in documentation output.  They may contain
+* spaces (e.g., "Connection options"), but must not be empty, whitespace-only,
+* or contain control characters.
+*
+* @param label The label to validate.
+* @throws {TypeError} If the label is not a string, is empty,
+*         whitespace-only, or contains control characters.
+* @since 1.0.0
+*/
+function validateLabel(label) {
+	if (typeof label !== "string") throw new TypeError("Label must be a string.");
+	if (label === "") throw new TypeError("Label must not be empty.");
+	if (/^\s+$/.test(label)) throw new TypeError(`Label must not be whitespace-only: "${escapeControlChars(label)}".`);
+	if (CONTROL_CHAR_RE.test(label)) throw new TypeError(`Label must not contain control characters: "${escapeControlChars(label)}".`);
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/displaywidth.js
+const ansiRegex = /\x1B(?:\[[0-9;:]*[@-~]|\][^\x1B\x07]*(?:\x1B\\|\x07))/g;
+/**
+* Removes ANSI CSI and OSC sequences before measuring visible text.
+* @param text Rendered terminal text.
+* @returns Text without terminal escape sequences.
+* @internal
+*/
+function stripAnsi(text) {
+	return text.replace(ansiRegex, "");
+}
+const segmenter = new Intl.Segmenter(void 0, { granularity: "grapheme" });
+/**
+* Computes the terminal display width of a string, accounting for
+* East Asian wide characters, combining marks, emoji, and ANSI escapes.
+*
+* @param text The string to measure.
+* @returns The number of terminal columns the string occupies.
+* @internal
+*/
+function getDisplayWidth(text) {
+	const stripped = stripAnsi(text);
+	let width = 0;
+	for (const { segment } of segmenter.segment(stripped)) width += graphemeWidth(segment);
+	return width;
+}
+const zeroWidthRegex = /^[\p{Cf}\p{Mn}\p{Me}]+$/u;
+const emojiPresentationRegex = /\p{Emoji_Presentation}/u;
+const emojiWithVS16Regex = /\p{Emoji}\uFE0F/u;
+const keycapEmojiRegex = /^[#*0-9]\uFE0F?\u20E3$/u;
+const textPresentationRegex = /\uFE0E/u;
+const regionalIndicatorRegex = /[\u{1F1E6}-\u{1F1FF}]/u;
+function graphemeWidth(grapheme) {
+	const cp = grapheme.codePointAt(0);
+	if (cp == null) return 0;
+	if (cp === 9) return 1;
+	if (cp < 32 || cp >= 127 && cp < 160) return 0;
+	if (zeroWidthRegex.test(grapheme)) return 0;
+	if (keycapEmojiRegex.test(grapheme) || !textPresentationRegex.test(grapheme) && (emojiPresentationRegex.test(grapheme) || emojiWithVS16Regex.test(grapheme) || regionalIndicatorRegex.test(grapheme))) return 2;
+	let width = isEastAsianWide(cp) ? 2 : 1;
+	for (let i = cp > 65535 ? 2 : 1; i < grapheme.length; i++) {
+		const c = grapheme.charCodeAt(i);
+		if (c === 65438 || c === 65439) width += 1;
+	}
+	return width;
+}
+function isEastAsianWide(cp) {
+	return cp >= 4352 && cp <= 4447 || cp >= 9001 && cp <= 9002 || cp >= 9776 && cp <= 9783 || cp >= 9866 && cp <= 9871 || cp >= 11904 && cp <= 12255 || cp >= 12272 && cp <= 12350 || cp >= 12353 && cp <= 40959 || cp >= 40960 && cp <= 42191 || cp >= 43360 && cp <= 43391 || cp >= 44032 && cp <= 55215 || cp >= 63744 && cp <= 64255 || cp >= 65040 && cp <= 65049 || cp >= 65072 && cp <= 65135 || cp >= 65281 && cp <= 65376 || cp >= 65504 && cp <= 65510 || cp >= 94176 && cp <= 101759 || cp >= 110576 && cp <= 111359 || cp >= 127488 && cp <= 127490 || cp >= 127504 && cp <= 127547 || cp >= 127552 && cp <= 127560 || cp >= 127568 && cp <= 127569 || cp >= 127584 && cp <= 127589 || cp >= 131072 && cp <= 196605 || cp >= 196608 && cp <= 262141;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/terminal-separators.js
+/**
+* Text fragments that only separate the items around them, such as the
+* spaces the default `values` formatter puts between values.  When message
+* wrapping moves such a fragment to the start of a new line, its leading
+* whitespace may be dropped.
+* @internal
+*/
+const wrapTrimmableFragments = /* @__PURE__ */ new WeakSet();
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/terminal.js
+const plain = (text) => ({
+	type: "text",
+	text
+});
+const styled = (text, style) => ({
+	type: "style",
+	style,
+	children: [plain(text)]
+});
+const valuesSeparator = plain(" ");
+wrapTrimmableFragments.add(valuesSeparator);
+/**
+* Optique's built-in terminal theme, with every formatter available for delegation.
+* @since 1.3.0
+*/
+const defaultTerminalTheme = {
+	optionName: (_term, ctx) => styled(ctx.text, ctx.usage === "command" ? { bold: true } : { italic: true }),
+	optionNames: (term, ctx) => ({
+		type: "concat",
+		children: term.optionNames.flatMap((name, i) => [...i === 0 ? [] : [ctx.format({
+			type: "syntaxPunctuation",
+			punctuation: "/",
+			kind: "messageOptionSeparator"
+		})], ctx.format({
+			type: "optionName",
+			optionName: name
+		})])
+	}),
+	metavar: (_term, ctx) => ctx.usage === "optionValue" ? {
+		type: "style",
+		style: { underline: true },
+		children: [styled(ctx.text, { dim: true })]
+	} : styled(ctx.text, ctx.usage === "argument" ? { underline: true } : { bold: true }),
+	value: (_term, ctx) => ctx.usage === "literal" ? plain(ctx.text) : styled(ctx.text, { foreground: "green" }),
+	values: (term, ctx) => ({
+		type: "concat",
+		children: term.values.flatMap((value, i) => [...i === 0 ? [] : [valuesSeparator], ctx.format({
+			type: "value",
+			value
+		})])
+	}),
+	envVar: (_term, ctx) => styled(ctx.text, {
+		bold: true,
+		underline: true
+	}),
+	commandLine: (_term, ctx) => styled(ctx.text, { foreground: "cyan" }),
+	url: (term, ctx) => ({
+		type: "link",
+		href: term.url.href,
+		children: [plain(ctx.text)]
+	}),
+	programName: (_term, ctx) => styled(ctx.text, { bold: true }),
+	label: (term, ctx) => term.kind === "usageSummary" || term.kind === "choices" || term.kind === "aliases" ? plain(ctx.text) : styled(ctx.text, {
+		bold: true,
+		dim: true
+	}),
+	syntaxPunctuation: (term, ctx) => [
+		"alternative",
+		"messageOptionSeparator",
+		"defaultPrefix",
+		"defaultSuffix",
+		"choicesPrefix",
+		"choicesSuffix",
+		"aliasesPrefix",
+		"aliasesSuffix"
+	].includes(term.kind) ? plain(ctx.text) : styled(ctx.text, { dim: true }),
+	errorLabel: (_term, ctx) => plain(ctx.text),
+	annotationStyles: {
+		default: { dim: true },
+		choices: { dim: true }
+	}
+};
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/terminal-internal.js
+function terminalText(text) {
+	return {
+		type: "text",
+		text
+	};
+}
+function valuesFormatter(theme) {
+	if (theme.values != null && theme.values !== defaultTerminalTheme.values) return theme.values;
+	if (theme.value != null && theme.value !== defaultTerminalTheme.value) return defaultTerminalTheme.values;
+	return (term, context) => ({
+		type: "style",
+		style: { foreground: "green" },
+		children: [defaultTerminalTheme.values(term, context)]
+	});
+}
+/** Default callback identity survives any number of per-pass caches. */
+const defaultFormatters = new WeakSet(Object.values(defaultTerminalTheme).filter((value) => typeof value === "function"));
+function formatTerminalTerm(term, theme = {}, quotes = false, usage) {
+	return formatTerminalLeaf(term, theme, quotes, usage).fragment;
+}
+/**
+* Renders a semantic leaf and records the selected callback's provenance.
+* @param term The semantic leaf to render.
+* @param theme The optional role overrides.
+* @param quotes Whether values should use their quoted representation.
+* @param usage The leaf's position within a usage expression.
+* @returns The fragment and whether its callback has default origin.
+* @throws {TypeError} If the term is invalid or is a message-level hard break.
+* @internal
+*/
+function formatTerminalLeaf(term, theme = {}, quotes = false, usage) {
+	const quote = (s) => quotes ? `\`${s}\`` : s;
+	let text;
+	switch (term.type) {
+		case "text": return {
+			fragment: terminalText(term.text),
+			defaultOrigin: true
+		};
+		case "lineBreak": throw new TypeError("Hard breaks must be rendered at the message level.");
+		case "optionName":
+			text = quote(term.optionName);
+			break;
+		case "optionNames":
+			text = term.optionNames.map(quote).join("/");
+			break;
+		case "metavar":
+			text = quote(term.metavar);
+			break;
+		case "value":
+			text = quotes ? JSON.stringify(term.value) : term.value;
+			break;
+		case "values":
+			text = term.values.map((v) => quotes ? JSON.stringify(v) : v).join(" ");
+			break;
+		case "envVar":
+			text = quote(term.envVar);
+			break;
+		case "commandLine":
+			text = quote(term.commandLine);
+			break;
+		case "url":
+			text = quotes ? `<${term.url.href}>` : term.url.href;
+			break;
+		case "programName":
+			text = term.programName;
+			break;
+		case "label":
+		case "errorLabel":
+			text = term.label;
+			break;
+		case "syntaxPunctuation":
+			text = term.punctuation;
+			break;
+		default: throw new TypeError(`Invalid MessageTerm type: ${term["type"]}.`);
+	}
+	const ctx = {
+		quotes,
+		text,
+		usage,
+		format: (child) => formatTerminalTerm(child, theme, quotes, usage)
+	};
+	function render(formatter, value) {
+		return {
+			fragment: formatter(value, ctx),
+			defaultOrigin: defaultFormatters.has(formatter)
+		};
+	}
+	switch (term.type) {
+		case "optionName": return render(theme.optionName ?? defaultTerminalTheme.optionName, term);
+		case "optionNames": return render(theme.optionNames ?? defaultTerminalTheme.optionNames, term);
+		case "metavar": return render(theme.metavar ?? defaultTerminalTheme.metavar, term);
+		case "value": return render(theme.value ?? defaultTerminalTheme.value, term);
+		case "values": return render(valuesFormatter(theme), term);
+		case "envVar": return render(theme.envVar ?? defaultTerminalTheme.envVar, term);
+		case "commandLine": return render(theme.commandLine ?? defaultTerminalTheme.commandLine, term);
+		case "url": return render(theme.url ?? defaultTerminalTheme.url, term);
+		case "programName": return render(theme.programName ?? defaultTerminalTheme.programName, term);
+		case "label": return render(theme.label ?? defaultTerminalTheme.label, term);
+		case "syntaxPunctuation": return render(theme.syntaxPunctuation ?? defaultTerminalTheme.syntaxPunctuation, term);
+		case "errorLabel": return render(theme.errorLabel ?? defaultTerminalTheme.errorLabel, term);
+	}
+}
+const colorNames = [
+	"black",
+	"red",
+	"green",
+	"yellow",
+	"blue",
+	"magenta",
+	"cyan",
+	"white",
+	"brightBlack",
+	"brightRed",
+	"brightGreen",
+	"brightYellow",
+	"brightBlue",
+	"brightMagenta",
+	"brightCyan",
+	"brightWhite"
+];
+function colorCode(color, background) {
+	const channel = (n) => {
+		if (!Number.isInteger(n) || n < 0 || n > 255) throw new RangeError("Terminal color channels must be integers from 0 to 255.");
+		return n;
+	};
+	if (typeof color === "string") {
+		const i = colorNames.indexOf(color);
+		if (i < 0) throw new RangeError("Unknown terminal color.");
+		return String((background ? 40 : 30) + (i >= 8 ? 60 + i - 8 : i));
+	}
+	const prefix = background ? 48 : 38;
+	if ("index" in color) return `${prefix};5;${channel(color.index)}`;
+	return `${prefix};2;${color.map(channel).join(";")}`;
+}
+function styleCode(style) {
+	const codes = [];
+	if (style.bold) codes.push(1);
+	if (style.dim) codes.push(2);
+	if (style.italic) codes.push(3);
+	if (style.underline) codes.push(4);
+	if (style.foreground != null) codes.push(colorCode(style.foreground, false));
+	if (style.background != null) codes.push(colorCode(style.background, true));
+	return codes.length ? `\x1b[${codes.join(";")}m` : "";
+}
+function sameStyle(a, b) {
+	return a.bold === b.bold && a.dim === b.dim && a.italic === b.italic && a.underline === b.underline && JSON.stringify(a.foreground) === JSON.stringify(b.foreground) && JSON.stringify(a.background) === JSON.stringify(b.background);
+}
+function* fragmentTokens(fragment, scopes = [], inherited = {}) {
+	if (fragment.type === "text") {
+		const marks = wrapTrimmableFragments.has(fragment) ? { trimOnWrap: true } : {};
+		const lines = fragment.text.split("\n");
+		for (let i = 0; i < lines.length; i++) {
+			if (i > 0) yield {
+				text: "\n",
+				width: -1,
+				scopes
+			};
+			if (lines[i].length > 0 || lines.length === 1) yield {
+				text: lines[i],
+				width: getDisplayWidth(lines[i]),
+				scopes,
+				...marks
+			};
+		}
+		return;
+	}
+	let next = scopes;
+	let style = inherited;
+	if (fragment.type === "style") {
+		styleCode(fragment.style);
+		style = {
+			...inherited,
+			...fragment.style
+		};
+		if (!sameStyle(style, inherited)) next = [...scopes, {
+			kind: "style",
+			style: fragment.style
+		}];
+	} else if (fragment.type === "link") next = [...scopes, {
+		kind: "link",
+		href: fragment.href
+	}];
+	for (const child of fragment.children) yield* fragmentTokens(child, next, style);
+}
+function serializeTokens(tokens, colors = false, resetSuffix = "", ambient = {}) {
+	let output = "";
+	let active = [];
+	function transition(next) {
+		let common = 0;
+		while (common < active.length && common < next.length && active[common] === next[common]) common++;
+		const surviving = active.slice(0, common);
+		const restored = surviving.reduce((style, scope) => ({
+			...style,
+			...scope.style
+		}), ambient);
+		let reset = false;
+		let closedLink = false;
+		for (let i = active.length - 1; i >= common; i--) if (active[i].kind === "link") {
+			output += `\x1b]8;;\x1b\\${resetSuffix}${styleCode(restored)}`;
+			closedLink = true;
+		} else reset = true;
+		active = surviving;
+		if (closedLink) {
+			const parentLink = active.findLast((scope) => scope.kind === "link");
+			if (parentLink != null) output += `\x1b]8;;${parentLink.href}\x1b\\`;
+		}
+		if (reset) output += "\x1B[0m" + resetSuffix + styleCode(restored);
+		for (const scope of next.slice(common)) {
+			if (scope.kind === "link") output += `\x1b]8;;${scope.href}\x1b\\`;
+			else if (scope.style) if (Object.values(scope.style).includes(false)) {
+				const inherited = active.reduce((s, x) => ({
+					...s,
+					...x.style
+				}), ambient);
+				output += "\x1B[0m" + resetSuffix + styleCode({
+					...inherited,
+					...scope.style
+				});
+			} else output += styleCode(scope.style);
+			active = [...active, scope];
+		}
+	}
+	const items = [...tokens];
+	for (let i = 0; i < items.length; i++) {
+		const token = items[i];
+		if (colors && token.width === -1 && token.scopes.length === 0) {
+			const next = items.slice(i + 1).find((t) => t.width !== -1)?.scopes ?? [];
+			let common = 0;
+			while (common < active.length && common < next.length && active[common] === next[common]) common++;
+			transition(active.slice(0, common));
+		} else if (colors) transition(token.scopes);
+		output += token.text;
+	}
+	if (colors) transition([]);
+	return output;
+}
+/**
+* Serializes one semantic leaf for a terminal surface outside a message.
+* @param term The semantic leaf to render.
+* @param theme Optional overrides for the default terminal theme.
+* @param colors Whether to emit styles and hyperlinks.
+* @param usage The leaf's usage context, when applicable.
+* @param ambient The style surrounding the rendered leaf.
+* @returns The leaf's styled or plain representation.
+* @throws {TypeError} If the term is a hard break or has an unknown type.
+* @throws {RangeError} If a color channel or palette index is invalid.
+* @since 1.3.0
+* @internal
+*/
+function renderTerminalTerm(term, theme, colors, usage, ambient, resetSuffix = "") {
+	return serializeTokens(fragmentTokens(formatTerminalTerm(term, theme, false, usage)), colors, resetSuffix, ambient);
+}
+/** Memoizes semantic leaves for one layout pass, including measurement. */
+function cacheTerminalTheme(theme = {}) {
+	function cache(formatter) {
+		const fragments = /* @__PURE__ */ new Map();
+		const cached = (term, context) => {
+			const key = JSON.stringify([
+				term,
+				context.quotes,
+				context.usage
+			]);
+			let fragment = fragments.get(key);
+			if (fragment == null) {
+				fragment = formatter(term, context);
+				fragments.set(key, fragment);
+			}
+			return fragment;
+		};
+		if (defaultFormatters.has(formatter)) defaultFormatters.add(cached);
+		return cached;
+	}
+	return {
+		optionName: cache(theme.optionName ?? defaultTerminalTheme.optionName),
+		optionNames: cache(theme.optionNames ?? defaultTerminalTheme.optionNames),
+		metavar: cache(theme.metavar ?? defaultTerminalTheme.metavar),
+		value: cache(theme.value ?? defaultTerminalTheme.value),
+		values: cache(valuesFormatter(theme)),
+		envVar: cache(theme.envVar ?? defaultTerminalTheme.envVar),
+		commandLine: cache(theme.commandLine ?? defaultTerminalTheme.commandLine),
+		url: cache(theme.url ?? defaultTerminalTheme.url),
+		programName: cache(theme.programName ?? defaultTerminalTheme.programName),
+		label: cache(theme.label ?? defaultTerminalTheme.label),
+		syntaxPunctuation: cache(theme.syntaxPunctuation ?? defaultTerminalTheme.syntaxPunctuation),
+		errorLabel: cache(theme.errorLabel ?? defaultTerminalTheme.errorLabel),
+		annotationStyles: theme.annotationStyles == null ? void 0 : {
+			default: theme.annotationStyles.default == null ? void 0 : { ...theme.annotationStyles.default },
+			choices: theme.annotationStyles.choices == null ? void 0 : { ...theme.annotationStyles.choices },
+			environment: theme.annotationStyles.environment == null ? void 0 : { ...theme.annotationStyles.environment },
+			aliases: theme.annotationStyles.aliases == null ? void 0 : { ...theme.annotationStyles.aliases }
+		}
+	};
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/usage.js
+const EMPTY = {
+	visible: false,
+	omissible: true,
+	hidesRequired: false
+};
+function isHiddenLeaf(term, isHidden) {
+	return (term.type === "argument" || term.type === "option" || term.type === "command" || term.type === "passthrough") && isHidden(term.hidden);
+}
+function isDegenerateLeaf(term) {
+	return term.type === "option" && term.names.length === 0 || term.type === "command" && term.name === "" || term.type === "argument" && term.metavar.length === 0 || term.type === "literal" && term.value === "";
+}
+function projectTerms(terms, isHidden) {
+	let visible = false;
+	let omissible = true;
+	let hidesRequired = false;
+	for (const term of terms) {
+		const projection = projectTerm(term, isHidden);
+		hidesRequired ||= projection.hidesRequired;
+		if (!projection.visible) continue;
+		visible = true;
+		omissible &&= projection.omissible;
+	}
+	return {
+		visible,
+		omissible,
+		hidesRequired
+	};
+}
+/**
+* Projects an alternative of an exclusive term.  Display filtering drops an
+* alternative whose leading command is hidden as a whole, trailing terms
+* included.
+*/
+function projectBranch(branch, isHidden) {
+	const first = branch[0];
+	if (first?.type === "command" && isHidden(first.hidden)) return {
+		...EMPTY,
+		hidesRequired: true
+	};
+	return projectTerms(branch, isHidden);
+}
+function projectTerm(term, isHidden) {
+	if (isHiddenLeaf(term, isHidden)) return {
+		...EMPTY,
+		hidesRequired: term.type !== "passthrough"
+	};
+	if (isDegenerateLeaf(term)) return EMPTY;
+	switch (term.type) {
+		case "argument":
+		case "option":
+		case "command":
+		case "literal": return {
+			visible: true,
+			omissible: false,
+			hidesRequired: false
+		};
+		case "passthrough":
+		case "ellipsis": return {
+			visible: true,
+			omissible: true,
+			hidesRequired: false
+		};
+		case "optional": return {
+			...projectTerms(term.terms, isHidden),
+			omissible: true,
+			hidesRequired: false
+		};
+		case "sequence": return projectTerms(term.terms, isHidden);
+		case "multiple": {
+			const inner = projectTerms(term.terms, isHidden);
+			return {
+				...inner,
+				omissible: term.min < 1 || inner.omissible,
+				hidesRequired: term.min > 0 && inner.hidesRequired
+			};
+		}
+		case "exclusive": {
+			let visible = false;
+			let omissible = false;
+			let hidesRequired = false;
+			for (const branch of term.terms) {
+				const projection = projectBranch(branch, isHidden);
+				hidesRequired ||= projection.hidesRequired;
+				if (!projection.visible) continue;
+				visible = true;
+				omissible ||= projection.omissible;
+			}
+			return {
+				visible,
+				omissible,
+				hidesRequired
+			};
+		}
+	}
+}
+/**
+* Returns the terms `X` when the visible part of `terms` is exactly
+* `optional(X)`, possibly nested, with a required `X`, and no required term
+* was hidden.
+*/
+function unwrapSingleOptional(terms, isHidden) {
+	if (projectTerms(terms, isHidden).hidesRequired) return void 0;
+	const visible = terms.filter((t) => projectTerm(t, isHidden).visible);
+	if (visible.length !== 1) return void 0;
+	const [only] = visible;
+	if (only.type !== "optional") return void 0;
+	const inner = projectTerms(only.terms, isHidden);
+	if (!inner.visible || inner.hidesRequired) return void 0;
+	if (inner.omissible) return unwrapSingleOptional(only.terms, isHidden);
+	return only.terms;
+}
+function resolveTerms(terms, isHidden) {
+	return terms.map((term) => resolveTerm(term, isHidden));
+}
+function resolveTerm(term, isHidden) {
+	switch (term.type) {
+		case "optional": return {
+			type: "optional",
+			terms: resolveTerms(term.terms, isHidden)
+		};
+		case "sequence": return {
+			type: "sequence",
+			terms: resolveTerms(term.terms, isHidden)
+		};
+		case "multiple": {
+			const terms = resolveTerms(term.terms, isHidden);
+			const resolved = {
+				type: "multiple",
+				terms,
+				min: term.min
+			};
+			if (term.acceptsEmpty == null) return resolved;
+			const projection = projectTerm(resolved, isHidden);
+			if (!projection.visible || projection.omissible === term.acceptsEmpty) return resolved;
+			if (term.acceptsEmpty) return {
+				type: "optional",
+				terms: [resolved]
+			};
+			if (term.min < 1) return resolved;
+			const required = unwrapSingleOptional(terms, isHidden);
+			return required == null ? resolved : {
+				...resolved,
+				terms: required
+			};
+		}
+		case "exclusive": {
+			const branches = term.terms.map((branch) => resolveTerms(branch, isHidden));
+			const resolved = {
+				type: "exclusive",
+				terms: branches
+			};
+			if (term.acceptsEmpty == null) return resolved;
+			const projection = projectTerm(resolved, isHidden);
+			if (!projection.visible || projection.omissible === term.acceptsEmpty) return resolved;
+			if (term.acceptsEmpty) {
+				const visible = branches.filter((branch) => projectBranch(branch, isHidden).visible);
+				return {
+					type: "optional",
+					terms: visible.length === 1 ? visible[0] : [{
+						type: "exclusive",
+						terms: visible
+					}]
+				};
+			}
+			const required = [];
+			for (const branch of branches) {
+				const branchProjection = projectBranch(branch, isHidden);
+				if (!branchProjection.visible || !branchProjection.omissible) {
+					required.push(branch);
+					continue;
+				}
+				const unwrapped = unwrapSingleOptional(branch, isHidden);
+				if (unwrapped == null) return resolved;
+				required.push(unwrapped);
+			}
+			return {
+				type: "exclusive",
+				terms: required
+			};
+		}
+		default: return term;
+	}
+}
+/**
+* Rewrites a usage so that plain synopsis notation reflects the recorded
+* empty-input behavior of its groups.
+*
+* Each `exclusive` or `multiple` term that records `acceptsEmpty` is drawn
+* as omissible exactly when its parser accepts an empty argument list,
+* using only exact local rewrites: a group that should be omissible is
+* wrapped in an optional term, and a group that should be required has
+* `optional(X)` alternatives or repeated items replaced by `X`.  A group
+* whose visible terms cannot be drawn that way keeps its declared notation.
+* Enclosing groups are resolved after their children, so their constraints
+* take precedence.
+*
+* The result records no `acceptsEmpty` fields, so resolving it again
+* returns an equal usage.  Hidden terms are kept; callers filter them for
+* display afterwards.
+* @param usage The usage to resolve.
+* @param isHidden Reports whether a term is hidden in the rendering context.
+* @returns The resolved usage.
+* @internal
+*/
+function resolveUsageForDisplay(usage, isHidden) {
+	return resolveTerms(usage, isHidden);
+}
+/**
+* Removes every `acceptsEmpty` record from a usage without changing how it
+* is drawn otherwise.
+* @param usage The usage to copy.
+* @returns The usage without records.
+* @internal
+*/
+function forgetEmptyInput(usage) {
+	return usage.map(forgetEmptyInputTerm);
+}
+function forgetEmptyInputTerm(term) {
+	switch (term.type) {
+		case "optional": return {
+			type: "optional",
+			terms: forgetEmptyInput(term.terms)
+		};
+		case "sequence": return {
+			type: "sequence",
+			terms: forgetEmptyInput(term.terms)
+		};
+		case "multiple": return {
+			type: "multiple",
+			terms: forgetEmptyInput(term.terms),
+			min: term.min
+		};
+		case "exclusive": return {
+			type: "exclusive",
+			terms: term.terms.map(forgetEmptyInput)
+		};
+		default: return term;
+	}
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/usage.js
+/**
+* Returns whether the term should be hidden from usage output.
+*/
+function isUsageHidden(hidden) {
+	return hidden === true || hidden === "usage" || hidden === "help";
+}
+/**
+* Returns whether the term should be hidden from documentation output.
+*/
+function isDocHidden(hidden) {
+	return hidden === true || hidden === "doc" || hidden === "help";
+}
+/**
+* Returns whether the term should be hidden from suggestion/error candidates.
+*/
+function isSuggestionHidden(hidden) {
+	return hidden === true;
+}
+/**
+* Merges two hidden visibility settings by taking the union of restrictions.
+*/
+function mergeHidden(a, b) {
+	if (a == null) return b;
+	if (b == null) return a;
+	if (a === true || b === true) return true;
+	if (a === false) return b;
+	if (b === false) return a;
+	if (a === b) return a;
+	if (a === "help" || b === "help") return "help";
+	if ((a === "usage" || a === "doc") && (b === "usage" || b === "doc")) return "help";
+	return a;
+}
+/**
+* Extracts all option names from a usage description.
+*
+* This function recursively traverses a {@link Usage} tree and collects all
+* option names defined within it, including those nested inside optional,
+* multiple, and exclusive terms.
+*
+* @param usage The usage description to extract option names from.
+* @param includeHidden Whether to include fully hidden options (`hidden: true`)
+*   in the result.  Defaults to `false`.
+* @returns A set containing all option names found in the usage description.
+*
+* @example
+* ```typescript
+* const usage: Usage = [
+*   { type: "option", names: ["--verbose", "-v"] },
+*   { type: "option", names: ["--quiet", "-q"] },
+* ];
+* const names = extractOptionNames(usage);
+* // names = Set(["--verbose", "-v", "--quiet", "-q"])
+* ```
+*/
+function extractOptionNames(usage, includeHidden) {
+	const names = /* @__PURE__ */ new Set();
+	function traverseUsage(terms) {
+		if (!terms || !Array.isArray(terms)) return;
+		for (const term of terms) if (term.type === "option") {
+			if (!includeHidden && isSuggestionHidden(term.hidden)) continue;
+			for (const name of term.names) names.add(name);
+		} else if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") traverseUsage(term.terms);
+		else if (term.type === "exclusive") for (const exclusiveUsage of term.terms) traverseUsage(exclusiveUsage);
+	}
+	traverseUsage(usage);
+	return names;
+}
+/**
+* Extracts all command names from a Usage array.
+*
+* This function recursively traverses the usage structure and collects
+* all command names, similar to {@link extractOptionNames}.
+*
+* @param usage The usage structure to extract command names from.
+* @param includeHidden Whether to include fully hidden commands
+*   (`hidden: true`) in the result.  Defaults to `false`.
+* @returns A set of all command names found in the usage structure.
+*
+* @example
+* ```typescript
+* const usage: Usage = [
+*   { type: "command", name: "build" },
+*   { type: "command", name: "test" },
+* ];
+* const names = extractCommandNames(usage);
+* // names = Set(["build", "test"])
+* ```
+* @since 0.7.0
+*/
+function extractCommandNames(usage, includeHidden) {
+	const names = /* @__PURE__ */ new Set();
+	function traverseUsage(terms) {
+		if (!terms || !Array.isArray(terms)) return;
+		for (const term of terms) if (term.type === "command") {
+			if (!includeHidden && isSuggestionHidden(term.hidden)) continue;
+			names.add(term.name);
+			for (const alias of term.aliases ?? []) names.add(alias);
+			if (includeHidden) for (const alias of term.hiddenAliases ?? []) names.add(alias);
+		} else if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") traverseUsage(term.terms);
+		else if (term.type === "exclusive") for (const exclusiveUsage of term.terms) traverseUsage(exclusiveUsage);
+	}
+	traverseUsage(usage);
+	return names;
+}
+/**
+* Extracts all argument metavars from a Usage array.
+*
+* This function recursively traverses the usage structure and collects
+* all argument metavariable names, similar to {@link extractOptionNames}
+* and {@link extractCommandNames}.
+*
+* @param usage The usage structure to extract argument metavars from.
+* @returns A Set of all argument metavars found in the usage structure.
+*
+* @example
+* ```typescript
+* const usage: Usage = [
+*   { type: "argument", metavar: "FILE" },
+*   { type: "argument", metavar: "OUTPUT" },
+* ];
+* const metavars = extractArgumentMetavars(usage);
+* // metavars = Set(["FILE", "OUTPUT"])
+* ```
+* @since 0.9.0
+*/
+function extractArgumentMetavars(usage) {
+	const metavars = /* @__PURE__ */ new Set();
+	function traverseUsage(terms) {
+		if (!terms || !Array.isArray(terms)) return;
+		for (const term of terms) if (term.type === "argument") {
+			if (isSuggestionHidden(term.hidden)) continue;
+			metavars.add(term.metavar);
+		} else if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") traverseUsage(term.terms);
+		else if (term.type === "exclusive") for (const exclusiveUsage of term.terms) traverseUsage(exclusiveUsage);
+	}
+	traverseUsage(usage);
+	return metavars;
+}
+/**
+* Formats a usage description into a human-readable string representation
+* suitable for command-line help text.
+*
+* This function converts a structured {@link Usage} description into a
+* formatted string that follows common CLI conventions. It supports various
+* formatting options including colors and compact option display.
+* @param programName The name of the program or command for which the usage
+*                    description is being formatted. This is typically the
+*                    name of the executable or script that the user will run.
+* @param usage The usage description to format, consisting of an array
+*              of usage terms representing the command-line structure.
+* @param options Optional formatting options to customize the output.
+*                See {@link UsageFormatOptions} for available options.
+* @returns A formatted string representation of the usage description.
+* @throws {TypeError} If `programName` is not a string, is empty,
+*         whitespace-only, or contains control characters.
+* @throws {RangeError} If a theme supplies an invalid RGB channel or palette
+*                      index, even when colors are disabled.
+*/
+function formatUsage(programName, usage, options = {}) {
+	options = {
+		...options,
+		theme: cacheTerminalTheme(options.theme)
+	};
+	validateProgramName$1(programName);
+	return formatUsageLines(programName, normalizeUsage(filterUsageForDisplay(resolveUsageForDisplay(usage, isUsageHidden))), normalizeUsage(filterUsageForDisplay(forgetEmptyInput(usage))), options);
+}
+/**
+* Formats a display-ready usage, expanding a trailing command group into one
+* line per command when requested.
+* @param programName The program name.
+* @param usage The usage to draw, already resolved, filtered and normalized.
+* @param declared The same usage as declared, without empty-input records,
+*                 filtered and normalized.  It tells a group that was drawn
+*                 as optional because it accepts empty input apart from a
+*                 group declared optional.
+* @param options The formatting options.
+* @returns The formatted usage.
+*/
+function formatUsageLines(programName, usage, declared, options) {
+	if (options.expandCommands) {
+		let lastTerm = usage.at(-1);
+		const declaredLast = declared.at(-1);
+		if (lastTerm?.type === "optional" && declaredLast?.type === "exclusive") {
+			if (lastTerm.terms.length === 1 && lastTerm.terms[0].type === "exclusive") lastTerm = lastTerm.terms[0];
+			else if (lastTerm.terms[0]?.type === "command") lastTerm = {
+				type: "exclusive",
+				terms: [lastTerm.terms]
+			};
+		}
+		if (usage.length > 0 && usage.slice(0, -1).every((t) => t.type === "command") && lastTerm.type === "exclusive" && lastTerm.terms.every((t) => t.length > 0 && (t[0].type === "command" || t[0].type === "option" || t[0].type === "argument" || t[0].type === "optional" && t[0].terms.length === 1 && (t[0].terms[0].type === "command" || t[0].terms[0].type === "option" || t[0].terms[0].type === "argument")))) {
+			const declaredBranches = declaredLast?.type === "exclusive" && declaredLast.terms.length === lastTerm.terms.length ? declaredLast.terms : void 0;
+			const lines = [];
+			for (const [index, command] of lastTerm.terms.entries()) {
+				const firstTerm = command[0];
+				if (firstTerm?.type === "command" && isUsageHidden(firstTerm.hidden)) continue;
+				const line = normalizeUsage(filterUsageForDisplay([...usage.slice(0, -1), ...command]));
+				lines.push(formatUsageLines(programName, line, declaredBranches == null ? line : normalizeUsage(filterUsageForDisplay([...declared.slice(0, -1), ...declaredBranches[index]])), options));
+			}
+			if (lines.length > 0) return lines.join("\n");
+		}
+	}
+	return wrapUsageTokens(function* () {
+		yield* usageLeafTokens({
+			type: "programName",
+			programName
+		}, options);
+		yield {
+			...usageSpace,
+			programBoundary: true
+		};
+		yield* formatUsageTerms(usage, options);
+	}(), options);
+}
+/**
+* Normalizes a usage description by flattening nested exclusive terms,
+* sorting terms for better readability, and ensuring consistent structure
+* throughout the usage tree.
+*
+* This function performs three main operations:
+*
+* 1. *Stripping*: Removes degenerate terms that would render as empty or
+*    malformed output, such as options with no names, commands with empty
+*    names, arguments with empty metavars, and container terms (`optional`,
+*    `multiple`, `exclusive`) whose top-level terms array is empty after
+*    recursive normalization.  Exclusive branches representing valid
+*    zero-token alternatives (e.g., `conditional()` default branches or
+*    `optional(constant(...))`) and empty-value literals are preserved.
+*    Only branches that become empty because all their content was
+*    malformed are removed.
+*
+* 2. *Flattening*: Recursively processes all usage terms and merges any
+*    nested exclusive terms into their parent exclusive term to avoid
+*    redundant nesting. For example, an exclusive term containing another
+*    exclusive term will have its nested terms flattened into the parent.
+*    Similarly, nested optional terms are collapsed:
+*    `optional(optional(X))` becomes `optional(X)` when the outer optional
+*    contains only a single inner optional term.
+*
+* 3. *Sorting*: Reorders terms to improve readability by placing:
+*    - Commands (subcommands) first
+*    - Options and other terms in the middle
+*    - Positional arguments last (including optional/multiple wrappers around
+*      arguments)
+*
+* The sorting logic also recognizes when optional or multiple terms contain
+* positional arguments and treats them as arguments for sorting purposes.
+*
+* @param usage The usage description to normalize.
+* @returns A normalized usage description with degenerate terms removed,
+*          nested exclusive and optional terms flattened, and remaining
+*          terms sorted for optimal readability.
+*/
+function normalizeUsage(usage) {
+	const terms = usage.map(normalizeUsageTerm).filter(isNonDegenerateTerm);
+	terms.sort((a, b) => {
+		const aCmd = a.type === "command";
+		const bCmd = b.type === "command";
+		const aArg = a.type === "argument" || (a.type === "optional" || a.type === "multiple") && a.terms.at(-1)?.type === "argument";
+		const bArg = b.type === "argument" || (b.type === "optional" || b.type === "multiple") && b.terms.at(-1)?.type === "argument";
+		return aCmd === bCmd ? aArg === bArg ? 0 : aArg ? 1 : -1 : aCmd ? -1 : 1;
+	});
+	return terms;
+}
+function normalizeUsageTerm(term) {
+	if (term.type === "optional") {
+		const normalized = normalizeUsage(term.terms);
+		if (normalized.length === 1 && normalized[0].type === "optional") return normalized[0];
+		return {
+			type: "optional",
+			terms: normalized
+		};
+	} else if (term.type === "multiple") return {
+		type: "multiple",
+		terms: normalizeUsage(term.terms),
+		min: term.min,
+		...acceptsEmptyOf(term)
+	};
+	else if (term.type === "sequence") return {
+		type: "sequence",
+		terms: term.terms.map(normalizeUsageTerm).filter(isNonDegenerateTerm)
+	};
+	else if (term.type === "exclusive") {
+		const terms = [];
+		for (const usage of term.terms) {
+			const normalized = normalizeUsage(usage);
+			if (normalized.length >= 1 && normalized[0].type === "exclusive" && normalized[0].acceptsEmpty == null) {
+				const rest = normalized.slice(1);
+				for (const subUsage of normalized[0].terms) terms.push([...subUsage, ...rest]);
+			} else if (normalized.length > 0 || !containsMalformedLeaf(usage)) terms.push(normalized);
+		}
+		return {
+			type: "exclusive",
+			terms,
+			...acceptsEmptyOf(term)
+		};
+	} else {
+		if (term.type === "option") return {
+			...term,
+			names: [...term.names]
+		};
+		else if (term.type === "command") {
+			if (term.usageLine == null || typeof term.usageLine === "function") return copyCommandUsageId(term, { ...term });
+			return copyCommandUsageId(term, {
+				...term,
+				usageLine: cloneUsage(term.usageLine)
+			});
+		}
+		return { ...term };
+	}
+}
+function acceptsEmptyOf(term) {
+	return term.acceptsEmpty == null ? {} : { acceptsEmpty: term.acceptsEmpty };
+}
+function isNonDegenerateTerm(term) {
+	if (term.type === "option") return term.names.length > 0;
+	if (term.type === "command") return term.name !== "";
+	if (term.type === "argument") return term.metavar.length > 0;
+	if ((term.type === "multiple" || term.type === "exclusive") && term.acceptsEmpty != null) return true;
+	if (term.type === "optional" || term.type === "multiple" || term.type === "exclusive" || term.type === "sequence") return term.terms.length > 0;
+	return true;
+}
+function containsMalformedLeaf(usage) {
+	for (const term of usage) {
+		if (term.type === "option" && term.names.length === 0) return true;
+		if (term.type === "command" && term.name === "") return true;
+		if (term.type === "argument" && term.metavar.length === 0) return true;
+		if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") {
+			if (containsMalformedLeaf(term.terms)) return true;
+		}
+		if (term.type === "exclusive") {
+			for (const branch of term.terms) if (containsMalformedLeaf(branch)) return true;
+		}
+	}
+	return false;
+}
+/**
+* Creates a deep clone of a single {@link UsageTerm}.  Recursive term
+* variants (`optional`, `multiple`, `exclusive`) are cloned recursively.
+* For `command` terms, a function-valued `usageLine` is preserved by
+* reference (functions are stateless callbacks), while an array-valued
+* `usageLine` is deep-cloned.
+*
+* @param term The usage term to clone.
+* @returns A structurally equal but referentially distinct copy.
+* @since 1.0.0
+*/
+function cloneUsageTerm(term) {
+	switch (term.type) {
+		case "argument": return { ...term };
+		case "option": return {
+			...term,
+			names: [...term.names]
+		};
+		case "command":
+			if (term.usageLine == null || typeof term.usageLine === "function") return copyCommandUsageId(term, {
+				...term,
+				...term.aliases != null ? { aliases: [...term.aliases] } : {},
+				...term.hiddenAliases != null ? { hiddenAliases: [...term.hiddenAliases] } : {}
+			});
+			return copyCommandUsageId(term, {
+				...term,
+				...term.aliases != null ? { aliases: [...term.aliases] } : {},
+				...term.hiddenAliases != null ? { hiddenAliases: [...term.hiddenAliases] } : {},
+				usageLine: term.usageLine.map(cloneUsageTerm)
+			});
+		case "optional": return {
+			type: "optional",
+			terms: term.terms.map(cloneUsageTerm)
+		};
+		case "multiple": return {
+			type: "multiple",
+			terms: term.terms.map(cloneUsageTerm),
+			min: term.min,
+			...acceptsEmptyOf(term)
+		};
+		case "exclusive": return {
+			type: "exclusive",
+			terms: term.terms.map((u) => u.map(cloneUsageTerm)),
+			...acceptsEmptyOf(term)
+		};
+		case "sequence": return {
+			type: "sequence",
+			terms: term.terms.map(cloneUsageTerm)
+		};
+		case "literal":
+		case "passthrough":
+		case "ellipsis": return { ...term };
+	}
+}
+/**
+* Creates a deep clone of a {@link Usage} array and all of its terms.
+*
+* @param usage The usage array to clone.
+* @returns A mutable array of deeply cloned usage terms.
+* @since 1.0.0
+*/
+function cloneUsage(usage) {
+	return usage.map(cloneUsageTerm);
+}
+function filterUsageForDisplay(usage, isHidden = isUsageHidden) {
+	const terms = [];
+	for (const term of usage) {
+		if ((term.type === "argument" || term.type === "option" || term.type === "command" || term.type === "passthrough") && isHidden(term.hidden)) continue;
+		if (term.type === "option" && term.names.length === 0) continue;
+		if (term.type === "command" && term.name === "") continue;
+		if (term.type === "argument" && term.metavar.length === 0) continue;
+		if (term.type === "literal" && term.value === "") continue;
+		if (term.type === "optional") {
+			const filtered = filterUsageForDisplay(term.terms, isHidden);
+			if (filtered.length > 0) terms.push({
+				type: "optional",
+				terms: filtered
+			});
+			continue;
+		}
+		if (term.type === "multiple") {
+			const filtered = filterUsageForDisplay(term.terms, isHidden);
+			if (filtered.length > 0) terms.push({
+				type: "multiple",
+				terms: filtered,
+				min: term.min,
+				...acceptsEmptyOf(term)
+			});
+			continue;
+		}
+		if (term.type === "exclusive") {
+			const filteredBranches = term.terms.map((branch) => {
+				const first = branch[0];
+				if (first?.type === "command" && isHidden(first.hidden)) return [];
+				return filterUsageForDisplay(branch, isHidden);
+			}).filter((branch) => branch.length > 0);
+			if (filteredBranches.length > 0) terms.push({
+				type: "exclusive",
+				terms: filteredBranches,
+				...acceptsEmptyOf(term)
+			});
+			continue;
+		}
+		if (term.type === "sequence") {
+			const filtered = filterUsageForDisplay(term.terms, isHidden);
+			if (filtered.length > 0) terms.push({
+				type: "sequence",
+				terms: filtered
+			});
+			continue;
+		}
+		terms.push(term);
+	}
+	return terms;
+}
+const usageSpace = {
+	text: " ",
+	width: 1,
+	scopes: [],
+	separator: true
+};
+function* usageLeafTokens(term, options, usage) {
+	const { fragment, defaultOrigin } = formatTerminalLeaf(term, options.theme, false, usage);
+	for (const token of fragmentTokens(fragment)) yield {
+		...token,
+		legacyWhitespace: defaultOrigin
+	};
+}
+function* formatUsageTerms(terms, options) {
+	let i = 0;
+	for (const t of terms) {
+		if (i > 0) yield usageSpace;
+		yield* formatUsageTermInternal(t, options);
+		i++;
+	}
+}
+/**
+* Formats a single {@link UsageTerm} into a string representation
+* suitable for command-line help text.
+* @param term The usage term to format, which can be an argument,
+*             option, command, optional term, exclusive term, or multiple term.
+* @param options Optional formatting options to customize the output.
+*                See {@link UsageTermFormatOptions} for available options.
+* @returns A formatted string representation of the usage term.
+* @throws {RangeError} If a theme supplies an invalid RGB channel or palette
+*                      index, even when colors are disabled.
+*/
+function formatUsageTerm(term, options = {}) {
+	options = {
+		...options,
+		theme: cacheTerminalTheme(options.theme)
+	};
+	const hiddenCheck = options.context === "doc" ? isDocHidden : isUsageHidden;
+	const visibleTerms = filterUsageForDisplay(resolveUsageForDisplay([term], hiddenCheck), hiddenCheck);
+	if (visibleTerms.length < 1) return "";
+	return wrapUsageTokens(formatUsageTermInternal(visibleTerms[0], options), options);
+}
+function wrapUsageTokens(input, options) {
+	return serializeTokens(layoutUsageTokens(input, options), options.colors);
+}
+/** Keeps one layout-owned space between nonempty outputs on the same line. */
+function* normalizeUsageSeparators(input) {
+	let previous;
+	let pending = [];
+	for (const token of input) {
+		if (token.separator || token.text === "") {
+			pending.push(token);
+			continue;
+		}
+		let separated = false;
+		for (const item of pending) if (!item.separator) yield item;
+		else if (!separated && previous != null && previous.width !== -1 && token.width !== -1) {
+			yield item;
+			separated = true;
+		}
+		pending = [];
+		yield token;
+		previous = token;
+	}
+	for (const item of pending) if (!item.separator) yield item;
+}
+function layoutUsageTokens(input, options) {
+	let lineWidth = 0;
+	const output = [];
+	const tokens = [...normalizeUsageSeparators(input)];
+	for (const [index, token] of tokens.entries()) {
+		if (token.programBoundary && options.maxWidth != null) {
+			const next = tokens.find((item, i) => i > index && item.text !== "");
+			if (next != null && lineWidth + token.width + next.width > options.maxWidth) {
+				output.push({
+					text: "\n",
+					width: -1,
+					scopes: []
+				});
+				lineWidth = 0;
+				continue;
+			}
+		}
+		if (token.width === -1) {
+			output.push(token);
+			lineWidth = 0;
+			continue;
+		}
+		if (options.maxWidth != null && lineWidth > 0 && token.width > 0 && lineWidth + token.width > options.maxWidth) {
+			let lastIndex = output.length - 1;
+			while (lastIndex >= 0 && output[lastIndex].text === "") lastIndex--;
+			const last = output[lastIndex];
+			if (last?.text.endsWith(" ") && (last.separator || last.legacyWhitespace && (!options.colors || last.scopes.length === 0))) output[lastIndex] = {
+				...last,
+				text: last.text.slice(0, -1),
+				width: last.width - 1
+			};
+			output.push({
+				text: "\n",
+				width: -1,
+				scopes: []
+			});
+			lineWidth = 0;
+			if (token.separator || token.legacyWhitespace && token.text === " ") continue;
+		}
+		output.push(token);
+		lineWidth += token.width;
+	}
+	return output;
+}
+function* formatUsageTermInternal(term, options) {
+	function leaf(t, usage) {
+		return usageLeafTokens(t, options, usage);
+	}
+	function punctuation(punctuation$1, kind) {
+		return leaf({
+			type: "syntaxPunctuation",
+			punctuation: punctuation$1,
+			kind
+		});
+	}
+	const space = usageSpace;
+	if (term.type === "argument") yield* leaf({
+		type: "metavar",
+		metavar: term.metavar
+	}, "argument");
+	else if (term.type === "option") {
+		const names = options.onlyShortestOptions ? [term.names.reduce((a, b) => getDisplayWidth(a) <= getDisplayWidth(b) ? a : b)] : term.names;
+		for (let i = 0; i < names.length; i++) {
+			if (i > 0) yield* punctuation(options.optionsSeparator ?? "/", "optionSeparator");
+			yield* leaf({
+				type: "optionName",
+				optionName: names[i]
+			});
+		}
+		if (!options.onlyShortestOptions && term.metavar != null) {
+			yield space;
+			yield* leaf({
+				type: "metavar",
+				metavar: term.metavar
+			}, "optionValue");
+		}
+	} else if (term.type === "command") yield* leaf({
+		type: "optionName",
+		optionName: term.name
+	}, "command");
+	else if (term.type === "optional") {
+		yield* punctuation("[", "optionalOpen");
+		yield* formatUsageTerms(term.terms, options);
+		yield* punctuation("]", "optionalClose");
+	} else if (term.type === "exclusive") {
+		yield* punctuation("(", "groupOpen");
+		for (let i = 0; i < term.terms.length; i++) {
+			if (i > 0) {
+				yield space;
+				yield* punctuation("|", "alternative");
+				yield space;
+			}
+			yield* formatUsageTerms(term.terms[i], options);
+		}
+		yield* punctuation(")", "groupClose");
+	} else if (term.type === "sequence") yield* formatUsageTerms(term.terms, options);
+	else if (term.type === "multiple") {
+		if (term.min < 1) yield* punctuation("[", "optionalOpen");
+		for (let i = 0; i < Math.max(1, term.min); i++) {
+			if (i > 0) yield space;
+			yield* formatUsageTerms(term.terms, options);
+		}
+		yield* punctuation("...", "ellipsis");
+		if (term.min < 1) yield* punctuation("]", "optionalClose");
+	} else if (term.type === "literal") yield* leaf({
+		type: "value",
+		value: term.value
+	}, "literal");
+	else if (term.type === "passthrough") yield* punctuation("[...]", "passthrough");
+	else if (term.type === "ellipsis") yield* punctuation("...", "ellipsis");
+	else throw new TypeError(`Unknown usage term type: ${term["type"]}.`);
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/message-registry.js
+const messageRenderers = /* @__PURE__ */ new WeakMap();
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/message.js
+/**
+* Creates a deep clone of a {@link MessageTerm}.  Most variants contain only
+* primitive fields and are cloned via object spread.  The `url` variant
+* receives a new `URL` object (since `structuredClone` cannot handle `URL`
+* on Node.js), and array-valued fields (`optionNames`, `values`) are
+* shallow-copied.
+*
+* @param term The message term to clone.
+* @returns A structurally equal but referentially distinct copy.
+* @since 1.0.0
+*/
+function cloneMessageTerm(term) {
+	switch (term.type) {
+		case "optionNames": return {
+			...term,
+			optionNames: [...term.optionNames]
+		};
+		case "values": return {
+			...term,
+			values: [...term.values]
+		};
+		case "url": return {
+			type: "url",
+			url: new URL(term.url.href)
+		};
+		default: return { ...term };
+	}
+}
+/**
+* Creates a deep clone of a {@link Message} array and all of its terms.
+*
+* @param msg The message to clone.
+* @returns A structurally equal but referentially distinct copy.
+* @since 1.0.0
+*/
+function cloneMessage(msg) {
+	return msg.map(cloneMessageTerm);
+}
+/**
+* Creates a structured message with template strings and values.
+*
+* This function allows creating messages where specific values can be
+* highlighted or styled differently when displayed to the user.
+*
+* @example
+* ```typescript
+* const error = message`Expected number between ${min} and ${max}, got ${value}`;
+* const concat = message`${optionName("--age")}: ${error}`;
+* ```
+*
+* @param message Template strings array (from template literal).
+* @param values Values to be interpolated into the template.
+* @returns A structured Message object.
+*/
+function message(message$1, ...values$1) {
+	const messageTerms = [];
+	for (let i = 0; i < message$1.length; i++) {
+		if (message$1[i] !== "") messageTerms.push({
+			type: "text",
+			text: message$1[i]
+		});
+		if (i >= values$1.length) continue;
+		const value$1 = values$1[i];
+		if (typeof value$1 === "string") messageTerms.push({
+			type: "value",
+			value: value$1
+		});
+		else if (Array.isArray(value$1)) messageTerms.push(...cloneMessage(value$1));
+		else if (typeof value$1 === "object" && value$1 != null && "type" in value$1) messageTerms.push(cloneMessageTerm(value$1));
+		else throw new TypeError(`Invalid value type in message: ${typeof value$1}.`);
+	}
+	return messageTerms;
+}
+/**
+* Creates a {@link MessageTerm} for plain text.  Usually used for
+* dynamically generated messages.
+* @param text The plain text to be included in the message.
+* @returns A {@link MessageTerm} representing the plain text.
+*/
+function text(text$1) {
+	return {
+		type: "text",
+		text: text$1
+	};
+}
+/**
+* Creates a {@link MessageTerm} for an option name.
+* @param name The name of the option, which can be a short or long option name.
+*             For example, `"-f"` or `"--foo"`.
+* @returns A {@link MessageTerm} representing the option name.
+*/
+function optionName(name) {
+	return {
+		type: "optionName",
+		optionName: name
+	};
+}
+/**
+* Creates a {@link MessageTerm} for a list of option names.
+* @param names The list of option names, which can include both short and long
+*              option names. For example, `["--foo", "--bar"]`.
+* @returns A {@link MessageTerm} representing the list of option names.
+*/
+function optionNames(names) {
+	return {
+		type: "optionNames",
+		optionNames: [...names]
+	};
+}
+/**
+* Creates a {@link MessageTerm} for a metavariable.
+* @param metavar The metavariable name, which is a string that represents
+*                a variable in the message. For example, `"VALUE"` or
+*                `"ARG"`.
+* @returns A {@link MessageTerm} representing the metavariable.
+*/
+function metavar(metavar$1) {
+	return {
+		type: "metavar",
+		metavar: metavar$1
+	};
+}
+/**
+* Creates a {@link MessageTerm} for a single value.  However, you usually
+* don't need to use this function directly, as {@link message} string template
+* will automatically create a {@link MessageTerm} for a value when
+* you use a string in a template literal.
+* @param value The value, which can be any string representation of a value.
+*              For example, `"42"` or `"hello"`.
+* @returns A {@link MessageTerm} representing the value.
+*/
+function value(value$1) {
+	return {
+		type: "value",
+		value: value$1
+	};
+}
+/**
+* Creates a {@link MessageTerm} for a list of consecutive values.
+* @param values The list of consecutive values, which can include multiple
+*               string representations of consecutive values.
+*               For example, `["42", "hello"]`.
+* @returns A {@link MessageTerm} representing the list of values.
+* @throws {TypeError} If the values array is empty.
+*/
+function values$2(values$1) {
+	if (values$1.length === 0) throw new TypeError("values must not be empty.");
+	return {
+		type: "values",
+		values: [...values$1]
+	};
+}
+/**
+* Creates a {@link MessageTerm} for an environment variable.
+* @param envVar The environment variable name, which is a string that represents
+*               an environment variable. For example, `"PATH"` or `"API_URL"`.
+* @returns A {@link MessageTerm} representing the environment variable.
+* @since 0.5.0
+*/
+function envVar(envVar$1) {
+	return {
+		type: "envVar",
+		envVar: envVar$1
+	};
+}
+/**
+* Creates a {@link MessageTerm} for a command-line example.
+* @param commandLine The command-line string, which can be a complete command
+*                    with arguments. For example,
+*                    `"myapp completion bash > myapp-completion.bash"`.
+* @returns A {@link MessageTerm} representing the command-line example.
+* @since 0.6.0
+*/
+function commandLine(commandLine$1) {
+	return {
+		type: "commandLine",
+		commandLine: commandLine$1
+	};
+}
+/**
+* Creates a {@link MessageTerm} for an explicit single-line break.
+*
+* Unlike single `\n` in `text()` terms (which are treated as soft breaks and
+* normalized to spaces), this term always renders as a hard line break.
+*
+* @returns A {@link MessageTerm} representing an explicit line break.
+* @since 0.10.0
+*/
+function lineBreak() {
+	return { type: "lineBreak" };
+}
+/**
+* Creates a {@link Message} for a formatted list of values using the
+* `Intl.ListFormat` API.  This is useful for displaying choice lists
+* in error messages with proper locale-aware formatting.
+*
+* Each value in the list becomes a separate value term, and the separators
+* (commas, "and", "or", etc.) become text terms.  This allows each value
+* to be styled independently while respecting the locale's list formatting
+* conventions.
+*
+* A fallback must be provided for when the values array is empty.  This can
+* be either a simple string (shorthand) or an options object with a
+* `fallback` field.  When the values array is empty, the fallback text
+* is returned as a single text term.  An empty fallback string produces
+* an empty {@link Message}.
+*
+* @example
+* ```typescript
+* // English conjunction (default): "error", "warn", and "info"
+* const msg1 = message`Expected one of ${
+*   valueSet(["error", "warn", "info"], "")
+* }.`;
+*
+* // English disjunction: "error", "warn", or "info"
+* const msg2 = message`Expected ${
+*   valueSet(["error", "warn", "info"], { fallback: "", type: "disjunction" })
+* }.`;
+*
+* // Fallback for empty list:
+* const msg3 = message`Expected one of ${valueSet([], "(none)")}.`;
+* // → "Expected one of (none)."
+* ```
+*
+* @param values The list of values to format.
+* @param fallbackOrOptions A fallback string for empty lists, or an options
+*                          object including the fallback and formatting
+*                          options such as locale and list type.
+* @returns A {@link Message} with alternating value and text terms.
+* @throws {TypeError} If the fallback parameter is missing or invalid.
+* @since 0.9.0
+*/
+function valueSet(values$1, fallbackOrOptions) {
+	if (fallbackOrOptions == null || typeof fallbackOrOptions !== "string" && typeof fallbackOrOptions.fallback !== "string") throw new TypeError("valueSet() requires a fallback string or an options object with a fallback field.");
+	const options = typeof fallbackOrOptions === "string" ? { fallback: fallbackOrOptions } : fallbackOrOptions;
+	if (values$1.length === 0) return options.fallback === "" ? [] : [{
+		type: "text",
+		text: options.fallback
+	}];
+	const parts = new Intl.ListFormat(options?.locale, {
+		type: options?.type,
+		style: options?.style
+	}).formatToParts(values$1);
+	const result = [];
+	for (const part of parts) if (part.type === "element") result.push({
+		type: "value",
+		value: part.value
+	});
+	else result.push({
+		type: "text",
+		text: part.value
+	});
+	return result;
+}
+function formatMessage(msg, options = {}) {
+	return renderMessage(msg, options, {});
+}
+/**
+* Creates a message formatter using a snapshot of the supplied theme.
+* @param theme Semantic leaf formatters and annotation styles.
+* @returns A reusable message formatter. Invoking it throws `TypeError` if
+* `initialWidth` is not a finite integer, or `RangeError` if `initialWidth`
+* is negative or a theme color is invalid (even with colors disabled).
+* @since 1.3.0
+*/
+function createMessageFormatter(theme) {
+	const snapshot = { ...theme };
+	const formatter = (msg, options = {}) => renderMessage(msg, options, snapshot);
+	messageRenderers.set(formatter, (msg, options, ambient) => renderMessage(msg, options, snapshot, ambient));
+	return formatter;
+}
+function renderMessage(msg, options, theme, ambient) {
+	const initialWidth = options.initialWidth ?? 0;
+	if (!Number.isFinite(initialWidth) || !Number.isInteger(initialWidth)) throw new TypeError("Initial width must be a finite integer.");
+	if (initialWidth < 0) throw new RangeError("Initial width must be nonnegative.");
+	const colorConfig = options.colors ?? false;
+	const useColors = typeof colorConfig === "boolean" ? colorConfig : true;
+	const resetSuffix = typeof colorConfig === "object" ? colorConfig.resetSuffix ?? "" : "";
+	const useQuotes = options.quotes ?? true;
+	function* stream() {
+		const wordPattern = /\s*\S+\s*/g;
+		let prevWasLineBreak = false;
+		for (const term of msg) {
+			const isAfterLineBreak = prevWasLineBreak;
+			prevWasLineBreak = false;
+			if (term.type === "text") {
+				const textWithLf = term.text.replace(/\r\n?/g, "\n");
+				const rawText = isAfterLineBreak ? textWithLf.replace(/^\n(?!\n)/, "") : textWithLf;
+				if (rawText.includes("\n\n")) {
+					const paragraphs = rawText.split(/\n\n+/);
+					for (let paragraphIndex = 0; paragraphIndex < paragraphs.length; paragraphIndex++) {
+						if (paragraphIndex > 0) yield {
+							text: isAfterLineBreak && paragraphIndex === 1 ? "\n" : "\n\n",
+							width: -1,
+							scopes: []
+						};
+						const paragraph = paragraphs[paragraphIndex].replace(/\n/g, " ");
+						wordPattern.lastIndex = 0;
+						while (true) {
+							const match = wordPattern.exec(paragraph);
+							if (match == null) break;
+							yield {
+								text: match[0],
+								width: getDisplayWidth(match[0]),
+								scopes: [],
+								trimOnWrap: true
+							};
+						}
+					}
+				} else {
+					const normalizedText = rawText.replace(/\n/g, " ");
+					if (normalizedText.trim() === "" && normalizedText.length > 0) yield {
+						text: normalizedText,
+						width: getDisplayWidth(normalizedText),
+						scopes: [],
+						trimOnWrap: true
+					};
+					else {
+						wordPattern.lastIndex = 0;
+						while (true) {
+							const match = wordPattern.exec(normalizedText);
+							if (match == null) break;
+							yield {
+								text: match[0],
+								width: getDisplayWidth(match[0]),
+								scopes: [],
+								trimOnWrap: true
+							};
+						}
+					}
+				}
+			} else if (term.type === "lineBreak") {
+				yield {
+					text: "\n",
+					width: -1,
+					scopes: []
+				};
+				prevWasLineBreak = true;
+			} else yield* fragmentTokens(formatTerminalTerm(term, theme, useQuotes));
+		}
+	}
+	const tokens = [];
+	let totalWidth = initialWidth;
+	let pendingWrap = false;
+	let atWrappedLineStart = false;
+	for (let token of stream()) {
+		if (token.width === -1) {
+			tokens.push(token);
+			totalWidth = 0;
+			pendingWrap = false;
+			atWrappedLineStart = false;
+			continue;
+		}
+		const wraps = pendingWrap || options.maxWidth != null && totalWidth > 0 && totalWidth + token.width > options.maxWidth;
+		if ((wraps || atWrappedLineStart) && token.trimOnWrap) {
+			const text$1 = token.text.trimStart();
+			token = {
+				...token,
+				text: text$1,
+				width: token.width - getDisplayWidth(token.text.slice(0, token.text.length - text$1.length))
+			};
+			if (text$1 === "") {
+				if (wraps) pendingWrap = true;
+				continue;
+			}
+		}
+		if (pendingWrap && stripAnsi(token.text) === "") {
+			tokens.push(token);
+			continue;
+		}
+		if (wraps) {
+			tokens.push({
+				text: "\n",
+				width: -1,
+				scopes: []
+			});
+			totalWidth = 0;
+			pendingWrap = false;
+			atWrappedLineStart = true;
+		}
+		tokens.push(token);
+		totalWidth += token.width;
+		if (token.width > 0) atWrappedLineStart = false;
+	}
+	return serializeTokens(tokens, useColors, ambient == null ? resetSuffix : "", ambient);
+}
+messageRenderers.set(formatMessage, (msg, options, ambient) => renderMessage(msg, options, {}, ambient));
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/text-layout.js
+/**
+* Measures physical lines after removing terminal escape sequences.
+* Empty text occupies one empty line; a trailing LF adds an empty final line.
+* @param text Rendered text, possibly containing ANSI styles or OSC links.
+* @returns First, last and widest line widths, and the number of lines.
+* @internal
+*/
+function measureText(text) {
+	const lines = stripAnsi(text).split("\n");
+	const widths = lines.map(getDisplayWidth);
+	return {
+		firstLineWidth: widths[0],
+		lastLineWidth: widths[widths.length - 1],
+		maxLineWidth: widths.reduce((widest, width) => Math.max(widest, width), 0),
+		lineCount: lines.length
+	};
+}
+/**
+* Appends rendered text to a cursor, optionally moving it to a fresh line.
+* Measures the actual join so combining sequences crossing the boundary are
+* handled correctly. Hard breaks reset both the line and any external offset.
+* This never reflows the text itself or changes its escape sequences.
+* @param text Text to append.
+* @param cursor The current line and column.
+* @param maxWidth Optional column budget.
+* @param trailingRoom Space to leave after a single-line block. An annotation
+* prefix reserves one column for content; a multiline prefix already has a
+* hard break, so its first line needs no reservation.
+* @returns The placed text (possibly with a leading LF) and resulting cursor.
+* @internal
+*/
+function placeText(text, cursor, maxWidth, trailingRoom = 0) {
+	const plain = stripAnsi(text);
+	const lines = plain.split("\n");
+	const joinedWidth = cursor.column - getDisplayWidth(cursor.line) + getDisplayWidth(cursor.line + lines[0]);
+	const room = lines.length === 1 ? trailingRoom : 0;
+	const breaks = maxWidth != null && (cursor.column > 0 || room > 0) && (joinedWidth > cursor.column || room > 0) && joinedWidth + room > maxWidth;
+	const lastLine = lines[lines.length - 1];
+	return {
+		text: breaks ? "\n" + text : text,
+		cursor: lines.length > 1 || breaks ? {
+			line: lastLine,
+			column: getDisplayWidth(lastLine)
+		} : {
+			line: cursor.line + plain,
+			column: joinedWidth
+		}
+	};
+}
+const leadingSpacePattern = /^((?:\x1B(?:\[[0-9;:]*[@-~]|\][^\x1B\x07]*(?:\x1B\\|\x07)))*)[^\S\n]+/;
+/**
+* Removes the whitespace that begins a text's first line, keeping any
+* escape sequences before it.  Used when layout moves text that starts with
+* a separating space to a fresh line.
+* @param text Rendered text, possibly containing ANSI styles or OSC links.
+* @returns The text without its leading whitespace.
+* @internal
+*/
+function trimLeadingSpace(text) {
+	return text.replace(leadingSpacePattern, "$1");
+}
+/**
+* Measures an annotation's fixed text without invoking theme callbacks.
+* @param prefix The already joined prefix and optional label.
+* @param suffix The closing text.
+* @returns Geometry for a heading placed on a fresh line without its leading
+* separator whitespace, reserving at least one content column after the
+* suffix's first-line width has been deducted from the formatter budget.
+* @internal
+*/
+function measureAnnotation(prefix, suffix) {
+	const prefixMetrics = measureText(prefix);
+	const suffixMetrics = measureText(suffix);
+	return {
+		prefix,
+		suffix,
+		prefixMetrics,
+		suffixMetrics,
+		minWidth: Math.max(measureText(trimLeadingSpace(prefix)).maxLineWidth, suffixMetrics.maxLineWidth, suffixMetrics.firstLineWidth + 1)
+	};
+}
+/**
+* Adds a separating space only when a label occupies its final physical line.
+* @param label The rendered label, including any styles and hard breaks.
+* @returns The label with spacing for the text that follows it.
+* @internal
+*/
+function spaceAfterLabel(label) {
+	return measureText(label).lastLineWidth > 0 ? label + " " : label;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/terminal-width.js
+const automaticWidth = Symbol.for("@optique/core/automaticWidth");
+/**
+* Marks runner options without changing their public type. The enumerable
+* symbol survives the option copies made by Program and context runners.
+* @param options The options whose width was automatically detected.
+* @param onResolved Receives the effective width before message rendering.
+* @returns A marked copy of the options.
+* @internal
+*/
+function withAutomaticWidth(options, onResolved = () => {}) {
+	return {
+		...options,
+		[automaticWidth]: onResolved
+	};
+}
+/**
+* Checks whether a width is a runner hint rather than an explicit constraint.
+* @param options The formatting or runner options.
+* @returns Whether automatic width fallback is enabled.
+* @internal
+*/
+function hasAutomaticWidth(options) {
+	return automaticWidth in options && typeof options[automaticWidth] === "function";
+}
+/**
+* Reports the resolved width before any opaque message formatter runs.
+* @param options The marked formatting options.
+* @param width The width selected by layout validation.
+* @internal
+*/
+function reportAutomaticWidth(options, width) {
+	if (automaticWidth in options && typeof options[automaticWidth] === "function") options[automaticWidth](width);
+}
+/**
+* Measures the minimum usage layout, allowing long atomic terms to overflow.
+* @param programName The program name shown in the usage line.
+* @param usage The visible usage tree.
+* @param label The rendered usage label, including its trailing space.
+* @param theme The semantic terminal theme.
+* @returns The minimum feasible width for the usage block.
+* @internal
+*/
+function minimumUsageWidth(programName, usage, label, theme) {
+	const labelWidth = measureText(label).lastLineWidth;
+	const programWidth = Math.max(0, ...[...fragmentTokens(formatTerminalTerm({
+		type: "programName",
+		programName
+	}, theme))].map((token) => token.width));
+	const atomicWidth = usage.reduce((widest, term) => Math.max(widest, measureText(formatUsageTerm(term, {
+		theme,
+		maxWidth: 1
+	})).maxLineWidth), 0);
+	return Math.max(measureText(label).maxLineWidth, labelWidth + Math.max(programWidth, Math.min(atomicWidth, programWidth + labelWidth)));
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/message-renderer.js
+/**
+* Resolves a presentation surface's formatter while preserving built-in
+* ambient styling and normalizing legacy color options for custom formatters.
+* @param options The surface's explicit formatter and fallback theme.
+* @returns A formatter that accepts legacy options and an ambient style.
+* @since 1.3.0
+* @internal
+*/
+function resolveMessageFormatter(options) {
+	const formatter = options.messageFormatter ?? (options.theme == null ? formatMessage : createMessageFormatter(options.theme));
+	return (message, options$1 = {}, ambient) => {
+		const builtin = messageRenderers.get(formatter);
+		if (builtin != null) return builtin(message, options$1, ambient);
+		return formatter(message, {
+			...options$1,
+			colors: typeof options$1.colors === "object" ? true : options$1.colors
+		});
+	};
+}
+/**
+* Assembles a themed error prefix and a message at one layout boundary.
+* Callers own streams, trailing newlines, and the default quoting policy.
+* Opaque formatter output is appended unchanged, including empty output.
+* @param message The original, unprefixed error message.
+* @param options Theme, formatter, and physical-line layout options.
+* @returns The prefixed message without an added trailing newline.
+* @throws {TypeError} If initialWidth is not a finite integer.
+* @throws {RangeError} If initialWidth is negative or a theme color is invalid.
+* @internal
+*/
+function renderErrorMessage(message, options = {}) {
+	const occupied = options.initialWidth ?? 0;
+	if (!Number.isFinite(occupied) || !Number.isInteger(occupied)) throw new TypeError("Initial width must be a finite integer.");
+	if (occupied < 0) throw new RangeError("Initial width must be nonnegative.");
+	const colors = options.colors;
+	const label = spaceAfterLabel(renderTerminalTerm({
+		type: "errorLabel",
+		label: "Error:"
+	}, options.theme, typeof colors === "object" ? true : colors, void 0, void 0, typeof colors === "object" ? colors.resetSuffix : void 0));
+	if (hasAutomaticWidth(options) && options.maxWidth != null) {
+		const size = measureText(label);
+		if (options.maxWidth < Math.max(size.maxLineWidth, occupied + size.lastLineWidth + 1)) options = {
+			...options,
+			maxWidth: void 0
+		};
+	}
+	reportAutomaticWidth(options, options.maxWidth);
+	const prefix = placeText(label, {
+		line: "",
+		column: occupied
+	}, options.maxWidth);
+	const formatted = resolveMessageFormatter(options)(message, {
+		colors,
+		quotes: options.quotes,
+		maxWidth: options.maxWidth,
+		initialWidth: prefix.cursor.column
+	});
+	return prefix.text + formatted;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/doc.js
+/**
+* Returns whether a doc entry's term is hidden from documentation.
+* Only term types with a `hidden` field (argument, option, command,
+* passthrough) are checked; other types always return `false`.
+*
+* @param entry The doc entry to check.
+* @returns `true` if the entry should be hidden from documentation.
+* @since 1.0.0
+*/
+function isDocEntryHidden(entry) {
+	const term = entry.term;
+	if (term.type === "argument" || term.type === "option" || term.type === "command" || term.type === "passthrough") return isDocHidden(term.hidden);
+	return false;
+}
+function getDocEntryKey(entry) {
+	const term = entry.term;
+	switch (term.type) {
+		case "command": return `command:${term.name}`;
+		case "option": return `option:${[...term.names].sort().join(",")}:${term.metavar ?? ""}`;
+		case "argument": return `argument:${term.metavar}`;
+		default: return JSON.stringify(term);
+	}
+}
+/**
+* Removes duplicate {@link DocEntry} values that share the same surface
+* syntax (same term type and identifying names).  Doc-hidden entries are
+* filtered out first so they cannot influence the ordering of visible
+* entries.  Among the remaining visible entries, the first occurrence is
+* kept and later duplicates are discarded.
+*
+* Positional argument entries are never deduplicated because they are
+* distinguished by position, not by metavar, and {@link DocEntry} does
+* not carry position information.
+*
+* @param entries The entries to deduplicate.
+* @returns A new array with hidden entries removed and duplicates
+*   collapsed, preserving insertion order of visible entries.
+* @since 1.0.0
+*/
+function deduplicateDocEntries(entries) {
+	const seen = /* @__PURE__ */ new Set();
+	const result = [];
+	for (const entry of entries) {
+		if (isDocEntryHidden(entry)) continue;
+		if (entry.term.type === "argument") {
+			result.push(entry);
+			continue;
+		}
+		const key = getDocEntryKey(entry);
+		if (!seen.has(key)) {
+			seen.add(key);
+			result.push(entry);
+		}
+	}
+	return result;
+}
+/**
+* Removes duplicate entries from a list of {@link DocFragment} values.
+* Entry-type fragments are deduplicated by their surface syntax key.
+* Section-type fragments have their entries deduplicated internally.
+*
+* @param fragments The fragments to deduplicate.
+* @returns A new array with duplicate entries removed.
+* @since 1.0.0
+*/
+function deduplicateDocFragments(fragments) {
+	const untitledSeen = /* @__PURE__ */ new Set();
+	const titledSectionMap = /* @__PURE__ */ new Map();
+	const titledSectionPositioned = /* @__PURE__ */ new Set();
+	const slots = [];
+	for (const fragment of fragments) if (fragment.type === "entry") {
+		if (isDocEntryHidden(fragment)) continue;
+		if (fragment.term.type === "argument") slots.push(fragment);
+		else {
+			const key = getDocEntryKey(fragment);
+			if (!untitledSeen.has(key)) {
+				untitledSeen.add(key);
+				slots.push(fragment);
+			}
+		}
+	} else if (fragment.title == null) {
+		const dedupedEntries = [];
+		for (const entry of fragment.entries) {
+			if (isDocEntryHidden(entry)) continue;
+			if (entry.term.type === "argument") {
+				dedupedEntries.push(entry);
+				continue;
+			}
+			const key = getDocEntryKey(entry);
+			if (!untitledSeen.has(key)) {
+				untitledSeen.add(key);
+				dedupedEntries.push(entry);
+			}
+		}
+		if (dedupedEntries.length > 0) slots.push({
+			...fragment,
+			type: "section",
+			entries: dedupedEntries
+		});
+	} else {
+		if (!titledSectionMap.has(fragment.title)) titledSectionMap.set(fragment.title, []);
+		if (!titledSectionPositioned.has(fragment.title) && fragment.entries.some((e) => !isDocEntryHidden(e))) {
+			titledSectionPositioned.add(fragment.title);
+			slots.push(fragment.title);
+		}
+		titledSectionMap.get(fragment.title).push(...fragment.entries);
+	}
+	const result = [];
+	for (const slot of slots) if (typeof slot === "string") {
+		const entries = deduplicateDocEntries(titledSectionMap.get(slot));
+		if (entries.length > 0) result.push({
+			type: "section",
+			title: slot,
+			entries
+		});
+	} else result.push(slot);
+	return result;
+}
+/**
+* Creates a deep clone of a {@link DocEntry}.  The `term` is cloned via
+* {@link cloneUsageTerm}, and `description`, `default`, and `choices`
+* messages are cloned via {@link cloneMessage}.
+*
+* @param entry The documentation entry to clone.
+* @returns A structurally equal but referentially distinct copy.
+* @since 1.0.0
+*/
+function cloneDocEntry(entry) {
+	return {
+		term: cloneUsageTerm(entry.term),
+		...entry.envVars != null && { envVars: [...entry.envVars] },
+		...entry.description != null && { description: cloneMessage(entry.description) },
+		...entry.default != null && { default: cloneMessage(entry.default) },
+		...entry.choices != null && { choices: cloneMessage(entry.choices) },
+		...entry.showAliases != null && { showAliases: entry.showAliases }
+	};
+}
+/**
+* Derives an environment section from the visible entries on a help page.
+* Names are grouped in first-appearance order with references to their
+* associated entries. Empty names and hidden or empty terms are ignored.
+* This does not read environment values or modify the page. Entries without
+* CLI documentation are collected through `environmentBindings`.
+*
+* @param page The documentation page to inspect.
+* @param options A heading and optional filter for names without CLI references.
+* @returns A new section, or `undefined` when there are no visible names.
+* @throws {TypeError} If a used title is empty or contains control characters.
+* @since 1.4.0
+*/
+function deriveEnvironmentSection(page, options = {}) {
+	const bindings = /* @__PURE__ */ new Map();
+	const purposes = /* @__PURE__ */ new Map();
+	for (const section of page.sections) for (const entry of section.entries) {
+		if (isDocEntryHidden(entry)) continue;
+		const rendered = formatUsageTerm(entry.term, { context: "doc" });
+		if (rendered.trim() === "") continue;
+		const term = entry.term;
+		const reference = term.type === "option" ? [optionNames(term.names), ...term.metavar == null ? [] : [text(" "), metavar(term.metavar)]] : term.type === "argument" ? [metavar(term.metavar)] : term.type === "command" ? [commandLine(term.name)] : [text(rendered)];
+		for (const name of entry.envVars ?? []) {
+			if (name === "") continue;
+			let references = bindings.get(name);
+			if (references == null) {
+				references = /* @__PURE__ */ new Map();
+				bindings.set(name, references);
+			}
+			references.set(rendered, reference);
+		}
+	}
+	for (const binding of page.environmentBindings ?? []) {
+		if (binding.name === "" || isDocHidden(binding.hidden)) continue;
+		if (!bindings.has(binding.name)) bindings.set(binding.name, /* @__PURE__ */ new Map());
+		const description = binding.description;
+		if (description == null || description.length === 0) continue;
+		let descriptions = purposes.get(binding.name);
+		if (descriptions == null) {
+			descriptions = /* @__PURE__ */ new Map();
+			purposes.set(binding.name, descriptions);
+		}
+		const key = JSON.stringify(description.map((term) => {
+			switch (term.type) {
+				case "text": return [term.type, term.text];
+				case "optionName": return [term.type, term.optionName];
+				case "optionNames": return [term.type, term.optionNames];
+				case "metavar": return [term.type, term.metavar];
+				case "value": return [term.type, term.value];
+				case "values": return [term.type, term.values];
+				case "envVar": return [term.type, term.envVar];
+				case "commandLine": return [term.type, term.commandLine];
+				case "lineBreak": return [term.type];
+				case "url": return [term.type, term.url.href];
+			}
+		}));
+		descriptions.set(key, description);
+	}
+	const collected = Array.from(bindings).filter(([, references]) => !options.onlyUnreferenced || references.size === 0);
+	if (collected.length === 0) return void 0;
+	const title = options.title ?? "Environment";
+	validateLabel(title);
+	return {
+		title,
+		entries: collected.map(([name, references]) => {
+			const purpose = Array.from(purposes.get(name)?.values() ?? []).flatMap((description$1, i) => i === 0 ? description$1 : [{ type: "lineBreak" }, ...description$1]);
+			const refs = Array.from(references.values()).flatMap((ref, i) => i === 0 ? ref : [text(", "), ...ref]);
+			const description = purpose.length === 0 ? refs : refs.length === 0 ? purpose : [
+				...purpose,
+				{ type: "lineBreak" },
+				text("CLI: "),
+				...refs
+			];
+			return {
+				term: {
+					type: "literal",
+					value: name
+				},
+				...description.length > 0 && { description }
+			};
+		})
+	};
+}
+/**
+* Classifies a {@link DocSection} by its content type for use in the
+* default smart sort.
+*
+* @returns `0` for command-only sections, `1` for mixed sections, `2` for
+*   option/argument/passthrough-only sections.
+*/
+function classifySection(section) {
+	const hasCommand = section.entries.some((e) => e.term.type === "command");
+	const hasNonCommand = section.entries.some((e) => e.term.type !== "command");
+	if (hasCommand && !hasNonCommand) return 0;
+	if (hasCommand && hasNonCommand) return 1;
+	return 2;
+}
+/**
+* Scores a section for the default smart sort.  Untitled sections receive
+* a bonus of `-1` so that the main (untitled) section appears before titled
+* sections of a similar classification.
+*/
+function scoreSection(section) {
+	return classifySection(section) + (section.title == null ? -1 : 0);
+}
+/**
+* The default section comparator: command-only sections come first, then
+* mixed sections, then option/argument-only sections.  Untitled sections
+* receive a score bonus of -1 via {@link scoreSection} so that untitled
+* command-only sections naturally sort before titled command-only sections.
+* Sections with the same score preserve their original relative order
+* (stable sort).
+*/
+function defaultSectionOrder(a, b) {
+	return scoreSection(a) - scoreSection(b);
+}
+/**
+* Formats a documentation page into a human-readable string.
+*
+* This function takes a structured {@link DocPage} and converts it into
+* a formatted string suitable for display in terminals or documentation.
+* The formatting includes proper indentation, alignment, and optional
+* color support.
+*
+* @param programName The name of the program, used in usage lines
+* @param page The documentation page to format
+* @param options Formatting options to customize the output
+* @returns A formatted string representation of the documentation page
+* @throws {TypeError} If `programName` is not a string, is empty,
+* whitespace-only, or contains control characters, if any non-empty
+* section's title is not a string, is empty, whitespace-only, or contains
+* control characters, or if `maxWidth` is not a finite integer.
+* @throws {RangeError} If any entry needs a description column and `maxWidth`
+* is too small to fit the minimum layout (less than `termIndent + 4`), or if
+* `showChoices.maxItems` is less than `1`, or if a theme color is invalid
+* (even when colors are disabled).
+*
+* @example
+* ```typescript
+* const page: DocPage = {
+*   brief: "A CLI tool",
+*   usage: [{ type: "literal", value: "myapp" }],
+*   sections: [{
+*     title: "Options",
+*     entries: [{
+*       term: { type: "option", short: "-v", long: "--verbose" },
+*       description: "Enable verbose output"
+*     }]
+*   }]
+* };
+*
+* const formatted = formatDocPage("myapp", page, { colors: true });
+* console.log(formatted);
+* ```
+*/
+function formatDocPage(programName, page, options = {}) {
+	options = {
+		...options,
+		theme: cacheTerminalTheme(options.theme)
+	};
+	const formatMessage = resolveMessageFormatter(options);
+	const opaqueFormatter = options.messageFormatter != null && !messageRenderers.has(options.messageFormatter);
+	const defaultAmbient = options.theme?.annotationStyles?.default ?? { dim: true };
+	const choicesAmbient = options.theme?.annotationStyles?.choices ?? { dim: true };
+	const environmentAmbient = options.theme?.annotationStyles?.environment ?? { dim: true };
+	const environmentStyle = styleCode(environmentAmbient);
+	const aliasesAmbient = options.theme?.annotationStyles?.aliases ?? { dim: true };
+	const aliasesStyle = styleCode(aliasesAmbient);
+	const showAliasesByDefault = options.showAliases != null && options.showAliases !== false;
+	const aliasesContent = (entry) => {
+		if (entry.term.type !== "command") return [];
+		if (!(entry.showAliases ?? showAliasesByDefault)) return [];
+		return (entry.term.aliases ?? []).filter((alias) => alias !== "").flatMap((alias, i) => i === 0 ? [text(alias)] : [text(", "), text(alias)]);
+	};
+	const environmentPlacement = typeof options.showEnvironment === "object" ? options.showEnvironment.placement ?? "inline" : options.showEnvironment ? "inline" : void 0;
+	const showInlineEnvironment = environmentPlacement === "inline" || environmentPlacement === "both";
+	const environmentContent = (entry) => [...new Set(entry.envVars ?? [])].filter((name) => name !== "").flatMap((name, i) => i === 0 ? [envVar(name)] : [text(", "), envVar(name)]);
+	const labelCache = /* @__PURE__ */ new Map();
+	const label = (label$1, kind) => {
+		const key = `${kind}:${label$1}`;
+		let rendered = labelCache.get(key);
+		if (rendered == null) {
+			rendered = renderTerminalTerm({
+				type: "label",
+				label: label$1,
+				kind
+			}, options.theme, options.colors, void 0, kind === "choices" ? choicesAmbient : kind === "aliases" ? aliasesAmbient : void 0);
+			labelCache.set(key, rendered);
+		}
+		return rendered;
+	};
+	const punctuationCache = /* @__PURE__ */ new Map();
+	const punctuation = (punctuation$1, kind) => {
+		const key = `${kind}:${punctuation$1}`;
+		let rendered = punctuationCache.get(key);
+		if (rendered == null) {
+			rendered = renderTerminalTerm({
+				type: "syntaxPunctuation",
+				punctuation: punctuation$1,
+				kind
+			}, options.theme, options.colors, void 0, kind.startsWith("default") ? defaultAmbient : kind.startsWith("choices") ? choicesAmbient : kind.startsWith("aliases") ? aliasesAmbient : void 0);
+			punctuationCache.set(key, rendered);
+		}
+		return rendered;
+	};
+	const showUsage = options.showUsage ?? page.showUsage ?? true;
+	const usageLabel = page.usage != null && showUsage ? spaceAfterLabel(label("Usage:", "usage")) : "";
+	const usageLabelWidth = measureText(usageLabel).lastLineWidth;
+	const defaultStyle = styleCode(options.theme?.annotationStyles?.default ?? { dim: true });
+	const choicesStyle = styleCode(options.theme?.annotationStyles?.choices ?? { dim: true });
+	validateProgramName$1(programName);
+	const termIndent = options.termIndent ?? 2;
+	if (options.maxWidth != null && (!Number.isFinite(options.maxWidth) || !Number.isInteger(options.maxWidth))) throw new TypeError(`maxWidth must be a finite integer, got ${options.maxWidth}.`);
+	const filteredSections = page.sections.map((s) => ({
+		...s,
+		entries: s.entries.filter((e) => {
+			return formatUsageTerm(e.term, { context: "doc" }).trim() !== "";
+		})
+	}));
+	const environmentSection = environmentPlacement != null ? deriveEnvironmentSection({
+		...page,
+		sections: filteredSections
+	}, {
+		onlyUnreferenced: environmentPlacement === "inline",
+		title: typeof options.showEnvironment === "object" ? options.showEnvironment.sectionTitle : void 0
+	}) : void 0;
+	page = {
+		...page,
+		sections: environmentSection == null ? filteredSections : [...filteredSections, environmentSection]
+	};
+	if (typeof options.showChoices === "object" && options.showChoices.maxItems != null) {
+		const maxItems = options.showChoices.maxItems;
+		if (maxItems < 1) throw new RangeError(`showChoices.maxItems must be at least 1, but got ${maxItems}.`);
+	}
+	const hasContent = (msg) => Array.isArray(msg) && msg.length > 0;
+	const needsDescriptionColumn = (entry) => hasContent(entry.description) || (options.showDefault === true || typeof options.showDefault === "object") && hasContent(entry.default) || (options.showChoices === true || typeof options.showChoices === "object") && hasContent(entry.choices) || showInlineEnvironment && hasContent(environmentContent(entry)) || hasContent(aliasesContent(entry));
+	const annotations = /* @__PURE__ */ new Map();
+	const annotation = (kind) => {
+		const cached = annotations.get(kind);
+		if (cached != null) return cached;
+		if (kind === "environment") {
+			const layout$1 = measureAnnotation(" [env: ", "]");
+			annotations.set(kind, layout$1);
+			return layout$1;
+		}
+		if (kind === "aliases") {
+			const config$1 = typeof options.showAliases === "object" ? options.showAliases : {};
+			const layout$1 = measureAnnotation(punctuation(config$1.prefix ?? " (", "aliasesPrefix") + label(config$1.label ?? "aliases: ", "aliases"), punctuation(config$1.suffix ?? ")", "aliasesSuffix"));
+			annotations.set(kind, layout$1);
+			return layout$1;
+		}
+		const config = kind === "default" ? options.showDefault : options.showChoices;
+		const prefix = punctuation(typeof config === "object" ? config.prefix ?? (kind === "default" ? " [" : " (") : kind === "default" ? " [" : " (", kind === "default" ? "defaultPrefix" : "choicesPrefix");
+		const suffix = punctuation(typeof config === "object" ? config.suffix ?? (kind === "default" ? "]" : ")") : kind === "default" ? "]" : ")", kind === "default" ? "defaultSuffix" : "choicesSuffix");
+		const layout = measureAnnotation(prefix + (kind === "choices" ? label(typeof options.showChoices === "object" ? options.showChoices.label ?? "choices: " : "choices: ", "choices") : ""), suffix);
+		annotations.set(kind, layout);
+		return layout;
+	};
+	const automaticTermWidth = () => {
+		let widest;
+		for (const section of page.sections) for (const entry of section.entries) {
+			if (!needsDescriptionColumn(entry)) continue;
+			const width = measureText(formatUsageTerm(entry.term, {
+				colors: options.colors,
+				theme: options.theme,
+				optionsSeparator: ", ",
+				context: "doc"
+			})).maxLineWidth;
+			widest = widest == null ? width : Math.max(widest, width);
+		}
+		return widest;
+	};
+	const termWidth = options.termWidth === "auto" ? automaticTermWidth() ?? 26 : options.termWidth ?? 26;
+	const hasEntries = page.sections.some((s) => s.entries.length > 0);
+	const needsDescColumn = hasEntries && page.sections.some((s) => s.entries.some(needsDescriptionColumn));
+	let effectiveTermWidth;
+	if (options.maxWidth == null) effectiveTermWidth = termWidth;
+	else {
+		const availableForColumns = options.maxWidth - termIndent - 2;
+		const evenlySplitTermWidth = Math.max(1, Math.floor(availableForColumns / 2));
+		effectiveTermWidth = options.termWidth === "auto" && needsDescColumn ? Math.min(termWidth, evenlySplitTermWidth) : availableForColumns >= termWidth + 1 ? termWidth : evenlySplitTermWidth;
+	}
+	if (options.maxWidth != null) {
+		let minDescWidth = 1;
+		if (needsDescColumn) {
+			for (const kind of [
+				"default",
+				"choices",
+				"environment",
+				"aliases"
+			]) if ((kind === "default" ? options.showDefault : kind === "choices" ? options.showChoices : kind === "environment" ? showInlineEnvironment : true) && page.sections.some((section) => section.entries.some((entry) => hasContent(kind === "environment" ? environmentContent(entry) : kind === "aliases" ? aliasesContent(entry) : entry[kind])))) minDescWidth = Math.max(minDescWidth, annotation(kind).minWidth);
+		}
+		const splitEntryMin = termIndent + 2 + Math.max(2, 2 * minDescWidth - 1);
+		const fixedEntryMin = termIndent + 2 + termWidth + minDescWidth;
+		const entryMin = needsDescColumn ? Math.min(splitEntryMin, fixedEntryMin) : hasEntries ? termIndent + 1 : 1;
+		const usageMin = page.usage != null && showUsage ? minimumUsageWidth(programName, page.usage, usageLabel, options.theme) : 1;
+		let sectionMin = 1;
+		for (const kind of [
+			"examples",
+			"author",
+			"bugs"
+		]) {
+			if (!hasContent(page[kind])) continue;
+			sectionMin = Math.max(sectionMin, 3, measureText(label(kind === "examples" ? "Examples:" : kind === "author" ? "Author:" : "Bugs:", kind)).maxLineWidth);
+		}
+		const minWidth = Math.max(entryMin, usageMin, sectionMin);
+		if (options.maxWidth < minWidth) {
+			if (!hasAutomaticWidth(options)) throw new RangeError(`maxWidth must be at least ${minWidth}, got ${options.maxWidth}.`);
+			options = {
+				...options,
+				maxWidth: void 0
+			};
+			effectiveTermWidth = termWidth;
+		}
+		if (options.maxWidth != null && needsDescColumn && minDescWidth > 1) {
+			if (options.maxWidth - termIndent - 2 - effectiveTermWidth < minDescWidth) {
+				const needed = termIndent + effectiveTermWidth + 2 + minDescWidth;
+				if (!hasAutomaticWidth(options)) throw new RangeError(`maxWidth must be at least ${needed}, got ${options.maxWidth}.`);
+				options = {
+					...options,
+					maxWidth: void 0
+				};
+				effectiveTermWidth = termWidth;
+			}
+		}
+	}
+	reportAutomaticWidth(options, options.maxWidth);
+	let output = "";
+	if (hasContent(page.brief)) {
+		output += formatMessage(page.brief, {
+			colors: options.colors,
+			maxWidth: options.maxWidth,
+			quotes: !options.colors
+		});
+		output += "\n";
+	}
+	if (page.usage != null && showUsage) {
+		output += usageLabel;
+		output += indentLines$1(formatUsage(programName, page.usage, {
+			colors: options.colors,
+			theme: options.theme,
+			maxWidth: options.maxWidth == null ? void 0 : options.maxWidth - usageLabelWidth,
+			expandCommands: true
+		}), usageLabelWidth);
+		output += "\n";
+	}
+	if (hasContent(page.description)) {
+		output += "\n";
+		output += formatMessage(page.description, {
+			colors: options.colors,
+			maxWidth: options.maxWidth,
+			quotes: !options.colors
+		});
+		output += "\n";
+	}
+	const comparator = options.sectionOrder ?? defaultSectionOrder;
+	const sections = filteredSections.map((s, i) => ({
+		section: s,
+		index: i
+	})).toSorted((a, b) => {
+		const cmp = comparator(a.section, b.section);
+		if (cmp !== 0) return cmp;
+		return a.index - b.index;
+	}).map(({ section }) => section);
+	if (environmentSection != null) sections.push(environmentSection);
+	for (const section of sections) {
+		if (section.entries.length < 1) continue;
+		output += "\n";
+		if (section.title != null) {
+			validateLabel(section.title);
+			const sectionLabel = label(`${section.title}:`, "section") + "\n";
+			output += sectionLabel;
+		}
+		for (const entry of section.entries) {
+			const termOptions = {
+				colors: options.colors,
+				theme: options.theme,
+				optionsSeparator: ", ",
+				context: "doc"
+			};
+			const unwrappedTerm = formatUsageTerm(entry.term, termOptions);
+			const multilineReplacement = measureText(unwrappedTerm).lineCount > 1;
+			const term = options.maxWidth == null ? unwrappedTerm : formatUsageTerm(entry.term, {
+				...termOptions,
+				maxWidth: options.maxWidth - termIndent
+			});
+			const descColumnWidth = options.maxWidth == null ? void 0 : options.maxWidth - termIndent - effectiveTermWidth - 2;
+			const termVisibleWidth = measureText(term).lastLineWidth;
+			const extraTermOffset = descColumnWidth != null ? Math.max(0, termVisibleWidth - effectiveTermWidth) : 0;
+			const descFormatOptions = {
+				colors: options.colors,
+				quotes: section === environmentSection ? false : !options.colors,
+				maxWidth: descColumnWidth,
+				initialWidth: extraTermOffset > 0 ? extraTermOffset : void 0
+			};
+			let description = entry.description == null ? "" : formatMessage(entry.description, descFormatOptions);
+			let cursor = placeText(description, {
+				line: "",
+				column: extraTermOffset
+			}).cursor;
+			const appendAnnotation = (content, layout, style, ambient, quotes) => {
+				let prefixText = layout.prefix;
+				let prefix = placeText(prefixText, cursor, descColumnWidth, 1);
+				if (prefix.text !== layout.prefix || descColumnWidth != null && cursor.column === 0 && layout.prefixMetrics.firstLineWidth > descColumnWidth) {
+					if (cursor.column > 0) description += "\n";
+					prefixText = trimLeadingSpace(layout.prefix);
+					prefix = placeText(prefixText, {
+						line: "",
+						column: 0
+					});
+				}
+				const rendered = formatMessage(content, {
+					colors: options.colors ? { resetSuffix: style } : false,
+					quotes,
+					maxWidth: descColumnWidth == null ? void 0 : descColumnWidth - layout.suffixMetrics.firstLineWidth,
+					initialWidth: descColumnWidth != null || layout.prefixMetrics.lineCount > 1 ? prefix.cursor.column : void 0
+				}, ambient);
+				const suffix = placeText(layout.suffix, placeText(rendered, prefix.cursor).cursor, descColumnWidth);
+				const annotationText = `${prefixText}${rendered}${opaqueFormatter && options.colors ? style : ""}${suffix.text}`;
+				description += options.colors ? `${style}${annotationText}${style ? "\x1B[0m" : ""}` : annotationText;
+				cursor = suffix.cursor;
+			};
+			const aliases = aliasesContent(entry);
+			if (hasContent(aliases)) appendAnnotation(aliases, annotation("aliases"), aliasesStyle, aliasesAmbient, false);
+			if (options.showDefault && hasContent(entry.default)) appendAnnotation(entry.default, annotation("default"), defaultStyle, defaultAmbient, !options.colors);
+			if (options.showChoices && hasContent(entry.choices)) {
+				const maxItems = typeof options.showChoices === "object" ? options.showChoices.maxItems ?? 8 : 8;
+				const terms = Array.isArray(entry.choices) ? entry.choices : [];
+				let truncatedTerms = terms;
+				let truncated = false;
+				if (maxItems < 1e400) {
+					let valueCount = 0;
+					let cutIndex = terms.length;
+					for (let i = 0; i < terms.length; i++) if (terms[i].type === "value") {
+						valueCount++;
+						if (valueCount > maxItems) {
+							cutIndex = i > 0 && terms[i - 1].type === "text" ? i - 1 : i;
+							truncated = true;
+							break;
+						}
+					}
+					if (truncated) truncatedTerms = [...terms.slice(0, cutIndex), text(", ...")];
+				}
+				appendAnnotation(truncatedTerms, annotation("choices"), choicesStyle, choicesAmbient, false);
+			}
+			if (showInlineEnvironment) {
+				const content = environmentContent(entry);
+				if (hasContent(content)) appendAnnotation(content, annotation("environment"), environmentStyle, environmentAmbient, false);
+			}
+			const paddedTerm = ansiAwareRightPad(term, effectiveTermWidth);
+			output += `${" ".repeat(termIndent)}${multilineReplacement ? indentLines$1(paddedTerm, termIndent) : paddedTerm}${description === "" ? "" : `  ${indentLines$1(description, termIndent + effectiveTermWidth + 2)}`}\n`;
+		}
+	}
+	if (hasContent(page.examples)) {
+		output += "\n";
+		const examplesLabel = label("Examples:", "examples") + "\n";
+		output += examplesLabel;
+		const examplesContent = formatMessage(page.examples, {
+			colors: options.colors,
+			maxWidth: options.maxWidth == null ? void 0 : options.maxWidth - 2,
+			quotes: !options.colors
+		});
+		output += "  " + indentLines$1(examplesContent, 2);
+		output += "\n";
+	}
+	if (hasContent(page.author)) {
+		output += "\n";
+		const authorLabel = label("Author:", "author") + "\n";
+		output += authorLabel;
+		const authorContent = formatMessage(page.author, {
+			colors: options.colors,
+			maxWidth: options.maxWidth == null ? void 0 : options.maxWidth - 2,
+			quotes: !options.colors
+		});
+		output += "  " + indentLines$1(authorContent, 2);
+		output += "\n";
+	}
+	if (hasContent(page.bugs)) {
+		output += "\n";
+		const bugsLabel = label("Bugs:", "bugs") + "\n";
+		output += bugsLabel;
+		const bugsContent = formatMessage(page.bugs, {
+			colors: options.colors,
+			maxWidth: options.maxWidth == null ? void 0 : options.maxWidth - 2,
+			quotes: !options.colors
+		});
+		output += "  " + indentLines$1(bugsContent, 2);
+		output += "\n";
+	}
+	if (hasContent(page.footer)) {
+		output += "\n";
+		output += formatMessage(page.footer, {
+			colors: options.colors,
+			maxWidth: options.maxWidth,
+			quotes: !options.colors
+		});
+	}
+	return output;
+}
+function indentLines$1(text$1, indent) {
+	return text$1.split("\n").join("\n" + " ".repeat(indent));
+}
+function ansiAwareRightPad(text$1, length, char = " ") {
+	const visibleWidth = measureText(text$1).lastLineWidth;
+	if (visibleWidth >= length) return text$1;
+	return text$1 + char.repeat(length - visibleWidth);
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/mode-dispatch.js
+/**
+* Dispatches to sync or async implementation based on mode.
+*
+* This function encapsulates the necessary type assertions when branching
+* on runtime mode values. TypeScript cannot narrow `ModeValue<M, T>` based
+* on `mode === "async"` checks, so we must use type assertions.
+*
+* @param mode The execution mode.
+* @param syncFn Function to call for sync execution.
+* @param asyncFn Function to call for async execution.
+* @returns The result with correct mode wrapping.
+* @since 0.10.0
+*/
+function dispatchByMode(mode, syncFn, asyncFn) {
+	if (mode === "async") return asyncFn();
+	return syncFn();
+}
+/**
+* Dispatches a parser to a callback narrowed to its runtime mode.
+*
+* TypeScript cannot narrow the generic mode parameter of a {@link Parser}
+* from its `mode` property.  This helper keeps the necessary parser assertions
+* at the mode-dispatch boundary while giving each callback a precise parser
+* type.
+*
+* @param parser The parser whose mode selects the callback.
+* @param syncFn Function to call with a synchronous parser.
+* @param asyncFn Function to call with an asynchronous parser.
+* @returns The callback result with the parser's mode wrapping.
+* @internal
+* @since 1.3.0
+*/
+function dispatchParserByMode(parser, syncFn, asyncFn) {
+	return dispatchByMode(parser.mode, () => syncFn(parser), () => asyncFn(parser));
+}
+function wrapForMode(mode, value) {
+	if (mode === "async") return Promise.resolve(value);
+	if (value instanceof Promise) throw new TypeError("Synchronous mode cannot wrap Promise value.");
+	return value;
+}
+/**
+* Maps a mode-wrapped value while preserving its execution mode.
+*
+* @param mode The execution mode.
+* @param value The mode-wrapped value to transform.
+* @param mapFn Mapping function applied to the unwrapped value.
+* @returns The mapped value with correct mode wrapping.
+* @since 1.0.0
+*/
+function mapModeValue(mode, value, mapFn) {
+	if (mode === "async") return Promise.resolve(value).then(mapFn);
+	if (value instanceof Promise) throw new TypeError("Synchronous mode cannot map Promise value.");
+	return mapFn(value);
+}
+/**
+* Dispatches iterable to sync or async implementation based on mode.
+*
+* @param mode The execution mode.
+* @param syncFn Function returning sync iterable.
+* @param asyncFn Function returning async iterable.
+* @returns The iterable with correct mode wrapping.
+* @internal
+* @since 0.10.0
+*/
+function dispatchIterableByMode(mode, syncFn, asyncFn) {
+	if (mode === "async") return asyncFn();
+	return syncFn();
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/dependency.js
+/**
+* A unique symbol used to identify dependency sources at compile time.
+* This marker is used to distinguish {@link DependencySource} from regular
+* {@link ValueParser} instances.
+* @since 0.10.0
+*/
+const dependencySourceMarker = Symbol.for("@optique/core/dependency/dependencySourceMarker");
+/**
+* A unique symbol used to store a dependency source's own identity.
+*
+* This is distinct from {@link dependencyId}, which stores an upstream
+* reference on a derived parser.  A parser wrapped with `dependency()` after
+* derivation carries both values.
+* @internal
+* @since 1.3.0
+*/
+const dependencySourceId = Symbol.for("@optique/core/dependency/dependencySourceId");
+/**
+* A unique symbol used to identify derived value parsers at compile time.
+* This marker is used to distinguish {@link DerivedValueParser} from regular
+* {@link ValueParser} instances.
+* @since 0.10.0
+*/
+const derivedValueParserMarker = Symbol.for("@optique/core/dependency/derivedValueParserMarker");
+/**
+* A unique symbol used to store the dependency ID on value parsers.
+* @since 0.10.0
+*/
+const dependencyId = Symbol.for("@optique/core/dependency/dependencyId");
+/**
+* A unique symbol used to store multiple dependency IDs on derived parsers
+* that depend on multiple sources (created via {@link deriveFrom}).
+* @since 0.10.0
+*/
+const dependencyIds = Symbol.for("@optique/core/dependency/dependencyIds");
+/**
+* A unique symbol used to store the default values function on derived parsers.
+* This is used during partial dependency resolution to fill in missing values.
+* @since 0.10.0
+*/
+const defaultValues = Symbol.for("@optique/core/dependency/defaultValues");
+/**
+* A unique symbol used to store the single default value thunk on derived
+* parsers created by {@link DependencySource.derive}.  Unlike
+* {@link defaultValues} (which `createDeferredParseState` only falls back to
+* when no parse-time snapshot is available), this symbol is only read by the
+* dependency-metadata bridge so that
+* single-source defaults are accessible without double evaluation.
+* @internal
+*/
+const singleDefaultValue = Symbol.for("@optique/core/dependency/singleDefaultValue");
+/**
+* A unique symbol used to store the snapshotted default dependency values on
+* a parse result produced by a derived parser's default path.
+*
+* @internal
+*/
+const defaultDependencyValueSnapshot = Symbol.for("@optique/core/dependency/defaultDependencyValueSnapshot");
+/**
+* A unique symbol used to access the parseWithDependency method on derived parsers.
+* @since 0.10.0
+*/
+const parseWithDependency = Symbol.for("@optique/core/dependency/parseWithDependency");
+/**
+* A unique symbol used to access the suggestWithDependency method on derived parsers.
+* This method generates suggestions using the provided dependency values instead of defaults.
+* @since 0.10.0
+*/
+const suggestWithDependency = Symbol.for("@optique/core/dependency/suggestWithDependency");
+/**
+* Checks if a value parser is a {@link DependencySource}.
+*
+* @param parser The value parser to check.
+* @returns `true` if the parser is a dependency source, `false` otherwise.
+* @since 0.10.0
+*/
+function isDependencySource(parser) {
+	return dependencySourceMarker in parser && parser[dependencySourceMarker] === true;
+}
+/**
+* Checks if a value parser is a {@link DerivedValueParser}.
+*
+* @param parser The value parser to check.
+* @returns `true` if the parser is a derived value parser, `false` otherwise.
+* @since 0.10.0
+*/
+function isDerivedValueParser(parser) {
+	return derivedValueParserMarker in parser && parser[derivedValueParserMarker] === true;
+}
+/**
+* Reads the snapshotted default dependency values from a parse result.
+*
+* @param result The parse result to inspect.
+* @returns The snapshotted dependency values, if present.
+* @internal
+*/
+function getSnapshottedDefaultDependencyValues(result) {
+	return result[defaultDependencyValueSnapshot];
+}
+/**
+* A unique symbol used to identify deferred parse states.
+* @since 0.10.0
+*/
+const deferredParseMarker = Symbol.for("@optique/core/dependency/deferredParseMarker");
+/**
+* Checks if a value is a {@link DeferredParseState}.
+*
+* @param value The value to check.
+* @returns `true` if the value is a deferred parse state, `false` otherwise.
+* @since 0.10.0
+*/
+function isDeferredParseState(value) {
+	return typeof value === "object" && value !== null && deferredParseMarker in value && value[deferredParseMarker] === true;
+}
+/**
+* Gets all dependency IDs from a derived parser.
+* If the parser was created with `deriveFrom` (multiple dependencies),
+* returns the array of dependency IDs. Otherwise, returns an array
+* containing the single dependency ID.
+*
+* @param parser The derived value parser to get dependency IDs from.
+* @returns An array of dependency ID symbols.
+* @internal
+* @since 0.10.0
+*/
+function getDependencyIds(parser) {
+	if (dependencyIds in parser) return parser[dependencyIds];
+	return [parser[dependencyId]];
+}
+/**
+* Gets the default values function from a multi-source derived parser, if
+* present.
+*
+* Single-source `derive()` defaults must stay lazy during suggestion-time
+* replay so missing dependencies do not eagerly evaluate side-effectful
+* `defaultValue()` thunks.
+*
+* @param parser The derived value parser to get the default values function from.
+* @returns The default values function, or undefined if not available.
+* @internal
+* @since 0.10.0
+*/
+function getDefaultValuesFunction(parser) {
+	if (Object.hasOwn(parser, defaultValues)) return parser[defaultValues];
+}
+/**
+* A unique symbol used to identify dependency source parse states.
+* @since 0.10.0
+*/
+const dependencySourceStateMarker = Symbol.for("@optique/core/dependency/dependencySourceStateMarker");
+/**
+* Checks if a value is a {@link DependencySourceState}.
+*
+* @param value The value to check.
+* @returns `true` if the value is a dependency source state, `false` otherwise.
+* @since 0.10.0
+*/
+function isDependencySourceState(value) {
+	return typeof value === "object" && value !== null && dependencySourceStateMarker in value && value[dependencySourceStateMarker] === true;
+}
+/**
+* Creates a dependency source state from a parse result.
+*
+* @template T The type of value the state contains.
+* @param result The parse result.
+* @param depId The dependency ID.
+* @returns A DependencySourceState object.
+* @since 0.10.0
+*/
+function createDependencySourceState(result, depId) {
+	return {
+		[dependencySourceStateMarker]: true,
+		[dependencyId]: depId,
+		result
+	};
+}
+/**
+* A unique symbol used to identify pending dependency source states.
+* @since 0.10.0
+*/
+const pendingDependencySourceStateMarker = Symbol.for("@optique/core/dependency/pendingDependencySourceStateMarker");
+/**
+* Checks if a value is a {@link PendingDependencySourceState}.
+*
+* @param value The value to check.
+* @returns `true` if the value is a pending dependency source state.
+* @since 0.10.0
+*/
+function isPendingDependencySourceState(value) {
+	return typeof value === "object" && value !== null && pendingDependencySourceStateMarker in value && value[pendingDependencySourceStateMarker] === true;
+}
+/**
+* A unique symbol used to identify parsers that wrap a dependency source.
+* This is used by withDefault to indicate it contains an inner parser
+* with a PendingDependencySourceState initialState.
+* @since 0.10.0
+*/
+const wrappedDependencySourceMarker = Symbol.for("@optique/core/dependency/wrappedDependencySourceMarker");
+/**
+* Checks if a parser wraps a dependency source (has wrappedDependencySourceMarker).
+*
+* @param parser The parser to check.
+* @returns `true` if the parser wraps a dependency source.
+* @since 0.10.0
+*/
+function isWrappedDependencySource(parser) {
+	return typeof parser === "object" && parser !== null && wrappedDependencySourceMarker in parser;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/input-trace.js
+const symbolKeys = /* @__PURE__ */ new WeakMap();
+let symbolCounter$1 = 0;
+/** Length-prefix a raw segment so that no delimiter escaping is needed. */
+function lengthPrefix$1(s) {
+	return `${s.length}:${s}`;
+}
+function serializeKey(key) {
+	if (typeof key === "string") return lengthPrefix$1(`s${key}`);
+	if (typeof key === "number") return lengthPrefix$1(`n${key}`);
+	const registeredKey = Symbol.keyFor(key);
+	if (registeredKey !== void 0) return lengthPrefix$1(`r${registeredKey}`);
+	let id = symbolKeys.get(key);
+	if (id === void 0) {
+		id = `y${symbolCounter$1++}`;
+		symbolKeys.set(key, id);
+	}
+	return lengthPrefix$1(id);
+}
+function serializePath(path) {
+	if (path.length === 0) return "";
+	return path.map(serializeKey).join("");
+}
+function height(node$1) {
+	return node$1?.height ?? 0;
+}
+function node(key, entry, left, right) {
+	return {
+		key,
+		entry,
+		left,
+		right,
+		height: 1 + Math.max(height(left), height(right))
+	};
+}
+function balance(key, entry, left, right) {
+	if (height(left) - height(right) > 1 && left != null) {
+		const pivot = left.right;
+		if (height(pivot) > height(left.left) && pivot != null) return node(pivot.key, pivot.entry, node(left.key, left.entry, left.left, pivot.left), node(key, entry, pivot.right, right));
+		return node(left.key, left.entry, left.left, node(key, entry, left.right, right));
+	}
+	if (height(right) - height(left) > 1 && right != null) {
+		const pivot = right.left;
+		if (height(pivot) > height(right.right) && pivot != null) return node(pivot.key, pivot.entry, node(key, entry, left, pivot.left), node(right.key, right.entry, pivot.right, right.right));
+		return node(right.key, right.entry, node(key, entry, left, right.left), right.right);
+	}
+	return node(key, entry, left, right);
+}
+function setEntry(root, key, entry) {
+	if (root == null) return node(key, entry, void 0, void 0);
+	if (key === root.key) return entry === root.entry ? root : {
+		...root,
+		entry
+	};
+	if (key < root.key) {
+		const left = setEntry(root.left, key, entry);
+		return left === root.left ? root : balance(root.key, root.entry, left, root.right);
+	}
+	const right = setEntry(root.right, key, entry);
+	return right === root.right ? root : balance(root.key, root.entry, root.left, right);
+}
+function popMin(root) {
+	if (root.left == null) return [root, root.right];
+	const [minimum, left] = popMin(root.left);
+	return [minimum, balance(root.key, root.entry, left, root.right)];
+}
+function deleteEntry(root, key) {
+	if (root == null) return void 0;
+	if (key === root.key) {
+		if (root.left == null) return root.right;
+		if (root.right == null) return root.left;
+		const [successor, right$1] = popMin(root.right);
+		return balance(successor.key, successor.entry, root.left, right$1);
+	}
+	if (key < root.key) {
+		const left = deleteEntry(root.left, key);
+		return left === root.left ? root : balance(root.key, root.entry, left, root.right);
+	}
+	const right = deleteEntry(root.right, key);
+	return right === root.right ? root : balance(root.key, root.entry, root.left, right);
+}
+function inspectNode(root, lower, upper) {
+	if (root == null) return {
+		size: 0,
+		height: 0
+	};
+	if (lower !== void 0 && root.key <= lower || upper !== void 0 && root.key >= upper) throw new TypeError("Input trace keys are not strictly ordered.");
+	const left = inspectNode(root.left, lower, root.key);
+	const right = inspectNode(root.right, root.key, upper);
+	const actualHeight = 1 + Math.max(left.height, right.height);
+	if (root.height !== actualHeight || Math.abs(left.height - right.height) > 1) throw new TypeError("Input trace heights or balance are invalid.");
+	return {
+		size: 1 + left.size + right.size,
+		height: actualHeight
+	};
+}
+var InputTraceImpl = class InputTraceImpl {
+	#root;
+	constructor(root) {
+		this.#root = root;
+	}
+	get(path) {
+		const key = serializePath(path);
+		let current = this.#root;
+		while (current != null) {
+			if (key === current.key) return current.entry;
+			current = key < current.key ? current.left : current.right;
+		}
+	}
+	set(path, entry) {
+		return new InputTraceImpl(setEntry(this.#root, serializePath(path), entry));
+	}
+	delete(path) {
+		return new InputTraceImpl(deleteEntry(this.#root, serializePath(path)));
+	}
+	static inspect(trace) {
+		if (!(trace instanceof InputTraceImpl)) throw new TypeError("Expected an Optique input trace.");
+		return inspectNode(trace.#root);
+	}
+};
+/**
+* Creates a new empty {@link InputTrace}.
+*
+* @returns An empty immutable input trace.
+* @internal
+* @since 1.0.0
+*/
+function createInputTrace() {
+	return new InputTraceImpl();
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/parser.js
+/**
+* Internal symbol used by transparent combinators to expose independently
+* competing parse operations to shared-buffer parents.
+* @internal
+*/
+const parseLanesKey = Symbol("parseLanes");
+/**
+* Creates a fresh {@link EffectfulCompletionSession}.
+*
+* @internal
+* @since 1.3.0
+*/
+function createEffectfulCompletionSession(policy = "eager") {
+	return {
+		policy,
+		results: /* @__PURE__ */ new Map(),
+		demanded: /* @__PURE__ */ new Set(),
+		effectfulSources: /* @__PURE__ */ new Set(),
+		completedByPath: /* @__PURE__ */ new Map(),
+		preparedByPath: /* @__PURE__ */ new Map(),
+		missingDefaultsByOccurrence: /* @__PURE__ */ new WeakMap()
+	};
+}
+/**
+* Internal marker for wrappers whose `{ hasCliValue: false }` states should
+* be treated as unmatched dependency-source states during completion-time
+* Phase 1.
+*
+* Wrappers like `bindEnv()` and `bindConfig()` opt in because their missing
+* CLI states still carry enough fallback context to pre-complete exactly
+* once. Wrappers like `prompt()` intentionally do not opt in because
+* Phase 1 must stay effect-free; prompted values register instead through
+* the `completeSource` capability during the serial effectful completion
+* pass that runs before dependency replay.
+*
+* @internal
+*/
+const unmatchedNonCliDependencySourceStateMarker = Symbol.for("@optique/core/parser/unmatchedNonCliDependencySourceStateMarker");
+/**
+* Internal marker for parsers that want parent-state annotations injected
+* directly into rebuilt child states instead of relying on structural
+* inheritance.
+*
+* Wrappers like `bindConfig()`, `bindEnv()`, and `prompt()` opt in because
+* their fallback contracts depend on carrying annotations through wrapper
+* state objects during parse, complete, and suggest.
+*
+* @internal
+*/
+const inheritParentAnnotationsKey = Symbol.for("@optique/core/inheritParentAnnotations");
+/**
+* Internal marker for wrapper parsers that should only treat annotation-only
+* primitive wrapper states as completable when a nested source-binding wrapper
+* produced them.
+*
+* @internal
+*/
+const annotationWrapperRequiresSourceBindingKey = Symbol.for("@optique/core/annotationWrapperRequiresSourceBinding");
+/**
+* Creates a {@link ParserContext} from a {@link ParseFrame} and an
+* {@link ExecutionContext}.  The returned object provides both structured
+* access (`frame`, `exec`) and flat access (`buffer`, `state`, etc.)
+* for backward compatibility.
+*
+* @template TState The type of the state used during parsing.
+* @param frame Parser-local frame data.
+* @param exec Shared execution context.
+* @returns A {@link ParserContext} instance.
+* @since 1.0.0
+*/
+function createParserContext(frame, exec) {
+	return {
+		exec,
+		trace: exec.trace,
+		buffer: frame.buffer,
+		state: frame.state,
+		optionsTerminated: frame.optionsTerminated,
+		usage: exec.usage,
+		dependencyRegistry: exec.dependencyRegistry
+	};
+}
+function injectAnnotationsIntoState(state, options) {
+	return injectAnnotations(state, options?.annotations);
+}
+function getFailureProgress(args, buffer, consumedInStep) {
+	return {
+		remainingArgs: buffer.slice(consumedInStep),
+		consumedCount: args.length - buffer.length + consumedInStep
+	};
+}
+function createParseExec(parser) {
+	return {
+		usage: parser.usage,
+		phase: "parse",
+		path: [],
+		commandPath: [],
+		trace: createInputTrace()
+	};
+}
+function getCommandPath(exec) {
+	return [...exec?.commandPath ?? []];
+}
+function createCompleteExec(exec, context, session) {
+	const runtime = createDependencyRuntimeContext();
+	return {
+		...exec,
+		phase: "complete",
+		dependencyRuntime: runtime,
+		dependencyRegistry: runtime.registry,
+		commandPath: context.exec?.commandPath ?? exec.commandPath,
+		trace: context.exec?.trace ?? context.trace ?? exec.trace,
+		effectfulCompletionSession: session ?? createEffectfulCompletionSession()
+	};
+}
+function attemptParseSync(parser, args, options = {}) {
+	const initialState = injectAnnotationsIntoState(parser.initialState, options.parseOptions);
+	const shouldUnwrapAnnotatedValue = hasMeaningfulAnnotations(options.parseOptions?.annotations) || isInjectedAnnotationWrapper(parser.initialState);
+	const exec = createParseExec(parser);
+	let context = createParserContext({
+		buffer: [...args],
+		state: initialState,
+		optionsTerminated: false
+	}, exec);
+	do {
+		const result = parser.parse(context);
+		if (!result.success) {
+			const progress = getFailureProgress(args, context.buffer, result.consumed);
+			return {
+				kind: "failure",
+				error: result.error,
+				remainingArgs: progress.remainingArgs,
+				consumedCount: progress.consumedCount,
+				optionsTerminated: context.optionsTerminated,
+				commandPath: getCommandPath(context.exec)
+			};
+		}
+		const previousBuffer = context.buffer;
+		context = result.next;
+		if (isBufferUnchanged(previousBuffer, context.buffer)) {
+			const progress = getFailureProgress(args, previousBuffer, result.consumed.length);
+			return {
+				kind: "failure",
+				error: message`Unexpected option or argument: ${context.buffer[0]}.`,
+				remainingArgs: progress.remainingArgs,
+				consumedCount: progress.consumedCount,
+				optionsTerminated: context.optionsTerminated,
+				commandPath: getCommandPath(context.exec)
+			};
+		}
+	} while (context.buffer.length > 0);
+	if (options.mode === "parse-only") return {
+		kind: "success",
+		result: {
+			success: true,
+			value: void 0
+		}
+	};
+	const endResult = parser.complete(context.state, createCompleteExec(exec, context, options.session));
+	if (!endResult.success) return {
+		kind: "failure",
+		error: endResult.error,
+		remainingArgs: [],
+		consumedCount: args.length,
+		optionsTerminated: context.optionsTerminated,
+		commandPath: getCommandPath(context.exec)
+	};
+	return {
+		kind: "success",
+		result: {
+			success: true,
+			value: shouldUnwrapAnnotatedValue ? unwrapInjectedAnnotationWrapper(endResult.value) : endResult.value,
+			...endResult.deferred ? { deferred: true } : {},
+			...endResult.deferredKeys ? { deferredKeys: endResult.deferredKeys } : {}
+		}
+	};
+}
+async function attemptParseAsync(parser, args, options = {}) {
+	const initialState = injectAnnotationsIntoState(parser.initialState, options.parseOptions);
+	const shouldUnwrapAnnotatedValue = hasMeaningfulAnnotations(options.parseOptions?.annotations) || isInjectedAnnotationWrapper(parser.initialState);
+	const exec = createParseExec(parser);
+	let context = createParserContext({
+		buffer: [...args],
+		state: initialState,
+		optionsTerminated: false
+	}, exec);
+	do {
+		const result = await parser.parse(context);
+		if (!result.success) {
+			const progress = getFailureProgress(args, context.buffer, result.consumed);
+			return {
+				kind: "failure",
+				error: result.error,
+				remainingArgs: progress.remainingArgs,
+				consumedCount: progress.consumedCount,
+				optionsTerminated: context.optionsTerminated,
+				commandPath: getCommandPath(context.exec)
+			};
+		}
+		const previousBuffer = context.buffer;
+		context = result.next;
+		if (isBufferUnchanged(previousBuffer, context.buffer)) {
+			const progress = getFailureProgress(args, previousBuffer, result.consumed.length);
+			return {
+				kind: "failure",
+				error: message`Unexpected option or argument: ${context.buffer[0]}.`,
+				remainingArgs: progress.remainingArgs,
+				consumedCount: progress.consumedCount,
+				optionsTerminated: context.optionsTerminated,
+				commandPath: getCommandPath(context.exec)
+			};
+		}
+	} while (context.buffer.length > 0);
+	if (options.mode === "parse-only") return {
+		kind: "success",
+		result: {
+			success: true,
+			value: void 0
+		}
+	};
+	const endResult = await parser.complete(context.state, createCompleteExec(exec, context, options.session));
+	if (!endResult.success) return {
+		kind: "failure",
+		error: endResult.error,
+		remainingArgs: [],
+		consumedCount: args.length,
+		optionsTerminated: context.optionsTerminated,
+		commandPath: getCommandPath(context.exec)
+	};
+	return {
+		kind: "success",
+		result: {
+			success: true,
+			value: shouldUnwrapAnnotatedValue ? unwrapInjectedAnnotationWrapper(endResult.value) : endResult.value,
+			...endResult.deferred ? { deferred: true } : {},
+			...endResult.deferredKeys ? { deferredKeys: endResult.deferredKeys } : {}
+		}
+	};
+}
+/**
+* Returns `true` when the buffer has not changed between iterations,
+* indicating a parser is stalling without consuming input.
+*/
+function isBufferUnchanged(previous, current) {
+	return current.length > 0 && current.length === previous.length && current.every((item, i) => item === previous[i]);
+}
+/**
+* Returns suggest-time runtime nodes for a parser, falling back to the
+* parser's own source metadata when it does not expose a custom hook.
+*
+* @param parser The parser whose suggest-time runtime nodes should be resolved.
+* @param state The current parser state.
+* @param path The path to this parser within the parse tree.
+* @returns The runtime nodes used to seed suggest-time dependency resolution.
+* @internal
+*/
+function getParserSuggestRuntimeNodes(parser, state, path) {
+	if (typeof parser.getSuggestRuntimeNodes === "function") return parser.getSuggestRuntimeNodes(state, path);
+	if (parser.dependencyMetadata?.source == null) return [];
+	return [{
+		path,
+		parser,
+		state
+	}];
+}
+/**
+* Defines internal parse-lane metadata without exposing it through object
+* spreads used by custom parser wrappers.
+*
+* @internal
+*/
+function defineParseLanes(parser, lanes) {
+	if (lanes == null) return;
+	Object.defineProperty(parser, parseLanesKey, {
+		value: lanes,
+		configurable: true,
+		enumerable: false
+	});
+}
+/**
+* Gets parse-lane metadata defined directly on a parser.
+*
+* Inherited metadata belongs to the parser's prototype and must not bypass an
+* overriding `parse()` implementation on a custom wrapper.
+*
+* @internal
+*/
+function getOwnParseLanes(parser) {
+	if (!Object.hasOwn(parser, parseLanesKey)) return void 0;
+	return parser[parseLanesKey];
+}
+/**
+* Marks a parser as inheriting parent-state annotations through wrapper-state
+* reconstruction.
+*
+* @internal
+*/
+function defineInheritedAnnotationParser(parser) {
+	Object.defineProperty(parser, inheritParentAnnotationsKey, {
+		value: true,
+		configurable: true,
+		enumerable: false
+	});
+}
+/**
+* Marks a wrapper parser as requiring a real source-binding state before
+* annotation-only primitive wrappers should trigger completion.
+*
+* @internal
+*/
+function defineSourceBindingOnlyAnnotationCompletionParser(parser) {
+	Object.defineProperty(parser, annotationWrapperRequiresSourceBindingKey, {
+		value: true,
+		configurable: true,
+		enumerable: false
+	});
+}
+function findCommandInExclusiveMatching(term, commandName, selectedCommandUsage, requireSelectedIdentity = true) {
+	if (term.type !== "exclusive") return null;
+	for (const termGroup of term.terms) {
+		const firstTerm = termGroup[0];
+		if (firstTerm == null) continue;
+		const found = findCommandInCurrentUsageTerm(firstTerm, commandName, termGroup.slice(1), selectedCommandUsage, requireSelectedIdentity);
+		if (found) return found;
+	}
+	return null;
+}
+function hasSelectedLeadingCommand(usage, commandName, selectedCommandUsage) {
+	const first = usage[0];
+	if (first?.type === "command") {
+		const id = getCommandUsageId(first);
+		return commandTermMatches(first, commandName) && id != null && selectedCommandUsage.has(id);
+	}
+	if (first?.type === "sequence") return first.terms.some((term) => hasSelectedLeadingCommand([term], commandName, selectedCommandUsage));
+	if (first?.type === "optional" || first?.type === "multiple") return hasSelectedLeadingCommand(first.terms, commandName, selectedCommandUsage);
+	return first?.type === "exclusive" && first.terms.some((branch) => hasSelectedLeadingCommand(branch, commandName, selectedCommandUsage));
+}
+function applyWrappedCommandUsageLine(term, commandName, selectedCommandUsage) {
+	const candidates = [];
+	const visit = (terms, rebuild) => {
+		const first = terms[0];
+		if (first?.type === "command") {
+			const id = getCommandUsageId(first);
+			if (commandTermMatches(first, commandName) && id != null && selectedCommandUsage.has(id)) candidates.push({
+				command: first,
+				tail: terms.slice(1),
+				replace: (tail$1) => rebuild([first, ...tail$1])
+			});
+		} else if (first?.type === "sequence") first.terms.forEach((child, index) => {
+			visit([child, ...first.terms.slice(index + 1)], (children) => rebuild([{
+				...first,
+				terms: [...first.terms.slice(0, index), ...children]
+			}, ...terms.slice(1)]));
+		});
+		else if (first?.type === "optional" || first?.type === "multiple") visit(first.terms, (children) => rebuild([{
+			...first,
+			terms: children
+		}, ...terms.slice(1)]));
+		else if (first?.type === "exclusive") first.terms.forEach((branch, index) => {
+			visit(branch, (children) => rebuild([{
+				...first,
+				terms: first.terms.map((other, otherIndex) => otherIndex === index ? children : other)
+			}, ...terms.slice(1)]));
+		});
+	};
+	visit([term], (terms) => terms[0]);
+	if (candidates.length !== 1) return term;
+	const { command, tail, replace } = candidates[0];
+	if (command.usageLine == null) return term;
+	return replace(normalizeUsage(typeof command.usageLine === "function" ? command.usageLine(cloneUsage(tail)) : command.usageLine));
+}
+/**
+* Searches for a command inside an ordered usage sequence and returns the
+* usage from the matched command onward.  This lets contextual command
+* documentation enter sequence terms while dropping sequence prefixes that
+* were skipped by parsing, such as optional positionals before a subcommand.
+*
+* @param usage The usage terms to search.
+* @param commandName The command name to find.
+* @param selectedCommandUsage The command occurrences selected by parser state.
+* @param requireSelectedIdentity Whether to require a selected occurrence.
+* @returns The contextual usage terms if found, null otherwise.
+*/
+function findCommandInUsageSequence(usage, commandName, selectedCommandUsage, requireSelectedIdentity) {
+	for (let index = 0; index < usage.length; index++) {
+		const found = findCommandInCurrentUsageTerm(usage[index], commandName, usage.slice(index + 1), selectedCommandUsage, requireSelectedIdentity);
+		if (found) return found;
+	}
+	return null;
+}
+/**
+* Searches the current usage term for a command and appends the trailing
+* usage terms that remain valid after that current term.
+*
+* @param term The current usage term to search.
+* @param commandName The command name to find.
+* @param trailingUsage Usage terms that follow the current term.
+* @param selectedCommandUsage The command occurrences selected by parser state.
+* @param requireSelectedIdentity Whether to require a selected occurrence.
+* @returns The contextual usage terms if found, null otherwise.
+*/
+function findCommandInCurrentUsageTerm(term, commandName, trailingUsage, selectedCommandUsage, requireSelectedIdentity) {
+	if (term.type === "command" && commandTermMatches(term, commandName)) {
+		const id = getCommandUsageId(term);
+		if (id == null ? !requireSelectedIdentity : selectedCommandUsage.has(id)) return [term, ...trailingUsage];
+	}
+	if (requireSelectedIdentity && (term.type === "optional" || term.type === "multiple") && hasSelectedLeadingCommand(term.terms, commandName, selectedCommandUsage)) return [term, ...trailingUsage];
+	if (term.type === "exclusive") {
+		const found = findCommandInExclusiveMatching(term, commandName, selectedCommandUsage, requireSelectedIdentity);
+		if (found) return [...found, ...trailingUsage];
+	} else if (term.type === "sequence") {
+		const found = findCommandInUsageSequence(term.terms, commandName, selectedCommandUsage, requireSelectedIdentity);
+		if (found) return [...found, ...trailingUsage];
+	}
+	return null;
+}
+function commandTermMatches(term, commandName) {
+	return term?.type === "command" && (term.name === commandName || term.aliases?.includes(commandName) === true || term.hiddenAliases?.includes(commandName) === true);
+}
+function collectCommandInputNames(usage, commandName, names) {
+	for (const term of usage) if (term.type === "command") {
+		if (commandTermMatches(term, commandName)) {
+			names.add(term.name);
+			for (const alias of term.aliases ?? []) names.add(alias);
+			for (const alias of term.hiddenAliases ?? []) names.add(alias);
+		}
+	} else if (term.type === "exclusive") for (const branch of term.terms) collectCommandInputNames(branch, commandName, names);
+	else if (term.type === "sequence") collectCommandInputNames(term.terms, commandName, names);
+	else if (term.type === "optional" || term.type === "multiple") collectCommandInputNames(term.terms, commandName, names);
+}
+function findLastCommandInputIndex(consumed, commandName, usage, searchEnd) {
+	const names = /* @__PURE__ */ new Set([commandName]);
+	collectCommandInputNames(usage, commandName, names);
+	for (let index = searchEnd - 1; index >= 0; index--) if (names.has(consumed[index])) return index;
+	return -1;
+}
+function recordMatchedCommandArgIndices(usage, consumed, previousCommandPath, nextCommandPath, consumedOffset, indices) {
+	const previousLength = previousCommandPath?.length ?? 0;
+	const next = nextCommandPath ?? [];
+	if (next.length <= previousLength || consumed.length < 1) return;
+	let searchEnd = consumed.length;
+	for (let index = next.length - 1; index >= previousLength; index--) {
+		if (searchEnd <= 0) break;
+		const localIndex = findLastCommandInputIndex(consumed, next[index], usage, searchEnd);
+		if (localIndex < 0) continue;
+		indices.add(consumedOffset + localIndex);
+		searchEnd = localIndex;
+	}
+}
+/**
+* Renders help after replaying the consumed prefix of an implicit invocation.
+* @param parser The program parser.
+* @param prefix The consumed input, including any options needed for replay.
+* @returns The selected command's documentation.
+* @internal
+*/
+function getDocPageForConsumedPrefix(parser, prefix) {
+	return dispatchParserByMode(parser, (sync) => getDocPageSyncImpl(sync, prefix, void 0, true), (async) => getDocPageAsyncImpl(async, prefix, void 0, true));
+}
+function getDocPage(parser, argsOrOptions, options) {
+	const args = Array.isArray(argsOrOptions) ? argsOrOptions : [];
+	const opts = Array.isArray(argsOrOptions) ? options : argsOrOptions ?? options;
+	if (parser.mode === "sync") return getDocPageSyncImpl(parser, args, opts);
+	return getDocPageAsyncImpl(parser, args, opts);
+}
+/**
+* Internal sync implementation of getDocPage.
+*/
+function getDocPageSyncImpl(parser, args, options, useLastMatchedCommand = false) {
+	const initialState = injectAnnotationsIntoState(parser.initialState, options);
+	const exec = trackCommandDocPolicy({
+		usage: parser.usage,
+		phase: "parse",
+		path: [],
+		trace: createInputTrace()
+	});
+	let context = createParserContext({
+		buffer: args,
+		state: initialState,
+		optionsTerminated: false
+	}, exec);
+	const matchedCommandArgIndices = /* @__PURE__ */ new Set();
+	while (context.buffer.length > 0) {
+		const result = parser.parse(context);
+		if (!result.success) break;
+		const previousCommandPath = context.exec?.commandPath;
+		const previousBuffer = context.buffer;
+		context = result.next;
+		const consumedCount = previousBuffer.length - context.buffer.length;
+		recordMatchedCommandArgIndices(parser.usage, previousBuffer.slice(0, consumedCount), previousCommandPath, context.exec?.commandPath, args.length - previousBuffer.length, matchedCommandArgIndices);
+		if (isBufferUnchanged(previousBuffer, context.buffer)) break;
+	}
+	return buildDocPage(parser, context, args, matchedCommandArgIndices, useLastMatchedCommand);
+}
+/**
+* Internal async implementation of getDocPage.
+*/
+async function getDocPageAsyncImpl(parser, args, options, useLastMatchedCommand = false) {
+	const initialState = injectAnnotationsIntoState(parser.initialState, options);
+	const exec = trackCommandDocPolicy({
+		usage: parser.usage,
+		phase: "parse",
+		path: [],
+		trace: createInputTrace()
+	});
+	let context = createParserContext({
+		buffer: args,
+		state: initialState,
+		optionsTerminated: false
+	}, exec);
+	const matchedCommandArgIndices = /* @__PURE__ */ new Set();
+	while (context.buffer.length > 0) {
+		const result = await parser.parse(context);
+		if (!result.success) break;
+		const previousCommandPath = context.exec?.commandPath;
+		const previousBuffer = context.buffer;
+		context = result.next;
+		const consumedCount = previousBuffer.length - context.buffer.length;
+		recordMatchedCommandArgIndices(parser.usage, previousBuffer.slice(0, consumedCount), previousCommandPath, context.exec?.commandPath, args.length - previousBuffer.length, matchedCommandArgIndices);
+		if (isBufferUnchanged(previousBuffer, context.buffer)) break;
+	}
+	return buildDocPage(parser, context, args, matchedCommandArgIndices, useLastMatchedCommand);
+}
+/**
+* Builds a DocPage from the parser and context.
+* Shared by both sync and async implementations.
+*/
+function buildDocPage(parser, context, args, matchedCommandArgIndices, useLastMatchedCommand = false) {
+	let effectiveArgs = args;
+	let showUsage = getCommandDocPolicy(context.exec);
+	let matchedCommandPath = context.exec?.commandPath ?? [];
+	const docs = parser.getDocFragments({
+		kind: "available",
+		state: context.state
+	}, void 0);
+	let selectedCommandUsage = getSelectedCommandUsage(getCommandDocMetadata(docs));
+	let { brief, description, fragments, footer, environmentBindings } = docs;
+	if (args.length === 0 && Reflect.get(parser, Symbol.for("@optique/core/commandParser")) === true && fragments.length === 1 && fragments[0].type === "entry" && fragments[0].term.type === "command") {
+		const cmdName = fragments[0].term.name;
+		const matchedState = inheritAnnotations(context.state, ["matched", cmdName]);
+		const matched = parser.getDocFragments({
+			kind: "available",
+			state: matchedState
+		}, void 0);
+		({brief, description, fragments, footer, environmentBindings} = matched);
+		selectedCommandUsage = getSelectedCommandUsage(getCommandDocMetadata(matched));
+		effectiveArgs = [cmdName];
+		showUsage = getBareCommandDocPolicy(parser);
+		matchedCommandPath = [cmdName];
+	}
+	const buildingSections = [];
+	let untitledSection = null;
+	const titledSectionMap = /* @__PURE__ */ new Map();
+	for (const fragment of fragments) if (fragment.type === "entry") {
+		if (isDocEntryHidden(fragment)) continue;
+		if (untitledSection == null) {
+			untitledSection = { entries: [] };
+			buildingSections.push(untitledSection);
+		}
+		untitledSection.entries.push(cloneDocEntry(fragment));
+	} else if (fragment.type === "section") {
+		const visible = fragment.entries.filter((e) => !isDocEntryHidden(e));
+		if (visible.length === 0) continue;
+		if (fragment.title == null) {
+			if (untitledSection == null) {
+				untitledSection = { entries: [] };
+				buildingSections.push(untitledSection);
+			}
+			untitledSection.entries.push(...visible.map(cloneDocEntry));
+		} else {
+			let section = titledSectionMap.get(fragment.title);
+			if (section == null) {
+				section = {
+					title: fragment.title,
+					entries: []
+				};
+				titledSectionMap.set(fragment.title, section);
+				buildingSections.push(section);
+			}
+			section.entries.push(...visible.map(cloneDocEntry));
+		}
+	}
+	const sections = buildingSections;
+	const selectedCommandUsageIds = new Set(selectedCommandUsage);
+	const usage = [...normalizeUsage(parser.usage)];
+	const maybeApplyCommandUsageLine = (term, arg, isLastArg, usageIndex) => {
+		if (!isLastArg) return;
+		if (term?.type === "optional" || term?.type === "multiple" || term?.type === "exclusive") {
+			usage[usageIndex] = applyWrappedCommandUsageLine(term, arg, selectedCommandUsageIds);
+			return;
+		}
+		if (term?.type !== "command" || !commandTermMatches(term, arg) || term.usageLine == null) return;
+		const defaultUsageLine = cloneUsage(usage.slice(usageIndex + 1));
+		const normalizedCustomUsageLine = normalizeUsage(typeof term.usageLine === "function" ? term.usageLine(defaultUsageLine) : term.usageLine);
+		usage.splice(usageIndex + 1, usage.length - (usageIndex + 1), ...normalizedCustomUsageLine);
+	};
+	let i = 0;
+	const consumedArgsCount = Math.max(0, effectiveArgs.length - context.buffer.length);
+	const commandArgIndices = args.length > 0 ? matchedCommandArgIndices : null;
+	let usageOwnerIndex = effectiveArgs.length - 1;
+	if (useLastMatchedCommand && commandArgIndices != null && commandArgIndices.size > 0) {
+		usageOwnerIndex = -1;
+		for (const index of commandArgIndices) usageOwnerIndex = Math.max(usageOwnerIndex, index);
+	}
+	for (let argIndex = 0; argIndex < effectiveArgs.length; argIndex++) {
+		const arg = effectiveArgs[argIndex];
+		if (i >= usage.length) break;
+		let term = usage[i];
+		if (!(commandArgIndices == null || commandArgIndices.has(argIndex))) continue;
+		let found = null;
+		for (const requireSelectedIdentity of [true, false]) {
+			for (let searchIndex = i; searchIndex < usage.length; searchIndex++) {
+				found = findCommandInCurrentUsageTerm(usage[searchIndex], arg, usage.slice(searchIndex + 1), selectedCommandUsageIds, requireSelectedIdentity);
+				if (found != null) break;
+			}
+			if (found != null) break;
+		}
+		if (found) {
+			usage.splice(i, usage.length - i, ...found);
+			term = usage[i];
+		}
+		maybeApplyCommandUsageLine(term, arg, argIndex === usageOwnerIndex, i);
+		if (found != null || term.type !== "sequence" || argIndex >= consumedArgsCount) i++;
+	}
+	if (effectiveArgs.length === 0 && usage.length > 0) {
+		const first = usage[0];
+		if (first.type === "command" && first.usageLine != null) {
+			const defaultUsageLine = cloneUsage(usage.slice(1));
+			const normalizedCustomUsageLine = normalizeUsage(typeof first.usageLine === "function" ? first.usageLine(defaultUsageLine) : first.usageLine);
+			usage.splice(1, usage.length - 1, ...normalizedCustomUsageLine);
+		}
+	}
+	const visibleBindings = environmentBindings?.filter((binding) => !isDocHidden(binding.hidden)).map((binding) => ({
+		...binding,
+		...binding.description != null && { description: cloneMessage(binding.description) }
+	}));
+	return {
+		...showUsage != null && { showUsage },
+		...visibleBindings != null && visibleBindings.length > 0 && { environmentBindings: visibleBindings },
+		usage: revealMatchedCommandUsage(usage, matchedCommandPath, selectedCommandUsageIds),
+		sections,
+		...brief != null && { brief: cloneMessage(brief) },
+		...description != null && { description: cloneMessage(description) },
+		...footer != null && { footer: cloneMessage(footer) }
+	};
+}
+function revealMatchedCommandUsage(usage, matchedCommandPath, selectedCommandUsage) {
+	return revealMatchedCommandUsageTerms(usage, matchedCommandPath, 0, selectedCommandUsage)[0];
+}
+function revealMatchedCommandUsageTerms(usage, matchedCommandPath, pathIndex, selectedCommandUsage, allowNameFallback = true) {
+	const terms = [];
+	let nextPathIndex = pathIndex;
+	let nameFallbackEnabled = allowNameFallback;
+	for (let index = 0; index < usage.length; index++) {
+		const term = usage[index];
+		if (term.type === "command") {
+			const id = getCommandUsageId(term);
+			if (id != null) {
+				if (selectedCommandUsage.has(id)) {
+					const { hidden: _hidden$1, ...revealed$1 } = term;
+					terms.push(revealed$1);
+					if (term.name === matchedCommandPath[nextPathIndex]) nextPathIndex++;
+				} else terms.push(term);
+				continue;
+			}
+			if (!nameFallbackEnabled || term.name !== matchedCommandPath[nextPathIndex]) {
+				nameFallbackEnabled = false;
+				terms.push(term);
+				continue;
+			}
+			const { hidden: _hidden, ...revealed } = term;
+			terms.push(revealed);
+			nextPathIndex++;
+		} else if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") {
+			const [nested, afterTerm] = revealMatchedCommandUsageTerms(term.terms, matchedCommandPath, nextPathIndex, selectedCommandUsage, nameFallbackEnabled);
+			terms.push({
+				...term,
+				terms: nested
+			});
+			nextPathIndex = afterTerm;
+		} else if (term.type === "exclusive") {
+			const branches = term.terms.map((branch) => revealMatchedCommandUsageTerms(branch, matchedCommandPath, nextPathIndex, selectedCommandUsage, nameFallbackEnabled));
+			terms.push({
+				...term,
+				terms: branches.map(([branch]) => branch)
+			});
+			nextPathIndex = Math.max(nextPathIndex, ...branches.map(([, afterBranch]) => afterBranch));
+		} else terms.push(term);
+	}
+	return [terms, nextPathIndex];
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/dependency-runtime.js
+/**
+* Stores the raw token parsed by a derived value parser on structural parser
+* states that can safely carry an in-band annotation.
+*
+* The execution trace remains the canonical diagnostic record.  This state
+* marker lets construct-independent dependency resolution replay a derived
+* source before downstream fields complete.
+* @internal
+* @since 1.3.0
+*/
+const derivedRawInputKey = Symbol("@optique/core/dependency-runtime/derivedRawInput");
+const derivedRawInputs = /* @__PURE__ */ new WeakMap();
+/**
+* Records a derived parser's raw token without modifying its parse result.
+*
+* Parse results may be frozen or carry class private state, so primitives keep
+* their original identity and associate replay metadata out of band.
+*
+* @param state The original value parser result.
+* @param rawInput The token parsed into that result.
+* @internal
+* @since 1.3.0
+*/
+function recordDerivedRawInput(state, rawInput) {
+	derivedRawInputs.set(state, rawInput);
+}
+const symbolIds = /* @__PURE__ */ new WeakMap();
+let symbolCounter = 0;
+function stableSymbolKey(sym) {
+	const registeredKey = Symbol.keyFor(sym);
+	if (registeredKey !== void 0) return `reg:${registeredKey}`;
+	let id = symbolIds.get(sym);
+	if (id === void 0) {
+		id = `sym:${symbolCounter++}`;
+		symbolIds.set(sym, id);
+	}
+	return id;
+}
+var DependencyRuntimeContextImpl = class {
+	registry;
+	#replayCache = /* @__PURE__ */ new Map();
+	#failedSources = /* @__PURE__ */ new Set();
+	#sourceMetadata = /* @__PURE__ */ new Map();
+	#sourceFailures = /* @__PURE__ */ new Map();
+	constructor(registry) {
+		if (registry instanceof FailedAwareRegistry) {
+			this.registry = registry.rebindFailedSources(this.#failedSources);
+			return;
+		}
+		this.registry = new FailedAwareRegistry(registry, this.#failedSources);
+	}
+	registerSource(sourceId, value) {
+		if (this.registry.isPreserved(sourceId)) return;
+		this.registry.set(sourceId, value);
+		this.#sourceFailures.delete(sourceId);
+	}
+	hasSource(sourceId) {
+		return this.registry.has(sourceId);
+	}
+	getSource(sourceId) {
+		return this.registry.get(sourceId);
+	}
+	resolveDependencies(request) {
+		return resolveRequest(this, request);
+	}
+	getReplayResult(key) {
+		return this.#replayCache.get(serializeReplayKey(key));
+	}
+	setReplayResult(key, result) {
+		this.#replayCache.set(serializeReplayKey(key), result);
+	}
+	markSourceFailed(sourceId) {
+		if (this.registry.isPreserved(sourceId)) return;
+		this.#failedSources.add(sourceId);
+		const lineage = this.#getSourceLineage(sourceId, /* @__PURE__ */ new Set());
+		const failure = {
+			chain: lineage.labels,
+			participants: lineage.sourceIds,
+			diagnosticChain: lineage.labels
+		};
+		this.#sourceFailures.set(sourceId, failure);
+		this.#promoteDiagnosticChain(failure);
+	}
+	registerSourceMetadata(sourceId, label, dependencyIds = []) {
+		this.#sourceMetadata.set(sourceId, {
+			label,
+			dependencyIds
+		});
+	}
+	propagateSourceFailure(dependencyIds, label, sourceId) {
+		const upstream = dependencyIds.filter((id) => this.isSourceFailed(id)).map((id) => this.#sourceFailures.get(id) ?? {
+			chain: [this.#getSourceLabel(id)],
+			participants: [id],
+			diagnosticChain: [this.#getSourceLabel(id)]
+		}).sort((left, right) => right.chain.length - left.chain.length)[0];
+		if (upstream == null) return false;
+		const chain = upstream.chain.at(-1) === label ? upstream.chain : [...upstream.chain, label];
+		const failure = {
+			chain,
+			participants: sourceId == null || upstream.participants.includes(sourceId) ? upstream.participants : [...upstream.participants, sourceId],
+			diagnosticChain: chain
+		};
+		if (sourceId != null && !this.registry.isPreserved(sourceId)) {
+			this.#failedSources.add(sourceId);
+			this.#sourceFailures.set(sourceId, failure);
+		}
+		this.#promoteDiagnosticChain(failure);
+		return true;
+	}
+	getSourceFailureChain(sourceId) {
+		if (!this.#failedSources.has(sourceId)) return void 0;
+		return this.#sourceFailures.get(sourceId)?.diagnosticChain;
+	}
+	isSourceFailed(sourceId) {
+		return this.#failedSources.has(sourceId);
+	}
+	getSuggestionDependencies(request) {
+		return resolveRequest(this, request);
+	}
+	#getSourceLabel(sourceId) {
+		return this.#sourceMetadata.get(sourceId)?.label ?? sourceId.description ?? String(sourceId);
+	}
+	#getSourceLineage(sourceId, visited) {
+		if (visited.has(sourceId)) return {
+			labels: [this.#getSourceLabel(sourceId)],
+			sourceIds: [sourceId]
+		};
+		visited.add(sourceId);
+		const upstream = (this.#sourceMetadata.get(sourceId)?.dependencyIds ?? []).map((id) => this.#getSourceLineage(id, new Set(visited))).sort((left, right) => right.labels.length - left.labels.length)[0];
+		return upstream == null ? {
+			labels: [this.#getSourceLabel(sourceId)],
+			sourceIds: [sourceId]
+		} : {
+			labels: [...upstream.labels, this.#getSourceLabel(sourceId)],
+			sourceIds: [...upstream.sourceIds, sourceId]
+		};
+	}
+	#promoteDiagnosticChain(failure) {
+		for (const sourceId of failure.participants) {
+			const current = this.#sourceFailures.get(sourceId);
+			if (current != null && current.diagnosticChain.length < failure.diagnosticChain.length) current.diagnosticChain = failure.diagnosticChain;
+		}
+	}
+};
+/**
+* Registry wrapper that hides values for sources that have failed.
+*
+* The wrapper lets clones share an underlying registry while maintaining
+* an isolated failed-source view, so later lookups do not reuse stale
+* values after extraction errors.
+*
+* @internal
+*/
+var FailedAwareRegistry = class FailedAwareRegistry {
+	#inner;
+	#failedSources;
+	#preserved = /* @__PURE__ */ new Map();
+	constructor(inner, failedSources) {
+		this.#inner = inner;
+		this.#failedSources = failedSources;
+	}
+	set(id, value) {
+		if (this.isPreserved(id)) return;
+		this.#inner.set(id, value);
+		this.#failedSources.delete(id);
+	}
+	get(id) {
+		if (this.#failedSources.has(id)) return void 0;
+		return this.#inner.get(id);
+	}
+	has(id) {
+		if (this.#failedSources.has(id)) return false;
+		return this.#inner.has(id);
+	}
+	preserve(id, paths) {
+		this.#preserved.set(id, paths);
+	}
+	allowUncollectedOccurrence(id, path) {
+		const paths = this.#preserved.get(id);
+		if (paths != null && !paths.some((covered) => covered.length === path.length && covered.every((segment, index) => segment === path[index]))) this.#preserved.delete(id);
+	}
+	isPreserved(id) {
+		return this.#preserved.has(id);
+	}
+	copyFailedSources(target) {
+		for (const sourceId of this.#failedSources) target.add(sourceId);
+	}
+	rebindFailedSources(target) {
+		this.copyFailedSources(target);
+		const rebound = new FailedAwareRegistry(this.#inner, target);
+		for (const [id, paths] of this.#preserved) rebound.preserve(id, paths);
+		return rebound;
+	}
+	clone() {
+		const failedSources = new Set(this.#failedSources);
+		const innerClone = this.#inner.clone();
+		return innerClone instanceof FailedAwareRegistry ? innerClone.rebindFailedSources(failedSources) : new FailedAwareRegistry(innerClone, failedSources);
+	}
+};
+const sourceScopes = /* @__PURE__ */ new WeakMap();
+function recordSourceCollection(nodes, runtime) {
+	const sources = nodes.flatMap((node) => {
+		const source = node.parser.dependencyMetadata?.source;
+		return source == null ? [] : [{
+			sourceId: source.sourceId,
+			path: node.path
+		}];
+	});
+	recordSourceScope(runtime, /* @__PURE__ */ new Set(), sources);
+}
+/**
+* Allows a source occurrence first discovered inside an opaque subtree to
+* publish. Preservation covers the enclosing collector's known occurrences,
+* not every later occurrence of the same dependency ID.
+* @param nodes The source occurrences about to complete or be collected.
+* @param runtime The runtime shared with the enclosing construct.
+* @internal
+* @since 1.3.0
+*/
+function releaseUncollectedSourceValues(nodes, runtime) {
+	if (!(runtime instanceof DependencyRuntimeContextImpl)) return;
+	for (const node of nodes) {
+		const source = node.parser.dependencyMetadata?.source;
+		if (source != null) runtime.registry.allowUncollectedOccurrence(source.sourceId, node.path);
+	}
+}
+/**
+* Records effective source values after a collection or scheduling pass.
+* Each pass retains its own coverage, so a sibling sharing the runtime cannot
+* replace its parent's snapshot. A newer pass only supersedes scopes for
+* the source paths it actually collects.
+* @param runtime The owning pass's runtime.
+* @param sourceIds Additional IDs published by the pass's scheduling barriers.
+* @param collectedSources The sources included in the owning scope's collection.
+* @internal
+* @since 1.3.0
+*/
+function recordSourceScope(runtime, sourceIds, collectedSources) {
+	if (collectedSources.length === 0) return;
+	const values = /* @__PURE__ */ new Map();
+	const ids = /* @__PURE__ */ new Set([...sourceIds, ...collectedSources.map((source) => source.sourceId)]);
+	for (const id of ids) if (runtime.hasSource(id)) values.set(id, {
+		success: true,
+		value: runtime.getSource(id)
+	});
+	else if (runtime.isSourceFailed(id)) values.set(id, { success: false });
+	let scopes = sourceScopes.get(runtime);
+	if (scopes == null) {
+		scopes = [];
+		sourceScopes.set(runtime, scopes);
+	}
+	scopes.push({
+		values,
+		collectedSources
+	});
+}
+function resolveRequest(ctx, request) {
+	const values = [];
+	const usedDefaults = [];
+	let resolvedCount = 0;
+	let defaultedCount = 0;
+	for (let i = 0; i < request.dependencyIds.length; i++) {
+		const id = request.dependencyIds[i];
+		if (ctx.isSourceFailed(id)) {
+			values.push(void 0);
+			usedDefaults.push(false);
+		} else if (ctx.hasSource(id)) {
+			values.push(ctx.getSource(id));
+			usedDefaults.push(false);
+			resolvedCount++;
+		} else if (request.defaultValues != null && i < request.defaultValues.length) {
+			values.push(request.defaultValues[i]);
+			usedDefaults.push(true);
+			defaultedCount++;
+		} else {
+			values.push(void 0);
+			usedDefaults.push(false);
+		}
+	}
+	const total = request.dependencyIds.length;
+	const foundOrDefaulted = resolvedCount + defaultedCount;
+	let kind;
+	if (foundOrDefaulted === total) kind = "resolved";
+	else if (resolvedCount === 0 && defaultedCount === 0) kind = "missing";
+	else kind = "partial";
+	return {
+		kind,
+		values,
+		usedDefaults
+	};
+}
+/** Length-prefix a segment so that no delimiter escaping is needed. */
+function lengthPrefix(s) {
+	return `${s.length}:${s}`;
+}
+function serializePathSegment(p) {
+	if (typeof p === "string") return lengthPrefix(`s${p}`);
+	if (typeof p === "number") return lengthPrefix(`n${p}`);
+	return lengthPrefix(`y${stableSymbolKey(p)}`);
+}
+function serializeReplayKey(key) {
+	return `${key.path.map(serializePathSegment).join("")}\x01${lengthPrefix(key.rawInput)}\x01${key.dependencyFingerprint}\x01${key.parserFingerprint}`;
+}
+/** Minimal registry implementation for standalone use. */
+var SimpleRegistry = class SimpleRegistry {
+	#map = /* @__PURE__ */ new Map();
+	set(id, value) {
+		this.#map.set(id, value);
+	}
+	get(id) {
+		return this.#map.get(id);
+	}
+	has(id) {
+		return this.#map.has(id);
+	}
+	clone() {
+		const copy = new SimpleRegistry();
+		for (const [k, v] of this.#map) copy.set(k, v);
+		return copy;
+	}
+};
+/**
+* Creates a new {@link DependencyRuntimeContext}.
+*
+* @param registry Optional existing registry to wrap for bridge interop.
+* @returns A new runtime context.
+* @internal
+* @since 1.0.0
+*/
+function createDependencyRuntimeContext(registry) {
+	return new DependencyRuntimeContextImpl(registry ?? new SimpleRegistry());
+}
+/**
+* Creates a stable fingerprint from dependency values.
+*
+* @param values The dependency values to fingerprint.
+* @returns A string fingerprint.
+* @internal
+* @since 1.0.0
+*/
+function createDependencyFingerprint(values) {
+	return values.map((v) => {
+		const raw = fingerprintValue(v);
+		return `${raw.length}:${raw}`;
+	}).join("");
+}
+const objectIds = /* @__PURE__ */ new WeakMap();
+let objectIdCounter = 0;
+function fingerprintValue(v) {
+	if (v === void 0) return "u:";
+	if (v === null) return "n:";
+	if (typeof v === "string") return `s:${v}`;
+	if (typeof v === "number") {
+		if (Object.is(v, -0)) return "d:-0";
+		return `d:${v}`;
+	}
+	if (typeof v === "boolean") return `b:${v}`;
+	if (typeof v === "symbol") return `y:${stableSymbolKey(v)}`;
+	if (typeof v === "object" || typeof v === "function") {
+		let id = objectIds.get(v);
+		if (id === void 0) {
+			id = objectIdCounter++;
+			objectIds.set(v, id);
+		}
+		return `o:${id}`;
+	}
+	return `?:${String(v)}`;
+}
+/**
+* Creates a {@link ReplayKey} from a path, raw input, and dependency values.
+*
+* @param path The parser path.
+* @param rawInput The raw input string.
+* @param dependencyValues The dependency values.
+* @returns A replay key.
+* @internal
+* @since 1.0.0
+*/
+const parserIds = /* @__PURE__ */ new WeakMap();
+let parserIdCounter = 0;
+/** Get a stable identity string for a replayParse function reference. */
+function getParserFingerprint(replayParse) {
+	let id = parserIds.get(replayParse);
+	if (id === void 0) {
+		id = parserIdCounter++;
+		parserIds.set(replayParse, id);
+	}
+	return `p:${id}`;
+}
+function createReplayKey(path, rawInput, dependencyValues, replayParse) {
+	return {
+		path,
+		rawInput,
+		dependencyFingerprint: createDependencyFingerprint(dependencyValues),
+		parserFingerprint: replayParse != null ? getParserFingerprint(replayParse) : ""
+	};
+}
+/**
+* Collects explicit source values from parser states and registers them
+* in the runtime context.
+*
+* @param nodes The runtime nodes to inspect.
+* @param runtime The dependency runtime context.
+* @throws Propagates synchronous errors thrown by `extractSourceValue()`.
+* @throws {TypeError} If `extractSourceValue()` returns a promise-like result.
+*         Use {@link collectExplicitSourceValuesAsync} when async source
+*         extraction is expected.
+* @internal
+* @since 1.0.0
+*/
+function collectExplicitSourceValues(nodes, runtime) {
+	releaseUncollectedSourceValues(nodes, runtime);
+	registerRuntimeSourceMetadata(nodes, runtime);
+	for (const node of nodes) {
+		const meta = node.parser.dependencyMetadata;
+		if (meta?.source == null) continue;
+		if (meta.source.extractSourceValue == null) continue;
+		if (meta.derived != null && getNodeRawInput(node) != null) continue;
+		const result = meta.source.extractSourceValue(node.state);
+		if (isPromiseLike$1(result)) throw new TypeError(`collectExplicitSourceValues() received an async extractSourceValue() result for ${String(meta.source.sourceId)}. Use collectExplicitSourceValuesAsync() instead.`);
+		registerExplicitSourceValue(meta.source.sourceId, result, runtime);
+	}
+	resolveDerivedSourceValues(nodes, runtime);
+	recordSourceCollection(nodes, runtime);
+}
+function registerExplicitSourceValue(sourceId, result, runtime) {
+	if (result == null) return;
+	if (result.success) runtime.registerSource(sourceId, result.value);
+	else runtime.markSourceFailed(sourceId);
+}
+function isPromiseLike$1(value) {
+	return value != null && (typeof value === "object" || typeof value === "function") && "then" in value && typeof value.then === "function";
+}
+/**
+* Async version of {@link collectExplicitSourceValues}.
+* Awaits async `extractSourceValue` results instead of rejecting
+* promise-like values as the synchronous variant does.
+*
+* @param nodes The runtime nodes to inspect.
+* @param runtime The dependency runtime context.
+* @throws Propagates errors thrown or rejected by `extractSourceValue()`.
+* @internal
+* @since 1.0.0
+*/
+async function collectExplicitSourceValuesAsync(nodes, runtime) {
+	releaseUncollectedSourceValues(nodes, runtime);
+	registerRuntimeSourceMetadata(nodes, runtime);
+	for (const node of nodes) {
+		const meta = node.parser.dependencyMetadata;
+		if (meta?.source == null) continue;
+		if (meta.source.extractSourceValue == null) continue;
+		if (meta.derived != null && getNodeRawInput(node) != null) continue;
+		const result = await meta.source.extractSourceValue(node.state);
+		registerExplicitSourceValue(meta.source.sourceId, result, runtime);
+	}
+	await resolveDerivedSourceValuesAsync(nodes, runtime);
+	recordSourceCollection(nodes, runtime);
+}
+/**
+* Orders runtime nodes so every in-scope provider precedes a derived source
+* that consumes it.  Independent nodes retain declaration order.
+*
+* Missing providers create no edge because the consumer may use its declared
+* default.  Scheduling barriers act as providers for the source IDs their
+* selected subtree may expose and depend on their discriminator source as
+* well as on outer providers of the completion dependencies their
+* selectable subtrees aggregate.
+*
+* @param nodes Runtime nodes in declaration order.
+* @returns The same nodes in stable dependency order.
+* @throws {TypeError} If active provider edges contain a cycle.
+* @internal
+* @since 1.3.0
+*/
+function orderDependencyNodes(nodes) {
+	return drainDependencyGraph(buildDependencyGraph(nodes));
+}
+/**
+* Builds the provider-edge graph over runtime nodes.
+*
+* Scheduling barriers act as providers for the source IDs their
+* selected subtree may expose and depend on their discriminator source
+* as well as on outer providers of the completion dependencies their
+* selectable subtrees aggregate.
+*/
+function buildDependencyGraph(nodes) {
+	const providers = /* @__PURE__ */ new Map();
+	const addProvider = (sourceId, node) => {
+		const existing = providers.get(sourceId);
+		if (existing == null) providers.set(sourceId, [node]);
+		else existing.push(node);
+	};
+	for (const node of nodes) {
+		const source = node.parser.dependencyMetadata?.source;
+		if (source != null) addProvider(source.sourceId, node);
+		for (const sourceId of node.providesSourceIds ?? []) addProvider(sourceId, node);
+	}
+	const outgoing = /* @__PURE__ */ new Map();
+	const indegree = /* @__PURE__ */ new Map();
+	for (const node of nodes) indegree.set(node, 0);
+	const addEdge = (provider, consumer, advisory) => {
+		const edges = outgoing.get(provider) ?? /* @__PURE__ */ new Map();
+		const existing = edges.get(consumer);
+		if (existing != null) {
+			if (existing && !advisory) edges.set(consumer, false);
+			return;
+		}
+		edges.set(consumer, advisory);
+		outgoing.set(provider, edges);
+		indegree.set(consumer, (indegree.get(consumer) ?? 0) + 1);
+	};
+	for (const node of nodes) {
+		const derived = node.parser.dependencyMetadata?.derived;
+		if (derived != null) for (const dependencySourceId of derived.dependencyIds) for (const provider of providers.get(dependencySourceId) ?? []) addEdge(provider, node, false);
+		const completion = node.parser.dependencyMetadata?.completion;
+		if (completion != null && !hasInactiveCompletion(node)) {
+			const ownSourceId = node.parser.dependencyMetadata?.source?.sourceId;
+			for (const dependencySourceId of completion.dependencyIds) {
+				if (dependencySourceId === ownSourceId) continue;
+				for (const provider of providers.get(dependencySourceId) ?? []) if (provider !== node) addEdge(provider, node, false);
+			}
+		}
+		if (node.requiresSourceId != null) {
+			for (const provider of providers.get(node.requiresSourceId) ?? []) if (provider !== node) addEdge(provider, node, false);
+		}
+		const barrierDeps = node.barrierCompletionDependencies;
+		if (barrierDeps != null) {
+			const advisory = node.barrierResolutionState !== "resolved";
+			for (const dependencySourceId of barrierDeps.orderingDependencyIds) for (const provider of providers.get(dependencySourceId) ?? []) if (provider !== node) addEdge(provider, node, advisory);
+		}
+	}
+	return {
+		nodes,
+		outgoing,
+		indegree,
+		declarationOrder: new Map(nodes.map((node, index) => [node, index]))
+	};
+}
+/**
+* Drains the graph in stable topological order.
+*
+* A stall—no node with indegree zero remains—normally means a genuine
+* cycle.  When the stalled region contains an unresolved barrier's
+* advisory ordering edges within one strongly connected component, the
+* apparent cycle aggregates edges from branches that cannot be selected
+* together, so those advisory edges are relaxed and the drain resumes;
+* the barrier's own resolution later replaces the estimate with
+* concrete edges, and a cycle among those still throws.
+*
+* @throws {TypeError} If active provider edges contain a cycle.
+*/
+function drainDependencyGraph(graph) {
+	const { nodes, outgoing, declarationOrder } = graph;
+	const indegree = new Map(graph.indegree);
+	const ready = nodes.filter((node) => indegree.get(node) === 0);
+	const ordered = [];
+	while (true) {
+		while (ready.length > 0) {
+			ready.sort((left, right) => declarationOrder.get(left) - declarationOrder.get(right));
+			const node = ready.shift();
+			ordered.push(node);
+			for (const consumer of outgoing.get(node)?.keys() ?? []) {
+				const next = (indegree.get(consumer) ?? 0) - 1;
+				indegree.set(consumer, next);
+				if (next === 0) ready.push(consumer);
+			}
+		}
+		if (ordered.length === nodes.length) return ordered;
+		const residual = nodes.filter((node) => (indegree.get(node) ?? 0) > 0);
+		const sccOf = findStronglyConnected(residual, outgoing);
+		let relaxed = false;
+		for (const provider of residual) {
+			const edges = outgoing.get(provider);
+			if (edges == null) continue;
+			for (const [consumer, advisory] of edges) {
+				if (!advisory) continue;
+				const providerScc = sccOf.get(provider);
+				if (providerScc == null || providerScc !== sccOf.get(consumer)) continue;
+				edges.delete(consumer);
+				const next = (indegree.get(consumer) ?? 0) - 1;
+				indegree.set(consumer, next);
+				if (next === 0) ready.push(consumer);
+				relaxed = true;
+			}
+		}
+		if (!relaxed) {
+			const labels = residual.map(formatDependencyNodeLabel).join(" -> ");
+			throw new TypeError(`Circular dependency detected among dependency sources: ${labels}.`);
+		}
+	}
+}
+/**
+* Assigns each node in `subset` to a strongly connected component of
+* the induced subgraph.  Only components with more than one node are
+* recorded—an acyclic node cannot be part of an apparent cycle.
+*/
+function findStronglyConnected(subset, outgoing) {
+	const inSubset = new Set(subset);
+	const index = /* @__PURE__ */ new Map();
+	const lowLink = /* @__PURE__ */ new Map();
+	const onStack = /* @__PURE__ */ new Set();
+	const stack = [];
+	const sccOf = /* @__PURE__ */ new Map();
+	let nextIndex = 0;
+	let nextScc = 0;
+	const strongConnect = (root) => {
+		const frames = [{
+			node: root,
+			children: [...outgoing.get(root)?.keys() ?? []].filter((child) => inSubset.has(child)),
+			i: 0
+		}];
+		index.set(root, nextIndex);
+		lowLink.set(root, nextIndex);
+		nextIndex++;
+		stack.push(root);
+		onStack.add(root);
+		while (frames.length > 0) {
+			const frame = frames[frames.length - 1];
+			if (frame.i < frame.children.length) {
+				const child = frame.children[frame.i++];
+				if (!index.has(child)) {
+					index.set(child, nextIndex);
+					lowLink.set(child, nextIndex);
+					nextIndex++;
+					stack.push(child);
+					onStack.add(child);
+					frames.push({
+						node: child,
+						children: [...outgoing.get(child)?.keys() ?? []].filter((c) => inSubset.has(c)),
+						i: 0
+					});
+				} else if (onStack.has(child)) lowLink.set(frame.node, Math.min(lowLink.get(frame.node), index.get(child)));
+				continue;
+			}
+			frames.pop();
+			const node = frame.node;
+			if (lowLink.get(node) === index.get(node)) {
+				const members = [];
+				while (true) {
+					const member = stack.pop();
+					onStack.delete(member);
+					members.push(member);
+					if (member === node) break;
+				}
+				if (members.length > 1) {
+					for (const member of members) sccOf.set(member, nextScc);
+					nextScc++;
+				}
+			}
+			const parent = frames[frames.length - 1];
+			if (parent != null) lowLink.set(parent.node, Math.min(lowLink.get(parent.node), lowLink.get(node)));
+		}
+	};
+	for (const node of subset) if (!index.has(node)) strongConnect(node);
+	return sccOf;
+}
+/** Resolves and publishes matched derived sources in stable dependency order. */
+function resolveDerivedSourceValues(nodes, runtime, options) {
+	resolveDerivedSourceValuesInOrder(orderDependencyNodes(nodes), nodes, runtime, (node, rawInput) => replayDerivedParser(node, rawInput, runtime), options);
+}
+/** Async version of {@link resolveDerivedSourceValues}. */
+async function resolveDerivedSourceValuesAsync(nodes, runtime, options) {
+	await resolveDerivedSourceValuesInOrderAsync(orderDependencyNodes(nodes), nodes, runtime, options);
+}
+function resolveDerivedSourceValuesInOrder(ordered, allNodes, runtime, replay, options) {
+	const providers = collectSourceProviders(allNodes);
+	const settled = /* @__PURE__ */ new Set();
+	for (const node of ordered) {
+		const metadata = node.parser.dependencyMetadata;
+		const rawInput = getNodeRawInput(node);
+		if (metadata?.derived == null) continue;
+		const label = formatDependencyNodeMetavar(node);
+		if (runtime.propagateSourceFailure(metadata.derived.dependencyIds, label, metadata.source?.sourceId)) {
+			if (metadata.source != null) settled.add(node);
+			continue;
+		}
+		if (metadata.source == null || rawInput == null) continue;
+		if (hasPendingProvider(node, providers, settled, runtime, options)) continue;
+		settleDerivedSource(node, rawInput, runtime, replay);
+		settled.add(node);
+	}
+}
+async function resolveDerivedSourceValuesInOrderAsync(ordered, allNodes, runtime, options) {
+	const providers = collectSourceProviders(allNodes);
+	const settled = /* @__PURE__ */ new Set();
+	for (const node of ordered) {
+		const metadata = node.parser.dependencyMetadata;
+		const rawInput = getNodeRawInput(node);
+		if (metadata?.derived == null) continue;
+		const label = formatDependencyNodeMetavar(node);
+		if (runtime.propagateSourceFailure(metadata.derived.dependencyIds, label, metadata.source?.sourceId)) {
+			if (metadata.source != null) settled.add(node);
+			continue;
+		}
+		if (metadata.source == null || rawInput == null) continue;
+		if (hasPendingProvider(node, providers, settled, runtime, options)) continue;
+		const result = await replayDerivedParserAsync(node, rawInput, runtime);
+		publishDerivedSourceResult(metadata.source.sourceId, result, runtime);
+		settled.add(node);
+	}
+}
+function settleDerivedSource(node, rawInput, runtime, replay) {
+	publishDerivedSourceResult(node.parser.dependencyMetadata.source.sourceId, replay(node, rawInput), runtime);
+}
+function publishDerivedSourceResult(sourceId, result, runtime) {
+	if (result == null || result.success && result.deferred === true) return;
+	if (!result.success) runtime.markSourceFailed(sourceId);
+	else runtime.registerSource(sourceId, result.value);
+}
+function collectSourceProviders(nodes) {
+	const providers = /* @__PURE__ */ new Map();
+	for (const node of nodes) {
+		const sourceId = node.parser.dependencyMetadata?.source?.sourceId;
+		if (sourceId == null) continue;
+		const existing = providers.get(sourceId);
+		if (existing == null) providers.set(sourceId, [node]);
+		else existing.push(node);
+	}
+	return providers;
+}
+function hasPendingProvider(node, providers, settled, runtime, options) {
+	return node.parser.dependencyMetadata.derived.dependencyIds.some((sourceId) => (providers.get(sourceId) ?? []).some((provider) => {
+		if (provider === node || runtime.hasSource(sourceId) || runtime.isSourceFailed(sourceId)) return false;
+		const metadata = provider.parser.dependencyMetadata;
+		if (metadata?.derived != null && getNodeRawInput(provider) != null) return !settled.has(provider);
+		return options?.effectfulProviders !== "inactive" && metadata?.source?.completeSource != null;
+	}));
+}
+function getNodeRawInput(node) {
+	return node.rawInput ?? extractRawInputFromState(node.state);
+}
+/**
+* Memoizes {@link hasInactiveCompletion} per runtime node.  Extraction is
+* pure over the node's state and nodes are freshly built for each
+* completion pass, so a result keyed by node identity stays valid for as
+* long as the node is reachable, while ordering, demand propagation,
+* metadata registration, and failure propagation within one pass share a
+* single evaluation.
+*/
+const inactiveCompletionCache = /* @__PURE__ */ new WeakMap();
+/**
+* Whether a node's completion dependencies are inactive because this
+* occurrence's own state already extracts a value: a field satisfied by
+* the command line or a binding never runs its configuration resolver,
+* so its completion dependencies must not order scheduling, demand
+* upstream sources, or join failure lineage.  A failed extraction keeps
+* the completion active (the effectful completion is its recovery
+* path), and an asynchronous extraction is conservatively treated as
+* active because it cannot be decided synchronously.
+*
+* @internal
+* @since 1.3.0
+*/
+function hasInactiveCompletion(node) {
+	const cached = inactiveCompletionCache.get(node);
+	if (cached != null) return cached;
+	const inactive = computeInactiveCompletion(node);
+	inactiveCompletionCache.set(node, inactive);
+	return inactive;
+}
+function computeInactiveCompletion(node) {
+	const metadata = node.parser.dependencyMetadata;
+	if (metadata?.completion == null || metadata.source == null) return false;
+	const extracted = metadata.source.extractSourceValue?.(node.state);
+	if (isPromiseLike$1(extracted)) {
+		Promise.resolve(extracted).catch(() => {});
+		return false;
+	}
+	return extracted != null && extracted.success === true;
+}
+function registerRuntimeSourceMetadata(nodes, runtime) {
+	for (const node of nodes) {
+		const metadata = node.parser.dependencyMetadata;
+		if (metadata?.source == null) continue;
+		const completion = hasInactiveCompletion(node) ? void 0 : metadata.completion;
+		const dependencyIds = completion == null ? metadata.derived?.dependencyIds : [...metadata.derived?.dependencyIds ?? [], ...completion.dependencyIds.filter((id) => !(metadata.derived?.dependencyIds ?? []).includes(id))];
+		runtime.registerSourceMetadata(metadata.source.sourceId, formatDependencyNodeMetavar(node), dependencyIds);
+	}
+}
+function propagateRuntimeSourceFailures(nodes, runtime) {
+	for (const node of orderDependencyNodes(nodes)) {
+		const metadata = node.parser.dependencyMetadata;
+		if (metadata == null) continue;
+		const completion = hasInactiveCompletion(node) ? void 0 : metadata.completion;
+		if (metadata.derived == null && completion == null) continue;
+		runtime.propagateSourceFailure([...metadata.derived?.dependencyIds ?? [], ...completion?.dependencyIds ?? []], formatDependencyNodeMetavar(node), metadata.source?.sourceId);
+	}
+}
+/**
+* Appends the recorded dependency chain to a source failure.
+*
+* @param error The source failure to annotate.
+* @param sourceId The identifier of the failed source.
+* @param runtime The dependency runtime that recorded the failure chain.
+* @returns The annotated failure, or the original failure when no chain exists.
+* @internal
+* @since 1.3.0
+*/
+function includeSourceFailureChain(error, sourceId, runtime) {
+	const chain = runtime.getSourceFailureChain(sourceId);
+	return chain == null || chain.length < 2 ? error : message`${error} Dependency chain: ${chain.join(" -> ")}.`;
+}
+function formatDependencyNodeMetavar(node) {
+	return node.parser.dependencyMetadata?.derived?.metavar ?? node.parser.dependencyMetadata?.source?.metavar ?? (node.path.map(String).join(".") || "<root>");
+}
+function formatDependencyNodeLabel(node) {
+	const metavar = node.parser.dependencyMetadata?.derived?.metavar ?? node.parser.dependencyMetadata?.source?.metavar;
+	const path = node.path.map(String).join(".") || "<root>";
+	return metavar == null ? path : `${metavar} (${path})`;
+}
+/**
+* Replays a derived parser with resolved dependency values (sync).
+*
+* Returns `undefined` if dependencies cannot be resolved.
+*
+* @param node The runtime node with derived metadata.
+* @param rawInput The raw input to replay.
+* @param runtime The dependency runtime context.
+* @returns The replay result, or `undefined`.
+* @throws {TypeError} If `replayParse()` returns a promise-like result.
+*         Use {@link replayDerivedParserAsync} for async replay.
+* @internal
+* @since 1.0.0
+*/
+function replayDerivedParser(node, rawInput, runtime) {
+	const meta = node.parser.dependencyMetadata;
+	if (meta?.derived == null) return void 0;
+	let defaults = node.defaultDependencyValues;
+	if (defaults == null && meta.derived.getDefaultDependencyValues != null) try {
+		defaults = meta.derived.getDefaultDependencyValues();
+	} catch {
+		return;
+	}
+	const resolution = runtime.resolveDependencies({
+		dependencyIds: meta.derived.dependencyIds,
+		defaultValues: defaults
+	});
+	if (resolution.kind === "missing") return void 0;
+	if (resolution.kind === "partial") return void 0;
+	if (resolution.usedDefaults.every((usedDefault) => usedDefault)) {
+		const preliminary = extractPreliminaryResultFromState(node.state);
+		if (preliminary != null) return preliminary;
+	}
+	const key = createReplayKey(node.path, rawInput, resolution.values, meta.derived.replayParse);
+	const cached = runtime.getReplayResult(key);
+	if (cached != null) return cached;
+	const result = meta.derived.replayParse(rawInput, resolution.values);
+	if (isPromiseLike$1(result)) throw new TypeError("replayDerivedParser() received an async replayParse() result. Use replayDerivedParserAsync() instead.");
+	runtime.setReplayResult(key, result);
+	return result;
+}
+/**
+* Replays a derived parser with resolved dependency values (async).
+*
+* Returns `undefined` if dependencies cannot be resolved.
+*
+* @param node The runtime node with derived metadata.
+* @param rawInput The raw input to replay.
+* @param runtime The dependency runtime context.
+* @returns The replay result, or `undefined`.
+* @internal
+* @since 1.0.0
+*/
+async function replayDerivedParserAsync(node, rawInput, runtime) {
+	const meta = node.parser.dependencyMetadata;
+	if (meta?.derived == null) return void 0;
+	let defaults = node.defaultDependencyValues;
+	if (defaults == null && meta.derived.getDefaultDependencyValues != null) try {
+		defaults = meta.derived.getDefaultDependencyValues();
+	} catch {
+		return;
+	}
+	const resolution = runtime.resolveDependencies({
+		dependencyIds: meta.derived.dependencyIds,
+		defaultValues: defaults
+	});
+	if (resolution.kind === "missing") return void 0;
+	if (resolution.kind === "partial") return void 0;
+	if (resolution.usedDefaults.every((usedDefault) => usedDefault)) {
+		const preliminary = extractPreliminaryResultFromState(node.state);
+		if (preliminary != null) return preliminary;
+	}
+	const key = createReplayKey(node.path, rawInput, resolution.values, meta.derived.replayParse);
+	const cached = runtime.getReplayResult(key);
+	if (cached != null) return cached;
+	const result = await meta.derived.replayParse(rawInput, resolution.values);
+	runtime.setReplayResult(key, result);
+	return result;
+}
+/**
+* Extracts `rawInput` from a parser state that may contain a
+* {@link DeferredParseState}.  During the transition period, primitives
+* still produce `DeferredParseState` with `rawInput`.
+*
+* Handles direct `DeferredParseState` and array-wrapped
+* `[DeferredParseState]` (from optional/withDefault wrappers).
+*
+* @param state The parser state to inspect.
+* @returns The raw input string, or `undefined` if the state does not
+*   contain a `DeferredParseState`.
+* @internal
+* @since 1.0.0
+*/
+function extractRawInputFromState(state) {
+	return extractRawInputFromStateInner(state, /* @__PURE__ */ new Set());
+}
+function extractRawInputFromStateInner(state, visited) {
+	if (state == null) return void 0;
+	if (typeof state !== "object") return void 0;
+	if (visited.has(state)) return void 0;
+	visited.add(state);
+	const recordedRawInput = getRecordedDerivedRawInput(state);
+	if (recordedRawInput != null) return recordedRawInput;
+	if (isDeferredParseState(state)) return state.rawInput;
+	if (Array.isArray(state)) {
+		for (let index = state.length - 1; index >= 0; index--) {
+			const rawInput = extractRawInputFromStateInner(state[index], visited);
+			if (rawInput != null) return rawInput;
+		}
+		return;
+	}
+	const nested = /* @__PURE__ */ new Set();
+	for (const value of Object.values(state)) {
+		const rawInput = extractRawInputFromStateInner(value, visited);
+		if (rawInput != null) nested.add(rawInput);
+	}
+	return nested.size === 1 ? nested.values().next().value : void 0;
+}
+function extractPreliminaryResultFromState(state) {
+	return extractPreliminaryResultFromStateInner(state, /* @__PURE__ */ new Set());
+}
+function extractPreliminaryResultFromStateInner(state, visited) {
+	if (state == null || typeof state !== "object") return void 0;
+	if (visited.has(state)) return void 0;
+	visited.add(state);
+	if (isDeferredParseState(state)) return state.preliminaryResult;
+	if (getRecordedDerivedRawInput(state) != null && "success" in state && typeof state.success === "boolean") {
+		if (state.success === true && "value" in state) return state;
+		if (state.success === false && "error" in state) return state;
+	}
+	if (Array.isArray(state)) {
+		for (let index = state.length - 1; index >= 0; index--) {
+			const result = extractPreliminaryResultFromStateInner(state[index], visited);
+			if (result != null) return result;
+		}
+		return;
+	}
+	const nested = /* @__PURE__ */ new Set();
+	for (const value of Object.values(state)) {
+		const result = extractPreliminaryResultFromStateInner(value, visited);
+		if (result != null) nested.add(result);
+	}
+	return nested.size === 1 ? nested.values().next().value : void 0;
+}
+function getRecordedDerivedRawInput(state) {
+	const recorded = derivedRawInputs.get(state);
+	if (recorded != null) return recorded;
+	if (derivedRawInputKey in state && typeof state[derivedRawInputKey] === "string") return state[derivedRawInputKey];
+}
+/**
+* Internal parser hook for constructs whose effectful scheduling nodes
+* cannot be derived from flattened field pairs alone.
+*
+* `merge()` installs it so a parent's scheduling expansion uses the same
+* child-indexed paths, declaration order, and duplicate-field exclusion
+* as the merge's own scheduling pass; `or()`/`longestMatch()` install it
+* to expose the committed branch; `command()` installs it to expose its
+* inner parser once the command has matched.  The returned node paths
+* must match the execution paths used when the same parsers complete, so
+* the run-scoped completion cache lines up.
+*
+* @internal
+* @since 1.3.0
+*/
+const effectfulSchedulingNodesKey = Symbol("@optique/core/dependency-runtime/effectfulSchedulingNodes");
+/**
+* Opt-in marker for parsers whose {@link effectfulSchedulingNodesKey}
+* hook also defines their explicit-source *collection* scope.
+*
+* A parent construct normally collects explicit source values from its
+* direct children only.  A parser carrying this marker (with value
+* `true`) asks the parent to expand it through its scheduling hook
+* before collecting, so command-line source values inside it—such as a
+* `conditional()` discriminator, a committed conditional branch, or a
+* selected `command()` subtree—register into the parent's dependency
+* runtime exactly like a prompt-completed value would.  Constructs
+* without the marker (plain nested `object()`, uncommitted exclusive
+* branches) keep their existing scope.
+*
+* @internal
+* @since 1.3.0
+*/
+const sourceCollectionExpansionKey = Symbol("@optique/core/dependency-runtime/sourceCollectionExpansion");
+/**
+* Static child parsers reachable for dependency-source estimation.
+*
+* `collectStaticSourceIds()` walks flattened field pairs, which stops at
+* parsers whose children are not field-shaped—a `command()`'s inner
+* parser, a nested `conditional()`'s branches, exclusive alternatives,
+* or a transparent wrapper's inner construct.  Such parsers expose their
+* children here so the walk can estimate every source a subtree may
+* provide.  The estimate feeds demand-only control dependencies, where
+* an overcount merely completes a discriminator earlier than strictly
+* needed, while an undercount delays an effectful completion to the
+* final pass and starves phase-two contexts of seed values.
+*
+* @internal
+* @since 1.3.0
+*/
+const staticSourceScopeKey = Symbol("@optique/core/dependency-runtime/staticSourceScope");
+/**
+* Static child parsers reachable only through a mutually exclusive
+* selection, such as `or()` alternatives, a `conditional()`'s branches,
+* or a `command()`'s inner parser.
+*
+* The walk unions sources and completion dependencies from this scope
+* exactly like {@link staticSourceScopeKey}, but a source occurrence
+* reached through an exclusive edge is never a *guaranteed* provider:
+* the run may select a sibling instead, so a scheduling barrier must not
+* assume the occurrence will publish.  See issue #924.
+*
+* @internal
+* @since 1.3.0
+*/
+const exclusiveSourceScopeKey = Symbol("@optique/core/dependency-runtime/exclusiveSourceScope");
+/**
+* Forwards effectful scheduling through a shape-preserving wrapper such
+* as `map()`, `optional()`, `withDefault()`, or `nonEmpty()`, so the
+* wrapped parser—a selected exclusive or command branch, or an ordinary
+* construct with nested effectful sources—stays visible to a parent
+* construct's scheduling expansion.
+*
+* The installed hook simply re-exposes the inner parser as a node with
+* the wrapper's own state shape unwrapped (`adaptState`, e.g. the
+* `[innerState]` array used by `optional()`/`withDefault()`); the
+* expansion then applies its ordinary rules to the inner parser, whether
+* it carries its own hook, flattened field pairs, or source metadata.
+* Wrappers are path-transparent, so the node keeps the wrapper's path.
+*
+* @internal
+* @since 1.3.0
+*/
+function defineForwardedEffectfulSchedulingNodes(wrapper, inner, adaptState) {
+	Object.defineProperty(wrapper, staticSourceScopeKey, {
+		value: [inner],
+		configurable: true,
+		enumerable: false
+	});
+	if (inner.dependencyMetadata?.source != null) return;
+	Object.defineProperty(wrapper, effectfulSchedulingNodesKey, {
+		value: ((state, parentPath) => [{
+			path: parentPath ?? [],
+			parser: inner,
+			state: adaptState == null ? state : adaptState(state)
+		}]),
+		configurable: true,
+		enumerable: false
+	});
+	if (inner[sourceCollectionExpansionKey] === true) Object.defineProperty(wrapper, sourceCollectionExpansionKey, {
+		value: true,
+		configurable: true,
+		enumerable: false
+	});
+}
+/**
+* Collects the dependency source IDs demanded by consumers among the
+* given nodes and state subtree.
+*
+* A consumer demands its sources when it has raw input evidence: either a
+* trace entry recorded at its path during parsing, or a legacy
+* `DeferredParseState` embedded in the state subtree.  Consumers without
+* raw input never replay against real dependency values, so their sources
+* are not demanded.
+*
+* @param nodes The direct-child runtime nodes of the owning construct.
+* @param state The construct's state subtree (for legacy deferred states).
+* @param trace The input trace recorded during parsing.
+* @returns The set of demanded dependency source IDs.
+* @internal
+* @since 1.3.0
+*/
+function collectDemandedDependencyIds(nodes, state, trace) {
+	const demanded = /* @__PURE__ */ new Set();
+	for (const node of nodes) {
+		const derived = node.parser.dependencyMetadata?.derived;
+		if (derived == null) continue;
+		if (!(trace?.get(node.path)?.rawInput != null || extractRawInputFromState(node.state) != null)) continue;
+		for (const id of derived.dependencyIds) demanded.add(id);
+	}
+	collectDeferredDemand(state, demanded, /* @__PURE__ */ new WeakSet());
+	return demanded;
+}
+function collectDeferredDemand(state, demanded, visited) {
+	if (state == null || typeof state !== "object") return;
+	if (visited.has(state)) return;
+	visited.add(state);
+	if (isDeferredParseState(state)) {
+		const ids = state.dependencyIds != null && state.dependencyIds.length > 0 ? state.dependencyIds : [state.dependencyId];
+		for (const id of ids) demanded.add(id);
+		return;
+	}
+	for (const key of Reflect.ownKeys(state)) collectDeferredDemand(state[key], demanded, visited);
+}
+/**
+* Runs the monotonic demand fixed point over the given nodes' metadata,
+* adding to the session's demanded set until nothing changes:
+*
+* - a demanded derived source demands its dependency IDs;
+* - a demanded source whose effectful completion consumes other
+*   dependency values (a prompt with a derived configuration) demands
+*   those prerequisites, unless this occurrence is already satisfied;
+* - a barrier's demand edges mirror the flat completion rule for the
+*   consumers hidden behind it—only when a branch consumer's own source
+*   is demanded do its completion prerequisites become demanded—but a
+*   barrier whose {@link RuntimeNode.barrierDemandActivation} is
+*   `"after-resolution"` contributes its edges only once it has
+*   resolved, so an unselected branch's prerequisites are never
+*   demanded on the strength of a static estimate;
+* - when a source a barrier can provide is demanded, the barrier's
+*   control dependency (its discriminator source) becomes demanded.
+*
+* One barrier's branches can provide another barrier's discriminator
+* source, and the chain must propagate regardless of declaration order.
+* Each iteration adds at least one demanded ID, so the loop terminates.
+* The scheduler re-runs this after a gated barrier resolves, passing
+* the pass's metadata universe with resolved replacement nodes swapped
+* in, so promotion chains through already-visited metadata as well.
+*/
+function propagateDemand(universe, session) {
+	let demandAdded = true;
+	while (demandAdded) {
+		demandAdded = false;
+		for (const node of universe) {
+			const metadata = node.parser.dependencyMetadata;
+			if (metadata?.source != null && metadata.derived != null && session.demanded.has(metadata.source.sourceId)) for (const dependencySourceId of metadata.derived.dependencyIds) {
+				if (session.demanded.has(dependencySourceId)) continue;
+				session.demanded.add(dependencySourceId);
+				demandAdded = true;
+			}
+			if (metadata?.source != null && metadata.completion != null && session.demanded.has(metadata.source.sourceId) && !hasInactiveCompletion(node)) for (const dependencySourceId of metadata.completion.dependencyIds) {
+				if (session.demanded.has(dependencySourceId)) continue;
+				session.demanded.add(dependencySourceId);
+				demandAdded = true;
+			}
+			if (node.barrierCompletionDependencies != null && (node.barrierDemandActivation !== "after-resolution" || node.barrierResolutionState === "resolved")) for (const edge of node.barrierCompletionDependencies.demandEdges) {
+				if (!session.demanded.has(edge.consumerSourceId)) continue;
+				for (const dependencySourceId of edge.dependencyIds) {
+					if (session.demanded.has(dependencySourceId)) continue;
+					session.demanded.add(dependencySourceId);
+					demandAdded = true;
+				}
+			}
+			if (node.requiresSourceId == null || node.providesSourceIds == null) continue;
+			if (session.demanded.has(node.requiresSourceId)) continue;
+			for (const provided of node.providesSourceIds) if (session.demanded.has(provided)) {
+				session.demanded.add(node.requiresSourceId);
+				demandAdded = true;
+				break;
+			}
+		}
+	}
+}
+const barrierFailureDescription = "optique.barrierFailure";
+/**
+* Whether the node is a scheduling barrier whose demand edges are gated
+* on resolution and whose resolution has not happened yet.  While any
+* such barrier is pending in a demand-only pass, the scheduler parks
+* not-yet-demanded effectful nodes instead of letting them defer, so a
+* later resolution can still demand them into their dependency slot.
+*/
+function isGatedUnresolvedBarrier(node) {
+	return node.resolveBarrier != null && node.barrierDemandActivation === "after-resolution" && node.barrierResolutionState == null;
+}
+/**
+* Collects the nodes a demand-only pass must not visit yet while a
+* gated barrier is unresolved: every effectful source node whose own
+* source is not demanded (its completion would defer irrevocably for
+* this pass, yet a barrier's resolution may still demand it), plus
+* every node reachable from a parked node along hard (non-advisory)
+* dependency edges, so a dependent—a derived replay, a barrier whose
+* control dependency is a parked discriminator—never runs ahead of a
+* parked provider.  The scheduling loop's all-blocked fallback keeps
+* the pass progressing even when this parks every pending node.
+*/
+function collectParkedNodes(pending, session) {
+	const parked = /* @__PURE__ */ new Set();
+	for (const node of pending) {
+		const source = node.parser.dependencyMetadata?.source;
+		if (source?.completeSource != null && !session.demanded.has(source.sourceId)) parked.add(node);
+	}
+	if (parked.size === 0) return parked;
+	const graph = buildDependencyGraph(pending);
+	const queue = [...parked];
+	while (queue.length > 0) {
+		const provider = queue.pop();
+		for (const [consumer, advisoryOnly] of graph.outgoing.get(provider) ?? []) {
+			if (advisoryOnly || parked.has(consumer)) continue;
+			parked.add(consumer);
+			queue.push(consumer);
+		}
+	}
+	return parked;
+}
+/**
+* Runs effectful source completions (e.g., interactive prompts) serially
+* in declaration order for source nodes whose value is not yet registered.
+*
+* This is the scheduling half of the `completeSource` capability contract:
+*
+* - Runs only during real completion (`exec.phase === "complete"`); probe
+*   and suggest phases return immediately without effects.
+* - Precedence is structural per occurrence: an effectful completion
+*   returns its own field's command-line or bound value without running
+*   the effect, and structural occurrences re-register their extracted
+*   values in declaration order.  When several scheduled occurrences
+*   share one source, the last occurrence wins—the same rule as repeated
+*   command-line source occurrences.
+* - Completion results that are `undefined` or marked `deferred` are
+*   treated as declined and neither registered nor cached.
+* - A successful result registers its value unless the value is
+*   `undefined`.  When the node is reusable (a direct child whose field
+*   value is the source value), the result is also returned for reuse by
+*   the owning construct so the node is not completed twice; otherwise the
+*   effectful parser's own run-scoped session cache prevents a second
+*   execution, so nodes that are not reusable are only scheduled when a
+*   session is present.  For a source behind a transform such as `map()`
+*   (`preservesSourceValue: false`), the `completeSource` contract still
+*   yields the pre-transform source value, so registration stays correct
+*   while the field's final value is produced separately.
+* - A failed result (e.g., a cancelled prompt) marks the source as failed
+*   and aborts immediately—later effectful completions do not run.
+*
+* When the run-scoped session policy is `"demand-only"` (the phase-two
+* seed pass), the demanded source IDs from
+* {@link collectDemandedDependencyIds} are added to the session before any
+* completion runs, letting effectful parsers defer when no phase-one
+* consumer demands their value.
+*
+* @param nodes The runtime nodes to schedule, in declaration order.
+* @param state The construct's state subtree (for demand detection).
+* @param runtime The dependency runtime context.
+* @param exec The execution context of the owning construct.
+* @param options Scheduling options.
+* @returns The scheduling result: completed nodes for reuse, or the first
+*   failure.
+* @internal
+* @since 1.3.0
+*/
+async function completeEffectfulSourcesAsync(nodes, state, runtime, exec, options) {
+	const empty = {
+		success: true,
+		completed: []
+	};
+	if (exec == null || exec.phase !== "complete") return empty;
+	registerRuntimeSourceMetadata(nodes, runtime);
+	const session = exec.effectfulCompletionSession;
+	if (session?.policy === "demand-only") {
+		const demanded = collectDemandedDependencyIds(options?.demandNodes ?? nodes, state, exec.trace);
+		for (const id of demanded) session.demanded.add(id);
+		propagateDemand(nodes, session);
+	}
+	if (session != null) {
+		for (const result of session.results.values()) if (!result.success) return {
+			success: false,
+			error: result.error
+		};
+	}
+	if (nodes.filter((node) => node.parser.dependencyMetadata?.source?.completeSource != null || node.prepare != null).length === 0 && options?.includeStructural !== true) return empty;
+	const completed = [];
+	const barrierContext = {
+		runtime,
+		exec,
+		schedule: (barrierNodes) => completeEffectfulSourcesAsync(barrierNodes, state, runtime, exec, {
+			isReusable: () => false,
+			isCollected: () => true,
+			includeStructural: true
+		}).then((result) => result.success ? void 0 : result)
+	};
+	const pending = [...nodes];
+	const metadataUniverse = [...nodes];
+	const declarationIndex = new Map(nodes.map((node, index) => [node, index]));
+	const lastPublicationBySource = /* @__PURE__ */ new Map();
+	const recordPublication = (index, sourceId, value) => {
+		const existing = lastPublicationBySource.get(sourceId);
+		if (existing == null || index >= existing.index) lastPublicationBySource.set(sourceId, {
+			index,
+			value
+		});
+		options?.onPublish?.(sourceId, value);
+	};
+	const publishFromNode = (node, sourceId, value) => {
+		runtime.registerSource(sourceId, value);
+		recordPublication(declarationIndex.get(node) ?? 0, sourceId, value);
+	};
+	const providesId = (node, id) => node.parser.dependencyMetadata?.source?.sourceId === id || node.providesSourceIds?.has(id) === true;
+	const demandSession = session?.policy === "demand-only" ? session : void 0;
+	const resolveBarrierAt = async (index) => {
+		const candidate = pending[index];
+		const resolution = await candidate.resolveBarrier(barrierContext);
+		if (resolution != null && "success" in resolution) {
+			session?.results.set(Symbol(barrierFailureDescription), resolution);
+			return resolution;
+		}
+		const replacement = resolution == null ? {
+			...candidate,
+			barrierResolutionState: "unresolvable"
+		} : {
+			...candidate,
+			barrierResolutionState: "resolved",
+			providesSourceIds: resolution.activeProvidesSourceIds,
+			barrierCompletionDependencies: {
+				orderingDependencyIds: resolution.orderingDependencyIds,
+				demandEdges: resolution.demandEdges
+			}
+		};
+		pending[index] = replacement;
+		const originalIndex = declarationIndex.get(candidate);
+		if (originalIndex != null) declarationIndex.set(replacement, originalIndex);
+		const universeIndex = metadataUniverse.indexOf(candidate);
+		if (universeIndex >= 0) metadataUniverse[universeIndex] = replacement;
+		if (resolution != null && demandSession != null) propagateDemand(metadataUniverse, demandSession);
+	};
+	while (pending.length > 0) {
+		const parkingActive = demandSession != null && pending.some(isGatedUnresolvedBarrier);
+		for (let i = 0; i < pending.length; i++) {
+			const candidate = pending[i];
+			if (candidate.resolveBarrier == null || candidate.barrierResolutionState != null) continue;
+			const requires = candidate.requiresSourceId;
+			if (requires == null) continue;
+			if (parkingActive && demandSession != null && !demandSession.demanded.has(requires)) continue;
+			if (pending.some((other) => other !== candidate && providesId(other, requires))) continue;
+			const failure = await resolveBarrierAt(i);
+			if (failure != null) return failure;
+		}
+		const ordered = orderDependencyNodes(pending);
+		let node = ordered[0];
+		if (demandSession != null && pending.some(isGatedUnresolvedBarrier) && demandSession != null) {
+			const parked = collectParkedNodes(pending, demandSession);
+			const isSkippedBarrier = (candidate) => candidate.resolveBarrier != null && candidate.barrierResolutionState == null && candidate.requiresSourceId != null && !demandSession.demanded.has(candidate.requiresSourceId);
+			const selectable = ordered.find((candidate) => !parked.has(candidate) && !isSkippedBarrier(candidate));
+			if (selectable != null) node = selectable;
+			else {
+				const stalled = ordered.find((candidate) => candidate.resolveBarrier != null && candidate.barrierResolutionState == null);
+				if (stalled != null) {
+					const failure = await resolveBarrierAt(pending.indexOf(stalled));
+					if (failure != null) return failure;
+					continue;
+				}
+			}
+		}
+		if (node.resolveBarrier != null && node.barrierResolutionState == null) {
+			const failure = await resolveBarrierAt(pending.indexOf(node));
+			if (failure != null) return failure;
+			continue;
+		}
+		pending.splice(pending.indexOf(node), 1);
+		if (node.prepare != null) {
+			const barrierIndex = declarationIndex.get(node) ?? 0;
+			const publishedDuringPrepare = /* @__PURE__ */ new Set();
+			const nodeBarrierContext = {
+				...barrierContext,
+				schedule: (barrierNodes) => completeEffectfulSourcesAsync(barrierNodes, state, runtime, exec, {
+					isReusable: () => false,
+					isCollected: () => true,
+					includeStructural: true,
+					onPublish: (sourceId, value) => {
+						publishedDuringPrepare.add(sourceId);
+						recordPublication(barrierIndex, sourceId, value);
+					}
+				}).then((result$1) => result$1.success ? void 0 : result$1)
+			};
+			const barrierFailure = await node.prepare(nodeBarrierContext);
+			if (barrierFailure != null) return barrierFailure;
+			for (const sourceId of publishedDuringPrepare) {
+				const entry = lastPublicationBySource.get(sourceId);
+				if (entry != null && entry.index > barrierIndex) {
+					runtime.registerSource(sourceId, entry.value);
+					options?.onPublish?.(sourceId, entry.value);
+				}
+			}
+			continue;
+		}
+		const source = node.parser.dependencyMetadata?.source;
+		if (source == null) continue;
+		if (source.completeSource == null) {
+			const derived = node.parser.dependencyMetadata?.derived;
+			const rawInput = getNodeRawInput(node);
+			if (derived != null && rawInput != null) {
+				if (runtime.propagateSourceFailure(derived.dependencyIds, formatDependencyNodeMetavar(node), source.sourceId)) continue;
+				const replayed = await replayDerivedParserAsync(node, rawInput, runtime);
+				if (replayed == null) continue;
+				if (!replayed.success) {
+					runtime.markSourceFailed(source.sourceId);
+					propagateRuntimeSourceFailures(nodes, runtime);
+					return {
+						success: false,
+						error: includeSourceFailureChain(replayed.error, source.sourceId, runtime)
+					};
+				}
+				if (replayed.deferred === true) continue;
+				publishFromNode(node, source.sourceId, replayed.value);
+				if (source.preservesSourceValue && (options?.isReusable?.(node) ?? true)) completed.push({
+					key: node.path[node.path.length - 1],
+					result: replayed
+				});
+				continue;
+			}
+			const collected = options?.isCollected?.(node) ?? options?.isReusable?.(node) ?? true;
+			if (source.extractSourceValue == null || collected === false) continue;
+			const extracted = await source.extractSourceValue(node.state);
+			if (extracted?.success === true) {
+				publishFromNode(node, source.sourceId, extracted.value);
+				continue;
+			}
+			if (options?.includeStructural === true && extracted?.success !== false && node.matched !== true && source.preservesSourceValue && source.getMissingSourceValue != null && !runtime.hasSource(source.sourceId) && !runtime.isSourceFailed(source.sourceId)) {
+				let fallback = session?.missingDefaultsByOccurrence.get(source.getMissingSourceValue);
+				if (fallback == null) {
+					try {
+						fallback = await source.getMissingSourceValue();
+					} catch (e) {
+						fallback = {
+							success: false,
+							error: message`Default value evaluation failed: ${e instanceof Error ? e.message : String(e)}`
+						};
+					}
+					session?.missingDefaultsByOccurrence.set(source.getMissingSourceValue, fallback);
+				}
+				if (fallback.success) publishFromNode(node, source.sourceId, fallback.value);
+				else {
+					runtime.markSourceFailed(source.sourceId);
+					propagateRuntimeSourceFailures(nodes, runtime);
+					return {
+						success: false,
+						error: includeSourceFailureChain(fallback.error, source.sourceId, runtime)
+					};
+				}
+			}
+			continue;
+		}
+		const pathKey = serializeSchedulingPath(node.path);
+		const priorResult = session?.completedByPath.get(pathKey);
+		if (priorResult != null) {
+			if (source.preservesSourceValue && (options?.isReusable?.(node) ?? true)) completed.push({
+				key: node.path[node.path.length - 1],
+				result: priorResult
+			});
+			if (exec.republishCachedCompletions === true && priorResult.success && priorResult.value !== void 0) publishFromNode(node, source.sourceId, priorResult.value);
+			continue;
+		}
+		const reusable = source.preservesSourceValue && (options?.isReusable?.(node) ?? true);
+		if (!reusable && session == null) continue;
+		const childExec = {
+			...exec,
+			path: node.path,
+			republishCachedCompletions: void 0
+		};
+		const result = await source.completeSource(node.state, childExec);
+		if (result == null) continue;
+		if (!result.success) {
+			runtime.markSourceFailed(source.sourceId);
+			propagateRuntimeSourceFailures(nodes, runtime);
+			return {
+				success: false,
+				error: includeSourceFailureChain(result.error, source.sourceId, runtime)
+			};
+		}
+		if (result.deferred === true) continue;
+		session?.completedByPath.set(pathKey, result);
+		if (reusable) completed.push({
+			key: node.path[node.path.length - 1],
+			result
+		});
+		if (result.value !== void 0) publishFromNode(node, source.sourceId, result.value);
+	}
+	return {
+		success: true,
+		completed
+	};
+}
+/**
+* Serializes a scheduling node path into a stable string key, using
+* length-prefixed segments so no separator escaping is needed.  Shared
+* with constructs that key run-scoped session entries by path (e.g.,
+* `conditional()`'s prepared branch selections).
+*
+* @internal
+* @since 1.3.0
+*/
+function serializeSchedulingPath(path) {
+	return path.map(serializePathSegment).join("");
+}
+/**
+* Checks if a value is a plain object (not a class instance) for the
+* purpose of recursive state traversal.
+*/
+function isPlainObject(value) {
+	if (typeof value !== "object" || value === null) return false;
+	const proto = Object.getPrototypeOf(value);
+	return proto === Object.prototype || proto === null;
+}
+/**
+* Resolves a single {@link DeferredParseState} using the dependency runtime.
+*
+* Returns the replay result if all dependencies are available, or the
+* preliminary result if dependencies are missing.
+*/
+function resolveSingleDeferred(deferred, runtime) {
+	const isMultiDep = deferred.dependencyIds != null && deferred.dependencyIds.length > 0;
+	const depIds = isMultiDep ? deferred.dependencyIds : [deferred.dependencyId];
+	const resolution = runtime.resolveDependencies({
+		dependencyIds: depIds,
+		defaultValues: deferred.defaultValues
+	});
+	if (resolution.kind !== "resolved") return deferred.preliminaryResult;
+	if (resolution.usedDefaults.every((d) => d)) return deferred.preliminaryResult;
+	const depValue = isMultiDep ? resolution.values : resolution.values[0];
+	const result = deferred.parser[parseWithDependency](deferred.rawInput, depValue);
+	if (isPromiseLike$1(result)) throw new TypeError("resolveStateWithRuntime() received an async parseWithDependency() result. Use resolveStateWithRuntimeAsync() instead.");
+	return result;
+}
+function resolveSingleDeferredAsync(deferred, runtime) {
+	const isMultiDep = deferred.dependencyIds != null && deferred.dependencyIds.length > 0;
+	const depIds = isMultiDep ? deferred.dependencyIds : [deferred.dependencyId];
+	const resolution = runtime.resolveDependencies({
+		dependencyIds: depIds,
+		defaultValues: deferred.defaultValues
+	});
+	if (resolution.kind !== "resolved") return Promise.resolve(deferred.preliminaryResult);
+	if (resolution.usedDefaults.every((d) => d)) return Promise.resolve(deferred.preliminaryResult);
+	const depValue = isMultiDep ? resolution.values : resolution.values[0];
+	return Promise.resolve(deferred.parser[parseWithDependency](deferred.rawInput, depValue));
+}
+/**
+* Recursively collects dependency source values from {@link DependencySourceState}
+* objects found in the state tree and registers them in the runtime.
+*
+* This must run BEFORE deferred resolution so that all source values
+* are available when replaying derived parsers.
+*
+* @param state The state tree to traverse.
+* @param runtime The dependency runtime context to populate.
+* @param visited Cycle guard for recursive traversal.
+* @param excludedFields Optional property keys to skip at the current level.
+*                       This exclusion set is not propagated recursively.
+*/
+function collectSourcesFromState(state, runtime, visited = /* @__PURE__ */ new WeakSet(), excludedFields) {
+	if (state == null || typeof state !== "object") return;
+	if (visited.has(state)) return;
+	visited.add(state);
+	if (isDependencySourceState(state)) {
+		const depId = state[dependencyId];
+		const result = state.result;
+		if (depId != null && result.success) runtime.registerSource(depId, result.value);
+		else if (depId != null) runtime.markSourceFailed(depId);
+		return;
+	}
+	if (isDeferredParseState(state)) return;
+	if (Array.isArray(state)) {
+		for (const item of state) collectSourcesFromState(item, runtime, visited);
+		return;
+	}
+	if (typeof state === "object") for (const key of Reflect.ownKeys(state)) {
+		if (excludedFields?.has(key)) continue;
+		collectSourcesFromState(state[key], runtime, visited);
+	}
+}
+/**
+* Recursively resolves all {@link DeferredParseState} objects in a state
+* tree using the dependency runtime (sync).
+*
+* Performs a two-pass traversal:
+*  1. Collect all {@link DependencySourceState} values into the runtime.
+*  2. Resolve all {@link DeferredParseState} using the populated runtime.
+*
+* This replaces the old `resolveDeferredParseStates` with runtime-based
+* resolution.  Only traverses plain objects and arrays; class instances
+* and primitives are returned as-is.
+*
+* @param state The state tree to resolve.
+* @param runtime The dependency runtime context.
+* @returns The resolved state tree.
+* @throws {TypeError} If a deferred parser returns a promise-like result from
+*         `parseWithDependency()`. Use {@link resolveStateWithRuntimeAsync}
+*         for async resolution.
+* @internal
+* @since 1.0.0
+*/
+function resolveStateWithRuntime(state, runtime) {
+	collectSourcesFromState(state, runtime);
+	return resolveDeferredInState(state, runtime);
+}
+/** Pass 2 helper: recursively replace DeferredParseState with resolved values. */
+function resolveDeferredInState(state, runtime, visited = /* @__PURE__ */ new WeakSet(), deferredCache = /* @__PURE__ */ new WeakMap()) {
+	if (state == null) return state;
+	if (isDeferredParseState(state)) {
+		const cached = deferredCache.get(state);
+		if (cached !== void 0) return cached;
+		const resolved = resolveSingleDeferred(state, runtime);
+		deferredCache.set(state, resolved);
+		return resolved;
+	}
+	if (isDependencySourceState(state)) return state;
+	if (typeof state === "object") {
+		if (visited.has(state)) return state;
+		visited.add(state);
+	}
+	if (Array.isArray(state)) {
+		const resolved = state.map((item) => resolveDeferredInState(item, runtime, visited, deferredCache));
+		return resolved.every((item, index) => item === state[index]) ? state : resolved;
+	}
+	if (isPlainObject(state)) {
+		const resolvedEntries = Reflect.ownKeys(state).map((key) => [key, resolveDeferredInState(state[key], runtime, visited, deferredCache)]);
+		if (resolvedEntries.every(([key, value]) => value === state[key])) return state;
+		const resolved = Object.create(Object.getPrototypeOf(state));
+		for (const [key, value] of resolvedEntries) resolved[key] = value;
+		return resolved;
+	}
+	return state;
+}
+/**
+* Async version of {@link resolveStateWithRuntime}.
+*
+* @param state The state tree to resolve.
+* @param runtime The dependency runtime context.
+* @returns The resolved state tree.
+* @internal
+* @since 1.0.0
+*/
+function resolveStateWithRuntimeAsync(state, runtime) {
+	collectSourcesFromState(state, runtime);
+	return resolveDeferredInStateAsync(state, runtime);
+}
+/** Async pass 2 helper. */
+async function resolveDeferredInStateAsync(state, runtime, visited = /* @__PURE__ */ new WeakSet(), deferredCache = /* @__PURE__ */ new WeakMap()) {
+	if (state == null) return state;
+	if (isDeferredParseState(state)) {
+		const cached = deferredCache.get(state);
+		if (cached !== void 0) return cached;
+		const resolved = resolveSingleDeferredAsync(state, runtime);
+		deferredCache.set(state, resolved);
+		return resolved;
+	}
+	if (isDependencySourceState(state)) return state;
+	if (typeof state === "object") {
+		if (visited.has(state)) return state;
+		visited.add(state);
+	}
+	if (Array.isArray(state)) {
+		const resolved = await Promise.all(state.map((item) => resolveDeferredInStateAsync(item, runtime, visited, deferredCache)));
+		return resolved.every((item, index) => item === state[index]) ? state : resolved;
+	}
+	if (isPlainObject(state)) {
+		const keys = Reflect.ownKeys(state);
+		const resolvedEntries = await Promise.all(keys.map(async (key) => {
+			return [key, await resolveDeferredInStateAsync(state[key], runtime, visited, deferredCache)];
+		}));
+		if (resolvedEntries.every(([key, value]) => value === state[key])) return state;
+		const resolved = Object.create(Object.getPrototypeOf(state));
+		for (const [key, value] of resolvedEntries) resolved[key] = value;
+		return resolved;
+	}
+	return state;
+}
+/**
+* Determines whether a parser state represents an explicit match (the user
+* provided input) rather than an initial/pending state.
+*
+* @param fieldState The parser's state.
+* @param parser The parser owning that state.
+* @returns `true` when the state reflects command-line input, whether or
+*          not that input passed validation.
+* @internal
+* @since 1.3.0
+*/
+function isMatchedState(fieldState, parser) {
+	if (fieldState === void 0) return false;
+	const innerState = Array.isArray(fieldState) && fieldState.length === 1 ? fieldState[0] : fieldState;
+	if (isPendingDependencySourceState(innerState)) return false;
+	if (parser[unmatchedNonCliDependencySourceStateMarker] === true && innerState != null && typeof innerState === "object" && Object.hasOwn(innerState, "hasCliValue") && innerState.hasCliValue === false) return false;
+	if (fieldState === parser.initialState) return false;
+	return true;
+}
+/**
+* Builds {@link RuntimeNode}s from field→parser pairs and a state record.
+*
+* Used by `object()` and `merge()` constructs.
+*
+* @param pairs Field→parser pairs.
+* @param state The state record keyed by field name.
+* @param parentPath Optional parent path prefix.
+* @returns An array of runtime nodes.
+* @internal
+* @since 1.0.0
+*/
+function buildRuntimeNodesFromPairs(pairs, state, parentPath) {
+	const prefix = parentPath ?? [];
+	const nodes = [];
+	for (const [field, parser] of pairs) {
+		const fieldState = Object.hasOwn(state, field) ? state[field] : void 0;
+		const isDerived = parser.dependencyMetadata?.derived != null;
+		const rawInput = isDerived ? extractRawInputFromState(fieldState) : void 0;
+		const defaultDependencyValues = isDerived ? getDefaultDependencySnapshot(fieldState) : void 0;
+		nodes.push({
+			path: [...prefix, field],
+			parser,
+			state: fieldState,
+			matched: isMatchedState(fieldState, parser),
+			...rawInput != null ? { rawInput } : {},
+			...defaultDependencyValues != null ? { defaultDependencyValues } : {}
+		});
+	}
+	return nodes;
+}
+/**
+* Reads a derived parser state's snapshotted default dependency values.
+*
+* Nodes must carry the parse-time snapshot so replay never re-evaluates a
+* dynamic `getDefaultDependencyValues()` thunk.
+*
+* @param state The derived parser's state.
+* @returns The snapshotted values, or `undefined` when the state carries
+*          none.
+* @internal
+* @since 1.3.0
+*/
+function getDefaultDependencySnapshot(state) {
+	return getDefaultDependencySnapshotInner(state, /* @__PURE__ */ new Set());
+}
+function getDefaultDependencySnapshotInner(state, visited) {
+	if (state == null || typeof state !== "object") return void 0;
+	if (visited.has(state)) return void 0;
+	visited.add(state);
+	const direct = getSnapshottedDefaultDependencyValues(state);
+	if (direct != null) return direct;
+	if (Array.isArray(state)) {
+		for (let index = state.length - 1; index >= 0; index--) {
+			const snapshot = getDefaultDependencySnapshotInner(state[index], visited);
+			if (snapshot != null) return snapshot;
+		}
+		return;
+	}
+	const nested = [];
+	for (const value of Object.values(state)) {
+		const snapshot = getDefaultDependencySnapshotInner(value, visited);
+		if (snapshot != null) nested.push(snapshot);
+	}
+	return nested.length === 1 ? nested[0] : void 0;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/annotation-state.js
+/**
+* Shared targets for annotation-view proxies.
+*
+* Maps a proxy returned by {@link withAnnotationView} back to its original
+* target object.
+*
+* @internal
+*/
+const annotationViewTargets = /* @__PURE__ */ new WeakMap();
+const delegatedAnnotationCloneTargets = /* @__PURE__ */ new WeakMap();
+/**
+* Unwraps an annotation-view proxy to its original target object.
+*
+* @param value The candidate value that may be an annotation-view proxy.
+* @returns The original target object when the input is a tracked
+*          annotation-view proxy; otherwise the input value unchanged.
+* @internal
+*/
+function unwrapAnnotationView(value) {
+	if (value == null || typeof value !== "object") return value;
+	return annotationViewTargets.get(value) ?? value;
+}
+function unwrapDelegatedAnnotationClone(value) {
+	if (value == null || typeof value !== "object") return value;
+	return delegatedAnnotationCloneTargets.get(value) ?? value;
+}
+/**
+* Creates an annotation-aware proxy without changing the target shape.
+*
+* @param state The object state to expose through an annotation-aware view.
+* @param annotations The annotations to surface through the proxy.
+* @returns A proxy over the unwrapped target object that reports the supplied
+*          annotations while preserving the target's structural behavior.
+* @since 1.0.0
+*/
+function withAnnotationView(state, annotations) {
+	const target = unwrapAnnotationView(state);
+	const view = new Proxy(target, {
+		get(target$1, key) {
+			if (key === annotationKey) return annotations;
+			const value = Reflect.get(target$1, key, target$1);
+			return typeof value === "function" ? value.bind(target$1) : value;
+		},
+		has(target$1, key) {
+			return key === annotationKey || Reflect.has(target$1, key);
+		}
+	});
+	annotationViewTargets.set(view, target);
+	return view;
+}
+/**
+* Removes Optique's internal primitive-state annotation wrapper when present.
+*
+* @param state The parser state to normalize.
+* @returns The wrapped primitive sentinel when the input is an injected
+*          annotation wrapper; otherwise the original input unchanged.
+* @internal
+*/
+function normalizeInjectedAnnotationState(state) {
+	return unwrapInjectedAnnotationWrapper(state);
+}
+function isNonPlainDelegatedObject(state) {
+	const proto = Object.getPrototypeOf(state);
+	if (proto === Array.prototype || proto === Date.prototype || proto === Map.prototype || proto === Set.prototype || proto === RegExp.prototype) return false;
+	return proto !== Object.prototype && proto !== null;
+}
+function inheritDelegatedAnnotations(parentState, childState) {
+	const target = normalizeDelegatedAnnotationState(childState);
+	const delegatedState = inheritAnnotations(parentState, target);
+	if (delegatedState !== target) delegatedAnnotationCloneTargets.set(delegatedState, target);
+	return delegatedState;
+}
+/**
+* Removes Optique's internal annotation carriers from a delegated state.
+*
+* This unwraps primitive-state annotation wrappers, tracked delegated clones,
+* and annotation-view proxies used for object states.
+*
+* @param state The delegated state to normalize.
+* @returns The original underlying state value.
+* @internal
+*/
+function normalizeDelegatedAnnotationState(state) {
+	return normalizeInjectedAnnotationState(unwrapDelegatedAnnotationClone(unwrapAnnotationView(state)));
+}
+/**
+* Returns whether the given state uses an internal delegated annotation carrier.
+*
+* @param state The candidate state to inspect.
+* @returns `true` when the state is an injected primitive wrapper, a tracked
+*          delegated clone, or an annotation-view proxy.
+* @internal
+*/
+function hasDelegatedAnnotationCarrier(state) {
+	return state != null && typeof state === "object" && (isInjectedAnnotationWrapper(state) || delegatedAnnotationCloneTargets.has(state) || annotationViewTargets.has(state));
+}
+function getOrCreateNestedNormalizationClone(entry) {
+	entry.clone ??= entry.createClone();
+	return entry.clone;
+}
+function getPendingNestedNormalizationEntry(originalValue, normalizedValue, seen) {
+	if (originalValue == null || typeof originalValue !== "object") return void 0;
+	const entry = seen.get(originalValue);
+	return entry != null && entry.clone != null && entry.clone === normalizedValue && (!entry.finalized || entry.preferCloneOnRead) ? entry : void 0;
+}
+function createPendingNestedNormalizationClone(source) {
+	if (!Array.isArray(source)) return Object.create(Object.getPrototypeOf(source));
+	if (Object.getPrototypeOf(source) === Array.prototype) return [];
+	try {
+		return source.slice(0, 0);
+	} catch {
+		return [];
+	}
+}
+function createPendingNestedNormalizationCollectionClone(source) {
+	const proto = Object.getPrototypeOf(source);
+	if (source instanceof Map && proto === Map.prototype) return /* @__PURE__ */ new Map();
+	if (source instanceof Set && proto === Set.prototype) return /* @__PURE__ */ new Set();
+	const Constructor = source.constructor;
+	if (typeof Constructor === "function") try {
+		return new Constructor();
+	} catch {}
+	return source instanceof Map ? /* @__PURE__ */ new Map() : /* @__PURE__ */ new Set();
+}
+function normalizeNestedDelegatedStructuredState(source, seen, preferPendingClone) {
+	const entry = {
+		clone: void 0,
+		createClone: () => createPendingNestedNormalizationClone(source),
+		finalized: false,
+		result: source,
+		preferCloneOnRead: false
+	};
+	seen.set(source, entry);
+	const overrides = /* @__PURE__ */ new Map();
+	let changed = false;
+	let hasPendingAliasOverride = false;
+	for (const key of Reflect.ownKeys(source)) {
+		const descriptor = Object.getOwnPropertyDescriptor(source, key);
+		if (descriptor == null || !("value" in descriptor)) continue;
+		const nextValue = normalizeNestedDelegatedAnnotationState(descriptor.value, seen, true);
+		if (nextValue === descriptor.value) continue;
+		overrides.set(key, nextValue);
+		if (getPendingNestedNormalizationEntry(descriptor.value, nextValue, seen) == null) changed = true;
+		else hasPendingAliasOverride = true;
+	}
+	if (!changed && !hasPendingAliasOverride) {
+		entry.finalized = true;
+		entry.result = source;
+		return source;
+	}
+	const descriptors = Object.getOwnPropertyDescriptors(source);
+	for (const [key, nextValue] of overrides) {
+		const descriptor = descriptors[key];
+		if (descriptor == null || !("value" in descriptor)) continue;
+		descriptors[key] = {
+			...descriptor,
+			value: nextValue
+		};
+	}
+	const clone = getOrCreateNestedNormalizationClone(entry);
+	Object.defineProperties(clone, descriptors);
+	entry.finalized = true;
+	entry.preferCloneOnRead = !changed && hasPendingAliasOverride;
+	entry.result = changed ? clone : source;
+	return changed || preferPendingClone ? clone : source;
+}
+function normalizeNestedDelegatedMapState(source, seen, preferPendingClone) {
+	const entry = {
+		clone: void 0,
+		createClone: () => createPendingNestedNormalizationCollectionClone(source),
+		finalized: false,
+		result: source,
+		preferCloneOnRead: false
+	};
+	seen.set(source, entry);
+	const normalizedEntries = [];
+	const overrides = /* @__PURE__ */ new Map();
+	let changed = false;
+	let hasPendingAliasOverride = false;
+	for (const [key, value] of source) {
+		const nextKey = normalizeNestedDelegatedAnnotationState(key, seen, true);
+		const nextValue = normalizeNestedDelegatedAnnotationState(value, seen, true);
+		normalizedEntries.push([nextKey, nextValue]);
+		if (nextKey !== key) if (getPendingNestedNormalizationEntry(key, nextKey, seen) == null) changed = true;
+		else hasPendingAliasOverride = true;
+		if (nextValue !== value) if (getPendingNestedNormalizationEntry(value, nextValue, seen) == null) changed = true;
+		else hasPendingAliasOverride = true;
+	}
+	for (const key of Reflect.ownKeys(source)) {
+		const descriptor = Object.getOwnPropertyDescriptor(source, key);
+		if (descriptor == null || !("value" in descriptor)) continue;
+		const nextValue = normalizeNestedDelegatedAnnotationState(descriptor.value, seen, true);
+		if (nextValue === descriptor.value) continue;
+		overrides.set(key, nextValue);
+		if (getPendingNestedNormalizationEntry(descriptor.value, nextValue, seen) == null) changed = true;
+		else hasPendingAliasOverride = true;
+	}
+	if (!changed && !hasPendingAliasOverride) {
+		entry.finalized = true;
+		entry.result = source;
+		return source;
+	}
+	const clone = getOrCreateNestedNormalizationClone(entry);
+	for (const [key, value] of normalizedEntries) clone.set(key, value);
+	const descriptors = Object.getOwnPropertyDescriptors(source);
+	for (const [key, nextValue] of overrides) {
+		const descriptor = descriptors[key];
+		if (descriptor == null || !("value" in descriptor)) continue;
+		descriptors[key] = {
+			...descriptor,
+			value: nextValue
+		};
+	}
+	Object.defineProperties(clone, descriptors);
+	entry.finalized = true;
+	entry.preferCloneOnRead = !changed && hasPendingAliasOverride;
+	entry.result = changed ? clone : source;
+	return changed || preferPendingClone ? clone : source;
+}
+function normalizeNestedDelegatedSetState(source, seen, preferPendingClone) {
+	const entry = {
+		clone: void 0,
+		createClone: () => createPendingNestedNormalizationCollectionClone(source),
+		finalized: false,
+		result: source,
+		preferCloneOnRead: false
+	};
+	seen.set(source, entry);
+	const normalizedValues = [];
+	const overrides = /* @__PURE__ */ new Map();
+	let changed = false;
+	let hasPendingAliasOverride = false;
+	for (const value of source) {
+		const nextValue = normalizeNestedDelegatedAnnotationState(value, seen, true);
+		normalizedValues.push(nextValue);
+		if (nextValue === value) continue;
+		if (getPendingNestedNormalizationEntry(value, nextValue, seen) == null) changed = true;
+		else hasPendingAliasOverride = true;
+	}
+	for (const key of Reflect.ownKeys(source)) {
+		const descriptor = Object.getOwnPropertyDescriptor(source, key);
+		if (descriptor == null || !("value" in descriptor)) continue;
+		const nextValue = normalizeNestedDelegatedAnnotationState(descriptor.value, seen, true);
+		if (nextValue === descriptor.value) continue;
+		overrides.set(key, nextValue);
+		if (getPendingNestedNormalizationEntry(descriptor.value, nextValue, seen) == null) changed = true;
+		else hasPendingAliasOverride = true;
+	}
+	if (!changed && !hasPendingAliasOverride) {
+		entry.finalized = true;
+		entry.result = source;
+		return source;
+	}
+	const clone = getOrCreateNestedNormalizationClone(entry);
+	for (const value of normalizedValues) clone.add(value);
+	const descriptors = Object.getOwnPropertyDescriptors(source);
+	for (const [key, nextValue] of overrides) {
+		const descriptor = descriptors[key];
+		if (descriptor == null || !("value" in descriptor)) continue;
+		descriptors[key] = {
+			...descriptor,
+			value: nextValue
+		};
+	}
+	Object.defineProperties(clone, descriptors);
+	entry.finalized = true;
+	entry.preferCloneOnRead = !changed && hasPendingAliasOverride;
+	entry.result = changed ? clone : source;
+	return changed || preferPendingClone ? clone : source;
+}
+/**
+* Recursively removes delegated annotation carriers from plain-object, array,
+* and built-in collection structures.
+*
+* Nested plain objects, arrays, Maps, and Sets are shallow-cloned only when a
+* delegated carrier is found below them. Other non-plain objects are unwrapped
+* at the top level and then preserved as-is to avoid mutating or reconstructing
+* class instances.
+*
+* @param value The candidate value to normalize.
+* @param seen Tracks already-normalized objects so cyclic values keep their
+*             shape.
+* @returns The original value when no delegated carriers are present, or a
+*          normalized clone with delegated carriers removed.
+* @internal
+*/
+function normalizeNestedDelegatedAnnotationState(value, seen = /* @__PURE__ */ new WeakMap(), preferPendingClone = false) {
+	const normalized = normalizeDelegatedAnnotationState(value);
+	if (normalized == null || typeof normalized !== "object") return normalized;
+	const source = normalized;
+	const existing = seen.get(source);
+	if (existing != null) {
+		if (!existing.finalized) return getOrCreateNestedNormalizationClone(existing);
+		return preferPendingClone && existing.preferCloneOnRead ? getOrCreateNestedNormalizationClone(existing) : existing.result;
+	}
+	if (Array.isArray(source)) return normalizeNestedDelegatedStructuredState(source, seen, preferPendingClone);
+	if (source instanceof Map) return normalizeNestedDelegatedMapState(source, seen, preferPendingClone);
+	if (source instanceof Set) return normalizeNestedDelegatedSetState(source, seen, preferPendingClone);
+	const proto = Object.getPrototypeOf(source);
+	if (proto !== Object.prototype && proto !== null) return normalized;
+	return normalizeNestedDelegatedStructuredState(source, seen, preferPendingClone);
+}
+/**
+* Creates a short-lived delegated state that exposes the parent's annotations
+* regardless of the child state's runtime shape.
+*
+* Primitive and nullish states use `injectAnnotations()`, clone-based object
+* delegation is tracked so it can be normalized back out later, and non-plain
+* objects use an annotation-view proxy so class invariants such as private
+* fields remain intact.
+*
+* @param parentState The state carrying the annotations to delegate.
+* @param childState The child state that should observe those annotations.
+* @returns A delegated child state that exposes the parent's annotations.
+* @internal
+*/
+function getDelegatedAnnotationState(parentState, childState) {
+	const annotations = getAnnotations(parentState);
+	if (annotations === void 0) return childState;
+	if (isInjectedAnnotationWrapper(childState)) return injectAnnotations(normalizeInjectedAnnotationState(childState), annotations);
+	if (childState == null || typeof childState !== "object") return injectAnnotations(childState, annotations);
+	if (getAnnotations(childState) === annotations && (delegatedAnnotationCloneTargets.has(childState) || annotationViewTargets.has(childState))) return childState;
+	if (isNonPlainDelegatedObject(childState)) return withAnnotationView(childState, annotations);
+	return inheritDelegatedAnnotations(parentState, childState);
+}
+/**
+* Returns whether a state is still at the initial sentinel after normalizing
+* Optique's injected annotation wrapper.
+*
+* This treats plain `undefined` and annotation-wrapped `undefined` the same.
+*
+* @param state The parser state to inspect.
+* @returns `true` when the normalized state is still `undefined`;
+*          otherwise `false`.
+* @internal
+*/
+function isAnnotationWrappedInitialState(state) {
+	return normalizeInjectedAnnotationState(state) === void 0;
+}
+/**
+* Propagates parent annotations into a child parse state when the child parser
+* explicitly opts into parent annotation inheritance.
+*
+* @param parentState The parent parser state that may carry annotations.
+* @param childState The child parse state that may receive inherited
+*                   annotations.
+* @param parser The child parser whose inheritance marker controls whether
+*               wrapper injection is allowed.
+* @returns The original child state when no injection is needed or possible,
+*          or an annotation-injected child state that preserves the original
+*          sentinel or object shape when inheritance applies.
+* @internal
+*/
+function getWrappedChildParseState(parentState, childState, parser) {
+	const annotations = getAnnotations(parentState);
+	const shouldInheritAnnotations = Reflect.get(parser, inheritParentAnnotationsKey) === true;
+	if (childState == null) {
+		if (annotations !== void 0 && shouldInheritAnnotations) return injectAnnotations(childState, annotations);
+		return childState;
+	}
+	if (annotations === void 0 || typeof childState !== "object" || getAnnotations(childState) === annotations || !shouldInheritAnnotations) return childState;
+	const injectedState = injectAnnotations(childState, annotations);
+	return getAnnotations(injectedState) === annotations ? injectedState : childState;
+}
+/**
+* Propagates parent annotations into a child state while preserving the child
+* state's shape for parsers that do not opt into full wrapper injection.
+*
+* @param parentState The parent parser state that may carry annotations.
+* @param childState The child state that may receive inherited annotations.
+* @param parser The child parser whose inheritance marker controls whether
+*               full wrapper injection is allowed.
+* @returns The original child state when no wrapping is needed, an
+*          annotation-injected child state when inheritance applies, or an
+*          annotation-view proxy that preserves the child's object shape.
+* @internal
+*/
+function getWrappedChildState(parentState, childState, parser) {
+	const annotations = getAnnotations(parentState);
+	const shouldInheritAnnotations = Reflect.get(parser, inheritParentAnnotationsKey) === true;
+	if (childState == null) {
+		if (annotations !== void 0 && shouldInheritAnnotations) return injectAnnotations(childState, annotations);
+		return childState;
+	}
+	if (annotations === void 0 || typeof childState !== "object" || getAnnotations(childState) === annotations) return childState;
+	if (shouldInheritAnnotations) {
+		const injectedState = injectAnnotations(childState, annotations);
+		if (getAnnotations(injectedState) === annotations) return injectedState;
+	}
+	return withAnnotationView(childState, annotations);
+}
+/**
+* Reconciles object-owned child state with parent annotations using the same
+* shared object-state inheritance rule across parser families.
+*
+* @param parentState The parent parser state that may carry annotations.
+* @param childState The object-owned child state to reconcile.
+* @returns The original child state when no reconciliation is needed, or a
+*          child state with inherited annotations when the object state should
+*          carry the parent's annotations.
+* @internal
+*/
+function reconcileObjectChildState(parentState, childState) {
+	const annotations = getAnnotations(parentState);
+	if (annotations === void 0 || childState == null || typeof childState !== "object" || getAnnotations(childState) === annotations) return childState;
+	return inheritAnnotations(parentState, childState);
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/doc-metadata.js
+const nodes = /* @__PURE__ */ new WeakMap();
+const values = /* @__PURE__ */ new WeakMap();
+const usageSnapshots = /* @__PURE__ */ new WeakMap();
+const termSnapshots = /* @__PURE__ */ new WeakMap();
+function snapshotUsage(usage) {
+	const existing = usageSnapshots.get(usage);
+	if (existing != null) return existing;
+	const snapshot = Object.freeze(usage.map(snapshotUsageTerm));
+	usageSnapshots.set(usage, snapshot);
+	return snapshot;
+}
+function snapshotUsageTerm(term) {
+	const existing = termSnapshots.get(term);
+	if (existing != null) return existing;
+	let snapshot;
+	switch (term.type) {
+		case "option":
+			snapshot = {
+				...term,
+				names: Object.freeze([...term.names])
+			};
+			break;
+		case "command":
+			snapshot = {
+				...term,
+				...term.aliases != null && { aliases: Object.freeze([...term.aliases]) },
+				...term.hiddenAliases != null && { hiddenAliases: Object.freeze([...term.hiddenAliases]) },
+				...term.usageLine != null && typeof term.usageLine !== "function" && { usageLine: snapshotUsage(term.usageLine) }
+			};
+			break;
+		case "optional":
+		case "sequence":
+			snapshot = {
+				type: term.type,
+				terms: snapshotUsage(term.terms)
+			};
+			break;
+		case "multiple":
+			snapshot = {
+				type: "multiple",
+				terms: snapshotUsage(term.terms),
+				min: term.min,
+				...term.acceptsEmpty != null && { acceptsEmpty: term.acceptsEmpty }
+			};
+			break;
+		case "exclusive":
+			snapshot = {
+				type: "exclusive",
+				terms: Object.freeze(term.terms.map(snapshotUsage)),
+				...term.acceptsEmpty != null && { acceptsEmpty: term.acceptsEmpty }
+			};
+			break;
+		default: snapshot = { ...term };
+	}
+	Object.freeze(snapshot);
+	termSnapshots.set(term, snapshot);
+	return snapshot;
+}
+/**
+* Captures only constructor-owned built-in value documentation.
+* @param parser The built-in value parser's final identity.
+* @param metadata Static formatting facts owned by its constructor.
+* @returns The same parser, with private documentation metadata registered.
+* @internal
+*/
+function captureDocValue(parser, metadata) {
+	values.set(parser, Object.freeze({
+		...metadata,
+		choices: metadata.choices == null ? void 0 : Object.freeze(metadata.choices.slice())
+	}));
+	return parser;
+}
+/**
+* Captures metadata at the return boundary of a listed built-in constructor.
+* @param parser The supported parser's final identity and static usage.
+* @param metadata Constructor-owned documentation inputs to snapshot.
+* @returns The same parser, with private documentation metadata registered.
+* @internal
+*/
+function captureDocParser(parser, metadata) {
+	nodes.set(parser, {
+		...metadata,
+		brief: metadata.brief == null ? void 0 : cloneMessage(metadata.brief),
+		description: metadata.description == null ? void 0 : cloneMessage(metadata.description),
+		footer: metadata.footer == null ? void 0 : cloneMessage(metadata.footer),
+		defaultMessage: metadata.defaultMessage == null ? void 0 : cloneMessage(metadata.defaultMessage),
+		usageLine: typeof metadata.usageLine === "function" || metadata.usageLine == null ? metadata.usageLine : snapshotUsage(metadata.usageLine),
+		children: metadata.children?.slice(),
+		aliases: metadata.aliases?.slice(),
+		hiddenAliases: metadata.hiddenAliases?.slice(),
+		usage: snapshotUsage(parser.usage)
+	});
+	return parser;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/empty-input.js
+/**
+* The state of an empty step that leaves its input state unchanged.
+* @internal
+*/
+const UNCHANGED = Object.freeze({ unchanged: true });
+/**
+* Returns the state that an empty step produces from the given initial
+* state.
+* @param next The step's resulting state.
+* @param initialState The state the step started from.
+* @returns The resulting state.
+* @internal
+*/
+function resolveEmptyStepState(next, initialState) {
+	return "unchanged" in next ? initialState : next.state(initialState);
+}
+const emptyInputFactsKey = Symbol("emptyInputFacts");
+function initialStateBinding(parser) {
+	let target = parser;
+	while (target != null) {
+		const descriptor = Object.getOwnPropertyDescriptor(target, "initialState");
+		if (descriptor != null) return "value" in descriptor ? {
+			kind: "data",
+			value: descriptor.value
+		} : {
+			kind: "accessor",
+			get: descriptor.get
+		};
+		target = Object.getPrototypeOf(target);
+	}
+	return {
+		kind: "data",
+		value: void 0
+	};
+}
+function sameInitialState(a, b) {
+	return a.kind === "data" && b.kind === "data" ? Object.is(a.value, b.value) : a.kind === "accessor" && b.kind === "accessor" && a.get === b.get;
+}
+const UNKNOWN = Object.freeze({});
+/**
+* Attaches empty-input facts to a parser.  The facts are stored as a
+* non-enumerable property, so object spread does not copy them, and they
+* are bound to the parser's current `parse`, `complete`, and
+* `initialState`, and mode, so replacing any of those invalidates them.
+* State accessors are bound by getter identity without invoking them.
+* @param parser The parser to annotate.
+* @param facts The facts to attach.
+* @internal
+*/
+function defineEmptyInputFacts(parser, facts) {
+	if (Object.keys(facts).length < 1) {
+		if (!Reflect.deleteProperty(parser, emptyInputFactsKey)) throw new TypeError("Cannot clear empty-input facts on this parser.");
+		return;
+	}
+	Object.defineProperty(parser, emptyInputFactsKey, {
+		value: {
+			facts: Object.freeze({ ...facts }),
+			parse: parser.parse,
+			complete: parser.complete,
+			mode: parser.mode,
+			initialState: initialStateBinding(parser)
+		},
+		configurable: true,
+		enumerable: false,
+		writable: false
+	});
+}
+/**
+* Returns the empty-input facts of a parser, or an empty object when the
+* facts are unknown.
+* @param parser The parser to inspect.
+* @returns The facts known for the parser.
+* @internal
+*/
+function getEmptyInputFacts(parser) {
+	if (!Object.hasOwn(parser, emptyInputFactsKey)) return UNKNOWN;
+	const stored = parser[emptyInputFactsKey];
+	if (stored == null || stored.parse !== parser.parse || stored.complete !== parser.complete || stored.mode !== parser.mode || !sameInitialState(stored.initialState, initialStateBinding(parser))) return UNKNOWN;
+	return stored.facts;
+}
+/**
+* Returns whether `parse(parser, [])` succeeds, when that is known from the
+* facts.
+* @param facts The parser's facts.
+* @returns `true` or `false` when known, `undefined` otherwise.
+* @internal
+*/
+function acceptsEmptyInput(facts) {
+	if (facts.step === "failure") return false;
+	if (facts.step == null) return void 0;
+	return facts.afterStep;
+}
+/**
+* Returns the facts of a parser that fails its empty step and whose
+* completion from the initial state has the given outcome.
+* @param fromInitial Whether completion from the initial state succeeds.
+* @returns The facts.
+* @internal
+*/
+function failingStepFacts(fromInitial) {
+	return {
+		step: "failure",
+		fromInitial
+	};
+}
+/**
+* The state of a wrapper that stores its child's resulting state as the
+* only element of a fresh array.
+*/
+function wrapInFreshArray(child, childInitialState) {
+	return { state: () => [resolveEmptyStepState(child, childInitialState)] };
+}
+/**
+* Computes the facts of `optional(p)` and `withDefault(p, value)` when
+* completing the wrapper from its initial state is known to succeed.
+* @param child The facts of the wrapped parser.
+* @param childInitialState The wrapped parser's initial state.
+* @param fromInitial Whether completing the wrapper from its initial state
+*                    succeeds, or `undefined` when unknown.
+* @returns The facts of the wrapper.
+* @internal
+*/
+function optionalLikeFacts(child, childInitialState, fromInitial) {
+	const facts = computeOptionalLikeFacts(child, childInitialState, fromInitial);
+	return child.probe !== void 0 ? {
+		...facts,
+		probe: computeOptionalLikeFacts(probeFacts(child), childInitialState, fromInitial)
+	} : facts;
+}
+function computeOptionalLikeFacts(child, childInitialState, fromInitial) {
+	if (child.step === "failure") return {
+		step: "success",
+		next: UNCHANGED,
+		afterStep: fromInitial,
+		fromInitial
+	};
+	if (child.step == null) return { fromInitial };
+	return {
+		step: child.step,
+		...child.next == null ? {} : { next: wrapInFreshArray(child.next, childInitialState) },
+		afterStep: child.afterStep,
+		fromInitial
+	};
+}
+/**
+* Computes the facts of `multiple(p, { min })` without a `max` bound.
+* @param child The facts of the repeated parser.
+* @param retainsItem Whether a successful empty step of the child is kept
+*                    as a repetition item, or `undefined` when unknown.
+* @param childInitialState The repeated parser's initial state.
+* @param min The minimum number of items.
+* @returns The facts of the repetition.
+* @internal
+*/
+function multipleFacts(child, retainsItem, childInitialState, min) {
+	const facts = computeMultipleFacts(child, retainsItem, childInitialState, min);
+	return child.probe !== void 0 ? {
+		...facts,
+		probe: computeMultipleFacts(probeFacts(child), retainsItem, childInitialState, min)
+	} : facts;
+}
+function computeMultipleFacts(child, retainsItem, childInitialState, min) {
+	const fromInitial = min < 1;
+	if (child.step === "failure") return min < 1 ? {
+		step: "success",
+		next: UNCHANGED,
+		afterStep: true,
+		fromInitial
+	} : {
+		step: "failure",
+		fromInitial
+	};
+	if (child.step == null || retainsItem == null) return { fromInitial };
+	if (!retainsItem) return {
+		step: "success",
+		next: UNCHANGED,
+		afterStep: min < 1,
+		fromInitial
+	};
+	return {
+		step: child.step,
+		...child.next == null ? {} : { next: wrapInFreshArray(child.next, childInitialState) },
+		afterStep: child.afterStep == null ? void 0 : min <= 1 && child.afterStep,
+		fromInitial
+	};
+}
+function selectZeroInputCandidate(branches) {
+	let index = -1;
+	let count = 0;
+	for (let i = 0; i < branches.length; i++) {
+		const branch = branches[i];
+		if (branch.matchesTokens) continue;
+		if (branch.facts.step == null) return void 0;
+		if (branch.facts.step !== "success") continue;
+		if (index < 0) index = i;
+		count++;
+	}
+	return count === 1 ? { index } : null;
+}
+/**
+* Computes the completion of `or()` and `longestMatch()` from their initial
+* state, which selects the unique zero-input candidate among the branches
+* that cannot match tokens.
+*/
+function exclusiveFromInitial(branches) {
+	const candidate = selectZeroInputCandidate(branches);
+	if (candidate === void 0) return void 0;
+	if (candidate === null) return false;
+	return branches[candidate.index].facts.afterStep;
+}
+/**
+* An exemplar of an exclusive combinator's state after it selected a branch.
+* It is a fresh, non-nullish value, which is all that repetition item checks
+* look at.
+*/
+function exclusiveNextState(index) {
+	return { state: () => [index, {
+		success: true,
+		consumed: []
+	}] };
+}
+/**
+* Computes the facts of `or()`.
+* @param branches The branches of the exclusive combinator.
+* @returns The facts of the combinator.
+* @internal
+*/
+function orFacts(branches) {
+	const facts = computeOrFacts(branches);
+	return branches.some((c) => c.facts.probe !== void 0) ? {
+		...facts,
+		probe: computeOrFacts(branches.map((b) => ({
+			...b,
+			facts: probeFacts(b.facts)
+		})))
+	} : facts;
+}
+function computeOrFacts(branches) {
+	const candidate = selectZeroInputCandidate(branches);
+	if (candidate === void 0) return {};
+	const fromInitial = exclusiveFromInitial(branches);
+	if (candidate === null) return {
+		step: "failure",
+		fromInitial
+	};
+	return {
+		step: "success",
+		next: exclusiveNextState(candidate.index),
+		afterStep: branches[candidate.index].facts.afterStep,
+		fromInitial
+	};
+}
+/**
+* Computes the facts of `longestMatch()`, which selects the first branch
+* whose empty step succeeds, preferring a definitive success over a
+* provisional one.
+* @param branches The branches of the exclusive combinator.
+* @returns The facts of the combinator.
+* @internal
+*/
+function longestMatchFacts(branches) {
+	const facts = computeLongestMatchFacts(branches);
+	return branches.some((c) => c.facts.probe !== void 0) ? {
+		...facts,
+		probe: computeLongestMatchFacts(branches.map((b) => ({
+			...b,
+			facts: probeFacts(b.facts)
+		})))
+	} : facts;
+}
+function computeLongestMatchFacts(branches) {
+	const fromInitial = exclusiveFromInitial(branches);
+	let best = null;
+	for (let i = 0; i < branches.length; i++) {
+		const facts = branches[i].facts;
+		if (facts.step == null) return { fromInitial };
+		if (facts.step === "failure") continue;
+		if (best == null || best.facts.step === "provisional" && facts.step === "success") best = {
+			index: i,
+			facts
+		};
+		if (best.facts.step === "success") break;
+	}
+	if (best == null) return {
+		step: "failure",
+		fromInitial
+	};
+	return {
+		step: "success",
+		next: exclusiveNextState(best.index),
+		afterStep: best.facts.afterStep,
+		fromInitial
+	};
+}
+function all(values) {
+	let unknown = false;
+	for (const value of values) {
+		if (value === false) return false;
+		if (value == null) unknown = true;
+	}
+	return unknown ? void 0 : true;
+}
+/**
+* The state of `object()` after an empty step: a committed field state makes
+* it store a fresh record with the other fields unchanged.
+*/
+function objectNextState(changed) {
+	if (changed.length < 1) return UNCHANGED;
+	return { state: (initialState) => {
+		const record = initialState != null && typeof initialState === "object" ? { ...initialState } : {};
+		for (const [key, next] of changed) record[key] = resolveEmptyStepState(next, record[key]);
+		return record;
+	} };
+}
+/**
+* Computes the facts of a synchronous `object()`.  On an empty buffer
+* `object()` offers each field that cannot match tokens one zero-token
+* step, keeps the resulting state when it changed, and then succeeds only
+* if every field can complete.
+* @param children The fields.
+* @param keys The field keys, parallel to `children`.
+* @returns The facts of the object.
+* @internal
+*/
+function objectFacts(children, keys) {
+	const completion = computeObjectFacts(children, keys);
+	if (!children.some((c) => c.facts.probe !== void 0)) return completion;
+	const probe = computeObjectFacts(children.map((c) => ({
+		...c,
+		facts: probeFacts(c.facts)
+	})), keys);
+	return {
+		...probe,
+		fromInitial: completion.fromInitial,
+		afterStep: probe.step === "success" ? completion.afterStep : void 0,
+		probe
+	};
+}
+function computeObjectFacts(children, keys) {
+	const fromInitial = all(children.map((c) => c.facts.fromInitial));
+	const outcomes = [];
+	const changed = [];
+	let nextKnown = true;
+	for (const [i, child] of children.entries()) {
+		const { step, next } = child.facts;
+		if (child.matchesTokens || step === "failure") outcomes.push(child.facts.fromInitial);
+		else if (step == null) {
+			outcomes.push(void 0);
+			nextKnown = false;
+		} else if (next == null) {
+			nextKnown = false;
+			outcomes.push(child.facts.afterStep === child.facts.fromInitial ? child.facts.afterStep : void 0);
+		} else if ("unchanged" in next) outcomes.push(child.facts.fromInitial);
+		else {
+			changed.push([keys[i], next]);
+			outcomes.push(child.facts.afterStep);
+		}
+	}
+	const accepted = all(outcomes);
+	if (accepted == null) return { fromInitial };
+	if (!accepted) return {
+		step: "failure",
+		fromInitial
+	};
+	return {
+		step: "success",
+		...nextKnown ? { next: objectNextState(changed) } : {},
+		afterStep: true,
+		fromInitial
+	};
+}
+/**
+* Attaches empty-input facts to a parser and returns the parser.
+* @param parser The parser to annotate.
+* @param facts The facts to attach.
+* @returns The same parser.
+* @internal
+*/
+function withEmptyInputFacts(parser, facts) {
+	defineEmptyInputFacts(parser, facts);
+	return parser;
+}
+function probeFacts(facts) {
+	return facts.probe ?? facts;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/usage-internals.js
+/**
+* Projects augmented runner usage onto a recorded canonical command path.
+* Unsupported or ambiguous metadata returns undefined, preserving root usage.
+* No parser, documentation, or usage-override callbacks are evaluated.
+* @param usage The runner's original augmented usage.
+* @param path The canonical path recorded by the failed parse.
+* @param meta The known augmentation boundary, absent without alternatives.
+* @returns The selected grammar, or undefined when projection is uncertain.
+* @internal
+*/
+function projectCommandUsage(usage, path, meta) {
+	if (path.length === 0) return void 0;
+	if (meta == null) return projectCommandTerms(usage, path, 0);
+	const top = usage[0];
+	if (usage.length !== 1 || top.type !== "exclusive" || top.terms.length !== meta.alternativeCount + 1) return void 0;
+	const selected = projectCommandTerms(top.terms[meta.optionCount], path, 0);
+	if (selected == null) return void 0;
+	const options = top.terms.slice(0, meta.optionCount).filter((branch) => branch.some((term) => term.type === "option" && !isUsageHidden(term.hidden)));
+	return options.length === 0 ? selected : [{
+		type: "exclusive",
+		terms: [...options, selected]
+	}];
+}
+function containsCommand(usage) {
+	return usage.some((term) => {
+		switch (term.type) {
+			case "command": return true;
+			case "exclusive": return term.terms.some(containsCommand);
+			case "optional":
+			case "multiple":
+			case "sequence": return containsCommand(term.terms);
+			default: return false;
+		}
+	});
+}
+/** Undefined distinguishes unsupported metadata from a command-free branch. */
+function firstCommandNames(usage) {
+	const hosts = usage.filter((term) => containsCommand([term]));
+	const first = hosts[0];
+	if (first == null) return [];
+	if (first.type === "command") return [first.name];
+	if (hosts.length !== 1) return void 0;
+	if (first.type === "sequence") return firstCommandNames(first.terms);
+	if (first.type !== "exclusive") return void 0;
+	const names = [];
+	for (const branch of first.terms) {
+		const found = firstCommandNames(branch);
+		if (found == null) return void 0;
+		names.push(...found);
+	}
+	return names;
+}
+function projectCommandTerms(usage, path, offset) {
+	if (offset === path.length) return usage;
+	const index = usage.findIndex((term) => containsCommand([term]));
+	if (index < 0) return void 0;
+	const host = usage[index];
+	const prefix = usage.slice(0, index);
+	const suffix = usage.slice(index + 1);
+	const orderedPrefix = prefix.some((term) => term.type === "option" || term.type === "argument" || term.type === "literal");
+	const preserveOrder = (terms$1) => orderedPrefix ? [{
+		type: "sequence",
+		terms: terms$1
+	}] : terms$1;
+	if (host.type === "command") {
+		if (host.name !== path[offset] || isUsageHidden(host.hidden)) return void 0;
+		const rest = projectCommandTerms(suffix, path, offset + 1);
+		return rest == null ? void 0 : preserveOrder([
+			...prefix,
+			host,
+			...rest
+		]);
+	}
+	if (containsCommand(suffix)) return void 0;
+	if (host.type === "sequence") {
+		const terms$1 = projectCommandTerms(host.terms, path, offset);
+		return terms$1 == null ? void 0 : preserveOrder([
+			...prefix,
+			{
+				...host,
+				terms: terms$1
+			},
+			...suffix
+		]);
+	}
+	if (host.type !== "exclusive") return void 0;
+	let selected;
+	for (const branch of host.terms) {
+		const names = firstCommandNames(branch);
+		if (names == null) return void 0;
+		if (!names.includes(path[offset])) continue;
+		if (selected != null) return void 0;
+		selected = branch;
+	}
+	if (selected == null) return void 0;
+	const terms = projectCommandTerms(selected, path, offset);
+	return terms == null ? void 0 : preserveOrder([
+		...prefix,
+		...terms,
+		...suffix
+	]);
+}
+/**
+* Collects option names and command names that are valid as the *immediate*
+* next token at the current parse position ("leading candidates").
+*
+* Unlike the full-tree extractors in `usage.ts`, this function stops
+* descending into a branch as soon as it hits a required (blocking) term —
+* an option, a command, or a required argument.  Optional and zero-or-more
+* terms are traversed but do not block.
+*
+* @param terms  The usage terms to inspect.
+* @param optionNames  Accumulator for leading option names.
+* @param commandNames  Accumulator for leading command names.
+* @returns `true` if every term in `terms` is skippable (i.e., the caller
+*          may continue scanning the next sibling term), `false` otherwise.
+*/
+function collectLeadingCandidates(terms, optionNames, commandNames, includeHidden = false) {
+	if (!terms || !Array.isArray(terms)) return true;
+	for (const term of terms) {
+		if (term.type === "option") {
+			if (includeHidden || !isSuggestionHidden(term.hidden)) for (const name of term.names) optionNames.add(name);
+			return false;
+		}
+		if (term.type === "command") {
+			if (includeHidden || !isSuggestionHidden(term.hidden)) {
+				commandNames.add(term.name);
+				for (const alias of term.aliases ?? []) commandNames.add(alias);
+				for (const alias of term.hiddenAliases ?? []) commandNames.add(alias);
+			}
+			return false;
+		}
+		if (term.type === "argument") return false;
+		if (term.type === "optional") {
+			collectLeadingCandidates(term.terms, optionNames, commandNames, includeHidden);
+			continue;
+		}
+		if (term.type === "multiple") {
+			collectLeadingCandidates(term.terms, optionNames, commandNames, includeHidden);
+			if (term.min === 0) continue;
+			return false;
+		}
+		if (term.type === "sequence") {
+			if (collectLeadingCandidates(term.terms, optionNames, commandNames, includeHidden)) continue;
+			return false;
+		}
+		if (term.type === "exclusive") {
+			let allSkippable = true;
+			for (const branch of term.terms) {
+				const branchSkippable = collectLeadingCandidates(branch, optionNames, commandNames, includeHidden);
+				allSkippable = allSkippable && branchSkippable;
+			}
+			if (allSkippable) continue;
+			return false;
+		}
+	}
+	return true;
+}
+/**
+* Returns the set of command names that are valid as the *immediate* next
+* token, derived from the leading candidates of `usage`.
+*
+* This is the command-only projection of {@link collectLeadingCandidates}
+* and is used to generate accurate "Did you mean?" suggestions in
+* `command()` error messages—suggestions are scoped to commands actually
+* reachable at the current parse position rather than all commands anywhere
+* in the usage tree.
+*
+* @param usage  The usage tree to inspect.
+* @returns A `Set` of command names valid as the next input token.
+*/
+function extractLeadingCommandNames(usage) {
+	const options = /* @__PURE__ */ new Set();
+	const commands = /* @__PURE__ */ new Set();
+	collectLeadingCandidates(usage, options, commands);
+	return commands;
+}
+/** Collects arities along an entered command path. @internal */
+function collectActiveOptionNames(usage, commandPath, names, fromExclusive, includeDirectAfterCommandOptions) {
+	if (commandPath.length === 0) {
+		collectOptionNamesAtCurrentCommandDepth(usage, names, false);
+		return;
+	}
+	const [commandName, ...rest] = commandPath;
+	for (let i = 0; i < usage.length; i++) {
+		const term = usage[i];
+		if (term.type === "command" && term.name === commandName) {
+			const remainingUsage = usage.slice(i + 1);
+			if (rest.length === 0) collectOptionNamesAtCurrentCommandDepth(remainingUsage, names, !fromExclusive && includeDirectAfterCommandOptions);
+			else collectActiveOptionNames(remainingUsage, rest, names, fromExclusive, includeDirectAfterCommandOptions);
+		} else if (term.type === "exclusive") for (const branch of term.terms) collectActiveOptionNames(branch, commandPath, names, true, includeDirectAfterCommandOptions);
+		else if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") collectActiveOptionNames(term.terms, commandPath, names, fromExclusive, includeDirectAfterCommandOptions);
+	}
+}
+/** Collects arities without entering further commands. @internal */
+function collectOptionNamesAtCurrentCommandDepth(usage, names, afterMatchedCommand) {
+	for (const term of usage) if (collectOptionNamesAtCurrentCommandDepthFromTerm(term, names, afterMatchedCommand)) return;
+}
+function collectOptionNamesAtCurrentCommandDepthFromTerm(term, names, afterMatchedCommand) {
+	switch (term.type) {
+		case "command": return !afterMatchedCommand;
+		case "option":
+			if (term.metavar != null) for (const name of term.names) names.value.add(name);
+			else for (const name of term.names) names.flag.add(name);
+			return false;
+		case "optional":
+		case "multiple":
+		case "sequence":
+			collectOptionNamesAtCurrentCommandDepth(term.terms, names, afterMatchedCommand);
+			return false;
+		case "exclusive":
+			for (const branch of term.terms) collectOptionNamesAtCurrentCommandDepth(branch, names, false);
+			return false;
+		case "argument":
+		case "literal":
+		case "passthrough":
+		case "ellipsis": return false;
+	}
+}
+/** Collects scoped root arities across sibling commands. @internal */
+function collectRootOptionNames(usage, names, rootLeadingNames) {
+	for (const term of usage) collectRootOptionNamesFromTerm(term, names, rootLeadingNames);
+}
+function collectRootOptionNamesFromTerm(term, names, rootLeadingNames) {
+	switch (term.type) {
+		case "option":
+			for (const name of term.names) {
+				if (!rootLeadingNames.has(name)) continue;
+				if (term.metavar != null) names.value.add(name);
+				else names.flag.add(name);
+			}
+			return;
+		case "optional":
+		case "multiple":
+		case "sequence":
+			collectRootOptionNames(term.terms, names, rootLeadingNames);
+			return;
+		case "exclusive":
+			for (const branch of term.terms) collectRootOptionNames(branch, names, rootLeadingNames);
+			return;
+		case "argument":
+		case "command":
+		case "literal":
+		case "passthrough":
+		case "ellipsis": return;
+	}
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/short-option.js
+const optionScopeKey = Symbol("optionScope");
+const optionPathKey = Symbol("optionScopePath");
+const scopeSourceKey = Symbol("optionScopeSource");
+const scopeLocations = /* @__PURE__ */ new WeakMap();
+const scopeBindings = /* @__PURE__ */ new WeakMap();
+function getScopeBindings(selections) {
+	let bindings = scopeBindings.get(selections);
+	if (bindings == null) {
+		bindings = /* @__PURE__ */ new WeakMap();
+		scopeBindings.set(selections, bindings);
+	}
+	return bindings;
+}
+function setSelection(selections, source, selected) {
+	if (selections.map.get(source) === selected) return;
+	if (!selections.owned) {
+		const previous = selections.map;
+		selections.map = new Map(previous);
+		scopeBindings.set(selections.map, getScopeBindings(previous));
+		selections.owned = true;
+	}
+	selections.map.set(source, selected);
+}
+function bindScope(source, path, selections) {
+	const boundScopes = getScopeBindings(selections);
+	let node = boundScopes.get(source);
+	if (node == null) {
+		node = {
+			children: /* @__PURE__ */ new Map(),
+			bound: (selections$1, arities, context) => source(selections$1, arities, context, [])
+		};
+		boundScopes.set(source, node);
+		scopeLocations.set(node.bound, []);
+	}
+	for (let i = 0; i < path.length; i++) {
+		let child = node.children.get(path[i]);
+		if (child == null) {
+			const occurrence = path.slice(0, i + 1);
+			child = {
+				children: /* @__PURE__ */ new Map(),
+				bound: (selections$1, arities, context) => source(selections$1, arities, context, occurrence)
+			};
+			node.children.set(path[i], child);
+			scopeLocations.set(child.bound, occurrence);
+		}
+		node = child;
+	}
+	return node.bound;
+}
+function scopePath(context) {
+	return context.exec?.path ?? context[optionPathKey] ?? [];
+}
+/** Supplies child occurrence metadata without copying the parent. @internal */
+function getChildOptionScope(context, segment, path) {
+	return { [optionPathKey]: path ?? [...scopePath(context), segment] };
+}
+const primitiveScopes = /* @__PURE__ */ new WeakMap();
+function parserScope(parser) {
+	const declared = parser[scopeSourceKey];
+	if (declared != null) return declared;
+	let source = primitiveScopes.get(parser);
+	if (source == null) {
+		source = (_selections, arities) => {
+			if (arities != null) collectOptionNamesAtCurrentCommandDepth(parser.usage, arities, false);
+			return parser.leadingNames;
+		};
+		primitiveScopes.set(parser, source);
+	}
+	return source;
+}
+/** Combines declarations without flattening conditional ownership. @internal */
+function combinedOptionScope(parsers, segments) {
+	return (selections, arities, context, path = []) => new Set(parsers.flatMap((parser, index) => [...parserScope(parser)(selections, arities, context, segments == null ? path : [...path, segments[index]])]));
+}
+/** Evaluates repeated declarations at their actual item occurrences. @internal */
+function repeatedOptionScope(parser) {
+	return (selections, arities, context, path = []) => {
+		const indices = /* @__PURE__ */ new Set();
+		const collect = (location) => {
+			if (location != null && path.every((segment, index) => location[index] === segment)) {
+				const index = location[path.length];
+				if (typeof index === "number") indices.add(index);
+			}
+		};
+		for (const selected of selections.keys()) collect(scopeLocations.get(selected));
+		if (context != null) collect(scopePath(context));
+		if (indices.size === 0) indices.add(0);
+		return new Set([...indices].flatMap((index) => [...parserScope(parser)(selections, arities, context, [...path, index])]));
+	};
+}
+/** Tracks declarations after a command or discriminator routes input. @internal */
+function selectableOptionScope(initial) {
+	const source = (selections, arities, context, path = []) => (selections.get(bindScope(source, path, selections)) ?? initial)(selections, arities, context, path);
+	return {
+		source,
+		select(context, selected) {
+			const selections = context[optionScopeKey]?.selections;
+			if (selections == null) return;
+			setSelection(selections, bindScope(source, scopePath(context), selections.map), selected);
+		}
+	};
+}
+/** Returns the names reachable in this parse scope. @internal */
+function getOptionScope(context) {
+	const scoped = context[optionScopeKey];
+	return scoped == null ? extractOptionNames(context.usage, true) : /* @__PURE__ */ new Set([...scoped.names, ...[...scoped.sources].flatMap((source) => [...source(scoped.selections.map, void 0, context)])]);
+}
+const scopeUnions = /* @__PURE__ */ new WeakMap();
+function withScopeSource(sources, source) {
+	let unions = scopeUnions.get(sources);
+	if (unions == null) {
+		unions = /* @__PURE__ */ new WeakMap();
+		scopeUnions.set(sources, unions);
+	}
+	let combined = unions.get(source);
+	if (combined == null) {
+		combined = /* @__PURE__ */ new Set([...sources, source]);
+		unions.set(source, combined);
+	}
+	return combined;
+}
+/** Adds a parser's owned declarations, retaining modifier metadata. @internal */
+function withParserOptionScope(context, parser, segment) {
+	const inherited = context[optionScopeKey];
+	const selections = inherited?.selections ?? {
+		map: /* @__PURE__ */ new Map(),
+		owned: true
+	};
+	const source = bindScope(parserScope(parser), segment == null ? scopePath(context) : [...scopePath(context), segment], selections.map);
+	if (inherited?.sources.has(source)) return context;
+	const sources = inherited == null ? /* @__PURE__ */ new Set([source]) : withScopeSource(inherited.sources, source);
+	return {
+		...context,
+		[optionScopeKey]: {
+			names: inherited?.names ?? /* @__PURE__ */ new Set(),
+			sources,
+			selections
+		}
+	};
+}
+/** Isolates route selections while probing a competing branch. @internal */
+function forkOptionScope(context) {
+	const scoped = context[optionScopeKey];
+	if (scoped == null) return context;
+	scoped.selections.owned = false;
+	const selections = {
+		map: scoped.selections.map,
+		owned: false
+	};
+	return {
+		...context,
+		[optionScopeKey]: {
+			...scoped,
+			selections
+		}
+	};
+}
+/** Publishes winning routes without persisting temporary candidate names. @internal */
+function adoptOptionScope(context, next) {
+	const own = context[optionScopeKey];
+	const child = next[optionScopeKey];
+	if (own != null && child != null && own.selections.map !== child.selections.map) for (const [source, selected] of child.selections.map) setSelection(own.selections, source, selected);
+	return context;
+}
+/** Decorates construct entry points while retaining internal metadata. @internal */
+function scopeParser(parser, source = () => parser.leadingNames, prepare, isolate = false) {
+	const parse = parser.parse;
+	const suggest = parser.suggest;
+	Object.defineProperties(parser, {
+		[scopeSourceKey]: {
+			value: source,
+			enumerable: true
+		},
+		parse: {
+			enumerable: true,
+			configurable: true,
+			writable: true,
+			value: (context) => {
+				const scoped = withParserOptionScope(isolate ? forkOptionScope(context) : context, parser);
+				prepare?.(scoped);
+				return mapModeValue(parser.mode, parse.call(parser, scoped), (result) => {
+					if (!result.success) return result;
+					let next = result.next;
+					if (isolate) {
+						adoptOptionScope(context, next);
+						const parent = context[optionScopeKey];
+						const child = next[optionScopeKey];
+						if (parent != null && child != null) next = {
+							...next,
+							[optionScopeKey]: {
+								...child,
+								selections: parent.selections
+							}
+						};
+					}
+					return {
+						...result,
+						next: {
+							...next,
+							[optionPathKey]: scopePath(context)
+						}
+					};
+				});
+			}
+		},
+		suggest: {
+			enumerable: true,
+			configurable: true,
+			writable: true,
+			value: (context, prefix) => {
+				const scoped = withParserOptionScope(context, parser);
+				prepare?.(scoped);
+				return suggest.call(parser, scoped, prefix);
+			}
+		}
+	});
+	return parser;
+}
+/** Tests full-name ownership before splitting a short prefix. @internal */
+function fullNameOwnsToken(context, token) {
+	if (!/^-[^-]/.test(token)) return false;
+	for (const name of getOptionScope(context)) if (name.startsWith("-") && !name.startsWith("--") && name.length > 2 && !/^-[^-]$/u.test(name) && (token === name || token.startsWith(`${name}=`))) return true;
+	return false;
+}
+/** Finds the value part of an attached short-option completion. @internal */
+function attachedValuePrefix(context, prefix, optionNames) {
+	if (!/^-[^-]/.test(prefix)) return void 0;
+	const scope = getOptionScope(context);
+	const names = {
+		value: /* @__PURE__ */ new Set(),
+		flag: /* @__PURE__ */ new Set()
+	};
+	const scoped = context[optionScopeKey];
+	if (scoped == null) collectOptionNamesAtCurrentCommandDepth(context.usage, names, false);
+	else for (const source of scoped.sources) source(scoped.selections.map, names, context);
+	for (let index = 1; index < prefix.length;) {
+		const character = String.fromCodePoint(prefix.codePointAt(index));
+		const nextIndex = index + character.length;
+		const remainder = `-${prefix.slice(index)}`;
+		for (const name of scope) if (name.startsWith("-") && !name.startsWith("--") && name.length > 2 && !/^-[^-]$/u.test(name) && (name.startsWith(remainder) || remainder.startsWith(`${name}=`))) return void 0;
+		const short = `-${character}`;
+		if (optionNames.includes(short)) return {
+			head: prefix.slice(0, nextIndex),
+			value: prefix.slice(nextIndex)
+		};
+		if (!scope.has(short) || !names.flag.has(short) || names.value.has(short)) return void 0;
+		index = nextIndex;
+	}
+}
+/** Preserves the prefix when embedding value suggestions in one token. @internal */
+function prefixSuggestion(head, suggestion) {
+	if (suggestion.kind === "file") return {
+		...suggestion,
+		pattern: head + (suggestion.pattern ?? ""),
+		prefix: head + (suggestion.prefix ?? "")
+	};
+	return {
+		kind: "literal",
+		text: head + suggestion.text,
+		...suggestion.description != null ? { description: suggestion.description } : {}
+	};
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/execution-context.js
+/**
+* Appends a child parser segment to the current execution path.
+* @internal
+*/
+function withChildExecPath(exec, segment) {
+	if (exec == null) return void 0;
+	return {
+		...exec,
+		path: [...exec.path ?? [], segment]
+	};
+}
+/**
+* Merges child-owned execution fields back into the parent execution context.
+* @internal
+*/
+function mergeChildExec(parent, child) {
+	if (parent == null) return child;
+	if (child == null) return parent;
+	return mergeCommandDocPolicy(parent, child, {
+		...parent,
+		trace: child.trace ?? parent.trace,
+		dependencyRuntime: child.dependencyRuntime ?? parent.dependencyRuntime,
+		dependencyRegistry: child.dependencyRegistry ?? parent.dependencyRegistry,
+		commandPath: child.commandPath ?? parent.commandPath,
+		preCompletedByParser: child.preCompletedByParser ?? parent.preCompletedByParser,
+		excludedSourceFields: child.excludedSourceFields ?? parent.excludedSourceFields
+	});
+}
+/**
+* Creates a child parser context while keeping flat and nested execution data
+* aligned.
+* @internal
+*/
+function withChildContext(context, segment, state, usage) {
+	const exec = withChildExecPath(context.exec, segment);
+	const dependencyRegistry = context.dependencyRegistry ?? exec?.dependencyRegistry;
+	return {
+		...context,
+		...getChildOptionScope(context, segment, exec?.path),
+		state,
+		...usage != null ? { usage } : {},
+		...exec != null ? {
+			exec: dependencyRegistry === exec.dependencyRegistry ? exec : {
+				...exec,
+				dependencyRegistry
+			},
+			dependencyRegistry
+		} : {}
+	};
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/passthrough.js
+/** Retains the deepest diagnostic and highest matching lane priority. @internal */
+function retainConsumingFailure(current, failure, priority) {
+	return {
+		failure: current != null && current.failure.consumed >= failure.consumed ? current.failure : failure,
+		priority: Math.max(current?.priority ?? -1e400, priority)
+	};
+}
+const passThroughFailure = Symbol("passThroughFailure");
+/**
+* Gets the sibling failure that prevents pass-through capture at this cursor.
+* Stale hints inherited through a successful child do not block later input.
+* @param context The pass-through parser's context.
+* @returns The failure at this cursor, or undefined if capture is allowed.
+* @internal
+*/
+function getPassThroughFailure(context, capturePriority$1 = -1e400) {
+	const hint = context[passThroughFailure];
+	return hint?.buffer === context.buffer && hint.optionsTerminated === context.optionsTerminated && hint.failure.priority >= capturePriority$1 ? hint.failure : void 0;
+}
+/**
+* Carries a sibling's consuming failure into a child parse call. Only
+* passThrough consults the hint; ordinary alternatives may still recover.
+* @param context The child context, without modifying the parent's context.
+* @param failure The deepest matching consuming failure at this input position.
+* @returns A context with a hint for active option-like input, or the original.
+* @internal
+*/
+function withPassThroughFailure(context, failure, capturePriority$1 = -1e400) {
+	const incoming = context;
+	if (incoming[passThroughFailure]?.own != null) {
+		const { own: _own, ...hint } = incoming[passThroughFailure];
+		context = {
+			...context,
+			[passThroughFailure]: hint
+		};
+	}
+	const token = context.buffer[0];
+	const existing = getPassThroughFailure(context);
+	if (existing != null && existing.priority < capturePriority$1) {
+		const { [passThroughFailure]: _discarded, ...rest } = context;
+		context = rest;
+	}
+	if (failure == null || failure.failure.consumed < 1 || failure.priority < capturePriority$1 || context.optionsTerminated || token == null || token === "--" || !/^[-/+]/.test(token)) return context;
+	const combined = retainConsumingFailure(getPassThroughFailure(context), failure.failure, failure.priority);
+	return {
+		...context,
+		[passThroughFailure]: {
+			buffer: context.buffer,
+			optionsTerminated: context.optionsTerminated,
+			failure: combined
+		}
+	};
+}
+/** Reads locally originated diagnostics at the same cursor. @internal */
+function getOwnConsumingFailure(context) {
+	const hint = context[passThroughFailure];
+	return hint?.buffer === context.buffer && hint.optionsTerminated === context.optionsTerminated ? hint.own : void 0;
+}
+/**
+* Returns a successful child's local diagnostic to its parent without merging
+* its provenance with an inherited sibling diagnostic. Both share a cursor.
+* @internal
+*/
+function withReturnedConsumingFailure(context, failure) {
+	const next = withPassThroughFailure(context, failure);
+	if (failure == null || getPassThroughFailure(next) == null) return next;
+	const token = next.buffer[0];
+	if (next.optionsTerminated || token == null || token === "--" || !/^[-/+]/.test(token) || failure.failure.consumed < 1) return next;
+	const hint = next[passThroughFailure];
+	if (hint == null) return next;
+	return {
+		...next,
+		[passThroughFailure]: {
+			...hint,
+			own: failure
+		}
+	};
+}
+/** Retains a child's own rejected option failure at the parent's cursor. @internal */
+function retainConsumingFailureHint(current, context, next) {
+	if (next.buffer !== context.buffer || next.optionsTerminated !== context.optionsTerminated) return current;
+	const own = getOwnConsumingFailure(next);
+	return own == null || own === getOwnConsumingFailure(context) ? current : retainConsumingFailure(current, own.failure, own.priority);
+}
+const capturePriority = Symbol("capturePriority");
+/** Checks for capture through usage-preserving wrappers. @internal */
+function hasPassThroughUsage(usage) {
+	return usage.some((term) => term.type === "passthrough" || (term.type === "optional" || term.type === "multiple") && hasPassThroughUsage(term.terms) || term.type === "exclusive" && term.terms.some(hasPassThroughUsage));
+}
+/**
+* Gets the priority of reachable capture, respecting an explicit override.
+* @param parser The parser whose capture priority is needed.
+* @param state The current parser state.
+* @param token The current token, omitted for an unfiltered priority lookup.
+* @returns The capture priority, or undefined when capture is absent.
+* @internal
+*/
+function getPassThroughPriority(parser, state = parser.initialState, token) {
+	if (!hasPassThroughUsage(parser.usage)) return void 0;
+	const hint = parser[capturePriority];
+	if (hint == null) return parser.priority;
+	const priority = hint.getPriority == null ? hint.priority : hint.getPriority(state, token);
+	return priority == null ? void 0 : hint.ownerPriority === parser.priority ? priority : parser.priority;
+}
+/**
+* Records capture priority separately from unrelated children's priorities.
+* @param parser The newly constructed parser.
+* @param children Its transparent children.
+* @param getPriority Optional state-aware capture priority lookup.
+* @internal
+*/
+function definePassThroughPriority(parser, children, getPriority) {
+	const priorities = children.filter((child) => hasPassThroughUsage(child.usage)).map((child) => getPassThroughPriority(child) ?? child.priority);
+	if (priorities.length === 0) return;
+	Object.defineProperty(parser, capturePriority, {
+		value: {
+			ownerPriority: parser.priority,
+			priority: Math.max(...priorities),
+			getPriority
+		},
+		enumerable: true
+	});
+}
+/**
+* Copies only a cursor-valid hint when rebuilding a child context.
+* @param context The successful child's context.
+* @returns Private hint properties, or an empty object for stale hints.
+* @internal
+*/
+function getPassThroughFailureHint(context) {
+	const hint = context[passThroughFailure];
+	return hint != null && getPassThroughFailure(context) != null ? { [passThroughFailure]: hint } : {};
+}
+/** Finds a Boolean option through usage-preserving wrappers. */
+function hasFlagUsage(usage, name) {
+	return usage.some((term) => term.type === "option" && term.metavar == null && term.names.some((optionName) => optionName === name) || (term.type === "optional" || term.type === "multiple") && hasFlagUsage(term.terms, name) || term.type === "exclusive" && term.terms.some((terms) => hasFlagUsage(terms, name)));
+}
+/** Matches exact options, attached values, and leading bundled flags. */
+function matchesOptionToken(parser, token) {
+	if (token == null || token === "--" || !/^[-/+]/.test(token)) return false;
+	if (parser.leadingNames.has(token)) return true;
+	const slashOption = token.startsWith("/");
+	const separator = slashOption ? token.indexOf(":") : token.startsWith("-") ? token.indexOf("=") : -1;
+	if (separator > (slashOption ? 0 : 2) && parser.leadingNames.has(token.slice(0, separator))) return true;
+	const shortName = token.slice(0, 2);
+	return token.length > 2 && /^-[^-]$/.test(shortName) && parser.leadingNames.has(shortName) && hasFlagUsage(parser.usage, shortName);
+}
+const optionMatchKey = Symbol("optionMatch");
+/**
+* Records state-aware option matching without changing public leading names.
+* @param parser The newly constructed transparent parser.
+* @param match Finds a reachable known-option lane.
+* @internal
+*/
+function defineOptionMatch(parser, match) {
+	Object.defineProperty(parser, optionMatchKey, {
+		value: {
+			ownerPriority: parser.priority,
+			match
+		},
+		enumerable: true
+	});
+}
+/**
+* Finds a matching option's actual priority, including selected command children.
+* @param parser The parser to inspect.
+* @param state Its current state.
+* @param token The current token.
+* @returns A reachable option match, or undefined.
+* @internal
+*/
+function getOptionMatch(parser, state, token) {
+	if (token == null || token === "--" || !/^[-/+]/.test(token)) return void 0;
+	const matcher = parser[optionMatchKey];
+	if (matcher != null) {
+		const match = matcher.match(state, token);
+		return match == null || matcher.ownerPriority === parser.priority ? match : {
+			...match,
+			priority: parser.priority
+		};
+	}
+	return matchesOptionToken(parser, token) ? {
+		priority: parser.priority,
+		continuesCommand: false
+	} : void 0;
+}
+/**
+* Combines option matches while retaining active command continuation.
+* @param matches Matches from transparent children.
+* @returns Their highest priority and whether any matching command continues.
+* @internal
+*/
+function combineOptionMatches(matches) {
+	const found = matches.filter((match) => match != null);
+	return found.length === 0 ? void 0 : {
+		priority: Math.max(...found.map((match) => match.priority)),
+		continuesCommand: found.some((match) => match.continuesCommand)
+	};
+}
+const knownCompletionKey = Symbol("knownCompletion");
+/** Marks a completion value that can be inspected without running user code. @internal */
+function defineKnownCompletion(parser, value) {
+	defineKnownCompletionLookup(parser, (state) => ({ value: value(state) }));
+}
+/** Registers a known-value lookup that may decline unknown completion. @internal */
+function defineKnownCompletionLookup(parser, value) {
+	Object.defineProperty(parser, knownCompletionKey, {
+		value: {
+			complete: parser.complete,
+			value
+		},
+		enumerable: true
+	});
+}
+/** Looks up a known value only while the original completion is intact. @internal */
+function getKnownCompletion(parser, state) {
+	const hint = parser[knownCompletionKey];
+	return hint != null && hint.complete === parser.complete ? hint.value(state) : void 0;
+}
+/** Combines the priorities of currently reachable capture lanes. @internal */
+function combinePassThroughPriorities(priorities) {
+	const found = priorities.filter((priority) => priority != null);
+	return found.length === 0 ? void 0 : Math.max(...found);
+}
+/** Forwards known completion through a state-preserving wrapper. @internal */
+function delegateKnownCompletion(wrapper, inner) {
+	Object.defineProperty(wrapper, knownCompletionKey, {
+		value: {
+			complete: wrapper.complete,
+			value: (state) => getKnownCompletion(inner, state)
+		},
+		enumerable: true
+	});
+}
+/**
+* Installs option and capture inspection from one pure child-state selector.
+* Static children retain capture metadata even when no child is selected yet.
+* Selection must not execute parsing, completion, or user callbacks. Potential
+* alternatives remain candidates until parse-time replay or canSkip resolves
+* them; inspection cannot safely predict opaque custom parser callbacks.
+* @internal
+*/
+function defineReachableChildren(parser, children, select) {
+	defineOptionMatch(parser, (state, token) => combineOptionMatches(select(state).map((child) => {
+		const match = getOptionMatch(child.parser, child.state, token);
+		return match == null || !child.continuesCommand ? match : {
+			...match,
+			continuesCommand: true
+		};
+	})));
+	definePassThroughPriority(parser, children, (state, token) => combinePassThroughPriorities(select(state).map((child) => getPassThroughPriority(child.parser, child.state, token))));
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/command-alias.js
+/**
+* Internal key used to bypass duplicate leading command name validation when
+* composing built-in meta commands with user parsers.
+*/
+const allowDuplicateLeadingCommandNamesKey = Symbol("allowDuplicateLeadingCommandNames");
+/**
+* Internal command() option key for aliases that are accepted by parsing but
+* omitted from completion and typo-suggestion display.
+*/
+const hiddenCommandAliasesKey = Symbol("hiddenCommandAliases");
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/failure.js
+/**
+* Creates a parse failure without constructing its diagnostic during probing.
+* The getter remains attached to the original failure so descriptor-preserving
+* wrappers and frozen failures share the same result, including thrown values.
+* @internal
+*/
+function createDeferredFailure(consumed, createError) {
+	let settled;
+	return {
+		success: false,
+		consumed,
+		get error() {
+			if (settled == null) try {
+				settled = {
+					kind: "value",
+					value: createError()
+				};
+			} catch (error) {
+				settled = {
+					kind: "throw",
+					error
+				};
+			}
+			if (settled.kind === "throw") throw settled.error;
+			return settled.value;
+		}
+	};
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/phase2-seed.js
+/**
+* Internal parser hook key for phase-two seed extraction.
+*
+* @internal
+*/
+const extractPhase2SeedKey = Symbol("@optique/core/extractPhase2Seed");
+/**
+* Converts a successful complete() result into a phase-two seed.
+*
+* @internal
+*/
+function phase2SeedFromValueResult(result) {
+	return {
+		value: unwrapInjectedAnnotationWrapper(result.value),
+		...result.deferred ? { deferred: true } : {},
+		...result.deferredKeys != null ? { deferredKeys: result.deferredKeys } : {}
+	};
+}
+/**
+* Invokes a parser's internal phase-two seed hook when present.
+*
+* @internal
+*/
+function extractPhase2Seed(parser, state, exec) {
+	return dispatchByMode(parser.mode, () => {
+		const extractor = parser[extractPhase2SeedKey];
+		return extractor == null ? null : extractor(state, exec);
+	}, async () => {
+		const extractor = parser[extractPhase2SeedKey];
+		return extractor == null ? null : await extractor(state, exec);
+	});
+}
+/**
+* Attempts to complete a parser and falls back to the internal phase-two
+* seed hook when completion returns an unsuccessful result.
+*
+* @internal
+*/
+function completeOrExtractPhase2Seed(parser, state, exec) {
+	return dispatchByMode(parser.mode, () => {
+		const result = parser.complete(state, exec);
+		if (result.success) return phase2SeedFromValueResult(result);
+		return extractPhase2Seed(parser, state, exec);
+	}, async () => {
+		const result = await parser.complete(state, exec);
+		if (result.success) return phase2SeedFromValueResult(result);
+		return await extractPhase2Seed(parser, state, exec);
+	});
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/joined-file-suggestion.js
+const joinedFiles = /* @__PURE__ */ new WeakMap();
+/**
+* Keeps a joined file fallback's origin available to the Bash encoder.
+* Other shells retain the existing literal representation.
+* @param prefix The option name and delimiter.
+* @param file The original file suggestion.
+* @param value The value prefix being completed.
+* @returns The literal fallback with private file metadata.
+* @internal
+*/
+function joinedFileSuggestion(prefix, file, value) {
+	const literal = {
+		kind: "literal",
+		text: prefix + (file.pattern ?? ""),
+		description: file.description
+	};
+	joinedFiles.set(literal, {
+		files: [{
+			prefix,
+			file: file.pattern === value && !/[?*]/.test(value) && !(file.prefix != null && file.prefix !== "" && value.startsWith(file.prefix)) ? {
+				...file,
+				pattern: void 0
+			} : file
+		}],
+		literal: false
+	});
+	return literal;
+}
+/**
+* Retrieves the originating file suggestion for a joined literal fallback.
+* @param suggestion The suggestion to inspect.
+* @returns Its private file metadata, if present.
+* @internal
+*/
+function getJoinedFileSuggestion(suggestion) {
+	return joinedFiles.get(suggestion);
+}
+/**
+* Preserves file origins when equal literal fallbacks are deduplicated.
+* @param target The retained suggestion.
+* @param source The duplicate suggestion.
+* @internal
+*/
+function mergeJoinedFileSuggestions(target, source) {
+	const a = joinedFiles.get(target);
+	const b = joinedFiles.get(source);
+	if (a === void 0 && b === void 0) return;
+	const files = [...a?.files ?? [], ...b?.files ?? []];
+	const seen = /* @__PURE__ */ new Set();
+	joinedFiles.set(target, {
+		literal: (a?.literal ?? true) || (b?.literal ?? true),
+		files: files.filter(({ prefix, file }) => {
+			const key = JSON.stringify([
+				prefix,
+				file.type,
+				file.pattern,
+				file.prefix,
+				file.includeHidden === true,
+				file.extensions?.toSorted()
+			]);
+			if (seen.has(key)) return false;
+			seen.add(key);
+			return true;
+		})
+	});
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/dependency-metadata.js
+/**
+* Extracts {@link ParserDependencyMetadata} from a value parser by reading
+* old-protocol markers (`dependencySourceMarker`, `derivedValueParserMarker`,
+* etc.).
+*
+* Returns `undefined` if the parser has no dependency-related markers.
+*
+* @param valueParser The value parser to inspect.
+* @returns Metadata, or `undefined` for plain parsers.
+* @internal
+* @since 1.0.0
+*/
+function extractDependencyMetadata(valueParser) {
+	let source;
+	if (isDependencySource(valueParser)) source = {
+		kind: "source",
+		sourceId: valueParser[dependencySourceId],
+		metavar: valueParser.metavar,
+		extractSourceValue: extractFromBareState,
+		preservesSourceValue: true
+	};
+	let derived;
+	if (isDerivedValueParser(valueParser)) {
+		const isMultiSource = dependencyIds in valueParser && valueParser[dependencyIds] != null;
+		const allIds = isMultiSource ? valueParser[dependencyIds] : [valueParser[dependencyId]];
+		let defaultValuesFn;
+		if (defaultValues in valueParser && valueParser[defaultValues] != null) defaultValuesFn = valueParser[defaultValues];
+		else if (singleDefaultValue in valueParser && valueParser[singleDefaultValue] != null) {
+			const singleFn = valueParser[singleDefaultValue];
+			defaultValuesFn = () => [singleFn()];
+		}
+		const parser = valueParser;
+		const replayParse = (rawInput, depValues) => {
+			const depArg = isMultiSource ? depValues : depValues[0];
+			return parser[parseWithDependency](rawInput, depArg);
+		};
+		const suggestFn = suggestWithDependency in parser ? parser[suggestWithDependency] : void 0;
+		const replaySuggest = suggestFn != null ? (prefix, depValues) => {
+			const depArg = isMultiSource ? depValues : depValues[0];
+			return suggestFn(prefix, depArg);
+		} : void 0;
+		derived = {
+			kind: "derived",
+			dependencyIds: allIds,
+			metavar: valueParser.metavar,
+			getDefaultDependencyValues: defaultValuesFn,
+			replayParse,
+			replaySuggest
+		};
+	}
+	return source == null && derived == null ? void 0 : {
+		source,
+		derived
+	};
+}
+/**
+* Extracts the source parse result from a plain source state.
+*
+* Accepts either a `DependencySourceState` or a bare
+* `ValueParserResult`-shaped object, and returns `undefined` for
+* unrelated states. Used as the base `extractSourceValue` for plain
+* dependency sources.
+*/
+function extractFromBareState(state) {
+	if (isDependencySourceState(state)) return state.result;
+	if (state != null && typeof state === "object" && Object.hasOwn(state, "success") && typeof state.success === "boolean" && (state.success && Object.hasOwn(state, "value") || !state.success && Object.hasOwn(state, "error"))) return state;
+}
+/**
+* Wraps an inner `extractSourceValue` to unwrap `[innerState]` first.
+* Used by `optional()` and `withDefault()` which wrap state in a
+* single-element array.
+*/
+function unwrapArrayThenExtract(innerExtract) {
+	return (state) => {
+		if (Array.isArray(state) && state.length === 1) return innerExtract(state[0]);
+		return innerExtract(state);
+	};
+}
+/**
+* Wraps an inner `completeSource` to unwrap `[innerState]` first, mirroring
+* `unwrapArrayThenExtract` for the effectful completion operation.
+*/
+function unwrapArrayThenComplete(innerComplete) {
+	return (state, exec) => {
+		if (Array.isArray(state) && state.length === 1) return innerComplete(state[0], exec);
+		return innerComplete(state, exec);
+	};
+}
+/**
+* Composes dependency metadata through a modifier wrapper.
+*
+* - `"optional"`: composes `extractSourceValue` with array unwrapping.
+* - `"withDefault"`: adds `getMissingSourceValue` if the inner parser
+*   preserves a dependency source.
+* - `"map"`: sets `transformsSourceValue` and clears
+*   `preservesSourceValue`.
+*
+* Returns `undefined` if `inner` is `undefined`.
+*
+* @param inner The inner parser's metadata.
+* @param wrapperKind The type of modifier being applied.
+* @param options Additional options for certain wrapper kinds.
+* @returns Composed metadata, or `undefined`.
+* @internal
+* @since 1.0.0
+*/
+function composeDependencyMetadata(inner, wrapperKind, options) {
+	if (inner === void 0) return void 0;
+	switch (wrapperKind) {
+		case "optional":
+			if (inner.source != null && inner.source.extractSourceValue != null) return {
+				...inner,
+				source: {
+					...inner.source,
+					extractSourceValue: unwrapArrayThenExtract(inner.source.extractSourceValue),
+					completesWhenMissing: false,
+					...inner.source.completeSource != null && { completeSource: unwrapArrayThenComplete(inner.source.completeSource) }
+				}
+			};
+			return inner;
+		case "withDefault": {
+			const wrappedExtract = inner.source?.extractSourceValue != null ? unwrapArrayThenExtract(inner.source.extractSourceValue) : void 0;
+			const preservesSourceValue = inner.source?.preservesSourceValue !== false;
+			if (inner.source != null) return {
+				...inner,
+				source: {
+					...inner.source,
+					...wrappedExtract != null && { extractSourceValue: wrappedExtract },
+					...inner.source.completeSource != null && { completeSource: unwrapArrayThenComplete(inner.source.completeSource) },
+					...preservesSourceValue && options?.defaultValue != null && { getMissingSourceValue: options.defaultValue }
+				}
+			};
+			return inner;
+		}
+		case "map": {
+			const result = {
+				...inner,
+				transform: { transformsSourceValue: true }
+			};
+			if (inner.source != null) return {
+				...result,
+				source: {
+					...inner.source,
+					preservesSourceValue: false
+				}
+			};
+			return result;
+		}
+	}
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/extension.js
+const emptyTraits = Object.freeze({});
+/**
+* Defines stable extension traits on a parser object.
+*
+* @param parser The parser object to annotate.
+* @param traits Traits to enable.
+* @throws {TypeError} If a trait property cannot be defined on `parser`.
+* @since 1.0.0
+*/
+function defineTraits(parser, traits) {
+	if (traits.inheritsAnnotations === true) defineInheritedAnnotationParser(parser);
+	if (traits.completesFromSource === true) Object.defineProperty(parser, unmatchedNonCliDependencySourceStateMarker, {
+		value: true,
+		configurable: true,
+		enumerable: true
+	});
+	if (traits.requiresSourceBinding === true) Object.defineProperty(parser, annotationWrapperRequiresSourceBindingKey, {
+		value: true,
+		configurable: true,
+		enumerable: false
+	});
+}
+/**
+* Reads the stable extension traits defined on a parser object.
+*
+* @param parser The parser object to inspect.
+* @returns The enabled traits.  Returns an empty object when none are set.
+* @since 1.0.0
+*/
+function getTraits(parser) {
+	const traits = {
+		...Reflect.get(parser, inheritParentAnnotationsKey) === true ? { inheritsAnnotations: true } : {},
+		...Reflect.get(parser, unmatchedNonCliDependencySourceStateMarker) === true ? { completesFromSource: true } : {},
+		...Reflect.get(parser, annotationWrapperRequiresSourceBindingKey) === true ? { requiresSourceBinding: true } : {}
+	};
+	return Object.keys(traits).length > 0 ? traits : emptyTraits;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/modifiers.js
+const MULTIPLE_NATIVE_APPEND_THRESHOLD = 256;
+function isTerminalMultipleItemState(state) {
+	const unwrapped = unwrapMultipleItemState(state).value;
+	return unwrapped != null && typeof unwrapped === "object" && Object.hasOwn(unwrapped, "success") && typeof unwrapped.success === "boolean";
+}
+function isMatchedCommandParserState(parser, state) {
+	if (Reflect.get(parser, Symbol.for("@optique/core/commandParser")) !== true) return false;
+	const unwrapped = unwrapMultipleItemState(state).value;
+	return Array.isArray(unwrapped) && unwrapped.length === 2 && unwrapped[0] === "matched" && typeof unwrapped[1] === "string";
+}
+function isUnstartedMultipleItemState(state, originalState) {
+	const unwrappedState = unwrapMultipleItemState(state);
+	if (unwrappedState.value == null) return true;
+	if (originalState === void 0) return false;
+	const unwrappedOriginalState = unwrapMultipleItemState(originalState);
+	return unwrappedState.value === unwrappedOriginalState.value && (unwrappedState.viaBoundCliWrapper || unwrappedOriginalState.viaBoundCliWrapper || unwrappedOriginalState.value != null && typeof unwrappedOriginalState.value === "object");
+}
+/**
+* Returns whether an optional-style wrapper around the given parser is known
+* to complete successfully from its initial state without delegating to a
+* source binding or a deferred completion.
+*/
+function completesOptionalLikeFallback(parser) {
+	return typeof parser.shouldDeferCompletion !== "function" && parser.dependencyMetadata?.source == null && parser[unmatchedNonCliDependencySourceStateMarker] !== true ? true : void 0;
+}
+function isBoundCliWrapperState(state) {
+	return state != null && typeof state === "object" && Object.hasOwn(state, "hasCliValue") && typeof state.hasCliValue === "boolean" && (Object.hasOwn(state, "cliState") || state.hasCliValue === false);
+}
+function unwrapMultipleItemState(state) {
+	let unwrapped = state;
+	let viaBoundCliWrapper = false;
+	while (true) {
+		if (isInjectedAnnotationWrapper(unwrapped)) {
+			unwrapped = unwrapInjectedAnnotationWrapper(unwrapped);
+			continue;
+		}
+		if (Array.isArray(unwrapped) && unwrapped.length === 1) {
+			unwrapped = unwrapped[0];
+			continue;
+		}
+		if (isBoundCliWrapperState(unwrapped)) {
+			viaBoundCliWrapper = true;
+			unwrapped = unwrapped.cliState;
+			continue;
+		}
+		return {
+			value: unwrapped,
+			viaBoundCliWrapper
+		};
+	}
+}
+function isPromiseLike(value) {
+	return value != null && (typeof value === "object" || typeof value === "function") && "then" in value && typeof value.then === "function";
+}
+function normalizeOptionalLikeCompleteResult(result, shouldNormalize) {
+	return result.success && shouldNormalize ? {
+		...result,
+		value: normalizeNestedDelegatedAnnotationState(result.value)
+	} : result;
+}
+function shouldRetryOptionalLikeCompatibilityError(error, state) {
+	return error instanceof TypeError && state != null && typeof state === "object" && isInjectedAnnotationWrapper(state);
+}
+function completeOptionalLikeSync(parser, state, exec) {
+	const hasCarrier = hasDelegatedAnnotationCarrier(state);
+	const shouldRetryFalseResult = hasCarrier && isAnnotationWrappedInitialState(state);
+	const run = (candidate, shouldNormalize) => normalizeOptionalLikeCompleteResult(parser.complete(candidate, exec), shouldNormalize);
+	try {
+		const result = run(state, hasCarrier);
+		if (!result.success && shouldRetryFalseResult) return run(normalizeDelegatedAnnotationState(state), false);
+		return result;
+	} catch (error) {
+		if (!shouldRetryOptionalLikeCompatibilityError(error, state)) throw error;
+		return run(normalizeDelegatedAnnotationState(state), false);
+	}
+}
+async function completeOptionalLikeAsync(parser, state, exec) {
+	const hasCarrier = hasDelegatedAnnotationCarrier(state);
+	const shouldRetryFalseResult = hasCarrier && isAnnotationWrappedInitialState(state);
+	const run = async (candidate, shouldNormalize) => normalizeOptionalLikeCompleteResult(await parser.complete(candidate, exec), shouldNormalize);
+	try {
+		const result = await run(state, hasCarrier);
+		if (!result.success && shouldRetryFalseResult) return await run(normalizeDelegatedAnnotationState(state), false);
+		return result;
+	} catch (error) {
+		if (!shouldRetryOptionalLikeCompatibilityError(error, state)) throw error;
+		return await run(normalizeDelegatedAnnotationState(state), false);
+	}
+}
+function normalizeOptionalLikePhase2Seed(seed, shouldNormalize) {
+	return seed == null ? null : shouldNormalize ? {
+		...seed,
+		value: normalizeNestedDelegatedAnnotationState(seed.value)
+	} : seed;
+}
+function extractOptionalLikePhase2Seed(parser, state, exec) {
+	if (!Array.isArray(state) && !(state != null && typeof state === "object")) return wrapForMode(parser.mode, null);
+	const innerState = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+	const hasCarrier = hasDelegatedAnnotationCarrier(innerState);
+	const shouldRetryFalseResult = hasCarrier && isAnnotationWrappedInitialState(innerState);
+	return dispatchByMode(parser.mode, () => {
+		try {
+			const result = parser.complete(innerState, exec);
+			if (result.success) return normalizeOptionalLikePhase2Seed(phase2SeedFromValueResult(result), hasCarrier);
+			if (shouldRetryFalseResult) {
+				const fallbackState = normalizeDelegatedAnnotationState(innerState);
+				const fallbackResult = parser.complete(fallbackState, exec);
+				if (fallbackResult.success) return normalizeOptionalLikePhase2Seed(phase2SeedFromValueResult(fallbackResult), false);
+			}
+			const seed = extractPhase2Seed(parser, innerState, exec);
+			if (seed == null && hasCarrier) return normalizeOptionalLikePhase2Seed(extractPhase2Seed(parser, normalizeDelegatedAnnotationState(innerState), exec), false);
+			return normalizeOptionalLikePhase2Seed(seed, hasCarrier);
+		} catch (error) {
+			if (!shouldRetryOptionalLikeCompatibilityError(error, innerState)) throw error;
+			const fallbackState = normalizeDelegatedAnnotationState(innerState);
+			const result = parser.complete(fallbackState, exec);
+			if (result.success) return normalizeOptionalLikePhase2Seed(phase2SeedFromValueResult(result), false);
+			return normalizeOptionalLikePhase2Seed(extractPhase2Seed(parser, fallbackState, exec), false);
+		}
+	}, async () => {
+		try {
+			const result = await parser.complete(innerState, exec);
+			if (result.success) return normalizeOptionalLikePhase2Seed(phase2SeedFromValueResult(result), hasCarrier);
+			if (shouldRetryFalseResult) {
+				const fallbackState = normalizeDelegatedAnnotationState(innerState);
+				const fallbackResult = await parser.complete(fallbackState, exec);
+				if (fallbackResult.success) return normalizeOptionalLikePhase2Seed(phase2SeedFromValueResult(fallbackResult), false);
+			}
+			const seed = await extractPhase2Seed(parser, innerState, exec);
+			if (seed == null && hasCarrier) return normalizeOptionalLikePhase2Seed(await extractPhase2Seed(parser, normalizeDelegatedAnnotationState(innerState), exec), false);
+			return normalizeOptionalLikePhase2Seed(seed, hasCarrier);
+		} catch (error) {
+			if (!shouldRetryOptionalLikeCompatibilityError(error, innerState)) throw error;
+			const fallbackState = normalizeDelegatedAnnotationState(innerState);
+			const result = await parser.complete(fallbackState, exec);
+			if (result.success) return normalizeOptionalLikePhase2Seed(phase2SeedFromValueResult(result), false);
+			return normalizeOptionalLikePhase2Seed(await extractPhase2Seed(parser, fallbackState, exec), false);
+		}
+	});
+}
+/**
+* Computes the inner state to pass through to the wrapped parser inside
+* {@link optional}/{@link withDefault}.  When the outer state is an
+* array, the inner state is `state[0]`.  Otherwise, including the
+* common case where `optional()` sits at top level and the outer state
+* is either `undefined` or an annotation wrapper from `parseOptionalLike`/
+* `parse({ annotations })`, we use the wrapped parser's
+* `initialState`, propagating annotations from the outer state so that
+* source-binding wrappers under `optional()`/`withDefault()` (e.g.,
+* `bindEnv()`/`bindConfig()`) can resolve their fallbacks.
+*
+* @internal
+*/
+function deriveOptionalInnerParseState(outerState, parser) {
+	if (Array.isArray(outerState)) {
+		const innerState = outerState[0];
+		if (getAnnotations(outerState) != null && innerState != null && typeof innerState === "object") return getDelegatedAnnotationState(outerState, innerState);
+		return innerState;
+	}
+	const initial = parser.initialState;
+	if (initial != null && typeof initial !== "object") return initial;
+	return initial != null && typeof initial === "object" ? getDelegatedAnnotationState(outerState, initial) : inheritAnnotations(outerState, initial);
+}
+/**
+* Internal helper for optional-style parsing logic shared by optional()
+* and withDefault(). Handles the common pattern of:
+* - Unwrapping optional state to inner parser state
+* - Detecting if the inner parser actually matched (state changed or no consumption)
+* - Returning success with undefined state when the inner parser fails without consuming
+* @internal
+*/
+function parseOptionalStyleSync(context, parser) {
+	const innerState = deriveOptionalInnerParseState(context.state, parser);
+	return processOptionalStyleResult(parser.parse({
+		...context,
+		state: innerState
+	}), innerState, context);
+}
+/**
+* Internal async helper for optional-style parsing logic.
+* @internal
+*/
+async function parseOptionalStyleAsync(context, parser) {
+	const innerState = deriveOptionalInnerParseState(context.state, parser);
+	return processOptionalStyleResult(await parser.parse({
+		...context,
+		state: innerState
+	}), innerState, context);
+}
+/**
+* Internal helper to process optional-style parse results.
+* @internal
+*/
+function hasOptionalLikeParseStateChanged(previousState, nextState) {
+	return previousState !== nextState && normalizeDelegatedAnnotationState(previousState) !== normalizeDelegatedAnnotationState(nextState);
+}
+function processOptionalStyleResult(result, innerState, context) {
+	if (result.success) {
+		if (hasOptionalLikeParseStateChanged(innerState, result.next.state) || result.consumed.length === 0) return {
+			success: true,
+			...result.provisional ? { provisional: true } : {},
+			next: {
+				...result.next,
+				state: [result.next.state]
+			},
+			consumed: result.consumed
+		};
+		return {
+			success: true,
+			...result.provisional ? { provisional: true } : {},
+			next: {
+				...result.next,
+				state: context.state
+			},
+			consumed: result.consumed
+		};
+	}
+	if (result.consumed === 0) return {
+		success: true,
+		next: context,
+		consumed: []
+	};
+	return result;
+}
+function adaptOptionalStyleParseLanes(parser) {
+	const lanes = getOwnParseLanes(parser);
+	if (lanes == null) return void 0;
+	const consumptionGroup = {};
+	return lanes.map((lane) => ({
+		priority: lane.priority,
+		zeroConsumptionGroup: lane.zeroConsumptionGroup,
+		settlesZeroConsumption: lane.settlesZeroConsumption,
+		leadingNames: lane.leadingNames,
+		acceptingAnyToken: false,
+		requiredConsumptionGroups: [...lane.requiredConsumptionGroups?.map((group) => ({
+			id: group.id,
+			...group.isActive == null ? {} : { isActive(state) {
+				const innerState = Array.isArray(state) ? state[0] : parser.initialState;
+				return group.isActive?.(innerState) ?? true;
+			} }
+		})) ?? [], {
+			id: consumptionGroup,
+			isActive(state) {
+				return Array.isArray(state);
+			}
+		}],
+		parse(context) {
+			const innerState = deriveOptionalInnerParseState(context.state, parser);
+			const innerContext = {
+				...context,
+				state: innerState
+			};
+			return dispatchByMode(parser.mode, () => {
+				return processOptionalStyleResult(lane.parse(innerContext), innerState, context);
+			}, async () => {
+				return processOptionalStyleResult(await lane.parse(innerContext), innerState, context);
+			});
+		}
+	}));
+}
+/**
+* Creates a `shouldDeferCompletion` adapter that unwraps the outer state
+* shape (`[TState] | undefined`) used by {@link optional} and
+* {@link withDefault} before delegating to the inner parser's hook.
+*
+* When state is an array, the adapter unwraps `state[0]` and propagates
+* annotations from the outer array.  Non-array objects (e.g. PromptBindState
+* from `prompt()`) are passed through directly.  `undefined` returns `false`
+* without calling the inner hook.
+*
+* @internal
+*/
+function adaptShouldDeferCompletion(innerCheck, parser) {
+	return (state, exec) => {
+		if (Array.isArray(state) || state != null && typeof state === "object") {
+			const innerState = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+			const shouldRetryFalseResult = hasDelegatedAnnotationCarrier(innerState) && isAnnotationWrappedInitialState(innerState);
+			try {
+				const result = innerCheck(innerState, exec);
+				if (!result && shouldRetryFalseResult) return innerCheck(normalizeDelegatedAnnotationState(innerState), exec);
+				return result;
+			} catch (error) {
+				if (!shouldRetryOptionalLikeCompatibilityError(error, innerState)) throw error;
+				return innerCheck(normalizeDelegatedAnnotationState(innerState), exec);
+			}
+		}
+		return false;
+	};
+}
+function isAnnotationOnlyObjectState(state) {
+	if (state == null || typeof state !== "object" || Array.isArray(state) || isInjectedAnnotationWrapper(state)) return false;
+	const keys = Reflect.ownKeys(state);
+	return getAnnotations(state) != null && keys.length === 1 && keys[0] === annotationKey;
+}
+function normalizeOptionalLikeInnerState(state, initialState, parser) {
+	if (Array.isArray(state)) return getDelegatedAnnotationState(state, state[0]);
+	if (isAnnotationOnlyObjectState(state)) {
+		if (parser != null && (parser.dependencyMetadata?.source != null || typeof parser.shouldDeferCompletion === "function")) return getDelegatedAnnotationState(state, initialState);
+		return initialState;
+	}
+	if (state != null && typeof state === "object") return state;
+	return initialState;
+}
+function normalizeOptionalLikeSuggestState(state, initialState, parser) {
+	if (Array.isArray(state)) {
+		const innerState = state[0];
+		return innerState != null && typeof innerState === "object" ? getDelegatedAnnotationState(state, innerState) : innerState;
+	}
+	return normalizeOptionalLikeInnerState(state, initialState, parser);
+}
+/**
+* Creates a parser that makes another parser optional, allowing it to succeed
+* without consuming input if the wrapped parser fails to match.
+* If the wrapped parser succeeds, this returns its value.
+* If the wrapped parser fails, this returns `undefined` without consuming input.
+* @template M The execution mode of the parser.
+* @template TValue The type of the value returned by the wrapped parser.
+* @template TState The type of the state used by the wrapped parser.
+* @param parser The {@link Parser} to make optional.
+* @returns A {@link Parser} that produces either the result of the wrapped parser
+*          or `undefined` if the wrapped parser fails to match.
+*/
+function optional(parser) {
+	const syncParser = parser;
+	function* suggestSync(context, prefix) {
+		const innerState = normalizeOptionalLikeSuggestState(context.state, syncParser.initialState, parser);
+		yield* syncParser.suggest({
+			...context,
+			state: innerState
+		}, prefix);
+	}
+	async function* suggestAsync(context, prefix) {
+		const innerState = normalizeOptionalLikeSuggestState(context.state, syncParser.initialState, parser);
+		const suggestions = parser.suggest({
+			...context,
+			state: innerState
+		}, prefix);
+		for await (const s of suggestions) yield s;
+	}
+	const optionalParser = {
+		mode: parser.mode,
+		$valueType: [],
+		$stateType: [],
+		...parser[unmatchedNonCliDependencySourceStateMarker] === true ? { [unmatchedNonCliDependencySourceStateMarker]: true } : {},
+		placeholder: void 0,
+		priority: parser.priority,
+		usage: [{
+			type: "optional",
+			terms: parser.usage
+		}],
+		leadingNames: parser.leadingNames,
+		acceptingAnyToken: false,
+		initialState: void 0,
+		canSkip(state, exec) {
+			if (!Array.isArray(state)) return true;
+			const innerState = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+			return parser.canSkip?.(innerState, exec) === true;
+		},
+		...typeof parser.shouldDeferCompletion === "function" ? { shouldDeferCompletion: adaptShouldDeferCompletion(parser.shouldDeferCompletion.bind(parser), parser) } : {},
+		getSuggestRuntimeNodes(state, path) {
+			if (optionalParser.dependencyMetadata?.source != null) return [{
+				path,
+				parser: optionalParser,
+				state
+			}];
+			const innerState = normalizeOptionalLikeSuggestState(state, parser.initialState, parser);
+			return parser.getSuggestRuntimeNodes?.(innerState, path) ?? (parser.dependencyMetadata?.source != null ? [{
+				path,
+				parser,
+				state: innerState
+			}] : []);
+		},
+		[extractPhase2SeedKey](state, exec) {
+			return extractOptionalLikePhase2Seed(parser, state, exec);
+		},
+		parse(context) {
+			return dispatchByMode(parser.mode, () => parseOptionalStyleSync(context, syncParser), () => parseOptionalStyleAsync(context, parser));
+		},
+		complete(state, exec) {
+			if (!Array.isArray(state)) {
+				const delegateToInner = (resolvedInnerState) => {
+					const innerResult = dispatchByMode(parser.mode, () => completeOptionalLikeSync(syncParser, resolvedInnerState, exec), async () => await completeOptionalLikeAsync(parser, resolvedInnerState, exec));
+					return mapModeValue(parser.mode, innerResult, (result) => result.success ? result : {
+						success: true,
+						value: void 0
+					});
+				};
+				if (typeof parser.shouldDeferCompletion === "function" && state != null && typeof state === "object") return delegateToInner(normalizeOptionalLikeInnerState(state, parser.initialState, parser));
+				const sourceMetadata = parser.dependencyMetadata?.source;
+				if (sourceMetadata?.preservesSourceValue !== false && sourceMetadata?.getMissingSourceValue != null) {
+					const delegatedState = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+					return dispatchByMode(parser.mode, () => completeOptionalLikeSync(syncParser, delegatedState, exec), async () => await completeOptionalLikeAsync(parser, delegatedState, exec));
+				}
+				if (parser[unmatchedNonCliDependencySourceStateMarker] === true && state != null && typeof state === "object") return delegateToInner(normalizeOptionalLikeInnerState(state, parser.initialState, parser));
+				return {
+					success: true,
+					value: void 0
+				};
+			}
+			const innerElement = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+			return dispatchByMode(parser.mode, () => completeOptionalLikeSync(syncParser, innerElement, exec), async () => await completeOptionalLikeAsync(parser, innerElement, exec));
+		},
+		suggest(context, prefix) {
+			return dispatchIterableByMode(parser.mode, () => suggestSync(context, prefix), () => suggestAsync(context, prefix));
+		},
+		getDocFragments(state, defaultValue) {
+			const innerState = state.kind === "unavailable" ? { kind: "unavailable" } : state.state === void 0 ? { kind: "unavailable" } : {
+				kind: "available",
+				state: state.state[0]
+			};
+			return syncParser.getDocFragments(innerState, defaultValue);
+		}
+	};
+	if (typeof parser.normalizeValue === "function") {
+		const innerNormalize = parser.normalizeValue.bind(parser);
+		Object.defineProperty(optionalParser, "normalizeValue", {
+			value(v) {
+				if (v == null) return v;
+				return innerNormalize(v);
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	if (typeof parser.validateValue === "function") {
+		const innerValidate = parser.validateValue.bind(parser);
+		Object.defineProperty(optionalParser, "validateValue", {
+			value(v) {
+				if (v === void 0) return wrapForMode(parser.mode, {
+					success: true,
+					value: v
+				});
+				return innerValidate(v);
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	if (parser.dependencyMetadata != null) {
+		const composed = composeDependencyMetadata(parser.dependencyMetadata, "optional");
+		if (composed != null) optionalParser.dependencyMetadata = composed.source?.completeSource == null ? composed : composed.source.preservesSourceValue === false ? {
+			...composed,
+			source: {
+				...composed.source,
+				completeSource: void 0
+			}
+		} : {
+			...composed,
+			source: {
+				...composed.source,
+				completeSource: (state, exec) => Promise.resolve(optionalParser.complete(state, exec))
+			}
+		};
+	}
+	defineForwardedEffectfulSchedulingNodes(optionalParser, parser, (state) => Array.isArray(state) && state.length === 1 ? state[0] : state);
+	defineParseLanes(optionalParser, adaptOptionalStyleParseLanes(parser));
+	defineInheritedAnnotationParser(optionalParser);
+	defineSourceBindingOnlyAnnotationCompletionParser(optionalParser);
+	defineReachableChildren(optionalParser, [parser], (state) => [{
+		parser,
+		state: deriveOptionalInnerParseState(state, parser)
+	}]);
+	defineKnownCompletionLookup(optionalParser, (state) => getKnownCompletion(parser, deriveOptionalInnerParseState(state, parser)));
+	const scopedOptionalParser = scopeParser(optionalParser, combinedOptionScope([parser]));
+	defineEmptyInputFacts(scopedOptionalParser, optionalLikeFacts(getEmptyInputFacts(parser), parser.initialState, completesOptionalLikeFallback(parser)));
+	return captureDocParser(fluent(scopedOptionalParser), {
+		kind: "optional",
+		children: [parser]
+	});
+}
+/**
+* Error type for structured error messages in {@link withDefault} default value callbacks.
+* Unlike regular errors that only support string messages, this error type accepts
+* a {@link Message} object that supports rich formatting, colors, and structured content.
+*
+* @example
+* ```typescript
+* withDefault(option("--url", url()), () => {
+*   if (!process.env.INSTANCE_URL) {
+*     throw new WithDefaultError(
+*       message`Environment variable ${envVar("INSTANCE_URL")} is not set.`
+*     );
+*   }
+*   return new URL(process.env.INSTANCE_URL);
+* })
+* ```
+*
+* @since 0.5.0
+*/
+var WithDefaultError = class extends Error {
+	/**
+	* The structured message associated with this error.
+	*/
+	errorMessage;
+	/**
+	* Creates a new WithDefaultError with a structured message.
+	* @param message The structured {@link Message} describing the error.
+	*/
+	constructor(message$1) {
+		super(formatMessage(message$1));
+		this.errorMessage = message$1;
+		this.name = "WithDefaultError";
+	}
+};
+function withDefault(parser, defaultValue, options) {
+	const syncParser = parser;
+	const getDocDefaultValue = (upperDefaultValue) => {
+		if (upperDefaultValue != null) return upperDefaultValue;
+		if (options?.message) return void 0;
+		if (typeof defaultValue !== "function") return defaultValue;
+		try {
+			return defaultValue();
+		} catch {
+			return;
+		}
+	};
+	function* suggestSync(context, prefix) {
+		const innerState = normalizeOptionalLikeSuggestState(context.state, syncParser.initialState, parser);
+		yield* syncParser.suggest({
+			...context,
+			state: innerState
+		}, prefix);
+	}
+	async function* suggestAsync(context, prefix) {
+		const innerState = normalizeOptionalLikeSuggestState(context.state, syncParser.initialState, parser);
+		const suggestions = parser.suggest({
+			...context,
+			state: innerState
+		}, prefix);
+		for await (const s of suggestions) yield s;
+	}
+	const withDefaultParser = {
+		mode: parser.mode,
+		$valueType: [],
+		$stateType: [],
+		...parser[unmatchedNonCliDependencySourceStateMarker] === true ? { [unmatchedNonCliDependencySourceStateMarker]: true } : {},
+		priority: parser.priority,
+		usage: [{
+			type: "optional",
+			terms: parser.usage
+		}],
+		leadingNames: parser.leadingNames,
+		acceptingAnyToken: false,
+		initialState: void 0,
+		canSkip(state, exec) {
+			if (!Array.isArray(state)) return true;
+			const innerState = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+			return parser.canSkip?.(innerState, exec) === true;
+		},
+		...typeof parser.shouldDeferCompletion === "function" ? { shouldDeferCompletion: adaptShouldDeferCompletion(parser.shouldDeferCompletion.bind(parser), parser) } : {},
+		getSuggestRuntimeNodes(state, path) {
+			if (withDefaultParser.dependencyMetadata?.source != null) return [{
+				path,
+				parser: withDefaultParser,
+				state
+			}];
+			const innerState = normalizeOptionalLikeSuggestState(state, parser.initialState, parser);
+			return parser.getSuggestRuntimeNodes?.(innerState, path) ?? (parser.dependencyMetadata?.source != null ? [{
+				path,
+				parser,
+				state: innerState
+			}] : []);
+		},
+		[extractPhase2SeedKey](state, exec) {
+			return extractOptionalLikePhase2Seed(parser, state, exec);
+		},
+		parse(context) {
+			return dispatchByMode(parser.mode, () => parseOptionalStyleSync(context, syncParser), () => parseOptionalStyleAsync(context, parser));
+		},
+		complete(state, exec) {
+			function evaluateDefault() {
+				const raw = typeof defaultValue === "function" ? defaultValue() : defaultValue;
+				if (typeof parser.normalizeValue === "function") try {
+					return parser.normalizeValue(raw);
+				} catch {}
+				return raw;
+			}
+			if (!Array.isArray(state)) {
+				if (typeof parser.shouldDeferCompletion === "function" && state != null && typeof state === "object") {
+					const innerState = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+					return dispatchByMode(parser.mode, () => completeOptionalLikeSync(syncParser, innerState, exec), async () => await completeOptionalLikeAsync(parser, innerState, exec));
+				}
+				if (parser[unmatchedNonCliDependencySourceStateMarker] === true && state != null && typeof state === "object") {
+					const innerState = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+					const innerResult = dispatchByMode(parser.mode, () => completeOptionalLikeSync(syncParser, innerState, exec), async () => await completeOptionalLikeAsync(parser, innerState, exec));
+					const handleInnerResult = (result) => {
+						if (result.success && result.value !== void 0) return result;
+						try {
+							return {
+								success: true,
+								value: evaluateDefault()
+							};
+						} catch (error) {
+							return {
+								success: false,
+								error: error instanceof WithDefaultError ? error.errorMessage : message`${text(String(error))}`
+							};
+						}
+					};
+					return mapModeValue(parser.mode, innerResult, handleInnerResult);
+				}
+				try {
+					return {
+						success: true,
+						value: evaluateDefault()
+					};
+				} catch (error) {
+					return {
+						success: false,
+						error: error instanceof WithDefaultError ? error.errorMessage : message`${text(String(error))}`
+					};
+				}
+			}
+			const innerElement = normalizeOptionalLikeInnerState(state, parser.initialState, parser);
+			return dispatchByMode(parser.mode, () => completeOptionalLikeSync(syncParser, innerElement, exec), async () => await completeOptionalLikeAsync(parser, innerElement, exec));
+		},
+		suggest(context, prefix) {
+			return dispatchIterableByMode(parser.mode, () => suggestSync(context, prefix), () => suggestAsync(context, prefix));
+		},
+		getDocFragments(state, upperDefaultValue) {
+			const innerState = state.kind === "unavailable" ? { kind: "unavailable" } : state.state === void 0 ? { kind: "unavailable" } : {
+				kind: "available",
+				state: state.state[0]
+			};
+			let docDefault = getDocDefaultValue(upperDefaultValue);
+			if (docDefault != null && typeof parser.normalizeValue === "function") try {
+				docDefault = parser.normalizeValue(docDefault);
+			} catch {}
+			const fragments = syncParser.getDocFragments(innerState, docDefault);
+			if (options?.message) {
+				const modifiedFragments = fragments.fragments.map((fragment) => {
+					if (fragment.type === "entry") return {
+						...fragment,
+						default: options.message
+					};
+					return fragment;
+				});
+				return withCommandDocMetadata({
+					...fragments,
+					fragments: modifiedFragments
+				}, getCommandDocMetadata(fragments));
+			}
+			return fragments;
+		}
+	};
+	if ("placeholder" in parser) Object.defineProperty(withDefaultParser, "placeholder", {
+		get() {
+			return parser.placeholder;
+		},
+		configurable: true,
+		enumerable: false
+	});
+	if (typeof parser.normalizeValue === "function") {
+		const innerNormalize = parser.normalizeValue.bind(parser);
+		Object.defineProperty(withDefaultParser, "normalizeValue", {
+			value(v) {
+				try {
+					return innerNormalize(v);
+				} catch {
+					return v;
+				}
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	if (typeof parser.validateValue === "function") {
+		const innerValidate = parser.validateValue.bind(parser);
+		Object.defineProperty(withDefaultParser, "validateValue", {
+			value(v) {
+				return innerValidate(v);
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	if (parser.dependencyMetadata != null) {
+		const composed = composeDependencyMetadata(parser.dependencyMetadata, "withDefault", { defaultValue: () => {
+			let v;
+			try {
+				v = typeof defaultValue === "function" ? defaultValue() : defaultValue;
+			} catch (e) {
+				return {
+					success: false,
+					error: e instanceof WithDefaultError ? e.errorMessage : message`${e instanceof Error ? e.message : String(e)}`
+				};
+			}
+			if (typeof parser.normalizeValue === "function") try {
+				v = parser.normalizeValue(v);
+			} catch {}
+			return {
+				success: true,
+				value: v
+			};
+		} });
+		if (composed != null) withDefaultParser.dependencyMetadata = composed.source?.completeSource == null ? composed : composed.source.preservesSourceValue === false ? {
+			...composed,
+			source: {
+				...composed.source,
+				completeSource: void 0
+			}
+		} : {
+			...composed,
+			source: {
+				...composed.source,
+				completeSource: (state, exec) => Promise.resolve(withDefaultParser.complete(state, exec))
+			}
+		};
+	}
+	defineForwardedEffectfulSchedulingNodes(withDefaultParser, parser, (state) => Array.isArray(state) && state.length === 1 ? state[0] : state);
+	defineParseLanes(withDefaultParser, adaptOptionalStyleParseLanes(parser));
+	defineInheritedAnnotationParser(withDefaultParser);
+	defineSourceBindingOnlyAnnotationCompletionParser(withDefaultParser);
+	defineReachableChildren(withDefaultParser, [parser], (state) => [{
+		parser,
+		state: deriveOptionalInnerParseState(state, parser)
+	}]);
+	defineKnownCompletionLookup(withDefaultParser, (state) => getKnownCompletion(parser, deriveOptionalInnerParseState(state, parser)));
+	const scopedWithDefaultParser = scopeParser(withDefaultParser, combinedOptionScope([parser]));
+	defineEmptyInputFacts(scopedWithDefaultParser, optionalLikeFacts(getEmptyInputFacts(parser), parser.initialState, typeof defaultValue === "function" ? void 0 : completesOptionalLikeFallback(parser)));
+	return captureDocParser(fluent(scopedWithDefaultParser), {
+		kind: "default",
+		children: [parser],
+		defaultValue,
+		defaultMessage: options?.message
+	});
+}
+/**
+* Creates a parser that transforms the result value of another parser using
+* a mapping function. This enables value transformation while preserving
+* the original parser's parsing logic and state management.
+*
+* The `map()` function is useful for:
+* - Converting parsed values to different types
+* - Applying transformations like string formatting or boolean inversion
+* - Computing derived values from parsed input
+* - Creating reusable transformations that can be applied to any parser
+*
+* @template M The execution mode of the parser.
+* @template T The type of the value produced by the original parser.
+* @template U The type of the value produced by the mapping function.
+* @template TState The type of the state used by the original parser.
+* @param parser The {@link Parser} whose result will be transformed.
+* @param transform A function that transforms the parsed value from type T to type U.
+* @returns A {@link Parser} that produces the transformed value of type U
+*          while preserving the original parser's state type and parsing behavior.
+* @throws Any exception thrown by `transform` when completing a non-deferred
+*   value.  Errors from deferred placeholder transforms are caught and the
+*   mapped result falls back to `undefined` with `deferred: true`.
+*
+* ### Deferred prompt interaction
+*
+* During two-phase parsing, `map()` propagates the `deferred` flag from
+* inner results but intentionally drops per-field `deferredKeys`.  The
+* inner key set describes the *input* shape, but `transform` produces an
+* arbitrary *output* shape where keys may be renamed, dropped, or reused
+* with different semantics.  For `object()` results that are *not*
+* wrapped in `map()`, per-field deferred stripping works normally.
+*
+* Because the `deferred` flag is propagated conservatively, mapped scalar
+* results are treated as missing (`undefined`) during phase-two context
+* collection—even when `transform` only used non-deferred fields.
+* For example, `map(object({ apiKey: prompt(...), mode: option(...) }),
+* v => v.mode)` makes phase-two contexts see `undefined` instead of the
+* real `mode` value.  This is the intentional trade-off: the alternative
+* (not propagating `deferred`) would leak placeholder values into context
+* resolution when `transform` *does* use deferred fields.  The final
+* parse always produces the correct result regardless.
+*
+* If the transform throws on a deferred placeholder value, the mapped
+* result falls back to `undefined` with `deferred: true`, so the first
+* pass does not abort.
+*
+* ### Transform purity
+*
+* The `transform` function must not mutate its input.  Object and array
+* values may be shared placeholder references during deferred prompt
+* resolution, and in-place mutations would corrupt the placeholder for
+* subsequent parses.  Always return a new value:
+*
+* ```typescript
+* // ✅ Correct — creates a new object
+* map(parser, v => ({ ...v, host: "override" }))
+*
+* // ❌ Wrong — mutates the input in place
+* map(parser, v => { v.host = "override"; return v; })
+* ```
+*
+* @example
+* ```typescript
+* // Transform boolean flag to its inverse
+* const parser = object({
+*   disallow: map(option("--allow"), b => !b)
+* });
+*
+* // Transform string to uppercase
+* const upperParser = map(argument(string()), s => s.toUpperCase());
+*
+* // Transform number to formatted string
+* const prefixedParser = map(option("-n", integer()), n => `value: ${n}`);
+* ```
+*/
+function map(parser, transform) {
+	const complete = (state, exec) => {
+		return mapModeValue(parser.mode, parser.complete(state, exec), (result) => {
+			if (!result.success) return result;
+			if (result.deferred) try {
+				return {
+					success: true,
+					value: transform(result.value),
+					deferred: true
+				};
+			} catch {
+				return {
+					success: true,
+					value: void 0,
+					deferred: true
+				};
+			}
+			return {
+				success: true,
+				value: transform(result.value)
+			};
+		});
+	};
+	const mappedParser = {
+		...parser,
+		$valueType: [],
+		complete,
+		[extractPhase2SeedKey](state, exec) {
+			return mapModeValue(parser.mode, completeOrExtractPhase2Seed(parser, state, exec), (seed) => {
+				if (seed == null) return null;
+				if (seed.deferred) try {
+					return {
+						value: transform(seed.value),
+						deferred: true
+					};
+				} catch {
+					return {
+						value: void 0,
+						deferred: true
+					};
+				}
+				return { value: transform(seed.value) };
+			});
+		},
+		getSuggestRuntimeNodes(state, path) {
+			if (mappedParser.dependencyMetadata?.source != null) return [{
+				path,
+				parser: mappedParser,
+				state
+			}];
+			return parser.getSuggestRuntimeNodes?.(state, path) ?? (parser.dependencyMetadata?.source != null ? [{
+				path,
+				parser,
+				state
+			}] : []);
+		},
+		getDocFragments(state, _defaultValue) {
+			return parser.getDocFragments(state, void 0);
+		}
+	};
+	defineParseLanes(mappedParser, getOwnParseLanes(parser));
+	defineTraits(mappedParser, getTraits(parser));
+	delete mappedParser.normalizeValue;
+	delete mappedParser.validateValue;
+	if ("placeholder" in parser) Object.defineProperty(mappedParser, "placeholder", {
+		get() {
+			try {
+				return transform(parser.placeholder);
+			} catch {
+				return;
+			}
+		},
+		configurable: true,
+		enumerable: false
+	});
+	if (parser.dependencyMetadata != null) {
+		let composed = composeDependencyMetadata(parser.dependencyMetadata, "map");
+		if (composed?.derived != null) {
+			const innerReplay = composed.derived.replayParse;
+			const applyMappedReplay = (r) => {
+				if (!r.success) return r;
+				if (r.deferred) try {
+					return {
+						success: true,
+						value: transform(r.value),
+						deferred: true
+					};
+				} catch {
+					return {
+						success: true,
+						value: void 0,
+						deferred: true
+					};
+				}
+				return {
+					success: true,
+					value: transform(r.value)
+				};
+			};
+			composed = {
+				...composed,
+				derived: {
+					...composed.derived,
+					replayParse: (rawInput, depValues) => {
+						const result = innerReplay(rawInput, depValues);
+						return isPromiseLike(result) ? result.then(applyMappedReplay) : applyMappedReplay(result);
+					}
+				}
+			};
+		}
+		if (composed != null) mappedParser.dependencyMetadata = composed;
+	}
+	defineForwardedEffectfulSchedulingNodes(mappedParser, parser);
+	const innerFacts = getEmptyInputFacts(parser);
+	defineEmptyInputFacts(mappedParser, {
+		...innerFacts.probe == null ? {} : { probe: {
+			step: innerFacts.probe.step,
+			next: innerFacts.probe.next,
+			...innerFacts.probe.afterStep === false ? { afterStep: false } : {},
+			...innerFacts.probe.fromInitial === false ? { fromInitial: false } : {}
+		} },
+		...innerFacts.step == null ? {} : { step: innerFacts.step },
+		...innerFacts.next == null ? {} : { next: innerFacts.next },
+		...innerFacts.afterStep === false ? { afterStep: false } : {},
+		...innerFacts.fromInitial === false ? { fromInitial: false } : {}
+	});
+	return fluent(mappedParser);
+}
+const deferredValueBrand = Symbol.for("@optique/core/deferredValue");
+/**
+* Brands a value-producing function as a {@link DeferredValue}.
+*
+* The brand is a hidden, non-enumerable symbol so {@link isDeferredValue} can
+* recognize the value while object inspection only sees `source`.  The `source`
+* property is enumerable but readonly and non-configurable.
+*
+* @param call The value-producing function.
+* @param source The branch that produced the value.
+* @returns The same function decorated as a {@link DeferredValue}.
+*/
+function brandDeferredValue(call, source) {
+	Object.defineProperties(call, {
+		[deferredValueBrand]: {
+			value: true,
+			enumerable: false,
+			writable: false,
+			configurable: false
+		},
+		source: {
+			value: source,
+			enumerable: true,
+			writable: false,
+			configurable: false
+		}
+	});
+	return call;
+}
+/**
+* Builds the `"specified"` branch: a function that returns the parsed value
+* and ignores any handler-time context.
+*/
+function makeSpecifiedDeferredValue(value) {
+	return brandDeferredValue((_ctx) => value, "specified");
+}
+/**
+* Builds the `"fallback"` branch: a function that runs the fallback resolver,
+* optionally memoizing the resolved value or in-flight promise.
+*/
+function makeFallbackDeferredValue(fallback, memoize) {
+	if (!memoize) return brandDeferredValue((ctx) => fallback(ctx), "fallback");
+	let settled = false;
+	let settledValue;
+	let inFlight;
+	const call = (ctx) => {
+		if (settled) return settledValue;
+		if (inFlight != null) return inFlight;
+		const result = fallback(ctx);
+		if (!isPromiseLike(result)) {
+			settled = true;
+			settledValue = result;
+			return result;
+		}
+		const promise = Promise.resolve(result).then((resolved) => {
+			settled = true;
+			settledValue = resolved;
+			inFlight = void 0;
+			return resolved;
+		}, (error) => {
+			inFlight = void 0;
+			throw error;
+		});
+		inFlight = promise;
+		return promise;
+	};
+	return brandDeferredValue(call, "fallback");
+}
+/**
+* Wraps a parser so its value is resolved by the command handler instead of
+* during parsing.
+*
+* The parsed field becomes a {@link DeferredValue}: a value-producing function.
+* When the wrapped parser produced a value, calling the function returns that
+* value and {@link DeferredValue.source} is `"specified"`.  A value resolved
+* from a source such as `bindEnv()`/`bindConfig()` counts as produced.  When
+* the wrapped parser did not produce a value, calling the function runs
+* `fallback` and `source` is `"fallback"`.  Because a missing value is reported
+* as `undefined`, a wrapped parser that yields `undefined` is treated as having
+* produced no value and selects the fallback.  The fallback runs at handler
+* time, so its errors are handler errors rather than parser errors.  A value
+* that is specified but invalid still fails during parsing.
+*
+* Like {@link optional}, the wrapped parser keeps its place in usage and help;
+* only the result type changes.  The fallback context type `C` is inferred from
+* the `fallback` parameter.
+*
+* @example
+* ```typescript
+* const parser = object({
+*   serviceName: option("--service-name", string()),
+*   apiToken: deferredValue(
+*     option("--api-token", string()),
+*     ({ serviceName }: { readonly serviceName: string }) =>
+*       promptForApiToken(serviceName),
+*   ),
+* });
+*
+* const parsed = parse(parser, argv);
+* // The prompt only runs if this branch is reached.
+* const apiToken = await parsed.apiToken({
+*   serviceName: parsed.serviceName,
+* });
+* ```
+*
+* @template M The execution mode of the wrapped parser.
+* @template T The resolved value type.
+* @template S The state type of the wrapped parser.
+* @template C The handler-time context type, inferred from `fallback`.  A
+*             fallback without a parameter yields a no-argument
+*             {@link DeferredValue}; one whose parameter is optional or includes
+*             `undefined` stays callable with no argument.
+* @param parser The parser that reads the CLI value.
+* @param fallback A resolver run at handler time when no value was specified.
+* @param options Optional {@link DeferredValueOptions}.
+* @returns A parser whose value is a {@link DeferredValue}.
+* @since 1.2.0
+*/
+function deferredValue(parser, fallback, options) {
+	const memoize = options?.memoize ?? false;
+	const base = optional(parser);
+	const complete = (state, exec) => wrapForMode(base.mode, mapModeValue(base.mode, base.complete(state, exec), (result) => {
+		if (!result.success) return result;
+		const value = result.value === void 0 ? makeFallbackDeferredValue(fallback, memoize) : makeSpecifiedDeferredValue(result.value);
+		return result.deferred ? {
+			success: true,
+			value,
+			deferred: true
+		} : {
+			success: true,
+			value
+		};
+	}));
+	const descriptors = Object.getOwnPropertyDescriptors(base);
+	descriptors.complete = {
+		value: complete,
+		writable: true,
+		enumerable: true,
+		configurable: true
+	};
+	descriptors.$valueType = {
+		value: [],
+		writable: true,
+		enumerable: true,
+		configurable: true
+	};
+	delete descriptors.normalizeValue;
+	delete descriptors.validateValue;
+	delete descriptors[fluentParserMarker];
+	if (descriptors.dependencyMetadata?.value != null) descriptors.dependencyMetadata = {
+		...descriptors.dependencyMetadata,
+		value: composeDependencyMetadata(descriptors.dependencyMetadata.value, "map")
+	};
+	return fluent(Object.create(Object.getPrototypeOf(base), descriptors));
+}
+/**
+* Computes the empty-input facts of `multiple(parser, options)`.
+*/
+function getMultipleEmptyInputFacts(parser, options) {
+	const min = options.min ?? 0;
+	if (options.max != null || !Number.isInteger(min) || min < 0) return {};
+	const facts = getEmptyInputFacts(parser);
+	const childInitialState = parser.initialState;
+	return multipleFacts(facts, facts.step === "success" || facts.step === "provisional" ? facts.next == null ? void 0 : !isUnstartedMultipleItemState(resolveEmptyStepState(facts.next, childInitialState), childInitialState) : false, childInitialState, min);
+}
+/**
+* Creates a parser that allows multiple occurrences of a given parser.
+* This parser can be used to parse multiple values of the same type,
+* such as multiple command-line arguments or options.
+* @template M The execution mode of the parser.
+* @template TValue The type of the value that the parser produces.
+* @template TState The type of the state used by the parser.
+* @param parser The {@link Parser} to apply multiple times.
+* @param options Optional configuration for the parser,
+*                allowing you to specify the minimum and maximum number of
+*                occurrences allowed.
+* @returns A {@link Parser} that produces an array of values
+*          of type {@link TValue} and an array of states
+*          of type {@link TState}.
+*/
+function multiple(parser, options = {}) {
+	const syncParser = parser;
+	const { min = 0, max = 1e400 } = options;
+	const unwrapInjectedWrapper = unwrapInjectedAnnotationWrapper;
+	const completeSyncWithUnwrappedFallback = (state, exec) => {
+		try {
+			const result = syncParser.complete(state, exec);
+			if (!result.success && isInjectedAnnotationWrapper(state)) return syncParser.complete(unwrapInjectedWrapper(state), exec);
+			return result;
+		} catch (error) {
+			if (!isInjectedAnnotationWrapper(state)) throw error;
+			return syncParser.complete(unwrapInjectedWrapper(state), exec);
+		}
+	};
+	const parseSyncWithUnwrappedFallback = (context) => {
+		try {
+			const result = syncParser.parse(context);
+			if (result.success || result.consumed !== 0 || !isInjectedAnnotationWrapper(context.state)) return result;
+			return syncParser.parse({
+				...context,
+				state: unwrapInjectedWrapper(context.state)
+			});
+		} catch (error) {
+			if (!isInjectedAnnotationWrapper(context.state)) throw error;
+			return syncParser.parse({
+				...context,
+				state: unwrapInjectedWrapper(context.state)
+			});
+		}
+	};
+	const completeAsyncWithUnwrappedFallback = async (state, exec) => {
+		try {
+			const result = await parser.complete(state, exec);
+			if (!result.success && isInjectedAnnotationWrapper(state)) return await parser.complete(unwrapInjectedWrapper(state), exec);
+			return result;
+		} catch (error) {
+			if (!isInjectedAnnotationWrapper(state)) throw error;
+			return await parser.complete(unwrapInjectedWrapper(state), exec);
+		}
+	};
+	const parseAsyncWithUnwrappedFallback = async (context) => {
+		try {
+			const result = await parser.parse(context);
+			if (result.success || result.consumed !== 0 || !isInjectedAnnotationWrapper(context.state)) return result;
+			return await parser.parse({
+				...context,
+				state: unwrapInjectedWrapper(context.state)
+			});
+		} catch (error) {
+			if (!isInjectedAnnotationWrapper(context.state)) throw error;
+			return await parser.parse({
+				...context,
+				state: unwrapInjectedWrapper(context.state)
+			});
+		}
+	};
+	const extractPhase2SeedSyncWithUnwrappedFallback = (state, exec) => {
+		try {
+			const seed = completeOrExtractPhase2Seed(syncParser, state, exec);
+			if (seed == null && isInjectedAnnotationWrapper(state)) return completeOrExtractPhase2Seed(syncParser, unwrapInjectedWrapper(state), exec);
+			return seed;
+		} catch (error) {
+			if (!isInjectedAnnotationWrapper(state)) throw error;
+			return completeOrExtractPhase2Seed(syncParser, unwrapInjectedWrapper(state), exec);
+		}
+	};
+	const extractPhase2SeedAsyncWithUnwrappedFallback = async (state, exec) => {
+		try {
+			const seed = await completeOrExtractPhase2Seed(parser, state, exec);
+			if (seed == null && isInjectedAnnotationWrapper(state)) return await completeOrExtractPhase2Seed(parser, unwrapInjectedWrapper(state), exec);
+			return seed;
+		} catch (error) {
+			if (!isInjectedAnnotationWrapper(state)) throw error;
+			return await completeOrExtractPhase2Seed(parser, unwrapInjectedWrapper(state), exec);
+		}
+	};
+	const getInnerSuggestRuntimeNodes = (state, path) => parser.getSuggestRuntimeNodes?.(state, path) ?? (parser.dependencyMetadata?.source != null ? [{
+		path,
+		parser,
+		state
+	}] : []);
+	const selectItems = (state) => {
+		const current = state.at(-1);
+		return [...current != null && !isTerminalMultipleItemState(current) ? [{
+			parser,
+			state: current,
+			index: state.length - 1,
+			fresh: false
+		}] : [], ...state.length < max ? [{
+			parser,
+			state: parser.initialState,
+			index: state.length,
+			fresh: true
+		}] : []];
+	};
+	const canExtendMultipleItem = (state, itemIndex, exec) => state != null && !isTerminalMultipleItemState(state) && (isMatchedCommandParserState(parser, state) || parser.canSkip?.(state, withChildExecPath(exec, itemIndex)) !== true);
+	const parseSync = (context) => {
+		const items = selectItems(context.state);
+		const current = items.find((item) => !item.fresh);
+		const fresh = items.find((item) => item.fresh);
+		const currentItemState = current?.state;
+		const canExtendCurrent = current != null && canExtendMultipleItem(current.state, current.index, context.exec);
+		const canOpenFreshItem = fresh != null;
+		if (!canExtendCurrent && !canOpenFreshItem) return {
+			success: true,
+			next: context,
+			consumed: []
+		};
+		let added = !canExtendCurrent;
+		let itemIndex = canExtendCurrent ? context.state.length - 1 : context.state.length;
+		const currentItemStateWithAnnotations = canExtendCurrent ? currentItemState : inheritAnnotations(context.state, fresh?.state ?? parser.initialState);
+		let result = parseSyncWithUnwrappedFallback(withChildContext(context, itemIndex, currentItemStateWithAnnotations));
+		if (!result.success) {
+			if (result.consumed !== 0) return result;
+			if (!added && canOpenFreshItem) {
+				const nextInitialState = inheritAnnotations(context.state, syncParser.initialState);
+				itemIndex = context.state.length;
+				result = parseSyncWithUnwrappedFallback(withChildContext(context, itemIndex, nextInitialState));
+				if (!result.success) {
+					if (min === 0 && context.buffer.length === 0 && result.consumed === 0) return {
+						success: true,
+						next: context,
+						consumed: []
+					};
+					return result;
+				}
+				added = true;
+			} else if (min === 0 && context.buffer.length === 0) return {
+				success: true,
+				next: context,
+				consumed: []
+			};
+			else return result;
+		}
+		const mergedExec = mergeChildExec(context.exec, result.next.exec);
+		if (added && result.consumed.length === 0 && result.next.optionsTerminated === context.optionsTerminated && isUnstartedMultipleItemState(result.next.state, currentItemStateWithAnnotations)) return {
+			success: true,
+			next: {
+				...result.next,
+				state: context.state,
+				...mergedExec != null ? {
+					trace: mergedExec.trace,
+					exec: mergedExec,
+					dependencyRegistry: mergedExec.dependencyRegistry
+				} : {}
+			},
+			consumed: result.consumed
+		};
+		const itemAnnotationSource = added ? context.state : currentItemStateWithAnnotations;
+		if (result.next.state === currentItemStateWithAnnotations && result.consumed.length > 0 && (!added || result.next.optionsTerminated !== context.optionsTerminated)) return {
+			success: true,
+			...result.provisional ? { provisional: true } : {},
+			next: {
+				...result.next,
+				state: context.state,
+				...mergedExec != null ? {
+					trace: mergedExec.trace,
+					exec: mergedExec,
+					dependencyRegistry: mergedExec.dependencyRegistry
+				} : {}
+			},
+			consumed: result.consumed
+		};
+		const nextItemState = inheritAnnotations(itemAnnotationSource, result.next.state);
+		return {
+			success: true,
+			...result.provisional ? { provisional: true } : {},
+			next: {
+				...result.next,
+				state: annotateFreshArray(context.state, itemIndex < MULTIPLE_NATIVE_APPEND_THRESHOLD ? [...added ? context.state : context.state.slice(0, -1), nextItemState] : [...added ? context.state : context.state.slice(0, -1)].toSpliced(1e400, 0, nextItemState)),
+				...mergedExec != null ? {
+					trace: mergedExec.trace,
+					exec: mergedExec,
+					dependencyRegistry: mergedExec.dependencyRegistry
+				} : {}
+			},
+			consumed: result.consumed
+		};
+	};
+	const parseAsync = async (context) => {
+		const items = selectItems(context.state);
+		const current = items.find((item) => !item.fresh);
+		const fresh = items.find((item) => item.fresh);
+		const currentItemState = current?.state;
+		const canExtendCurrent = current != null && canExtendMultipleItem(current.state, current.index, context.exec);
+		const canOpenFreshItem = fresh != null;
+		if (!canExtendCurrent && !canOpenFreshItem) return {
+			success: true,
+			next: context,
+			consumed: []
+		};
+		let added = !canExtendCurrent;
+		let itemIndex = canExtendCurrent ? context.state.length - 1 : context.state.length;
+		const currentItemStateWithAnnotations = canExtendCurrent ? currentItemState : inheritAnnotations(context.state, fresh?.state ?? parser.initialState);
+		let result = await parseAsyncWithUnwrappedFallback(withChildContext(context, itemIndex, currentItemStateWithAnnotations));
+		if (!result.success) {
+			if (result.consumed !== 0) return result;
+			if (!added && canOpenFreshItem) {
+				const nextInitialState = inheritAnnotations(context.state, parser.initialState);
+				itemIndex = context.state.length;
+				result = await parseAsyncWithUnwrappedFallback(withChildContext(context, itemIndex, nextInitialState));
+				if (!result.success) {
+					if (min === 0 && context.buffer.length === 0 && result.consumed === 0) return {
+						success: true,
+						next: context,
+						consumed: []
+					};
+					return result;
+				}
+				added = true;
+			} else if (min === 0 && context.buffer.length === 0) return {
+				success: true,
+				next: context,
+				consumed: []
+			};
+			else return result;
+		}
+		const mergedExec = mergeChildExec(context.exec, result.next.exec);
+		if (added && result.consumed.length === 0 && result.next.optionsTerminated === context.optionsTerminated && isUnstartedMultipleItemState(result.next.state, currentItemStateWithAnnotations)) return {
+			success: true,
+			next: {
+				...result.next,
+				state: context.state,
+				...mergedExec != null ? {
+					trace: mergedExec.trace,
+					exec: mergedExec,
+					dependencyRegistry: mergedExec.dependencyRegistry
+				} : {}
+			},
+			consumed: result.consumed
+		};
+		const itemAnnotationSource = added ? context.state : currentItemStateWithAnnotations;
+		if (result.next.state === currentItemStateWithAnnotations && result.consumed.length > 0 && (!added || result.next.optionsTerminated !== context.optionsTerminated)) return {
+			success: true,
+			...result.provisional ? { provisional: true } : {},
+			next: {
+				...result.next,
+				state: context.state,
+				...mergedExec != null ? {
+					trace: mergedExec.trace,
+					exec: mergedExec,
+					dependencyRegistry: mergedExec.dependencyRegistry
+				} : {}
+			},
+			consumed: result.consumed
+		};
+		const nextItemState = inheritAnnotations(itemAnnotationSource, result.next.state);
+		return {
+			success: true,
+			...result.provisional ? { provisional: true } : {},
+			next: {
+				...result.next,
+				state: annotateFreshArray(context.state, itemIndex < MULTIPLE_NATIVE_APPEND_THRESHOLD ? [...added ? context.state : context.state.slice(0, -1), nextItemState] : [...added ? context.state : context.state.slice(0, -1)].toSpliced(1e400, 0, nextItemState)),
+				...mergedExec != null ? {
+					trace: mergedExec.trace,
+					exec: mergedExec,
+					dependencyRegistry: mergedExec.dependencyRegistry
+				} : {}
+			},
+			consumed: result.consumed
+		};
+	};
+	const initialState = [];
+	const emptyInputFacts = getMultipleEmptyInputFacts(parser, options);
+	const acceptsEmpty = acceptsEmptyInput(emptyInputFacts);
+	const resultParser = {
+		mode: parser.mode,
+		$valueType: [],
+		$stateType: [],
+		priority: parser.priority,
+		usage: [{
+			type: "multiple",
+			terms: parser.usage,
+			min,
+			...acceptsEmpty == null ? {} : { acceptsEmpty }
+		}],
+		leadingNames: parser.leadingNames,
+		acceptingAnyToken: min > 0 && (parser.acceptingAnyToken ?? false),
+		initialState,
+		canSkip(state, exec) {
+			if (state.length < min) return false;
+			const currentItemState = state.at(-1);
+			return !canExtendMultipleItem(currentItemState, state.length - 1, exec);
+		},
+		getSuggestRuntimeNodes(state, path) {
+			const innerNodes = state.flatMap((item, i) => [...getInnerSuggestRuntimeNodes(item, [...path, i])]);
+			return resultParser.dependencyMetadata?.source != null ? [{
+				path,
+				parser: resultParser,
+				state
+			}, ...innerNodes] : innerNodes;
+		},
+		parse(context) {
+			return dispatchByMode(parser.mode, () => parseSync(context), () => parseAsync(context));
+		},
+		complete(state, exec) {
+			return dispatchByMode(parser.mode, () => {
+				const result = [];
+				const deferredIndices = /* @__PURE__ */ new Map();
+				let hasDeferred = false;
+				for (let i = 0; i < state.length; i++) {
+					const valueResult = completeSyncWithUnwrappedFallback(state[i], withChildExecPath(exec, i));
+					if (valueResult.success) {
+						const unwrappedValue = unwrapInjectedWrapper(valueResult.value);
+						result.push(unwrappedValue);
+						if (valueResult.deferred) if (valueResult.deferredKeys) deferredIndices.set(i, valueResult.deferredKeys);
+						else if (unwrappedValue == null || typeof unwrappedValue !== "object") deferredIndices.set(i, null);
+						else hasDeferred = true;
+					} else return {
+						success: false,
+						error: valueResult.error
+					};
+				}
+				return validateMultipleResult(result, deferredIndices, hasDeferred);
+			}, async () => {
+				const values = [];
+				const deferredIndices = /* @__PURE__ */ new Map();
+				let hasDeferred = false;
+				for (let i = 0; i < state.length; i++) {
+					const valueResult = await completeAsyncWithUnwrappedFallback(state[i], withChildExecPath(exec, i));
+					if (valueResult.success) {
+						const unwrappedValue = unwrapInjectedWrapper(valueResult.value);
+						values.push(unwrappedValue);
+						if (valueResult.deferred) if (valueResult.deferredKeys) deferredIndices.set(i, valueResult.deferredKeys);
+						else if (unwrappedValue == null || typeof unwrappedValue !== "object") deferredIndices.set(i, null);
+						else hasDeferred = true;
+					} else return {
+						success: false,
+						error: valueResult.error
+					};
+				}
+				return validateMultipleResult(values, deferredIndices, hasDeferred);
+			});
+		},
+		[extractPhase2SeedKey](state, exec) {
+			return dispatchByMode(parser.mode, () => {
+				const values = [];
+				const deferredIndices = /* @__PURE__ */ new Map();
+				let hasDeferred = false;
+				let hasAnySeed = false;
+				for (let i = 0; i < state.length; i++) {
+					const seed = extractPhase2SeedSyncWithUnwrappedFallback(state[i], withChildExecPath(exec, i));
+					if (seed == null) continue;
+					hasAnySeed = true;
+					values[i] = seed.value;
+					if (seed.deferred) if (seed.deferredKeys) deferredIndices.set(i, seed.deferredKeys);
+					else if (seed.value == null || typeof seed.value !== "object") deferredIndices.set(i, null);
+					else hasDeferred = true;
+				}
+				if (!hasAnySeed) return null;
+				return {
+					value: values,
+					...deferredIndices.size > 0 || hasDeferred ? {
+						deferred: true,
+						...deferredIndices.size > 0 ? { deferredKeys: deferredIndices } : {}
+					} : {}
+				};
+			}, async () => {
+				const values = [];
+				const deferredIndices = /* @__PURE__ */ new Map();
+				let hasDeferred = false;
+				let hasAnySeed = false;
+				for (let i = 0; i < state.length; i++) {
+					const seed = await extractPhase2SeedAsyncWithUnwrappedFallback(state[i], withChildExecPath(exec, i));
+					if (seed == null) continue;
+					hasAnySeed = true;
+					values[i] = seed.value;
+					if (seed.deferred) if (seed.deferredKeys) deferredIndices.set(i, seed.deferredKeys);
+					else if (seed.value == null || typeof seed.value !== "object") deferredIndices.set(i, null);
+					else hasDeferred = true;
+				}
+				if (!hasAnySeed) return null;
+				return {
+					value: values,
+					...deferredIndices.size > 0 || hasDeferred ? {
+						deferred: true,
+						...deferredIndices.size > 0 ? { deferredKeys: deferredIndices } : {}
+					} : {}
+				};
+			});
+		},
+		suggest(context, prefix) {
+			const currentItemState = context.state.at(-1);
+			const currentItemIndex = context.state.length - 1;
+			const canExtendCurrent = canExtendMultipleItem(currentItemState, currentItemIndex, context.exec);
+			const canOpenNew = context.state.length < max;
+			if (!canExtendCurrent && !canOpenNew) return dispatchIterableByMode(parser.mode, function* () {}, async function* () {});
+			const itemIndex = canExtendCurrent ? context.state.length - 1 : context.state.length;
+			const suggestInitialState = canExtendCurrent ? currentItemState : inheritAnnotations(context.state, parser.initialState);
+			const suggestFallbackState = unwrapInjectedWrapper(suggestInitialState);
+			const hasSuggestFallbackState = suggestFallbackState !== suggestInitialState;
+			const collectSelectedValuesSync = () => {
+				const selectedValues = /* @__PURE__ */ new Set();
+				for (let i = 0; i < context.state.length; i++) {
+					const childContext = withChildContext(context, i, context.state[i]);
+					const completed = completeSyncWithUnwrappedFallback(childContext.state, childContext.exec);
+					if (completed.success) selectedValues.add(String(unwrapInjectedWrapper(completed.value)));
+				}
+				return selectedValues;
+			};
+			const collectSelectedValuesAsync = async () => {
+				const selectedValues = /* @__PURE__ */ new Set();
+				for (let i = 0; i < context.state.length; i++) {
+					const childContext = withChildContext(context, i, context.state[i]);
+					const completed = await completeAsyncWithUnwrappedFallback(childContext.state, childContext.exec);
+					if (completed.success) selectedValues.add(String(unwrapInjectedWrapper(completed.value)));
+				}
+				return selectedValues;
+			};
+			const shouldInclude = (selectedValues, suggestion) => {
+				if (suggestion.kind === "literal") return !selectedValues.has(suggestion.text);
+				return true;
+			};
+			const suggestionKey = (suggestion) => {
+				const description = suggestion.description == null ? "" : formatMessage(suggestion.description);
+				if (suggestion.kind === "literal") return JSON.stringify([
+					"literal",
+					suggestion.text,
+					description
+				]);
+				return JSON.stringify([
+					"file",
+					suggestion.type,
+					suggestion.pattern ?? "",
+					suggestion.prefix ?? "",
+					suggestion.includeHidden === true,
+					suggestion.extensions == null ? "" : suggestion.extensions.toSorted().join("\0"),
+					description
+				]);
+			};
+			return dispatchIterableByMode(parser.mode, function* () {
+				const selectedValues = collectSelectedValuesSync();
+				const emitted = /* @__PURE__ */ new Map();
+				const yieldUnique = function* (suggestions) {
+					for (const s of suggestions) {
+						const key = suggestionKey(s);
+						if (!shouldInclude(selectedValues, s)) continue;
+						const existing = emitted.get(key);
+						if (existing === void 0) {
+							emitted.set(key, s);
+							yield s;
+						} else mergeJoinedFileSuggestions(existing, s);
+					}
+				};
+				let shouldTryFallback = false;
+				try {
+					yield* yieldUnique(syncParser.suggest(withChildContext(context, itemIndex, suggestInitialState), prefix));
+				} catch (error) {
+					if (!hasSuggestFallbackState) throw error;
+					shouldTryFallback = true;
+				}
+				if (shouldTryFallback) yield* yieldUnique(syncParser.suggest(withChildContext(context, itemIndex, suggestFallbackState), prefix));
+			}, async function* () {
+				const selectedValues = await collectSelectedValuesAsync();
+				const emitted = /* @__PURE__ */ new Map();
+				const yieldUnique = async function* (suggestions) {
+					for await (const s of suggestions) {
+						const key = suggestionKey(s);
+						if (!shouldInclude(selectedValues, s)) continue;
+						const existing = emitted.get(key);
+						if (existing === void 0) {
+							emitted.set(key, s);
+							yield s;
+						} else mergeJoinedFileSuggestions(existing, s);
+					}
+				};
+				let shouldTryFallback = false;
+				try {
+					yield* yieldUnique(parser.suggest(withChildContext(context, itemIndex, suggestInitialState), prefix));
+				} catch (error) {
+					if (!hasSuggestFallbackState) throw error;
+					shouldTryFallback = true;
+				}
+				if (shouldTryFallback) yield* yieldUnique(parser.suggest(withChildContext(context, itemIndex, suggestFallbackState), prefix));
+			});
+		},
+		getDocFragments(state, defaultValue) {
+			const latestState = state.kind === "available" && state.state.length > 0 ? state.state.at(-1) : void 0;
+			const latestInnerState = latestState != null && isInjectedAnnotationWrapper(latestState) ? unwrapInjectedWrapper(latestState) : latestState;
+			const innerState = state.kind === "unavailable" ? { kind: "unavailable" } : latestInnerState !== void 0 ? {
+				kind: "available",
+				state: latestInnerState
+			} : { kind: "unavailable" };
+			const docs = syncParser.getDocFragments(innerState, defaultValue != null && defaultValue.length > 0 ? defaultValue[0] : void 0);
+			if (state.kind === "unavailable" || state.state.length < 2) return docs;
+			const metadata = getCommandDocMetadata(docs);
+			const selected = [...getSelectedCommandUsage(metadata)];
+			for (const itemState of state.state.slice(0, -1)) {
+				const itemInnerState = itemState != null && isInjectedAnnotationWrapper(itemState) ? unwrapInjectedWrapper(itemState) : itemState;
+				const itemDocs = syncParser.getDocFragments(itemInnerState === void 0 ? { kind: "unavailable" } : {
+					kind: "available",
+					state: itemInnerState
+				}, defaultValue != null && defaultValue.length > 0 ? defaultValue[0] : void 0);
+				selected.push(...getSelectedCommandUsage(getCommandDocMetadata(itemDocs)));
+			}
+			return withCommandDocMetadata(docs, withSelectedCommandUsage(metadata, selected));
+		}
+	};
+	function validateMultipleResult(result, deferredIndices, hasDeferred = false) {
+		if (result.length < min) {
+			const customMessage = options.errors?.tooFew;
+			return {
+				success: false,
+				error: customMessage ? typeof customMessage === "function" ? customMessage(min, result.length) : customMessage : message`Expected at least ${text(min.toLocaleString("en"))} values, but got only ${text(result.length.toLocaleString("en"))}.`
+			};
+		} else if (result.length > max) {
+			const customMessage = options.errors?.tooMany;
+			return {
+				success: false,
+				error: customMessage ? typeof customMessage === "function" ? customMessage(max, result.length) : customMessage : message`Expected at most ${text(max.toLocaleString("en"))} values, but got ${text(result.length.toLocaleString("en"))}.`
+			};
+		}
+		return {
+			success: true,
+			value: result,
+			...deferredIndices.size > 0 || hasDeferred ? {
+				deferred: true,
+				...deferredIndices.size > 0 ? { deferredKeys: deferredIndices } : {}
+			} : {}
+		};
+	}
+	Object.defineProperty(resultParser, "placeholder", {
+		get() {
+			try {
+				if (min > 0 && "placeholder" in parser) return Array.from({ length: min }, () => parser.placeholder);
+			} catch {}
+			return [];
+		},
+		configurable: true,
+		enumerable: false
+	});
+	if (typeof parser.normalizeValue === "function") {
+		const innerNormalize = parser.normalizeValue.bind(parser);
+		Object.defineProperty(resultParser, "normalizeValue", {
+			value(values) {
+				if (!Array.isArray(values)) return values;
+				let changed = false;
+				const result = values.map((v) => {
+					try {
+						const n = innerNormalize(v);
+						if (n !== v) changed = true;
+						return n;
+					} catch {
+						return v;
+					}
+				});
+				return changed ? result : values;
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	{
+		const innerValidate = typeof parser.validateValue === "function" ? parser.validateValue.bind(parser) : void 0;
+		const validateArity = (values) => {
+			if (values.length < min) {
+				const customMessage = options.errors?.tooFew;
+				return {
+					success: false,
+					error: customMessage ? typeof customMessage === "function" ? customMessage(min, values.length) : customMessage : message`Expected at least ${text(min.toLocaleString("en"))} values, but got only ${text(values.length.toLocaleString("en"))}.`
+				};
+			}
+			if (values.length > max) {
+				const customMessage = options.errors?.tooMany;
+				return {
+					success: false,
+					error: customMessage ? typeof customMessage === "function" ? customMessage(max, values.length) : customMessage : message`Expected at most ${text(max.toLocaleString("en"))} values, but got ${text(values.length.toLocaleString("en"))}.`
+				};
+			}
+			return {
+				success: true,
+				value: values
+			};
+		};
+		Object.defineProperty(resultParser, "validateValue", {
+			value(values) {
+				if (!Array.isArray(values)) {
+					const actualType = values === null ? "null" : typeof values;
+					return wrapForMode(parser.mode, {
+						success: false,
+						error: message`Expected an array of values, but received ${actualType}.`
+					});
+				}
+				const arity = validateArity(values);
+				if (!arity.success) return wrapForMode(parser.mode, arity);
+				if (innerValidate == null) return wrapForMode(parser.mode, arity);
+				return dispatchByMode(parser.mode, () => {
+					let changed = false;
+					const normalized = [];
+					for (const v of values) {
+						const r = innerValidate(v);
+						if (!r.success) return r;
+						normalized.push(r.value);
+						if (r.value !== v) changed = true;
+					}
+					return {
+						success: true,
+						value: changed ? normalized : values
+					};
+				}, async () => {
+					let changed = false;
+					const normalized = [];
+					for (const v of values) {
+						const r = await innerValidate(v);
+						if (!r.success) return r;
+						normalized.push(r.value);
+						if (r.value !== v) changed = true;
+					}
+					return {
+						success: true,
+						value: changed ? normalized : values
+					};
+				});
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	if (parser.dependencyMetadata?.source != null) {
+		const innerSource = parser.dependencyMetadata.source;
+		Object.defineProperty(resultParser, "dependencyMetadata", {
+			value: {
+				...parser.dependencyMetadata,
+				source: {
+					...innerSource,
+					preservesSourceValue: false,
+					completeSource: void 0,
+					extractSourceValue: (state) => {
+						if (!Array.isArray(state)) return innerSource.extractSourceValue(state);
+						const scan = (index) => {
+							for (let i = index; i >= 0; i--) {
+								const result = innerSource.extractSourceValue(state[i]);
+								if (result == null) continue;
+								if (isPromiseLike(result)) return Promise.resolve(result).then((resolved) => resolved ?? scan(i - 1));
+								return result;
+							}
+						};
+						return scan(state.length - 1);
+					}
+				}
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	defineReachableChildren(resultParser, [parser], (state) => selectItems(state).map((item) => ({
+		parser,
+		state: unwrapInjectedWrapper(item.state)
+	})));
+	const scopedResultParser = scopeParser(resultParser, repeatedOptionScope(parser));
+	defineEmptyInputFacts(scopedResultParser, emptyInputFacts);
+	return captureDocParser(fluent(scopedResultParser), {
+		kind: "multiple",
+		children: [parser],
+		min
+	});
+}
+/**
+* Creates a parser that requires the wrapped parser to consume at least one
+* input token to succeed. If the wrapped parser succeeds without consuming
+* any tokens, this parser fails with an error.
+*
+* This modifier is useful with `longestMatch()` for implementing conditional
+* default values. When used together, `nonEmpty()` prevents a parser with
+* only default values from matching when no input is provided, allowing
+* another branch (like a help command) to match instead.
+*
+* @template M The execution mode of the parser.
+* @template T The type of value produced by the wrapped parser.
+* @template TState The type of state used by the wrapped parser.
+* @param parser The {@link Parser} that must consume input to succeed.
+* @returns A {@link Parser} that fails if the wrapped parser consumes no input.
+*
+* @example
+* ```typescript
+* // Without nonEmpty(): activeParser always wins (consumes 0 tokens)
+* // With nonEmpty(): helpParser wins when no options are provided
+* const activeParser = nonEmpty(object({
+*   cwd: withDefault(option("--cwd", string()), "./default"),
+*   key: optional(option("--key", string())),
+* }));
+*
+* const helpParser = object({
+*   mode: constant("help"),
+* });
+*
+* const parser = longestMatch(activeParser, helpParser);
+*
+* // cli           → helpParser matches (activeParser fails with nonEmpty)
+* // cli --key foo → activeParser matches (consumes tokens)
+* ```
+*
+* @since 0.10.0
+*/
+function nonEmpty(parser) {
+	const syncParser = parser;
+	const initialState = parser.initialState;
+	const consumptionGroup = {};
+	const processNonEmptyResult = (result) => {
+		if (!result.success) return result;
+		if (result.consumed.length === 0) return {
+			success: false,
+			consumed: 0,
+			error: message`Parser must consume at least one token.`
+		};
+		return result;
+	};
+	const parseSync = (context) => {
+		const result = syncParser.parse(context);
+		return processNonEmptyResult(result);
+	};
+	const parseAsync = async (context) => {
+		const result = await parser.parse(context);
+		return processNonEmptyResult(result);
+	};
+	const nonEmptyParser = {
+		mode: parser.mode,
+		$valueType: parser.$valueType,
+		$stateType: parser.$stateType,
+		priority: parser.priority,
+		usage: parser.usage,
+		leadingNames: parser.leadingNames,
+		acceptingAnyToken: parser.acceptingAnyToken,
+		initialState,
+		...typeof parser.canSkip === "function" ? { canSkip(state, exec) {
+			const unwrappedState = unwrapInjectedAnnotationWrapper(state);
+			if (unwrappedState === initialState) return false;
+			return parser.canSkip?.(unwrappedState, exec) === true;
+		} } : {},
+		...typeof parser.shouldDeferCompletion === "function" ? { shouldDeferCompletion: parser.shouldDeferCompletion.bind(parser) } : {},
+		getSuggestRuntimeNodes(state, path) {
+			return parser.getSuggestRuntimeNodes?.(state, path) ?? (parser.dependencyMetadata?.source != null ? [{
+				path,
+				parser,
+				state
+			}] : []);
+		},
+		parse(context) {
+			return dispatchByMode(parser.mode, () => parseSync(context), () => parseAsync(context));
+		},
+		complete(state, exec) {
+			return parser.complete(state, exec);
+		},
+		suggest(context, prefix) {
+			return parser.suggest(context, prefix);
+		},
+		getDocFragments(state, defaultValue) {
+			return syncParser.getDocFragments(state, defaultValue);
+		}
+	};
+	defineParseLanes(nonEmptyParser, getOwnParseLanes(parser)?.map((lane) => ({
+		priority: lane.priority,
+		zeroConsumptionGroup: lane.zeroConsumptionGroup,
+		settlesZeroConsumption: lane.settlesZeroConsumption,
+		leadingNames: lane.leadingNames,
+		acceptingAnyToken: lane.acceptingAnyToken,
+		requiredConsumptionGroups: [...lane.requiredConsumptionGroups ?? [], { id: consumptionGroup }],
+		parse(context) {
+			return lane.parse(context);
+		}
+	})));
+	if (parser.dependencyMetadata != null) Object.defineProperty(nonEmptyParser, "dependencyMetadata", {
+		value: parser.dependencyMetadata,
+		configurable: true,
+		enumerable: false
+	});
+	if ("placeholder" in parser) Object.defineProperty(nonEmptyParser, "placeholder", {
+		get() {
+			return parser.placeholder;
+		},
+		configurable: true,
+		enumerable: false
+	});
+	Object.defineProperty(nonEmptyParser, extractPhase2SeedKey, {
+		value(state, exec) {
+			return extractPhase2Seed(parser, state, exec);
+		},
+		configurable: true,
+		enumerable: false
+	});
+	if (typeof parser.normalizeValue === "function") Object.defineProperty(nonEmptyParser, "normalizeValue", {
+		value: parser.normalizeValue.bind(parser),
+		configurable: true,
+		enumerable: false
+	});
+	if (typeof parser.validateValue === "function") Object.defineProperty(nonEmptyParser, "validateValue", {
+		value: parser.validateValue.bind(parser),
+		configurable: true,
+		enumerable: false
+	});
+	defineForwardedEffectfulSchedulingNodes(nonEmptyParser, parser);
+	defineReachableChildren(nonEmptyParser, [parser], (state) => [{
+		parser,
+		state
+	}]);
+	const scopedNonEmptyParser = scopeParser(nonEmptyParser, combinedOptionScope([parser]));
+	const innerFacts = getEmptyInputFacts(parser);
+	defineEmptyInputFacts(scopedNonEmptyParser, {
+		...innerFacts.probe == null ? {} : { probe: {
+			step: "failure",
+			fromInitial: innerFacts.probe.fromInitial
+		} },
+		step: "failure",
+		...innerFacts.fromInitial == null ? {} : { fromInitial: innerFacts.fromInitial }
+	});
+	return fluent(scopedNonEmptyParser);
+}
+const fluentParserMarker = Symbol.for("@optique/core/fluent");
+/**
+* Decorates a parser with fluent modifier methods.
+*
+* The parser object is returned unchanged when it already has fluent methods.
+* Otherwise, the methods are defined as non-enumerable properties so object
+* spread and structural parser cloning continue to copy only parser data.
+*
+* @param parser The parser to decorate.
+* @returns The same parser object with fluent modifier methods.
+* @throws {TypeError} If the parser object is frozen and cannot be decorated.
+* @since 1.2.0
+*/
+function fluent(parser) {
+	const fluentParser = parser;
+	if (fluentParserMarker in fluentParser) return fluentParser;
+	Object.defineProperties(fluentParser, {
+		[fluentParserMarker]: {
+			value: true,
+			configurable: true,
+			enumerable: false
+		},
+		map: {
+			value(transform) {
+				return map(parser, transform);
+			},
+			configurable: true,
+			enumerable: false
+		},
+		optional: {
+			value() {
+				return optional(parser);
+			},
+			configurable: true,
+			enumerable: false
+		},
+		withDefault: {
+			value(defaultValue, options) {
+				return withDefault(parser, defaultValue, options);
+			},
+			configurable: true,
+			enumerable: false
+		},
+		multiple: {
+			value(options) {
+				return multiple(parser, options);
+			},
+			configurable: true,
+			enumerable: false
+		},
+		nonEmpty: {
+			value() {
+				return nonEmpty(parser);
+			},
+			configurable: true,
+			enumerable: false
+		},
+		deferredValue: {
+			value(fallback, options) {
+				return deferredValue(parser, fallback, options);
+			},
+			configurable: true,
+			enumerable: false
+		}
+	});
+	return fluentParser;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/suggestion.js
+/**
+* Calculates the Levenshtein distance between two strings.
+*
+* The Levenshtein distance is the minimum number of single-character edits
+* (insertions, deletions, or substitutions) required to transform one string
+* into another.
+*
+* @param source The source string
+* @param target The target string
+* @returns The edit distance (number of insertions, deletions, substitutions)
+*
+* @example
+* ```typescript
+* levenshteinDistance("kitten", "sitting"); // returns 3
+* levenshteinDistance("--verbos", "--verbose"); // returns 1
+* levenshteinDistance("hello", "hello"); // returns 0
+* ```
+*/
+function levenshteinDistance(source, target) {
+	if (source.length === 0) return target.length;
+	if (target.length === 0) return source.length;
+	if (source.length > target.length) [source, target] = [target, source];
+	let previousRow = new Array(source.length + 1);
+	let currentRow = new Array(source.length + 1);
+	for (let i = 0; i <= source.length; i++) previousRow[i] = i;
+	for (let j = 1; j <= target.length; j++) {
+		currentRow[0] = j;
+		for (let i = 1; i <= source.length; i++) {
+			const cost = source[i - 1] === target[j - 1] ? 0 : 1;
+			currentRow[i] = Math.min(currentRow[i - 1] + 1, previousRow[i] + 1, previousRow[i - 1] + cost);
+		}
+		[previousRow, currentRow] = [currentRow, previousRow];
+	}
+	return previousRow[source.length];
+}
+/**
+* Default options for finding similar strings.
+* These values are optimized for command-line option/command name suggestions.
+*
+* @since 0.7.0
+*/
+const DEFAULT_FIND_SIMILAR_OPTIONS = {
+	maxDistance: 3,
+	maxDistanceRatio: .5,
+	maxSuggestions: 3,
+	caseSensitive: false
+};
+/**
+* Finds similar strings from a list of candidates.
+*
+* This function uses Levenshtein distance to find strings that are similar
+* to the input string. Results are sorted by similarity (most similar first).
+*
+* @param input The input string to find matches for
+* @param candidates List of candidate strings to compare against
+* @param options Configuration options
+* @returns Array of similar strings, sorted by similarity (most similar first)
+*
+* @example
+* ```typescript
+* const candidates = ["--verbose", "--version", "--verify", "--help"];
+* findSimilar("--verbos", candidates);
+* // returns ["--verbose"]
+*
+* findSimilar("--ver", candidates, { maxDistance: 5 });
+* // returns ["--verify", "--version", "--verbose"]
+*
+* findSimilar("--xyz", candidates);
+* // returns [] (no similar matches)
+* ```
+*/
+function findSimilar(input, candidates, options = {}) {
+	const maxDistance = options.maxDistance ?? DEFAULT_FIND_SIMILAR_OPTIONS.maxDistance;
+	const maxDistanceRatio = options.maxDistanceRatio ?? DEFAULT_FIND_SIMILAR_OPTIONS.maxDistanceRatio;
+	const maxSuggestions = options.maxSuggestions ?? DEFAULT_FIND_SIMILAR_OPTIONS.maxSuggestions;
+	const caseSensitive = options.caseSensitive ?? DEFAULT_FIND_SIMILAR_OPTIONS.caseSensitive;
+	if (input.length === 0) return [];
+	const normalizedInput = caseSensitive ? input : input.toLowerCase();
+	const matches = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const candidate of candidates) {
+		const normalizedCandidate = caseSensitive ? candidate : candidate.toLowerCase();
+		if (seen.has(candidate)) continue;
+		seen.add(candidate);
+		if (normalizedInput === normalizedCandidate) return [candidate];
+		const minimumDistance = Math.abs(normalizedInput.length - normalizedCandidate.length);
+		if (minimumDistance > maxDistance || minimumDistance / input.length > maxDistanceRatio) continue;
+		const distance = levenshteinDistance(normalizedInput, normalizedCandidate);
+		const distanceRatio = distance / input.length;
+		if (distance <= maxDistance && distanceRatio <= maxDistanceRatio) matches.push({
+			candidate,
+			distance
+		});
+	}
+	matches.sort((a, b) => {
+		if (a.distance !== b.distance) return a.distance - b.distance;
+		const lengthDiffA = Math.abs(a.candidate.length - input.length);
+		const lengthDiffB = Math.abs(b.candidate.length - input.length);
+		if (lengthDiffA !== lengthDiffB) return lengthDiffA - lengthDiffB;
+		return a.candidate.localeCompare(b.candidate);
+	});
+	return matches.slice(0, maxSuggestions).map((m) => m.candidate);
+}
+/**
+* Creates a suggestion message for a mismatched option/command.
+*
+* This function formats suggestions in a user-friendly way:
+* - No suggestions: returns empty message
+* - One suggestion: "Did you mean `option`?"
+* - Multiple suggestions: "Did you mean one of these?\n  option1\n  option2"
+*
+* @param suggestions List of similar valid options/commands
+* @returns A Message array with suggestion text
+*
+* @example
+* ```typescript
+* createSuggestionMessage(["--verbose", "--version"]);
+* // returns message parts for:
+* // "Did you mean one of these?
+* //   --verbose
+* //   --version"
+*
+* createSuggestionMessage(["--verbose"]);
+* // returns message parts for:
+* // "Did you mean `--verbose`?"
+*
+* createSuggestionMessage([]);
+* // returns []
+* ```
+*/
+function createSuggestionMessage(suggestions) {
+	if (suggestions.length === 0) return [];
+	if (suggestions.length === 1) return message`Did you mean ${optionName(suggestions[0])}?`;
+	const messageParts = [text("Did you mean one of these?")];
+	for (const suggestion of suggestions) {
+		messageParts.push(text("\n  "));
+		messageParts.push(optionName(suggestion));
+	}
+	return messageParts;
+}
+/**
+* Expands command alias suggestions so an alias typo can point at both the
+* canonical command and the alias that matched.
+*
+* @param usage Usage terms that define command aliases.
+* @param suggestions Candidate suggestions returned by {@link findSimilar}.
+* @returns Suggestions with alias hits expanded to canonical name + alias.
+* @internal
+*/
+function expandCommandAliasSuggestions(usage, suggestions) {
+	if (suggestions.length === 0) return suggestions;
+	const commandAliasTargets = collectCommandAliasTargets(usage);
+	const expanded = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const suggestion of suggestions) {
+		const targets = commandAliasTargets.get(suggestion) ?? [suggestion];
+		for (const target of targets) {
+			if (seen.has(target)) continue;
+			seen.add(target);
+			expanded.push(target);
+		}
+	}
+	return expanded;
+}
+function collectCommandAliasTargets(usage) {
+	const targets = /* @__PURE__ */ new Map();
+	function traverse(terms) {
+		if (!terms || !Array.isArray(terms)) return true;
+		for (const term of terms) {
+			if (term.type === "option") continue;
+			if (term.type === "argument") return false;
+			if (term.type === "command") {
+				if (isSuggestionHidden(term.hidden)) return false;
+				if (!targets.has(term.name)) targets.set(term.name, [term.name]);
+				for (const alias of term.aliases ?? []) if (!targets.has(alias)) targets.set(alias, [term.name, alias]);
+				for (const alias of term.hiddenAliases ?? []) if (!targets.has(alias)) targets.set(alias, [term.name]);
+				return false;
+			}
+			if (term.type === "optional") {
+				traverse(term.terms);
+				continue;
+			}
+			if (term.type === "multiple") {
+				const termsSkippable = traverse(term.terms);
+				if (term.min === 0 || termsSkippable) continue;
+				return false;
+			}
+			if (term.type === "sequence") {
+				if (traverse(term.terms)) continue;
+				return false;
+			}
+			if (term.type === "exclusive") {
+				let anySkippable = false;
+				for (const branch of term.terms) {
+					const branchSkippable = traverse(branch);
+					anySkippable = anySkippable || branchSkippable;
+				}
+				if (anySkippable) continue;
+				return false;
+			}
+			return false;
+		}
+		return true;
+	}
+	traverse(usage);
+	return targets;
+}
+/**
+* Creates an error message with suggestions for similar options or commands.
+*
+* This is a convenience function that combines the functionality of
+* `findSimilar()` and `createSuggestionMessage()` to generate user-friendly
+* error messages with "Did you mean?" suggestions.
+*
+* @param baseError The base error message to display
+* @param invalidInput The invalid option or command name that the user typed
+* @param usage The usage information to extract available options/commands from
+* @param type What type of names to suggest ("option", "command", or "both")
+* @param customFormatter Optional custom function to format suggestions instead
+*                        of using the default "Did you mean?" formatting
+* @returns A message combining the base error with suggestions, or just the
+*          base error if no similar names are found
+*
+* @example
+* ```typescript
+* const baseError = message`No matched option for ${optionName("--verbos")}.`;
+* const error = createErrorWithSuggestions(
+*   baseError,
+*   "--verbos",
+*   context.usage,
+*   "option"
+* );
+* // Returns: "No matched option for `--verbos`.\nDid you mean `--verbose`?"
+* ```
+*
+* @since 0.7.0
+*/
+function createErrorWithSuggestions(baseError, invalidInput, usage, type = "both", customFormatter) {
+	const candidates = /* @__PURE__ */ new Set();
+	if (type === "option" || type === "both") for (const name of extractOptionNames(usage)) candidates.add(name);
+	if (type === "command" || type === "both") for (const name of extractCommandNames(usage)) candidates.add(name);
+	const suggestions = findSimilar(invalidInput, candidates, DEFAULT_FIND_SIMILAR_OPTIONS);
+	const displaySuggestions = type === "option" ? suggestions : expandCommandAliasSuggestions(usage, suggestions);
+	const suggestionMsg = customFormatter ? customFormatter(displaySuggestions) : createSuggestionMessage(displaySuggestions);
+	return suggestionMsg.length > 0 ? [
+		...baseError,
+		text("\n\n"),
+		...suggestionMsg
+	] : baseError;
+}
+/**
+* Creates a unique key for a suggestion to enable deduplication.
+*
+* For literal suggestions, the text itself is used as the key.
+* For file suggestions, a composite key is created from the type,
+* extensions, pattern, and insertion prefix.
+*
+* @param suggestion The suggestion to create a key for
+* @returns A string key that uniquely identifies this suggestion
+* @internal
+*/
+function getSuggestionKey(suggestion) {
+	if (suggestion.kind === "literal") return `literal:${suggestion.text}`;
+	return `file:${JSON.stringify([
+		suggestion.type,
+		suggestion.extensions?.toSorted().join(",") ?? "",
+		suggestion.pattern ?? "",
+		suggestion.prefix ?? ""
+	])}`;
+}
+/**
+* Removes duplicate suggestions from an array while preserving order.
+*
+* Suggestions are considered duplicates if they have the same key:
+* - Literal suggestions: same text
+* - File suggestions: same type, extensions, pattern, and insertion prefix
+*
+* The first occurrence of each unique suggestion is kept.  For file
+* suggestions, `includeHidden` is merged across duplicates: if any
+* duplicate has `includeHidden: true`, the kept suggestion is upgraded
+* to `includeHidden: true` because it is a superset of the non-hidden
+* variant.
+*
+* @param suggestions Array of suggestions that may contain duplicates
+* @returns A new array with duplicates removed, preserving order of first occurrences
+*
+* @example
+* ```typescript
+* const suggestions = [
+*   { kind: "literal", text: "--verbose" },
+*   { kind: "literal", text: "--help" },
+*   { kind: "literal", text: "--verbose" }, // duplicate
+* ];
+* deduplicateSuggestions(suggestions);
+* // returns [{ kind: "literal", text: "--verbose" }, { kind: "literal", text: "--help" }]
+* ```
+*
+* @since 0.9.0
+*/
+function deduplicateSuggestions(suggestions) {
+	const entries = /* @__PURE__ */ new Map();
+	const order = [];
+	for (const suggestion of suggestions) {
+		const key = getSuggestionKey(suggestion);
+		const existing = entries.get(key);
+		if (existing == null) {
+			entries.set(key, suggestion);
+			order.push(key);
+		} else if (suggestion.kind === "literal" && existing.kind === "literal") mergeJoinedFileSuggestions(existing, suggestion);
+		else if (suggestion.kind === "file" && existing.kind === "file" && suggestion.includeHidden === true && existing.includeHidden !== true) entries.set(key, {
+			...existing,
+			includeHidden: true
+		});
+	}
+	return order.map((key) => entries.get(key));
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/constructs.js
+/**
+* A shared empty set used as the `leadingNames` value for parsers that
+* do not match any specific name at the first buffer position.
+*/
+const EMPTY_LEADING_NAMES$1 = /* @__PURE__ */ new Set();
+function isNonCliBoundSourceState(state, parser) {
+	return parser[unmatchedNonCliDependencySourceStateMarker] === true && state != null && typeof state === "object" && Object.hasOwn(state, "hasCliValue") && state.hasCliValue === false;
+}
+function withDependencyRuntimeExec(usage, exec, runtime) {
+	if (exec == null) return {
+		usage,
+		phase: "complete",
+		path: [],
+		trace: void 0,
+		dependencyRuntime: runtime,
+		dependencyRegistry: runtime.registry
+	};
+	return {
+		...exec,
+		dependencyRuntime: runtime,
+		dependencyRegistry: runtime.registry
+	};
+}
+function withChildContext$1(context, segment, state, parser, usage) {
+	const child = withChildContext(context, segment, parser == null ? state : getWrappedChildParseState(context.state, state, parser), usage);
+	return parser == null ? child : withParserOptionScope(child, parser);
+}
+function isUnmatchedDependencyState(state, parser) {
+	if (state === void 0) return true;
+	if (Array.isArray(state) && state.length === 1 && isPendingDependencySourceState(state[0])) return true;
+	if (isPendingDependencySourceState(state)) return true;
+	if (isNonCliBoundSourceState(state, parser)) return true;
+	return state === parser.initialState;
+}
+function filterPreCompletedRuntimeNodes(nodes, preCompletedKeys) {
+	if (preCompletedKeys.size < 1) return nodes;
+	return nodes.filter((node) => {
+		const segment = node.path.at(-1);
+		if (typeof segment === "number") return !preCompletedKeys.has(String(segment));
+		return segment == null || !preCompletedKeys.has(segment);
+	});
+}
+/**
+* Filters a construct's runtime nodes for the effectful scheduling pass.
+*
+* A settled Phase 1 pre-completion excludes an *effectful* node: its
+* completion already ran and must not run again.  Structural
+* (non-effectful) nodes always stay in the pass, whether pre-completed
+* or not: the scheduler re-registers their extracted values so that
+* registration order follows declaration order across structural and
+* effectful occurrences of a shared source.
+*/
+function filterSchedulableRuntimeNodes(nodes, preCompleted) {
+	const settledKeys = settledPreCompletedKeys(preCompleted);
+	if (settledKeys.size < 1) return nodes;
+	return nodes.filter((node) => {
+		if (node.parser.dependencyMetadata?.source?.completeSource == null) return true;
+		const segment = node.path.at(-1);
+		if (typeof segment === "number") return !settledKeys.has(String(segment));
+		return segment == null || !settledKeys.has(segment);
+	});
+}
+/**
+* Runs the effectful source completion pass for a construct's direct
+* children and merges the completed results into the construct's
+* pre-completed cache so its final completion phase reuses them instead
+* of completing the same field twice.
+*
+* Returns a failure when an effectful completion fails (e.g., a cancelled
+* prompt); the construct should propagate it as its own completion
+* failure.  Returns `undefined` on success.
+*/
+/**
+* Nodes a `conditional()` pre-expanded from a committed branch so a
+* `branchError` wrap can ride on the nested barrier nodes.  They are
+* expanded descendants despite appearing in a scheduling call's direct
+* node list, so {@link scheduleEffectfulSourceCompletions} must not
+* treat them as reusable or collected.
+*/
+const preExpandedBranchNodes = /* @__PURE__ */ new WeakSet();
+/**
+* Expands runtime nodes through nested constructs for effectful source
+* scheduling and demand detection.
+*
+* A node without effectful-source or consumer metadata whose parser
+* exposes child field pairs (e.g., a `tuple()` child of `concat()`, or a
+* nested `object()` field) is replaced by nodes for its children so that
+* an effectful source nested one or more constructs deep is still
+* completed before any sibling consumer completes.  Array states use
+* numeric path segments and record states use their field keys, matching
+* the paths that child completion (and parse-time tracing) uses.
+*/
+function expandEffectfulRuntimeNodes(nodes, options) {
+	const expanded = [];
+	const visit = (node) => {
+		const meta = node.parser.dependencyMetadata;
+		const optedIntoCollection = node.parser[sourceCollectionExpansionKey] === true;
+		if (options?.structuralOnly === true && !optedIntoCollection && exclusiveSourceScopeKey in node.parser) {
+			expanded.push(node);
+			return;
+		}
+		const schedulingNodes = node.parser[effectfulSchedulingNodesKey];
+		if (!(schedulingNodes != null && meta?.derived == null && optedIntoCollection) && (meta?.source?.completeSource != null || meta?.derived != null)) {
+			expanded.push(node);
+			return;
+		}
+		if (schedulingNodes != null) {
+			const children = schedulingNodes(node.state, node.path, options);
+			if (children.length === 0 && meta?.source != null) {
+				expanded.push(node);
+				return;
+			}
+			for (const child of children) visit(child);
+			return;
+		}
+		const pairs = node.parser[fieldParsersKey];
+		if (pairs == null || node.state == null || typeof node.state !== "object") {
+			expanded.push(node);
+			return;
+		}
+		const duplicateFieldNames = collectDuplicateFieldNames(pairs);
+		const state = node.state;
+		for (const [field, childParser] of pairs) {
+			if (duplicateFieldNames.has(field)) continue;
+			const segment = Array.isArray(state) && typeof field === "string" ? Number(field) : field;
+			const annotatedChildState = getWrappedChildState(state, Array.isArray(state) ? state[segment] : state[field], childParser);
+			const isDerived = childParser.dependencyMetadata?.derived != null;
+			const rawInput = isDerived ? extractRawInputFromState(annotatedChildState) : void 0;
+			const defaultDependencyValues = isDerived ? getDefaultDependencySnapshot(annotatedChildState) : void 0;
+			visit({
+				path: [...node.path, segment],
+				parser: childParser,
+				state: annotatedChildState,
+				...rawInput != null ? { rawInput } : {},
+				...defaultDependencyValues != null ? { defaultDependencyValues } : {}
+			});
+		}
+	};
+	for (const node of nodes) visit(node);
+	return expanded;
+}
+/**
+* Expands a construct's direct-child nodes for explicit source
+* collection.
+*
+* A direct child that opted in through {@link sourceCollectionExpansionKey}
+* (a `conditional()` or a `command()`, possibly behind transparent
+* wrappers) is replaced in place by its scheduling-hook expansion, so
+* its command-line source values—the discriminator, a committed branch,
+* a selected command subtree—register into the parent's runtime in the
+* child's declaration position.  Every other node passes through
+* unchanged, keeping the existing collection scope for plain nested
+* constructs and uncommitted exclusive branches.
+*/
+function expandSourceCollectionNodes(nodes) {
+	let expanded;
+	for (let i = 0; i < nodes.length; i++) {
+		const node = nodes[i];
+		if (node.parser[sourceCollectionExpansionKey] === true) {
+			if (expanded == null) expanded = nodes.slice(0, i);
+			expanded.push(...expandEffectfulRuntimeNodes([node]));
+			continue;
+		}
+		const nested = nestedCommandLineSourceNodes(node);
+		if (nested.length < 1) {
+			expanded?.push(node);
+			continue;
+		}
+		if (expanded == null) expanded = nodes.slice(0, i);
+		expanded.push(node, ...nested);
+	}
+	return expanded ?? nodes;
+}
+/**
+* The command-line source occurrences a structural child contributes to
+* its enclosing construct's collection scope.
+*
+* A plain nested construct—an `object()`, `tuple()`, `concat()`,
+* `merge()`, or one of those behind a transparent wrapper—is part of the
+* enclosing declaration sequence, so a source it holds must reach a
+* consumer declared before it, exactly as a source declared directly
+* beside that consumer does.  Only occurrences that consumed
+* command-line input are contributed: an absent occurrence has no value
+* to publish, and a bound or defaulted one publishes through its own
+* construct's pre-completion, whose fallback readers and lazy defaults
+* must keep evaluating exactly once
+* (https://github.com/dahlia/optique/issues/958).
+*
+* @param node The structural child to look inside.
+* @returns The nested command-line source occurrences, in declaration
+*          order.  Empty for a child that holds none.
+*/
+function nestedCommandLineSourceNodes(node) {
+	const nested = [];
+	for (const descendant of expandEffectfulRuntimeNodes([node], { structuralOnly: true })) {
+		if (descendant === node) continue;
+		if (descendant.parser.dependencyMetadata?.source == null) continue;
+		if ((exclusiveSourceScopeKey in descendant.parser || descendant.parser.dependencyMetadata?.source?.exclusiveOccurrence === true) && descendant.parser[sourceCollectionExpansionKey] !== true) continue;
+		if (!hasCommandLineSourceInput(descendant)) continue;
+		nested.push({
+			...descendant,
+			matched: true
+		});
+	}
+	return nested;
+}
+/**
+* Whether a source occurrence's state holds no parsed input at all.
+*
+* State identity against `initialState` misses two shapes a wrapper
+* produces afresh on every parse: a repetition that matched nothing,
+* whose state is a new empty array, and a wrapper whose own initial
+* state is `undefined`, which annotation injection turns into an object
+* carrying nothing but annotation symbols.  Both look matched by
+* identity while holding nothing to publish, and neither forwards the
+* binding marker that would otherwise catch them.
+*
+* Treating an unrecognized shape as non-empty is the safe direction: the
+* occurrence is then subject to the remaining provenance checks.
+*
+* @param state The occurrence's state, already unwrapped one level.
+* @returns `true` when the state carries no parsed input.
+*/
+function isEmptySourceState(state) {
+	if (state == null) return true;
+	if (Array.isArray(state)) return state.length < 1;
+	if (typeof state !== "object") return false;
+	return Object.getOwnPropertyNames(state).length < 1;
+}
+/**
+* Whether a nested source occurrence holds a value the command line
+* supplied.
+*
+* A source that can complete from a binding (`bindEnv()`,
+* `bindConfig()`, and other `completesFromSource` wrappers) reaches an
+* annotated state even when nothing on the command line matched, so an
+* unmatched state alone does not prove provenance.  Such an occurrence
+* has to say so through its own state; otherwise extracting from it here
+* would run the binding's fallback reader in addition to the run its
+* owning construct's pre-completion already performs.
+*
+* @param node The nested source occurrence.
+* @returns `true` when the occurrence's state came from the command
+*          line, whether or not that input passed validation.
+*/
+function hasCommandLineSourceInput(node) {
+	const parser = node.parser;
+	if (!isMatchedState(node.state, parser)) return false;
+	const innerState = Array.isArray(node.state) && node.state.length === 1 ? node.state[0] : node.state;
+	if (isEmptySourceState(innerState)) return false;
+	if (parser[unmatchedNonCliDependencySourceStateMarker] !== true) return true;
+	return innerState != null && typeof innerState === "object" && innerState.hasCliValue === true;
+}
+function isDeferredCompletionResult(result) {
+	return typeof result === "object" && result !== null && "success" in result && result.success === true && "deferred" in result && result.deferred === true;
+}
+/**
+* Returns the keys of pre-completed results that are settled (not
+* deferred).
+*
+* A deferred pre-completion—e.g., a demand-only prompt invoked during
+* Phase 1 through a source binding wrapper, before consumer demand was
+* known—must remain visible to the effectful scheduling pass so it can
+* complete once demand is discovered; the scheduler then replaces the
+* cached placeholder result with the real one.
+*/
+function settledPreCompletedKeys(preCompleted) {
+	const keys = /* @__PURE__ */ new Set();
+	for (const [key, result] of preCompleted) {
+		if (isDeferredCompletionResult(isDependencySourceState(result) ? result.result : result)) continue;
+		keys.add(key);
+	}
+	return keys;
+}
+/**
+* Returns the first failure among pre-completed results, if any.
+*
+* A failed pre-completion (e.g., a prompt cancelled during Phase 1
+* through a source binding wrapper) fails the construct in its final
+* completion phase anyway, so the scheduling pass must not run further
+* effectful completions after it—cancellation stops later prompts
+* immediately.
+*/
+function firstPreCompletedFailure(preCompleted) {
+	for (const result of preCompleted.values()) {
+		const completion = isDependencySourceState(result) ? result.result : result;
+		if (typeof completion === "object" && completion !== null && "success" in completion && completion.success === false && "error" in completion) return completion.error;
+	}
+}
+async function scheduleEffectfulSourceCompletions(nodes, state, runtime, exec, preCompleted, demandNodes) {
+	const preCompletedFailure = firstPreCompletedFailure(preCompleted);
+	if (preCompletedFailure != null) return {
+		success: false,
+		error: preCompletedFailure
+	};
+	const direct = new Set(nodes.filter((node) => !preExpandedBranchNodes.has(node)));
+	const collected = /* @__PURE__ */ new Set();
+	const expandedNodes = [];
+	for (const node of nodes) {
+		const optedIn = node.parser[sourceCollectionExpansionKey] === true;
+		const preExpanded = preExpandedBranchNodes.has(node);
+		const nestedPaths = optedIn || preExpanded ? void 0 : new Set(nestedCommandLineSourceNodes(node).map((nested) => serializeSchedulingPath(nested.path)));
+		for (const expandedNode of expandEffectfulRuntimeNodes([node])) {
+			expandedNodes.push(expandedNode);
+			if (preExpanded) continue;
+			if (optedIn || expandedNode === node || nestedPaths?.has(serializeSchedulingPath(expandedNode.path)) === true) collected.add(expandedNode);
+		}
+	}
+	const republish = exec?.republishCachedCompletions === true;
+	const publishedSourceIds = /* @__PURE__ */ new Set();
+	const effectful = await completeEffectfulSourcesAsync(expandedNodes, state, runtime, exec, {
+		...demandNodes != null ? { demandNodes: expandEffectfulRuntimeNodes(demandNodes) } : {},
+		onPublish: (id) => {
+			publishedSourceIds.add(id);
+		},
+		isReusable: (node) => direct.has(node),
+		isCollected: republish ? () => true : (node) => collected.has(node),
+		...republish ? { includeStructural: true } : {}
+	});
+	if (!effectful.success) return {
+		success: false,
+		error: effectful.error
+	};
+	for (const { key, result } of effectful.completed) {
+		const cacheKey = typeof key === "number" ? String(key) : key;
+		preCompleted.set(cacheKey, result);
+	}
+	recordSourceScope(runtime, publishedSourceIds, [...collected].flatMap((node) => {
+		const source = node.parser.dependencyMetadata?.source;
+		return source == null ? [] : [{
+			sourceId: source.sourceId,
+			path: node.path
+		}];
+	}));
+}
+/**
+* Computes the union of `leadingNames` from all given parsers.
+* Used for alternative combinators (`or()`, `longestMatch()`) where all
+* branches compete independently.
+*/
+function unionLeadingNames(parsers) {
+	const names = /* @__PURE__ */ new Set();
+	for (const p of parsers) for (const name of p.leadingNames) names.add(name);
+	return names.size === 0 ? EMPTY_LEADING_NAMES$1 : names;
+}
+/**
+* Computes `leadingNames` for shared-buffer compositions (`tuple()`,
+* `object()`, `merge()`, `concat()`).
+*
+* Sources are processed in descending priority order (matching the
+* round-robin parse loop).  Once a source with `acceptingAnyToken` is
+* encountered, no lower-priority children can match at position 0, so
+* their names are excluded.
+*/
+function sharedBufferLeadingNames(parsers) {
+	const sorted = parsers.toSorted((a, b) => b.priority - a.priority);
+	const names = /* @__PURE__ */ new Set();
+	let positionalBlocked = false;
+	for (const p of sorted) {
+		if (p.leadingNames) for (const name of p.leadingNames) {
+			if (positionalBlocked && !name.startsWith("-")) continue;
+			names.add(name);
+		}
+		if (p.acceptingAnyToken) positionalBlocked = true;
+	}
+	return names.size === 0 ? EMPTY_LEADING_NAMES$1 : names;
+}
+/**
+* Defers capture until a known option at an equal or higher lane priority
+* has been tried.
+* Other siblings retain their relative order, and explicit priorities win.
+*/
+function orderBeforePassThrough(pairs, context, getParser, getState, passThroughParsers) {
+	const token = context.buffer[0];
+	if (passThroughParsers.size === 0 || context.optionsTerminated || token == null || token === "--" || !/^[-/+]/.test(token)) return pairs;
+	const matches = new Map(pairs.map((pair) => [pair, getOptionMatch(getParser(pair), getState(pair), token)]));
+	const normalizedOptions = /* @__PURE__ */ new Map();
+	const captures = new Map(pairs.flatMap((pair) => {
+		if (!passThroughParsers.has(getParser(pair))) return [];
+		const priority = getPassThroughPriority(getParser(pair), getState(pair), token);
+		const match = matches.get(pair);
+		if (match != null && (priority == null || match.priority >= priority)) {
+			const unfiltered = getPassThroughPriority(getParser(pair), getState(pair));
+			if (priority == null || unfiltered != null && unfiltered > match.priority) normalizedOptions.set(pair, match.priority);
+			return [];
+		}
+		return priority == null ? [] : [[pair, priority]];
+	}));
+	const matching = pairs.filter((pair) => !captures.has(pair)).flatMap((pair) => {
+		const match = matches.get(pair);
+		return match == null ? [] : [match];
+	});
+	const orderedCaptures = [...captures].sort((a, b) => b[1] - a[1]);
+	if (matching.length === 0) {
+		let captureIndex = 0;
+		return pairs.map((pair) => captures.has(pair) ? orderedCaptures[captureIndex++][0] : pair);
+	}
+	const matchingPriority = Math.max(...matching.map((match) => match.priority));
+	const ordinary = pairs.filter((pair) => !captures.has(pair) && !normalizedOptions.has(pair));
+	const positions = new Map(pairs.map((pair, index) => [pair, index]));
+	for (const [pair, priority] of [...normalizedOptions].sort((a, b) => b[1] - a[1])) {
+		let insertion = ordinary.findIndex((candidate) => {
+			const match = matches.get(candidate);
+			return match != null && (match.priority < priority || match.priority === priority && positions.get(pair) < positions.get(candidate));
+		});
+		if (insertion < 0) {
+			const lastMatch = ordinary.findLastIndex((candidate) => matches.get(candidate) != null);
+			insertion = lastMatch >= 0 ? lastMatch + 1 : ordinary.findIndex((candidate) => positions.get(candidate) > positions.get(pair));
+			if (insertion < 0) insertion = ordinary.length;
+		}
+		ordinary.splice(insertion, 0, pair);
+	}
+	const first = ordinary.findIndex((pair) => matches.get(pair) != null);
+	const last = ordinary.findLastIndex((pair) => matches.get(pair) != null);
+	const before = orderedCaptures.filter(([, priority]) => priority > matchingPriority).map(([pair]) => pair);
+	const after = orderedCaptures.filter(([, priority]) => priority <= matchingPriority).map(([pair]) => pair);
+	return [
+		...ordinary.slice(0, first),
+		...before,
+		...ordinary.slice(first, last + 1),
+		...after,
+		...ordinary.slice(last + 1)
+	];
+}
+/**
+* Internal symbol for exposing field-level parser pairs from `object()`
+* and `merge()` parsers.  This allows `merge()` to pre-complete dependency
+* source fields from child parsers before resolving deferred states.
+* @internal
+*/
+const fieldParsersKey = Symbol("fieldParsers");
+/**
+* Extracts the actual {@link ValueParserResult} from a `complete()` return
+* value, which may be a plain result or a `DependencySourceState` wrapper
+* from the old protocol.  This bridge helper allows the new runtime path
+* to consume results from parsers that still return `DependencySourceState`.
+* @internal
+*/
+function containsAnnotationView(value, seen = /* @__PURE__ */ new WeakSet()) {
+	if (value == null || typeof value !== "object") return false;
+	const candidate = value;
+	if (annotationViewTargets.has(candidate)) return true;
+	const source = unwrapAnnotationView(candidate);
+	if (seen.has(source)) return false;
+	seen.add(source);
+	if (Array.isArray(source)) return source.some((item) => containsAnnotationView(item, seen));
+	const proto = Object.getPrototypeOf(source);
+	if (proto !== Object.prototype && proto !== null) return false;
+	const descriptors = Object.getOwnPropertyDescriptors(source);
+	return Reflect.ownKeys(descriptors).some((key) => {
+		const descriptor = descriptors[key];
+		return descriptor != null && "value" in descriptor ? containsAnnotationView(descriptor.value, seen) : false;
+	});
+}
+function unwrapNestedAnnotationViews(value, seen = /* @__PURE__ */ new WeakMap()) {
+	if (value == null || typeof value !== "object") return value;
+	const source = unwrapAnnotationView(value);
+	if (seen.has(source)) return seen.get(source);
+	if (Array.isArray(source)) {
+		let changed$1 = false;
+		const clone$1 = [...source];
+		seen.set(source, clone$1);
+		for (let i = 0; i < source.length; i++) {
+			const nextValue = unwrapNestedAnnotationViews(source[i], seen);
+			if (nextValue !== source[i]) {
+				clone$1[i] = nextValue;
+				changed$1 = true;
+			}
+		}
+		if (!changed$1) {
+			seen.set(source, source);
+			return source;
+		}
+		return clone$1;
+	}
+	const proto = Object.getPrototypeOf(source);
+	if (proto !== Object.prototype && proto !== null) return source;
+	const descriptors = Object.getOwnPropertyDescriptors(source);
+	let changed = false;
+	const clone = Object.create(proto);
+	seen.set(source, clone);
+	for (const key of Reflect.ownKeys(descriptors)) {
+		const descriptor = descriptors[key];
+		if (descriptor != null && "value" in descriptor) {
+			const nextValue = unwrapNestedAnnotationViews(descriptor.value, seen);
+			if (nextValue !== descriptor.value) {
+				descriptors[key] = {
+					...descriptor,
+					value: nextValue
+				};
+				changed = true;
+			}
+		}
+	}
+	if (!changed) {
+		seen.set(source, source);
+		return source;
+	}
+	Object.defineProperties(clone, descriptors);
+	return clone;
+}
+function unwrapCompleteResult(result) {
+	const unwrappedResult = isDependencySourceState(result) ? result.result : result;
+	if (!unwrappedResult.success || !containsAnnotationView(unwrappedResult.value)) return unwrappedResult;
+	const value = unwrapNestedAnnotationViews(unwrappedResult.value);
+	return value === unwrappedResult.value ? unwrappedResult : {
+		...unwrappedResult,
+		value
+	};
+}
+function reusePreCompletedPhase2Seed(parser, state, preCompletedResult, exec) {
+	const result = unwrapCompleteResult(preCompletedResult);
+	return result.success ? phase2SeedFromValueResult(result) : extractPhase2Seed(parser, state, exec);
+}
+async function reusePreCompletedPhase2SeedAsync(parser, state, preCompletedResult, exec) {
+	const result = unwrapCompleteResult(preCompletedResult);
+	return result.success ? phase2SeedFromValueResult(result) : await extractPhase2Seed(parser, state, exec);
+}
+function extractOrCompletePhase2SeedSync(parser, state, exec) {
+	const extracted = extractPhase2Seed(parser, state, exec);
+	if (extracted != null) return extracted;
+	const result = parser.complete(state, exec);
+	return result.success ? phase2SeedFromValueResult(result) : null;
+}
+async function extractOrCompletePhase2SeedAsync(parser, state, exec) {
+	const extracted = await extractPhase2Seed(parser, state, exec);
+	if (extracted != null) return extracted;
+	const result = await parser.complete(state, exec);
+	return result.success ? phase2SeedFromValueResult(result) : null;
+}
+/**
+* Returns the field state with parent annotations inherited, respecting
+* the parser's annotation-inheritance contract. This is the same logic as
+* {@link createFieldStateGetter} inside `object()` but without the per-state
+* cache, for use in module-level helpers like
+* {@link pendingDependencyDefaults}.
+* @internal
+*/
+function getAnnotatedFieldState(parentState, field, parser) {
+	return getWrappedChildState(parentState, parentState != null && typeof parentState === "object" && field in parentState ? parentState[field] : parser.initialState, parser);
+}
+function getObjectParseChildState(parentState, childState, _parser) {
+	return reconcileObjectChildState(parentState, childState);
+}
+function buildSuggestRuntimeNodesFromPairs(pairs, state, parentPath) {
+	const prefix = parentPath ?? [];
+	const nodes = [];
+	for (const [field, parser] of pairs) {
+		const fieldState = Object.hasOwn(state, field) ? state[field] : parser.initialState;
+		nodes.push(...getParserSuggestRuntimeNodes(parser, getWrappedChildState(state, fieldState, parser), [...prefix, field]));
+	}
+	return nodes;
+}
+function createUnexpectedInputErrorWithScopedSuggestions(baseError, invalidInput, parsers, customFormatter) {
+	const options = /* @__PURE__ */ new Set();
+	const commands = /* @__PURE__ */ new Set();
+	for (const parser of parsers) collectLeadingCandidates(parser.usage, options, commands);
+	const suggestions = findSimilar(invalidInput, /* @__PURE__ */ new Set([...options, ...commands]), DEFAULT_FIND_SIMILAR_OPTIONS);
+	const displaySuggestions = expandCommandAliasSuggestions([{
+		type: "exclusive",
+		terms: parsers.map((parser) => parser.usage)
+	}], suggestions);
+	const suggestionMsg = customFormatter ? customFormatter(displaySuggestions) : createSuggestionMessage(displaySuggestions);
+	return suggestionMsg.length > 0 ? [
+		...baseError,
+		text("\n\n"),
+		...suggestionMsg
+	] : baseError;
+}
+function applyHiddenToUsageTerm(term, hidden) {
+	if (hidden == null) return term;
+	if (term.type === "optional") return {
+		type: "optional",
+		terms: applyHiddenToUsage(term.terms, hidden)
+	};
+	if (term.type === "multiple") return {
+		type: "multiple",
+		terms: applyHiddenToUsage(term.terms, hidden),
+		min: term.min,
+		...term.acceptsEmpty == null ? {} : { acceptsEmpty: term.acceptsEmpty }
+	};
+	if (term.type === "sequence") return {
+		type: "sequence",
+		terms: applyHiddenToUsage(term.terms, hidden)
+	};
+	if (term.type === "exclusive") return {
+		type: "exclusive",
+		terms: term.terms.map((u) => applyHiddenToUsage(u, hidden)),
+		...term.acceptsEmpty == null ? {} : { acceptsEmpty: term.acceptsEmpty }
+	};
+	if (term.type === "argument" || term.type === "option" || term.type === "command" || term.type === "passthrough") return copyCommandUsageId(term, {
+		...term,
+		hidden: mergeHidden(term.hidden, hidden)
+	});
+	return term;
+}
+function applyHiddenToUsage(usage, hidden) {
+	if (hidden == null) return usage;
+	return usage.map((term) => applyHiddenToUsageTerm(term, hidden));
+}
+function applyHiddenToDocEntry(entry, hidden) {
+	const mergedTerm = applyHiddenToUsageTerm(entry.term, hidden);
+	if ((mergedTerm.type === "argument" || mergedTerm.type === "option" || mergedTerm.type === "command" || mergedTerm.type === "passthrough") && isDocHidden(mergedTerm.hidden)) return void 0;
+	return {
+		...entry,
+		term: mergedTerm
+	};
+}
+function sourceDocumentation(children, hidden) {
+	if (isDocHidden(hidden)) return {};
+	const environmentBindings = children.flatMap((docs) => docs.environmentBindings ?? []);
+	return {
+		...environmentBindings.length > 0 && { environmentBindings },
+		...children.length > 0 && children.every((docs) => docs.sourceOnly === true) && { sourceOnly: true }
+	};
+}
+function applyHiddenToDocFragments(fragments, hidden) {
+	if (hidden == null) return fragments;
+	const result = [];
+	for (const fragment of fragments) {
+		if (fragment.type === "entry") {
+			const entry = applyHiddenToDocEntry(fragment, hidden);
+			if (entry != null) result.push({
+				...entry,
+				type: "entry"
+			});
+			continue;
+		}
+		const entries = fragment.entries.map((entry) => applyHiddenToDocEntry(entry, hidden)).filter((entry) => entry != null);
+		result.push({
+			type: "section",
+			title: fragment.title,
+			entries
+		});
+	}
+	return result;
+}
+/**
+* Checks if the given token is an option name that requires a value
+* (i.e., has a metavar) within the given usage terms.
+* @param usage The usage terms to search through.
+* @param token The token to check.
+* @returns `true` if the token is an option that requires a value, `false` otherwise.
+*/
+function isOptionRequiringValue(usage, token) {
+	function traverse(terms) {
+		if (!terms || !Array.isArray(terms)) return false;
+		for (const term of terms) if (term.type === "option") {
+			if (term.metavar && term.names.includes(token)) return true;
+		} else if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") {
+			if (traverse(term.terms)) return true;
+		} else if (term.type === "exclusive") {
+			for (const exclusiveUsage$1 of term.terms) if (traverse(exclusiveUsage$1)) return true;
+		}
+		return false;
+	}
+	return traverse(usage);
+}
+/**
+* Extracts required (non-optional) usage terms from a usage array.
+* @param usage The usage to extract required terms from
+* @returns Usage containing only required (non-optional) terms
+*/
+function extractRequiredUsage(usage) {
+	const required = [];
+	for (const term of usage) if (term.type === "optional") continue;
+	else if (term.type === "exclusive") {
+		const requiredBranches = term.terms.map((branch) => extractRequiredUsage(branch)).filter((branch) => branch.length > 0);
+		if (requiredBranches.length > 0) required.push({
+			type: "exclusive",
+			terms: requiredBranches
+		});
+	} else if (term.type === "multiple") {
+		if (term.min > 0) {
+			const requiredTerms = extractRequiredUsage(term.terms);
+			if (requiredTerms.length > 0) required.push({
+				type: "multiple",
+				terms: requiredTerms,
+				min: term.min
+			});
+		}
+	} else required.push(term);
+	return required;
+}
+/**
+* Validates that every element of the given array is a {@link Parser} object.
+* @param parsers The array of values to validate.
+* @param callerName The name of the calling function, used in error messages.
+* @throws {TypeError} If any element is not a valid {@link Parser}.
+*/
+function assertParsers(parsers, callerName) {
+	for (let i = 0; i < parsers.length; i++) {
+		const p = parsers[i];
+		const r = p;
+		if (p == null || typeof p !== "object" && typeof p !== "function" || !(r.mode === "sync" || r.mode === "async") || !Array.isArray(r.usage) || typeof r.priority !== "number" || Number.isNaN(r.priority) || !("initialState" in p) || typeof r.parse !== "function" || typeof r.complete !== "function" || typeof r.suggest !== "function" || typeof r.getDocFragments !== "function") throw new TypeError(`${callerName} argument at index ${i} is not a valid Parser.`);
+	}
+}
+/**
+* Analyzes parsers to determine what types of inputs are expected.
+* @param parsers The parsers being combined
+* @returns Context about what types of inputs are expected
+*/
+function analyzeNoMatchContext(parsers) {
+	const requiredUsage = extractRequiredUsage([{
+		type: "exclusive",
+		terms: parsers.map((p) => p.usage)
+	}]);
+	return {
+		hasOptions: extractOptionNames(requiredUsage).size > 0,
+		hasCommands: extractCommandNames(requiredUsage).size > 0,
+		hasArguments: extractArgumentMetavars(requiredUsage).size > 0
+	};
+}
+/**
+* Error class thrown when duplicate option names are detected during parser
+* construction. This is a programmer error, not a user error.
+*/
+var DuplicateOptionError = class extends Error {
+	/** The option name shared by multiple fields. */
+	optionName;
+	/** The fields declaring the option. */
+	sources;
+	constructor(optionName$1, sources) {
+		const sourceNames = sources.map((s) => typeof s === "symbol" ? s.description ?? s.toString() : s);
+		super(`Duplicate option name "${optionName$1}" found in fields: ${sourceNames.join(", ")}. Each option name must be unique within a parser combinator.`);
+		this.name = "DuplicateOptionError";
+		this.optionName = optionName$1;
+		this.sources = sources;
+	}
+};
+/**
+* Error class thrown when duplicate command names or aliases are detected
+* during parser construction. This is a programmer error, not a user error.
+*/
+var DuplicateCommandNameError = class extends TypeError {
+	commandName;
+	sources;
+	constructor(commandName, sources) {
+		const sourceNames = sources.map((s) => typeof s === "symbol" ? s.description ?? s.toString() : s);
+		super(`Duplicate command name "${commandName}" found in parsers: ${sourceNames.join(", ")}. Each command name or alias must be unique within active parser alternatives.`);
+		this.commandName = commandName;
+		this.sources = sources;
+	}
+};
+/**
+* Checks for duplicate option names across parser sources and throws an error
+* if duplicates are found. This should be called at construction time.
+* @param parserSources Array of [source, usage] tuples
+* @throws DuplicateOptionError if duplicate option names are found
+*/
+function checkDuplicateOptionNames(parserSources) {
+	const optionNameSources = /* @__PURE__ */ new Map();
+	for (const [source, usage] of parserSources) {
+		const names = extractParsableOptionNames(usage);
+		for (const name of names) {
+			if (!optionNameSources.has(name)) optionNameSources.set(name, []);
+			optionNameSources.get(name).push(source);
+		}
+	}
+	for (const [name, sources] of optionNameSources) if (sources.length > 1) throw new DuplicateOptionError(name, sources);
+}
+function checkDuplicateLeadingCommandNames(parserSources) {
+	const commandNameSources = /* @__PURE__ */ new Map();
+	for (const [source, parser] of parserSources) {
+		const commandNames = extractCommandNames(parser.usage, true);
+		for (const name of parser.leadingNames) {
+			if (!commandNames.has(name)) continue;
+			const sources = commandNameSources.get(name);
+			commandNameSources.set(name, sources == null ? [source] : [...sources, source]);
+		}
+	}
+	for (const [name, sources] of commandNameSources) if (sources.length > 1) throw new DuplicateCommandNameError(name, sources);
+}
+function checkDuplicateReachableLeadingCommandNames(parserSources) {
+	const commandNameSources = /* @__PURE__ */ new Map();
+	const sortedSources = [...parserSources].sort(([, parserA], [, parserB]) => parserB.priority - parserA.priority);
+	const blockedNames = /* @__PURE__ */ new Set();
+	let positionalBlocked = false;
+	for (let i = 0; i < sortedSources.length;) {
+		const priority = sortedSources[i][1].priority;
+		const priorityGroup = [];
+		while (i < sortedSources.length && sortedSources[i][1].priority === priority) {
+			priorityGroup.push(sortedSources[i]);
+			i++;
+		}
+		const groupNames = /* @__PURE__ */ new Set();
+		let groupAcceptsAnyToken = false;
+		for (const [source, parser] of priorityGroup) {
+			if (parser.acceptingAnyToken) groupAcceptsAnyToken = true;
+			const commandNames = extractCommandNames(parser.usage, true);
+			for (const name of parser.leadingNames) {
+				if (!commandNames.has(name)) continue;
+				if (positionalBlocked || blockedNames.has(name)) continue;
+				groupNames.add(name);
+				const sources = commandNameSources.get(name);
+				commandNameSources.set(name, sources == null ? [source] : [...sources, source]);
+			}
+		}
+		for (const name of groupNames) blockedNames.add(name);
+		if (groupAcceptsAnyToken) positionalBlocked = true;
+	}
+	for (const [name, sources] of commandNameSources) if (sources.length > 1) throw new DuplicateCommandNameError(name, sources);
+}
+/**
+* Extracts option names that participate in CLI syntax.
+*
+* Constructor-time collision checks must include fully hidden options because
+* `hidden: true` only removes user-facing visibility. It does not remove the
+* option from the accepted input grammar.
+*/
+function extractParsableOptionNames(usage) {
+	return extractOptionNames(usage, true);
+}
+/**
+* Generates a contextual error message based on what types of inputs
+* the parsers expect (options, commands, or arguments).
+* @param context Context about what types of inputs are expected
+* @returns An appropriate error message
+*/
+function generateNoMatchError(context) {
+	const { hasOptions, hasCommands, hasArguments } = context;
+	if (hasArguments && !hasOptions && !hasCommands) return message`Missing required argument.`;
+	else if (hasCommands && !hasOptions && !hasArguments) return message`No matching command found.`;
+	else if (hasOptions && !hasCommands && !hasArguments) return message`No matching option found.`;
+	else if (hasCommands && hasOptions && !hasArguments) return message`No matching option or command found.`;
+	else if (hasArguments && hasOptions && !hasCommands) return message`No matching option or argument found.`;
+	else if (hasArguments && hasCommands && !hasOptions) return message`No matching command or argument found.`;
+	else if (hasOptions && hasCommands && hasArguments) return message`No matching option, command, or argument found.`;
+	else return message`No value provided.`;
+}
+/** Potential alternatives; only parsing decides whether replay can switch. */
+function selectExclusiveChildren(parsers, state, activeFirst = false) {
+	const active = normalizeExclusiveState(state);
+	const children = parsers.map((parser, index) => ({
+		parser,
+		index,
+		state: getWrappedChildParseState(state, active?.[0] === index && active[1].success ? active[1].next.state : parser.initialState, parser)
+	}));
+	return activeFirst ? children.sort((a, b) => active?.[0] === a.index ? -1 : active?.[0] === b.index ? 1 : a.index - b.index) : children;
+}
+function normalizeExclusiveState(state) {
+	if (!Array.isArray(state) || state.length !== 2 || typeof state[0] !== "number") return void 0;
+	return state;
+}
+function annotateExclusiveParserResult(parentState, parser, result) {
+	if (!result.success) return result;
+	const annotatedState = getWrappedChildState(parentState, result.next.state, parser);
+	if (annotatedState === result.next.state) return result;
+	return {
+		...result,
+		next: {
+			...result.next,
+			state: annotatedState
+		}
+	};
+}
+function createExclusiveState(parentState, index, parser, result) {
+	return annotateFreshArray(parentState, [index, annotateExclusiveParserResult(parentState, parser, result)]);
+}
+/**
+* Detects a branch result that handled only the global options terminator.
+* Such a result advances the shared parser context, but does not identify
+* which exclusive branch matched.
+* @internal
+*/
+function isOptionsTerminatorOnlyResult(context, result) {
+	return !context.optionsTerminated && context.buffer[0] === "--" && result.success && result.next.optionsTerminated && result.consumed.length === 1 && result.consumed[0] === "--";
+}
+function isUnselectedBooleanOptionState(state) {
+	return state != null && typeof state === "object" && "success" in state && state.success === true && "value" in state && state.value === false;
+}
+function preserveExclusiveStateAfterOptionsTerminator(context, result) {
+	const childExec = mergeChildExec(context.exec, result.next.exec);
+	const mergedExec = childExec == null ? childExec : mergeCommandDocPolicy(context.exec, context.exec, childExec);
+	return {
+		success: true,
+		next: {
+			...context,
+			...getPassThroughFailureHint(result.next),
+			buffer: result.next.buffer,
+			optionsTerminated: true,
+			state: context.state,
+			...mergedExec != null ? {
+				exec: mergedExec,
+				dependencyRegistry: mergedExec.dependencyRegistry
+			} : {}
+		},
+		consumed: result.consumed
+	};
+}
+/**
+* Describes the branches of an exclusive combinator for the empty-input
+* rules.
+*/
+function getExclusiveBranches(parsers) {
+	return parsers.map((parser) => ({
+		facts: getEmptyInputFacts(parser),
+		matchesTokens: parser.leadingNames.size > 0 || parser.acceptingAnyToken
+	}));
+}
+/**
+* Builds the exclusive usage term of `or()` and `longestMatch()`, recording
+* whether the combinator accepts an empty argument list when known.
+*/
+function exclusiveUsage(parsers, facts, scopes) {
+	const acceptsEmpty = acceptsEmptyInput(facts);
+	return [{
+		type: "exclusive",
+		terms: parsers.map((p, index) => scopeCommandUsage(p.usage, scopes[index])),
+		...acceptsEmpty == null ? {} : { acceptsEmpty }
+	}];
+}
+/**
+* Creates a complete() method shared by or() and longestMatch().
+* @internal
+*/
+function createExclusiveComplete(parsers, options, noMatchContext, mode) {
+	const syncParsers = parsers;
+	return (state, exec) => {
+		const activeState = normalizeExclusiveState(state);
+		if (activeState == null) return dispatchByMode(mode, () => {
+			const candidate = findExclusiveZeroInputCandidateSync(syncParsers, state, exec);
+			if (candidate != null) {
+				const p = syncParsers[candidate.index];
+				const annotatedState = getWrappedChildState(state, candidate.parseResult.next.state, p);
+				return p.complete(annotatedState, withChildExecPath(exec, candidate.index));
+			}
+			return {
+				success: false,
+				error: getNoMatchError(options, noMatchContext)
+			};
+		}, async () => {
+			const candidate = await findExclusiveZeroInputCandidateAsync(parsers, state, exec);
+			if (candidate != null && (parsers[candidate.index].mode === "sync" || exec?.phase !== "parse" && exec?.phase !== "suggest")) {
+				const p = parsers[candidate.index];
+				const annotatedState = getWrappedChildState(state, candidate.parseResult.next.state, p);
+				return await p.complete(annotatedState, withChildExecPath(exec, candidate.index));
+			}
+			return {
+				success: false,
+				error: getNoMatchError(options, noMatchContext)
+			};
+		});
+		const [i, result] = activeState;
+		if (!result.success) return {
+			success: false,
+			error: result.error
+		};
+		return dispatchByMode(mode, () => syncParsers[i].complete(result.next.state, withChildExecPath(exec, i)), async () => {
+			return await parsers[i].complete(result.next.state, withChildExecPath(exec, i));
+		});
+	};
+}
+/**
+* Creates a suggest() method shared by or() and longestMatch().
+* @internal
+*/
+function createExclusiveSuggest(parsers, mode) {
+	const syncParsers = parsers;
+	return (context, prefix) => {
+		return dispatchIterableByMode(mode, function* () {
+			const suggestions = [];
+			const activeState = normalizeExclusiveState(context.state);
+			if (activeState == null || activeState[1].success && activeState[1].consumed.length === 0) for (let i = 0; i < syncParsers.length; i++) {
+				const parser = syncParsers[i];
+				const parserSuggestions = parser.suggest(withChildContext$1(context, i, parser.initialState, parser), prefix);
+				suggestions.push(...parserSuggestions);
+			}
+			else {
+				const [index, parserResult] = activeState;
+				if (parserResult.success) {
+					const parser = syncParsers[index];
+					const parserSuggestions = parser.suggest(withChildContext$1(context, index, parserResult.next.state, parser), prefix);
+					suggestions.push(...parserSuggestions);
+				}
+			}
+			yield* deduplicateSuggestions(suggestions);
+		}, async function* () {
+			const suggestions = [];
+			const activeState = normalizeExclusiveState(context.state);
+			if (activeState == null || activeState[1].success && activeState[1].consumed.length === 0) for (let i = 0; i < parsers.length; i++) {
+				const parser = parsers[i];
+				const parserSuggestions = parser.suggest(withChildContext$1(context, i, parser.initialState, parser), prefix);
+				if (parser.mode === "async") for await (const s of parserSuggestions) suggestions.push(s);
+				else suggestions.push(...parserSuggestions);
+			}
+			else {
+				const [index, parserResult] = activeState;
+				if (parserResult.success) {
+					const parser = parsers[index];
+					const parserSuggestions = parser.suggest(withChildContext$1(context, index, parserResult.next.state, parser), prefix);
+					if (parser.mode === "async") for await (const s of parserSuggestions) suggestions.push(s);
+					else suggestions.push(...parserSuggestions);
+				}
+			}
+			yield* deduplicateSuggestions(suggestions);
+		});
+	};
+}
+function getExclusiveSuggestRuntimeNodes(parsers, state, path) {
+	const activeState = normalizeExclusiveState(state);
+	if (activeState == null) return [];
+	const [index, parserResult] = activeState;
+	if (!parserResult?.success || index < 0 || index >= parsers.length) return [];
+	return getParserSuggestRuntimeNodes(parsers[index], parserResult.next.state, [...path, index]);
+}
+function findExclusiveZeroInputCandidateSync(parsers, state, exec) {
+	const emptyCtx = {
+		buffer: [],
+		optionsTerminated: false,
+		usage: [],
+		exec,
+		dependencyRegistry: exec?.dependencyRegistry
+	};
+	let candidateIndex = -1;
+	let candidateCount = 0;
+	let candidateParseResult;
+	for (let i = 0; i < parsers.length; i++) {
+		const parser = parsers[i];
+		if (parser.leadingNames.size > 0 || parser.acceptingAnyToken) continue;
+		const parseResult = parser.parse({
+			...emptyCtx,
+			state: getWrappedChildState(state, parser.initialState, parser)
+		});
+		if (!parseResult.success || parseResult.provisional) continue;
+		candidateCount++;
+		if (candidateIndex < 0) {
+			candidateIndex = i;
+			candidateParseResult = parseResult;
+		}
+		if (candidateCount > 1) break;
+	}
+	return candidateCount === 1 && candidateIndex >= 0 && candidateParseResult != null ? {
+		index: candidateIndex,
+		parseResult: candidateParseResult
+	} : null;
+}
+async function findExclusiveZeroInputCandidateAsync(parsers, state, exec) {
+	const emptyCtx = {
+		buffer: [],
+		optionsTerminated: false,
+		usage: [],
+		exec,
+		dependencyRegistry: exec?.dependencyRegistry
+	};
+	let candidateIndex = -1;
+	let candidateCount = 0;
+	let candidateParseResult;
+	for (let i = 0; i < parsers.length; i++) {
+		const parser = parsers[i];
+		if (parser.leadingNames.size > 0 || parser.acceptingAnyToken) continue;
+		const parseResult = await parser.parse({
+			...emptyCtx,
+			state: getWrappedChildState(state, parser.initialState, parser)
+		});
+		if (!parseResult.success || parseResult.provisional) continue;
+		candidateCount++;
+		if (candidateIndex < 0) {
+			candidateIndex = i;
+			candidateParseResult = parseResult;
+		}
+		if (candidateCount > 1) break;
+	}
+	return candidateCount === 1 && candidateIndex >= 0 && candidateParseResult != null ? {
+		index: candidateIndex,
+		parseResult: candidateParseResult
+	} : null;
+}
+function extractExclusivePhase2Seed(parsers, state, exec, mode) {
+	const activeState = normalizeExclusiveState(state);
+	if (activeState == null) return dispatchByMode(mode, () => {
+		const candidate = findExclusiveZeroInputCandidateSync(parsers, state, exec);
+		if (candidate == null) return null;
+		return extractOrCompletePhase2SeedSync(parsers[candidate.index], candidate.parseResult.next.state, withChildExecPath(exec, candidate.index));
+	}, async () => {
+		const candidate = await findExclusiveZeroInputCandidateAsync(parsers, state, exec);
+		if (candidate == null) return null;
+		return await extractOrCompletePhase2SeedAsync(parsers[candidate.index], candidate.parseResult.next.state, withChildExecPath(exec, candidate.index));
+	});
+	if (!activeState[1].success) return dispatchByMode(mode, () => null, () => Promise.resolve(null));
+	const [index, parserResult] = activeState;
+	return completeOrExtractPhase2Seed(parsers[index], parserResult.next.state, withChildExecPath(exec, index));
+}
+/**
+* Gets the no-match error, either from custom options or default.
+* Shared by or() and longestMatch().
+* @internal
+*/
+function getNoMatchError(options, noMatchContext) {
+	const customNoMatch = options?.errors?.noMatch;
+	return customNoMatch ? typeof customNoMatch === "function" ? customNoMatch(noMatchContext) : customNoMatch : generateNoMatchError(noMatchContext);
+}
+/**
+* Installs the effectful scheduling hook on an exclusive parser
+* (`or()`/`longestMatch()`), exposing the committed branch so a parent
+* construct's scheduling expansion can complete a source nested in the
+* selected branch before parent-level dependency replay.  The branch
+* node's path appends the branch index, matching the execution path used
+* when the committed branch completes.
+*/
+function defineExclusiveSchedulingNodes(exclusiveParser, parsers) {
+	if (parsers.some((parser) => parser[sourceCollectionExpansionKey] === true)) Object.defineProperty(exclusiveParser, sourceCollectionExpansionKey, {
+		value: true,
+		configurable: true,
+		enumerable: false
+	});
+	Object.defineProperty(exclusiveParser, exclusiveSourceScopeKey, {
+		value: parsers,
+		configurable: true,
+		enumerable: false
+	});
+	Object.defineProperty(exclusiveParser, effectfulSchedulingNodesKey, {
+		value: ((state, parentPath) => {
+			const active = normalizeExclusiveState(state);
+			if (active == null) return [];
+			const [index, result] = active;
+			if (result?.success !== true) return [];
+			return [{
+				path: [...parentPath ?? [], index],
+				parser: parsers[index],
+				state: result.next.state
+			}];
+		}),
+		configurable: true,
+		enumerable: false
+	});
+}
+function composeExclusiveDependencyMetadata(parsers) {
+	const sourceBranches = parsers.filter((parser) => parser.dependencyMetadata?.source != null);
+	if (sourceBranches.length < 1) return void 0;
+	if (new Set(sourceBranches.map((parser) => parser.dependencyMetadata.source.sourceId)).size !== 1) return void 0;
+	const sharedSource = sourceBranches[0].dependencyMetadata.source;
+	const everyBranchPreserves = sourceBranches.length === parsers.length && sourceBranches.every((parser) => parser.dependencyMetadata?.source?.preservesSourceValue !== false);
+	return { source: {
+		...sharedSource,
+		getMissingSourceValue: void 0,
+		completesWhenMissing: false,
+		exclusiveOccurrence: true,
+		preservesSourceValue: everyBranchPreserves,
+		extractSourceValue(state) {
+			if (!Array.isArray(state) || state.length !== 2 || typeof state[0] !== "number") return void 0;
+			const [index, parserResult] = state;
+			if (!parserResult?.success) return void 0;
+			const branchSource = parsers[index].dependencyMetadata?.source;
+			if (branchSource?.extractSourceValue == null) return void 0;
+			return branchSource.extractSourceValue(parserResult.next.state);
+		},
+		completeSource(state, exec) {
+			if (!Array.isArray(state) || state.length !== 2 || typeof state[0] !== "number") return Promise.resolve(void 0);
+			const [index, parserResult] = state;
+			if (!parserResult?.success) return Promise.resolve(void 0);
+			const branchSource = parsers[index].dependencyMetadata?.source;
+			if (branchSource?.completeSource == null) return Promise.resolve(void 0);
+			return branchSource.completeSource(parserResult.next.state, exec);
+		}
+	} };
+}
+/**
+* @since 0.5.0
+*/
+function or(...args) {
+	let parsers;
+	let options;
+	if (args.length > 0 && args[args.length - 1] && typeof args[args.length - 1] === "object" && !("$valueType" in args[args.length - 1])) {
+		options = args[args.length - 1];
+		parsers = args.slice(0, -1);
+	} else {
+		parsers = args;
+		options = void 0;
+	}
+	if (parsers.length < 1) throw new TypeError("or() requires at least one parser argument.");
+	assertParsers(parsers, "or()");
+	checkDuplicateLeadingCommandNames(parsers.map((parser, index) => [String(index), parser]));
+	const noMatchContext = analyzeNoMatchContext(parsers);
+	const combinedMode = parsers.some((p) => p.mode === "async") ? "async" : "sync";
+	const syncParsers = parsers;
+	const getInitialError = (context) => {
+		const empty = context.buffer.length < 1;
+		const token = context.buffer[0];
+		const errors = options?.errors;
+		const noMatch = errors?.noMatch;
+		const unexpectedInput = errors?.unexpectedInput;
+		const suggestions = errors?.suggestions;
+		if (empty) {
+			if (noMatch != null && typeof noMatch !== "function") return {
+				success: false,
+				consumed: 0,
+				error: noMatch
+			};
+			return createDeferredFailure(0, () => noMatch != null ? noMatch(noMatchContext) : generateNoMatchError(noMatchContext));
+		}
+		if (unexpectedInput != null && typeof unexpectedInput !== "function") return {
+			success: false,
+			consumed: 0,
+			error: unexpectedInput
+		};
+		return createDeferredFailure(0, () => {
+			if (unexpectedInput != null) return unexpectedInput.call(errors, token);
+			return createUnexpectedInputErrorWithScopedSuggestions(message`Unexpected option or subcommand: ${optionName(token)}.`, token, parsers, suggestions);
+		});
+	};
+	const parseSync = (context) => {
+		let error = getInitialError(context);
+		const activeState = normalizeExclusiveState(context.state);
+		const orderedParsers = selectExclusiveChildren(syncParsers, context.state, true);
+		let zeroConsumedBranch = null;
+		let zeroConsumedCount = 0;
+		let provisionalConsuming = null;
+		let optionsTerminatorResult = null;
+		let provisionalAmbiguous = false;
+		for (const { parser, index: i, state: childState } of orderedParsers) {
+			const childContext = withChildContext$1(forkOptionScope(commandDocBranchContext(context, activeState?.[0], i)), i, childState, parser);
+			const result = parser.parse(childContext);
+			if (result.success && result.consumed.length === 0) {
+				const own = retainConsumingFailureHint(void 0, childContext, result.next);
+				if (own != null && error.consumed < own.failure.consumed) error = own.failure;
+			}
+			if (isOptionsTerminatorOnlyResult(context, result)) {
+				if (activeState?.[0] === i && activeState[1].success && activeState[1].consumed.length > 0 && result.next.buffer.length < 1) return preserveExclusiveStateAfterOptionsTerminator(context, result);
+				optionsTerminatorResult ??= result;
+				continue;
+			}
+			if (result.success && result.consumed.length > 0) {
+				if (result.provisional) {
+					const activeBranchLocked = activeState != null && activeState[1].success && activeState[1].consumed.length > 0;
+					if (activeBranchLocked && activeState[0] === i) {
+						provisionalConsuming = {
+							index: i,
+							parser,
+							result
+						};
+						continue;
+					}
+					if (activeBranchLocked && provisionalConsuming != null && provisionalConsuming.index === activeState[0]) continue;
+					if (provisionalConsuming == null && !provisionalAmbiguous) provisionalConsuming = {
+						index: i,
+						parser,
+						result
+					};
+					else {
+						provisionalConsuming = null;
+						provisionalAmbiguous = true;
+					}
+					continue;
+				}
+				if (activeState?.[0] !== i && activeState?.[1].success) {
+					if (activeState[1].consumed.length === 0) {
+						const mergedExec$2 = mergeChildExec(context.exec, result.next.exec);
+						return {
+							success: true,
+							next: {
+								...adoptOptionScope(context, result.next),
+								...getPassThroughFailureHint(result.next),
+								buffer: result.next.buffer,
+								optionsTerminated: result.next.optionsTerminated,
+								state: createExclusiveState(context.state, i, parser, result),
+								...mergedExec$2 != null ? {
+									exec: mergedExec$2,
+									dependencyRegistry: mergedExec$2.dependencyRegistry
+								} : {}
+							},
+							consumed: result.consumed
+						};
+					}
+					const previouslyConsumed = activeState[1].consumed;
+					const checkResult = parser.parse({
+						...withChildContext$1(commandDocBranchContext(context, activeState?.[0], i), i, parser.initialState, parser),
+						buffer: previouslyConsumed
+					});
+					if (!(checkResult.success && checkResult.consumed.length === previouslyConsumed.length && checkResult.consumed.every((c, idx) => c === previouslyConsumed[idx]))) return {
+						success: false,
+						consumed: context.buffer.length - result.next.buffer.length,
+						error: message`${values$2(activeState[1].consumed)} and ${values$2(result.consumed)} cannot be used together.`
+					};
+					const replayExec = mergeChildExec(context.exec, checkResult.next.exec);
+					const replayedResult = parser.parse(withChildContext$1({
+						...context,
+						...replayExec != null ? {
+							exec: replayExec,
+							dependencyRegistry: replayExec.dependencyRegistry
+						} : {}
+					}, i, checkResult.next.state, parser));
+					if (!replayedResult.success) return replayedResult;
+					const mergedExec$1 = mergeChildExec(replayExec, replayedResult.next.exec);
+					return {
+						success: true,
+						next: {
+							...adoptOptionScope(context, replayedResult.next),
+							...getPassThroughFailureHint(replayedResult.next),
+							buffer: replayedResult.next.buffer,
+							optionsTerminated: replayedResult.next.optionsTerminated,
+							state: createExclusiveState(context.state, i, parser, {
+								...replayedResult,
+								consumed: [...previouslyConsumed, ...replayedResult.consumed]
+							}),
+							...mergedExec$1 != null ? {
+								exec: mergedExec$1,
+								dependencyRegistry: mergedExec$1.dependencyRegistry
+							} : {}
+						},
+						consumed: replayedResult.consumed
+					};
+				}
+				const mergedExec = mergeChildExec(context.exec, result.next.exec);
+				return {
+					success: true,
+					next: {
+						...adoptOptionScope(context, result.next),
+						...getPassThroughFailureHint(result.next),
+						buffer: result.next.buffer,
+						optionsTerminated: result.next.optionsTerminated,
+						state: createExclusiveState(context.state, i, parser, result),
+						...mergedExec != null ? {
+							exec: mergedExec,
+							dependencyRegistry: mergedExec.dependencyRegistry
+						} : {}
+					},
+					consumed: result.consumed
+				};
+			} else if (result.success && result.consumed.length === 0 && !result.provisional && parser.leadingNames.size === 0 && !parser.acceptingAnyToken) {
+				if (zeroConsumedBranch === null) zeroConsumedBranch = {
+					index: i,
+					parser,
+					result
+				};
+				zeroConsumedCount++;
+			} else if (!result.success && error.consumed < result.consumed) error = result;
+		}
+		if (zeroConsumedBranch !== null && zeroConsumedCount === 1 && error.consumed === 0 && context.buffer.length === 0) {
+			const mergedExec = mergeChildExec(context.exec, zeroConsumedBranch.result.next.exec);
+			return {
+				success: true,
+				...zeroConsumedBranch.result.provisional ? { provisional: true } : {},
+				next: {
+					...adoptOptionScope(context, zeroConsumedBranch.result.next),
+					state: createExclusiveState(context.state, zeroConsumedBranch.index, zeroConsumedBranch.parser, zeroConsumedBranch.result),
+					...mergedExec != null ? {
+						exec: mergedExec,
+						dependencyRegistry: mergedExec.dependencyRegistry
+					} : {}
+				},
+				consumed: []
+			};
+		}
+		if (provisionalConsuming !== null) {
+			if (!(activeState != null && activeState[1].success && activeState[1].consumed.length > 0 && activeState[0] !== provisionalConsuming.index)) {
+				const mergedExec = mergeChildExec(context.exec, provisionalConsuming.result.next.exec);
+				return {
+					success: true,
+					provisional: true,
+					next: {
+						...adoptOptionScope(context, provisionalConsuming.result.next),
+						...getPassThroughFailureHint(provisionalConsuming.result.next),
+						buffer: provisionalConsuming.result.next.buffer,
+						optionsTerminated: provisionalConsuming.result.next.optionsTerminated,
+						state: createExclusiveState(context.state, provisionalConsuming.index, provisionalConsuming.parser, provisionalConsuming.result),
+						...mergedExec != null ? {
+							exec: mergedExec,
+							dependencyRegistry: mergedExec.dependencyRegistry
+						} : {}
+					},
+					consumed: provisionalConsuming.result.consumed
+				};
+			}
+			if (activeState != null && activeState[1].success) {
+				const previouslyConsumed = activeState[1].consumed;
+				const checkResult = provisionalConsuming.parser.parse({
+					...withChildContext$1(forkOptionScope(commandDocBranchContext(context, activeState?.[0], provisionalConsuming.index)), provisionalConsuming.index, provisionalConsuming.parser.initialState, provisionalConsuming.parser),
+					buffer: previouslyConsumed
+				});
+				if (checkResult.success && checkResult.consumed.length === previouslyConsumed.length && checkResult.consumed.every((c, idx) => c === previouslyConsumed[idx]) && checkResult.success) {
+					const replayExec = mergeChildExec(context.exec, checkResult.next.exec);
+					const replayedResult = provisionalConsuming.parser.parse(withChildContext$1({
+						...context,
+						...replayExec != null ? {
+							exec: replayExec,
+							dependencyRegistry: replayExec.dependencyRegistry
+						} : {}
+					}, provisionalConsuming.index, checkResult.next.state, provisionalConsuming.parser));
+					if (!replayedResult.success) return replayedResult;
+					const mergedExec = mergeChildExec(replayExec, replayedResult.next.exec);
+					return {
+						success: true,
+						provisional: true,
+						next: {
+							...adoptOptionScope(context, replayedResult.next),
+							...getPassThroughFailureHint(replayedResult.next),
+							buffer: replayedResult.next.buffer,
+							optionsTerminated: replayedResult.next.optionsTerminated,
+							state: createExclusiveState(context.state, provisionalConsuming.index, provisionalConsuming.parser, {
+								...replayedResult,
+								provisional: true,
+								consumed: [...previouslyConsumed, ...replayedResult.consumed]
+							}),
+							...mergedExec != null ? {
+								exec: mergedExec,
+								dependencyRegistry: mergedExec.dependencyRegistry
+							} : {}
+						},
+						consumed: replayedResult.consumed
+					};
+				}
+			}
+		}
+		if (optionsTerminatorResult != null) return preserveExclusiveStateAfterOptionsTerminator(context, optionsTerminatorResult);
+		return error;
+	};
+	const parseAsync = async (context) => {
+		let error = getInitialError(context);
+		const activeState = normalizeExclusiveState(context.state);
+		const orderedParsers = selectExclusiveChildren(parsers, context.state, true);
+		let zeroConsumedBranch = null;
+		let zeroConsumedCount = 0;
+		let provisionalConsuming = null;
+		let optionsTerminatorResult = null;
+		let provisionalAmbiguous = false;
+		for (const { parser, index: i, state: childState } of orderedParsers) {
+			const childContext = withChildContext$1(forkOptionScope(commandDocBranchContext(context, activeState?.[0], i)), i, childState, parser);
+			const result = await parser.parse(childContext);
+			if (result.success && result.consumed.length === 0) {
+				const own = retainConsumingFailureHint(void 0, childContext, result.next);
+				if (own != null && error.consumed < own.failure.consumed) error = own.failure;
+			}
+			if (isOptionsTerminatorOnlyResult(context, result)) {
+				if (activeState?.[0] === i && activeState[1].success && activeState[1].consumed.length > 0 && result.next.buffer.length < 1) return preserveExclusiveStateAfterOptionsTerminator(context, result);
+				optionsTerminatorResult ??= result;
+				continue;
+			}
+			if (result.success && result.consumed.length > 0) {
+				if (result.provisional) {
+					const activeBranchLocked = activeState != null && activeState[1].success && activeState[1].consumed.length > 0;
+					if (activeBranchLocked && activeState[0] === i) {
+						provisionalConsuming = {
+							index: i,
+							parser,
+							result
+						};
+						continue;
+					}
+					if (activeBranchLocked && provisionalConsuming != null && provisionalConsuming.index === activeState[0]) continue;
+					if (provisionalConsuming == null && !provisionalAmbiguous) provisionalConsuming = {
+						index: i,
+						parser,
+						result
+					};
+					else {
+						provisionalConsuming = null;
+						provisionalAmbiguous = true;
+					}
+					continue;
+				}
+				if (activeState?.[0] !== i && activeState?.[1].success) {
+					if (activeState[1].consumed.length === 0) {
+						const mergedExec$2 = mergeChildExec(context.exec, result.next.exec);
+						return {
+							success: true,
+							next: {
+								...adoptOptionScope(context, result.next),
+								...getPassThroughFailureHint(result.next),
+								buffer: result.next.buffer,
+								optionsTerminated: result.next.optionsTerminated,
+								state: createExclusiveState(context.state, i, parser, result),
+								...mergedExec$2 != null ? {
+									exec: mergedExec$2,
+									dependencyRegistry: mergedExec$2.dependencyRegistry
+								} : {}
+							},
+							consumed: result.consumed
+						};
+					}
+					const previouslyConsumed = activeState[1].consumed;
+					const checkResult = await parser.parse({
+						...withChildContext$1(commandDocBranchContext(context, activeState?.[0], i), i, parser.initialState, parser),
+						buffer: previouslyConsumed
+					});
+					if (!(checkResult.success && checkResult.consumed.length === previouslyConsumed.length && checkResult.consumed.every((c, idx) => c === previouslyConsumed[idx]))) return {
+						success: false,
+						consumed: context.buffer.length - result.next.buffer.length,
+						error: message`${values$2(activeState[1].consumed)} and ${values$2(result.consumed)} cannot be used together.`
+					};
+					const replayExec = mergeChildExec(context.exec, checkResult.next.exec);
+					const replayedResult = await parser.parse(withChildContext$1({
+						...context,
+						...replayExec != null ? {
+							exec: replayExec,
+							dependencyRegistry: replayExec.dependencyRegistry
+						} : {}
+					}, i, checkResult.next.state, parser));
+					if (!replayedResult.success) return replayedResult;
+					const mergedExec$1 = mergeChildExec(replayExec, replayedResult.next.exec);
+					return {
+						success: true,
+						next: {
+							...adoptOptionScope(context, replayedResult.next),
+							...getPassThroughFailureHint(replayedResult.next),
+							buffer: replayedResult.next.buffer,
+							optionsTerminated: replayedResult.next.optionsTerminated,
+							state: createExclusiveState(context.state, i, parser, {
+								...replayedResult,
+								consumed: [...previouslyConsumed, ...replayedResult.consumed]
+							}),
+							...mergedExec$1 != null ? {
+								exec: mergedExec$1,
+								dependencyRegistry: mergedExec$1.dependencyRegistry
+							} : {}
+						},
+						consumed: replayedResult.consumed
+					};
+				}
+				const mergedExec = mergeChildExec(context.exec, result.next.exec);
+				return {
+					success: true,
+					next: {
+						...adoptOptionScope(context, result.next),
+						...getPassThroughFailureHint(result.next),
+						buffer: result.next.buffer,
+						optionsTerminated: result.next.optionsTerminated,
+						state: createExclusiveState(context.state, i, parser, result),
+						...mergedExec != null ? {
+							exec: mergedExec,
+							dependencyRegistry: mergedExec.dependencyRegistry
+						} : {}
+					},
+					consumed: result.consumed
+				};
+			} else if (result.success && result.consumed.length === 0 && !result.provisional && parser.leadingNames.size === 0 && !parser.acceptingAnyToken) {
+				if (zeroConsumedBranch === null) zeroConsumedBranch = {
+					index: i,
+					parser,
+					result
+				};
+				zeroConsumedCount++;
+			} else if (!result.success && error.consumed < result.consumed) error = result;
+		}
+		if (zeroConsumedBranch !== null && zeroConsumedCount === 1 && error.consumed === 0 && context.buffer.length === 0) {
+			const mergedExec = mergeChildExec(context.exec, zeroConsumedBranch.result.next.exec);
+			return {
+				success: true,
+				...zeroConsumedBranch.result.provisional ? { provisional: true } : {},
+				next: {
+					...adoptOptionScope(context, zeroConsumedBranch.result.next),
+					state: createExclusiveState(context.state, zeroConsumedBranch.index, zeroConsumedBranch.parser, zeroConsumedBranch.result),
+					...mergedExec != null ? {
+						exec: mergedExec,
+						dependencyRegistry: mergedExec.dependencyRegistry
+					} : {}
+				},
+				consumed: []
+			};
+		}
+		if (provisionalConsuming !== null) {
+			if (!(activeState != null && activeState[1].success && activeState[1].consumed.length > 0 && activeState[0] !== provisionalConsuming.index)) {
+				const mergedExec = mergeChildExec(context.exec, provisionalConsuming.result.next.exec);
+				return {
+					success: true,
+					provisional: true,
+					next: {
+						...adoptOptionScope(context, provisionalConsuming.result.next),
+						...getPassThroughFailureHint(provisionalConsuming.result.next),
+						buffer: provisionalConsuming.result.next.buffer,
+						optionsTerminated: provisionalConsuming.result.next.optionsTerminated,
+						state: createExclusiveState(context.state, provisionalConsuming.index, provisionalConsuming.parser, provisionalConsuming.result),
+						...mergedExec != null ? {
+							exec: mergedExec,
+							dependencyRegistry: mergedExec.dependencyRegistry
+						} : {}
+					},
+					consumed: provisionalConsuming.result.consumed
+				};
+			}
+			if (activeState != null && activeState[1].success) {
+				const previouslyConsumed = activeState[1].consumed;
+				const checkResult = await provisionalConsuming.parser.parse({
+					...withChildContext$1(forkOptionScope(commandDocBranchContext(context, activeState?.[0], provisionalConsuming.index)), provisionalConsuming.index, provisionalConsuming.parser.initialState, provisionalConsuming.parser),
+					buffer: previouslyConsumed
+				});
+				if (checkResult.success && checkResult.consumed.length === previouslyConsumed.length && checkResult.consumed.every((c, idx) => c === previouslyConsumed[idx]) && checkResult.success) {
+					const replayExec = mergeChildExec(context.exec, checkResult.next.exec);
+					const replayedResult = await provisionalConsuming.parser.parse(withChildContext$1({
+						...context,
+						...replayExec != null ? {
+							exec: replayExec,
+							dependencyRegistry: replayExec.dependencyRegistry
+						} : {}
+					}, provisionalConsuming.index, checkResult.next.state, provisionalConsuming.parser));
+					if (!replayedResult.success) return replayedResult;
+					const mergedExec = mergeChildExec(replayExec, replayedResult.next.exec);
+					return {
+						success: true,
+						provisional: true,
+						next: {
+							...adoptOptionScope(context, replayedResult.next),
+							...getPassThroughFailureHint(replayedResult.next),
+							buffer: replayedResult.next.buffer,
+							optionsTerminated: replayedResult.next.optionsTerminated,
+							state: createExclusiveState(context.state, provisionalConsuming.index, provisionalConsuming.parser, {
+								...replayedResult,
+								provisional: true,
+								consumed: [...previouslyConsumed, ...replayedResult.consumed]
+							}),
+							...mergedExec != null ? {
+								exec: mergedExec,
+								dependencyRegistry: mergedExec.dependencyRegistry
+							} : {}
+						},
+						consumed: replayedResult.consumed
+					};
+				}
+			}
+		}
+		if (optionsTerminatorResult != null) return preserveExclusiveStateAfterOptionsTerminator(context, optionsTerminatorResult);
+		return error;
+	};
+	const emptyInputFacts = orFacts(getExclusiveBranches(parsers));
+	const commandUsageScopes = parsers.map(() => /* @__PURE__ */ new WeakMap());
+	const singleResult = {
+		mode: combinedMode,
+		$valueType: [],
+		$stateType: [],
+		priority: Math.max(...parsers.map((p) => p.priority)),
+		usage: exclusiveUsage(parsers, emptyInputFacts, commandUsageScopes),
+		leadingNames: unionLeadingNames(parsers),
+		acceptingAnyToken: parsers.some((p) => p.acceptingAnyToken),
+		initialState: void 0,
+		canSkip(state, exec) {
+			const activeState = normalizeExclusiveState(state);
+			if (activeState != null) {
+				const [index, result] = activeState;
+				const parser = parsers[index];
+				return result.success && parser?.canSkip?.(result.next.state, exec) === true;
+			}
+			return parsers.some((parser) => parser.canSkip?.(parser.initialState, exec) === true);
+		},
+		complete: createExclusiveComplete(parsers, options, noMatchContext, combinedMode),
+		[extractPhase2SeedKey](state, exec) {
+			return extractExclusivePhase2Seed(parsers, state, exec, combinedMode);
+		},
+		parse(context) {
+			return dispatchByMode(combinedMode, () => parseSync(context), () => parseAsync(context));
+		},
+		getSuggestRuntimeNodes(state, path) {
+			return getExclusiveSuggestRuntimeNodes(parsers, state, path);
+		},
+		suggest: createExclusiveSuggest(parsers, combinedMode),
+		getDocFragments(state, _defaultValue) {
+			const children = [];
+			const collect = (docs) => {
+				children.push(docs);
+				return docs.fragments;
+			};
+			let commandMetadata;
+			let brief;
+			let description;
+			let footer;
+			let fragments;
+			if (state.kind === "unavailable" || state.state == null) fragments = parsers.flatMap((p) => collect(p.getDocFragments({ kind: "unavailable" }, void 0)));
+			else {
+				const [index, parserResult] = state.state;
+				const innerState = parserResult.success ? {
+					kind: "available",
+					state: parserResult.next.state
+				} : { kind: "unavailable" };
+				const docFragments = parsers[index].getDocFragments(innerState, void 0);
+				commandMetadata = scopeCommandDocMetadata(getCommandDocMetadata(docFragments), commandUsageScopes[index]);
+				brief = docFragments.brief;
+				description = docFragments.description;
+				footer = docFragments.footer;
+				fragments = collect(docFragments);
+			}
+			if (state.kind === "unavailable" || state.state == null) fragments = deduplicateDocFragments(fragments);
+			return withCommandDocMetadata({
+				...sourceDocumentation(children),
+				brief,
+				description,
+				footer,
+				fragments
+			}, commandMetadata);
+		}
+	};
+	const singleDependencyMetadata = composeExclusiveDependencyMetadata(parsers);
+	if (singleDependencyMetadata != null) singleResult.dependencyMetadata = singleDependencyMetadata;
+	defineExclusiveSchedulingNodes(singleResult, parsers);
+	defineInheritedAnnotationParser(singleResult);
+	defineReachableChildren(singleResult, parsers, (state) => selectExclusiveChildren(parsers, state, true));
+	return captureDocParser(fluent(withEmptyInputFacts(scopeParser(singleResult, combinedOptionScope(parsers, parsers.map((_, index) => index))), emptyInputFacts)), {
+		kind: "or",
+		children: parsers
+	});
+}
+/**
+* @since 0.5.0
+*/
+function longestMatch(...args) {
+	return createLongestMatch(...args);
+}
+function createLongestMatch(...args) {
+	let parsers;
+	let options;
+	if (args.length > 0 && args[args.length - 1] && typeof args[args.length - 1] === "object" && !("$valueType" in args[args.length - 1])) {
+		options = args[args.length - 1];
+		parsers = args.slice(0, -1);
+	} else {
+		parsers = args;
+		options = void 0;
+	}
+	if (parsers.length < 1) throw new TypeError("longestMatch() requires at least one parser argument.");
+	assertParsers(parsers, "longestMatch()");
+	if (!(options?.[allowDuplicateLeadingCommandNamesKey] === true)) checkDuplicateLeadingCommandNames(parsers.map((parser, index) => [String(index), parser]));
+	const noMatchContext = analyzeNoMatchContext(parsers);
+	const combinedMode = parsers.some((p) => p.mode === "async") ? "async" : "sync";
+	const syncParsers = parsers;
+	const getInitialError = (context) => {
+		const empty = context.buffer.length < 1;
+		const token = context.buffer[0];
+		const errors = options?.errors;
+		const noMatch = errors?.noMatch;
+		const unexpectedInput = errors?.unexpectedInput;
+		const suggestions = errors?.suggestions;
+		if (empty) {
+			if (noMatch != null && typeof noMatch !== "function") return {
+				success: false,
+				consumed: 0,
+				error: noMatch
+			};
+			return createDeferredFailure(0, () => noMatch != null ? noMatch(noMatchContext) : generateNoMatchError(noMatchContext));
+		}
+		if (unexpectedInput != null && typeof unexpectedInput !== "function") return {
+			success: false,
+			consumed: 0,
+			error: unexpectedInput
+		};
+		return createDeferredFailure(0, () => {
+			if (unexpectedInput != null) return unexpectedInput.call(errors, token);
+			return createUnexpectedInputErrorWithScopedSuggestions(message`Unexpected option or subcommand: ${optionName(token)}.`, token, parsers, suggestions);
+		});
+	};
+	const commitLongestMatch = (context, match, optionsTerminatorResult, consumingFailure) => {
+		const selectedResult = optionsTerminatorResult == null ? match.result : {
+			...match.result,
+			next: {
+				...match.result.next,
+				...getPassThroughFailureHint(optionsTerminatorResult.next),
+				buffer: optionsTerminatorResult.next.buffer,
+				optionsTerminated: true
+			},
+			consumed: [...optionsTerminatorResult.consumed, ...match.result.consumed]
+		};
+		const next = selectedResult.consumed.length === 0 ? withReturnedConsumingFailure(selectedResult.next, consumingFailure) : selectedResult.next;
+		const parser = parsers[match.index];
+		const mergedExec = mergeChildExec(context.exec, next.exec);
+		return {
+			success: true,
+			next: {
+				...adoptOptionScope(context, next),
+				...getPassThroughFailureHint(next),
+				buffer: next.buffer,
+				optionsTerminated: next.optionsTerminated,
+				state: createExclusiveState(context.state, match.index, parser, selectedResult),
+				...mergedExec != null ? {
+					exec: mergedExec,
+					dependencyRegistry: mergedExec.dependencyRegistry
+				} : {}
+			},
+			consumed: selectedResult.consumed
+		};
+	};
+	const resolveLongestMatchOptionsTerminator = (context, bestMatch, optionsTerminatorMatches) => {
+		if (optionsTerminatorMatches.length < 1) return null;
+		if (bestMatch != null && bestMatch.consumed > 0) return null;
+		const activeState = normalizeExclusiveState(context.state);
+		if (activeState != null && activeState[1].success && activeState[1].consumed.length > 0) return preserveExclusiveStateAfterOptionsTerminator(context, optionsTerminatorMatches[0].result);
+		let selected = bestMatch == null ? null : {
+			match: bestMatch,
+			fromTerminator: false
+		};
+		for (const match of optionsTerminatorMatches) {
+			if (!match.selectedAfterTerminator && (extractRequiredUsage(parsers[match.index].usage).length > 0 || isUnselectedBooleanOptionState(match.result.next.state))) continue;
+			const selectedIsProvisional = selected != null && !!selected.match.result.provisional;
+			const matchIsProvisional = !!match.result.provisional;
+			if (selected == null || selectedIsProvisional && !matchIsProvisional || selectedIsProvisional === matchIsProvisional && match.index < selected.match.index) selected = {
+				match,
+				fromTerminator: true
+			};
+		}
+		if (selected != null) return commitLongestMatch(context, selected.match, selected.fromTerminator ? void 0 : optionsTerminatorMatches[0].result);
+		return preserveExclusiveStateAfterOptionsTerminator(context, optionsTerminatorMatches[0].result);
+	};
+	const parseSyncBranches = (context) => {
+		let bestMatch = null;
+		const optionsTerminatorMatches = [];
+		let error = getInitialError(context);
+		let consumingFailure;
+		for (const { parser, index: i, state: childState } of selectExclusiveChildren(syncParsers, context.state)) {
+			const childContext = withChildContext$1(forkOptionScope(commandDocBranchContext(context, normalizeExclusiveState(context.state)?.[0], i)), i, childState, parser);
+			const result = parser.parse(childContext);
+			if (isOptionsTerminatorOnlyResult(context, result)) {
+				optionsTerminatorMatches.push({
+					index: i,
+					result,
+					consumed: 1,
+					...normalizeExclusiveState(result.next.state) != null ? { selectedAfterTerminator: true } : {}
+				});
+				continue;
+			}
+			if (result.success) {
+				consumingFailure = retainConsumingFailureHint(consumingFailure, context, result.next);
+				if (consumingFailure != null && error.consumed < consumingFailure.failure.consumed) error = consumingFailure.failure;
+				const consumed = context.buffer.length - result.next.buffer.length;
+				const bestIsProvisional = bestMatch != null && bestMatch.result.success && !!bestMatch.result.provisional;
+				if (bestMatch === null || consumed > bestMatch.consumed || consumed === bestMatch.consumed && bestIsProvisional && !result.provisional) bestMatch = {
+					index: i,
+					result,
+					consumed
+				};
+			} else {
+				const match = getOptionMatch(parser, childContext.state, context.buffer[0]);
+				if (result.consumed > 0 && match != null) consumingFailure = retainConsumingFailure(consumingFailure, result, match.priority);
+				if (error.consumed < result.consumed) error = result;
+			}
+		}
+		const optionsTerminatorResolution = resolveLongestMatchOptionsTerminator(context, bestMatch, optionsTerminatorMatches);
+		if (optionsTerminatorResolution != null) return optionsTerminatorResolution;
+		if (bestMatch != null) return commitLongestMatch(context, bestMatch, void 0, consumingFailure);
+		return error;
+	};
+	const parseAsyncBranches = async (context) => {
+		let bestMatch = null;
+		const optionsTerminatorMatches = [];
+		let error = getInitialError(context);
+		let consumingFailure;
+		for (const { parser, index: i, state: childState } of selectExclusiveChildren(parsers, context.state)) {
+			const childContext = withChildContext$1(forkOptionScope(commandDocBranchContext(context, normalizeExclusiveState(context.state)?.[0], i)), i, childState, parser);
+			const result = await parser.parse(childContext);
+			if (isOptionsTerminatorOnlyResult(context, result)) {
+				optionsTerminatorMatches.push({
+					index: i,
+					result,
+					consumed: 1,
+					...normalizeExclusiveState(result.next.state) != null ? { selectedAfterTerminator: true } : {}
+				});
+				continue;
+			}
+			if (result.success) {
+				consumingFailure = retainConsumingFailureHint(consumingFailure, context, result.next);
+				if (consumingFailure != null && error.consumed < consumingFailure.failure.consumed) error = consumingFailure.failure;
+				const consumed = context.buffer.length - result.next.buffer.length;
+				const bestIsProvisional = bestMatch != null && bestMatch.result.success && !!bestMatch.result.provisional;
+				if (bestMatch === null || consumed > bestMatch.consumed || consumed === bestMatch.consumed && bestIsProvisional && !result.provisional) bestMatch = {
+					index: i,
+					result,
+					consumed
+				};
+			} else {
+				const match = getOptionMatch(parser, childContext.state, context.buffer[0]);
+				if (result.consumed > 0 && match != null) consumingFailure = retainConsumingFailure(consumingFailure, result, match.priority);
+				if (error.consumed < result.consumed) error = result;
+			}
+		}
+		const optionsTerminatorResolution = resolveLongestMatchOptionsTerminator(context, bestMatch, optionsTerminatorMatches);
+		if (optionsTerminatorResolution != null) return optionsTerminatorResolution;
+		if (bestMatch != null) return commitLongestMatch(context, bestMatch, void 0, consumingFailure);
+		return error;
+	};
+	const emptyInputFacts = longestMatchFacts(getExclusiveBranches(parsers));
+	const commandUsageScopes = parsers.map(() => /* @__PURE__ */ new WeakMap());
+	const multiResult = {
+		mode: combinedMode,
+		$valueType: [],
+		$stateType: [],
+		priority: Math.max(...parsers.map((p) => p.priority)),
+		usage: exclusiveUsage(parsers, emptyInputFacts, commandUsageScopes),
+		leadingNames: unionLeadingNames(parsers),
+		acceptingAnyToken: parsers.some((p) => p.acceptingAnyToken),
+		initialState: void 0,
+		complete: createExclusiveComplete(parsers, options, noMatchContext, combinedMode),
+		[extractPhase2SeedKey](state, exec) {
+			return extractExclusivePhase2Seed(parsers, state, exec, combinedMode);
+		},
+		parse(context) {
+			return dispatchByMode(combinedMode, () => parseSyncBranches(context), () => parseAsyncBranches(context));
+		},
+		getSuggestRuntimeNodes(state, path) {
+			return getExclusiveSuggestRuntimeNodes(parsers, state, path);
+		},
+		suggest: createExclusiveSuggest(parsers, combinedMode),
+		getDocFragments(state, _defaultValue) {
+			const children = [];
+			const collect = (docs) => {
+				children.push(docs);
+				return docs.fragments;
+			};
+			let commandMetadata;
+			let brief;
+			let description;
+			let footer;
+			let fragments;
+			let shouldDeduplicate;
+			if (state.kind === "unavailable" || state.state == null) {
+				fragments = parsers.flatMap((p) => collect(p.getDocFragments({ kind: "unavailable" })));
+				shouldDeduplicate = true;
+			} else {
+				const [i, result] = state.state;
+				if (result.success) {
+					const docResult = parsers[i].getDocFragments({
+						kind: "available",
+						state: result.next.state
+					});
+					commandMetadata = scopeCommandDocMetadata(getCommandDocMetadata(docResult), commandUsageScopes[i]);
+					brief = docResult.brief;
+					description = docResult.description;
+					footer = docResult.footer;
+					fragments = collect(docResult);
+					shouldDeduplicate = false;
+				} else {
+					fragments = parsers.flatMap((p) => collect(p.getDocFragments({ kind: "unavailable" })));
+					shouldDeduplicate = true;
+				}
+			}
+			return withCommandDocMetadata({
+				...sourceDocumentation(children),
+				brief,
+				description,
+				fragments: shouldDeduplicate ? deduplicateDocFragments(fragments) : fragments,
+				footer
+			}, commandMetadata);
+		}
+	};
+	const multiDependencyMetadata = composeExclusiveDependencyMetadata(parsers);
+	if (multiDependencyMetadata != null) multiResult.dependencyMetadata = multiDependencyMetadata;
+	defineExclusiveSchedulingNodes(multiResult, parsers);
+	defineInheritedAnnotationParser(multiResult);
+	defineReachableChildren(multiResult, parsers, (state) => selectExclusiveChildren(parsers, state, false));
+	return fluent(withEmptyInputFacts(scopeParser(multiResult, combinedOptionScope(parsers, parsers.map((_, index) => index))), emptyInputFacts));
+}
+/**
+* Creates the initial parse error shared by object-like combinators.
+* @param context The current parser context.
+* @param noMatchContext The kinds of input accepted by the combinator.
+* @param errors Optional custom error formatters.
+* @returns A zero-consumption parse error.
+*/
+function createObjectLikeInitialError(context, noMatchContext, errors) {
+	const empty = context.buffer.length < 1;
+	const token = context.buffer[0];
+	const usage = context.usage;
+	const endOfInput = errors?.endOfInput;
+	const unexpectedInput = errors?.unexpectedInput;
+	const suggestions = errors?.suggestions;
+	if (empty) {
+		if (endOfInput != null && typeof endOfInput !== "function") return {
+			success: false,
+			consumed: 0,
+			error: endOfInput
+		};
+		return createDeferredFailure(0, () => endOfInput != null ? endOfInput(noMatchContext) : generateNoMatchError(noMatchContext));
+	}
+	if (unexpectedInput != null && typeof unexpectedInput !== "function") return {
+		success: false,
+		consumed: 0,
+		error: unexpectedInput
+	};
+	return createDeferredFailure(0, () => {
+		if (unexpectedInput != null) return unexpectedInput(token);
+		return createErrorWithSuggestions(message`Unexpected option or argument: ${token}.`, token, usage, "both", suggestions);
+	});
+}
+/**
+* Internal sync helper for object suggest functionality.
+* @internal
+*/
+function* suggestObjectSync(context, prefix, parserPairs) {
+	const runtime = createDependencyRuntimeContext(context.dependencyRegistry?.clone());
+	const sourceParserPairs = filterExcludedFieldParsers(parserPairs, context.exec?.excludedSourceFields);
+	collectExplicitSourceValues(expandSourceCollectionNodes(buildRuntimeNodesFromPairs(sourceParserPairs, context.state && typeof context.state === "object" ? context.state : {}, context.exec?.path)), runtime);
+	if (context.state && typeof context.state === "object") collectSourcesFromState(context.state, runtime, /* @__PURE__ */ new WeakSet(), context.exec?.excludedSourceFields);
+	completeDependencySourceDefaults(context, sourceParserPairs, runtime, context.exec);
+	const contextWithRegistry = {
+		...context,
+		dependencyRegistry: runtime.registry,
+		...context.exec != null ? { exec: {
+			...context.exec,
+			dependencyRuntime: runtime,
+			dependencyRegistry: runtime.registry
+		} } : {}
+	};
+	if (context.buffer.length > 0) {
+		const lastToken = context.buffer[context.buffer.length - 1];
+		for (const [field, parser] of parserPairs) if (isOptionRequiringValue(parser.usage, lastToken)) {
+			const annotatedFieldState = getAnnotatedFieldState(context.state, field, parser);
+			yield* parser.suggest(withChildContext$1(contextWithRegistry, field, annotatedFieldState, parser), prefix);
+			return;
+		}
+	}
+	const suggestions = [];
+	for (const [field, parser] of parserPairs) {
+		const annotatedFieldState = getAnnotatedFieldState(context.state, field, parser);
+		const fieldSuggestions = parser.suggest(withChildContext$1(contextWithRegistry, field, annotatedFieldState, parser), prefix);
+		suggestions.push(...fieldSuggestions);
+	}
+	yield* deduplicateSuggestions(suggestions);
+}
+/**
+* Internal async helper for object suggest functionality.
+* @internal
+*/
+async function* suggestObjectAsync(context, prefix, parserPairs) {
+	const runtime = createDependencyRuntimeContext(context.dependencyRegistry?.clone());
+	const sourceParserPairs = filterExcludedFieldParsers(parserPairs, context.exec?.excludedSourceFields);
+	await collectExplicitSourceValuesAsync(expandSourceCollectionNodes(buildRuntimeNodesFromPairs(sourceParserPairs, context.state && typeof context.state === "object" ? context.state : {}, context.exec?.path)), runtime);
+	if (context.state && typeof context.state === "object") collectSourcesFromState(context.state, runtime, /* @__PURE__ */ new WeakSet(), context.exec?.excludedSourceFields);
+	await completeDependencySourceDefaultsAsync(context, sourceParserPairs, runtime, context.exec);
+	const contextWithRegistry = {
+		...context,
+		dependencyRegistry: runtime.registry,
+		...context.exec != null ? { exec: {
+			...context.exec,
+			dependencyRuntime: runtime,
+			dependencyRegistry: runtime.registry
+		} } : {}
+	};
+	if (context.buffer.length > 0) {
+		const lastToken = context.buffer[context.buffer.length - 1];
+		for (const [field, parser] of parserPairs) if (isOptionRequiringValue(parser.usage, lastToken)) {
+			const annotatedFieldState = getAnnotatedFieldState(context.state, field, parser);
+			const suggestions$1 = parser.suggest(withChildContext$1(contextWithRegistry, field, annotatedFieldState, parser), prefix);
+			for await (const s of suggestions$1) yield s;
+			return;
+		}
+	}
+	const suggestions = [];
+	for (const [field, parser] of parserPairs) {
+		const annotatedFieldState = getAnnotatedFieldState(context.state, field, parser);
+		const fieldSuggestions = parser.suggest(withChildContext$1(contextWithRegistry, field, annotatedFieldState, parser), prefix);
+		for await (const s of fieldSuggestions) suggestions.push(s);
+	}
+	yield* deduplicateSuggestions(suggestions);
+}
+/**
+* Registers an already-resolved dependency source value in the registry
+* if it is a successful {@link DependencySourceState}.
+*
+* @internal
+*/
+function registerCompletedDependency(completed, registry, exec) {
+	if (!isDependencySourceState(completed) || !completed.result.success) return;
+	const sourceId = completed[dependencyId];
+	if (exec?.effectfulCompletionSession?.effectfulSources.has(sourceId) === true || !registry.has(sourceId)) registry.set(sourceId, completed.result.value);
+}
+/**
+* Yields `(parser, state)` pairs for dependency source parsers whose field
+* state is unpopulated, so callers can invoke `complete()` on them.
+*
+* @see https://github.com/dahlia/optique/issues/186
+* @internal
+*/
+function* pendingDependencyDefaults(context, parserPairs, registry) {
+	for (const [field, fieldParser] of parserPairs) {
+		const sourceId = fieldParser.dependencyMetadata?.source?.sourceId ?? (isWrappedDependencySource(fieldParser) ? fieldParser[wrappedDependencySourceMarker][dependencyId] : isPendingDependencySourceState(fieldParser.initialState) ? fieldParser.initialState[dependencyId] : void 0);
+		if (sourceId != null && registry?.has(sourceId)) continue;
+		const fieldState = context.state != null && typeof context.state === "object" && field in context.state ? context.state[field] : void 0;
+		const annotatedFieldState = getAnnotatedFieldState(context.state, field, fieldParser);
+		if (fieldParser.dependencyMetadata?.source?.getMissingSourceValue != null && isUnmatchedDependencyState(fieldState, fieldParser)) {
+			yield {
+				parser: fieldParser,
+				state: annotatedFieldState
+			};
+			continue;
+		}
+		if (fieldParser.dependencyMetadata?.source != null && isUnmatchedDependencyState(fieldState, fieldParser) && (annotatedFieldState !== fieldState || isNonCliBoundSourceState(fieldState, fieldParser))) {
+			yield {
+				parser: fieldParser,
+				state: annotatedFieldState
+			};
+			continue;
+		}
+		if (fieldState != null) {
+			if (!Array.isArray(fieldState) && !isDependencySourceState(fieldState) && (isWrappedDependencySource(fieldParser) || isPendingDependencySourceState(fieldParser.initialState))) yield {
+				parser: fieldParser,
+				state: getAnnotatedFieldState(context.state, field, fieldParser)
+			};
+			continue;
+		}
+		if (isPendingDependencySourceState(fieldParser.initialState)) yield {
+			parser: fieldParser,
+			state: fieldParser.initialState
+		};
+		else if (isWrappedDependencySource(fieldParser)) yield {
+			parser: fieldParser,
+			state: [fieldParser[wrappedDependencySourceMarker]]
+		};
+	}
+}
+/**
+* Pre-completes dependency source parsers wrapped in `withDefault()` whose
+* field state is unpopulated, so that their default values are registered
+* in the dependency registry.  This mirrors Phase 1 of parse-time dependency
+* resolution and ensures `suggest()` sees the same defaults as `parse()`.
+*
+* @see https://github.com/dahlia/optique/issues/186
+* @internal
+*/
+function completeDependencySourceDefaults(context, parserPairs, runtime, exec) {
+	for (const { parser, state } of pendingDependencyDefaults(context, parserPairs, runtime.registry)) {
+		const depState = wrapAsDependencySourceState(parser.complete(state, exec), parser);
+		if (depState) registerCompletedDependency(depState, runtime.registry);
+	}
+	resolveDerivedSourceValues(expandSourceCollectionNodes(buildRuntimeNodesFromPairs(parserPairs, context.state != null && typeof context.state === "object" ? context.state : {}, exec?.path)), runtime, { effectfulProviders: "inactive" });
+}
+/**
+* Wraps a completed result as a {@link DependencySourceState} if the parser
+* contains a dependency source and the result is a successful plain Result
+* with a defined value.  Returns the existing state if the result is already
+* a DependencySourceState, or `undefined` if no wrapping applies.
+*
+* This helper is shared by both `object()` Phase 1 and the suggest-time
+* pre-completion paths to keep the dep-ID selection and `value !== undefined`
+* rule in one place.
+* @internal
+*/
+function wrapAsDependencySourceState(completed, parser) {
+	if (isDependencySourceState(completed)) return completed;
+	const metadataSource = parser.dependencyMetadata?.source;
+	if (metadataSource?.preservesSourceValue === false) return void 0;
+	const hasDep = metadataSource != null || isWrappedDependencySource(parser) || isPendingDependencySourceState(parser.initialState);
+	if (isDeferredCompletionResult(completed)) return void 0;
+	if (hasDep && typeof completed === "object" && completed !== null && "success" in completed && completed.success && "value" in completed && completed.value !== void 0) return createDependencySourceState(completed, metadataSource?.sourceId ?? (isWrappedDependencySource(parser) ? parser[wrappedDependencySourceMarker][dependencyId] : parser.initialState[dependencyId]));
+}
+/**
+* Async version of {@link completeDependencySourceDefaults} that awaits
+* `complete()` results.  Async parsers with `transformsDependencyValue`
+* return a `Promise` from `complete()`, which the sync version cannot handle.
+*
+* @see https://github.com/dahlia/optique/issues/186
+* @internal
+*/
+async function completeDependencySourceDefaultsAsync(context, parserPairs, runtime, exec) {
+	for (const { parser, state } of pendingDependencyDefaults(context, parserPairs, runtime.registry)) {
+		const depState = wrapAsDependencySourceState(await parser.complete(state, exec), parser);
+		if (depState) registerCompletedDependency(depState, runtime.registry);
+	}
+	await resolveDerivedSourceValuesAsync(expandSourceCollectionNodes(buildRuntimeNodesFromPairs(parserPairs, context.state != null && typeof context.state === "object" ? context.state : {}, exec?.path)), runtime, { effectfulProviders: "inactive" });
+}
+function collectDuplicateFieldNames(pairs) {
+	const counts = /* @__PURE__ */ new Map();
+	for (const [field] of pairs) counts.set(field, (counts.get(field) ?? 0) + 1);
+	return new Set([...counts.entries()].filter(([, count]) => count > 1).map(([field]) => field));
+}
+function filterExcludedFieldParsers(pairs, excludedFields) {
+	if (excludedFields == null || excludedFields.size < 1) return pairs;
+	return pairs.filter(([field]) => !excludedFields.has(field));
+}
+/**
+* Pre-completes dependency source fields and registers their values in
+* the given registry.  Unlike `completeDependencySourceDefaults()` (used
+* by suggest), this function handles all four Phase 1 cases—including
+* PendingDependencySourceState in arrays and wrappedDependencySourceMarker.
+*
+* The original state is NOT modified; only the registry is populated.
+*
+* Used by the new dependency runtime path as an old-protocol bridge:
+* not all wrappers (e.g., `bindConfig`, `bindEnv`) compose
+* `dependencyMetadata` yet, so metadata-based source collection alone
+* cannot register all dependency values.  This function fills the gap
+* by inspecting old-protocol markers on the parsers.
+* @internal
+*/
+function preCompleteAndRegisterDependencies(state, fieldParserPairs, registry, exec) {
+	if (exec?.dependencyRuntime != null) releaseUncollectedSourceValues(expandSourceCollectionNodes(buildRuntimeNodesFromPairs(fieldParserPairs, state, exec.path)), exec.dependencyRuntime);
+	const preCompleted = /* @__PURE__ */ new Map();
+	const parentResults = exec?.preCompletedByParser;
+	for (const [field, fieldParser] of fieldParserPairs) {
+		const cached = parentResults?.get(field);
+		if (cached !== void 0) {
+			preCompleted.set(field, cached);
+			registerCompletedDependency(cached, registry);
+			continue;
+		}
+		const fieldState = state[field];
+		const annotatedFieldState = getAnnotatedFieldState(state, field, fieldParser);
+		if (fieldParser.dependencyMetadata?.source?.getMissingSourceValue != null && isUnmatchedDependencyState(fieldState, fieldParser)) {
+			const completed = fieldParser.complete(annotatedFieldState, withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			const depState = wrapAsDependencySourceState(completed, fieldParser);
+			if (depState) registerCompletedDependency(depState, registry);
+			continue;
+		}
+		if (fieldParser.dependencyMetadata?.source != null && isUnmatchedDependencyState(fieldState, fieldParser) && (annotatedFieldState !== fieldState || isNonCliBoundSourceState(fieldState, fieldParser))) {
+			const completed = fieldParser.complete(annotatedFieldState, withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			const depState = wrapAsDependencySourceState(completed, fieldParser);
+			if (depState) registerCompletedDependency(depState, registry);
+			continue;
+		}
+		if (Array.isArray(fieldState) && fieldState.length === 1 && isPendingDependencySourceState(fieldState[0])) {
+			const completed = fieldParser.complete(fieldState, withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			if (isDependencySourceState(completed)) registerCompletedDependency(completed, registry);
+		} else if (fieldState === void 0 && isPendingDependencySourceState(fieldParser.initialState)) {
+			const completed = fieldParser.complete([fieldParser.initialState], withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			if (isDependencySourceState(completed)) registerCompletedDependency(completed, registry);
+		} else if (fieldState === void 0 && isWrappedDependencySource(fieldParser)) {
+			const pendingState = fieldParser[wrappedDependencySourceMarker];
+			const completed = fieldParser.complete([pendingState], withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			if (isDependencySourceState(completed)) registerCompletedDependency(completed, registry);
+		} else if (fieldState != null && !Array.isArray(fieldState) && !isDependencySourceState(fieldState) && (isWrappedDependencySource(fieldParser) || isPendingDependencySourceState(fieldParser.initialState))) {
+			const annotatedFieldState$1 = getAnnotatedFieldState(state, field, fieldParser);
+			const completed = fieldParser.complete(annotatedFieldState$1, withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			const depState = wrapAsDependencySourceState(completed, fieldParser);
+			if (depState) registerCompletedDependency(depState, registry);
+		}
+	}
+	return preCompleted;
+}
+/**
+* Async version of {@link preCompleteAndRegisterDependencies}.
+* @internal
+*/
+async function preCompleteAndRegisterDependenciesAsync(state, fieldParserPairs, registry, exec) {
+	if (exec?.dependencyRuntime != null) releaseUncollectedSourceValues(expandSourceCollectionNodes(buildRuntimeNodesFromPairs(fieldParserPairs, state, exec.path)), exec.dependencyRuntime);
+	const preCompleted = /* @__PURE__ */ new Map();
+	const parentResults = exec?.preCompletedByParser;
+	for (const [field, fieldParser] of fieldParserPairs) {
+		if (firstPreCompletedFailure(preCompleted) != null) break;
+		const cached = parentResults?.get(field);
+		if (cached !== void 0) {
+			preCompleted.set(field, cached);
+			registerCompletedDependency(cached, registry, exec);
+			continue;
+		}
+		if (fieldParser.dependencyMetadata?.source?.completeSource != null) continue;
+		const fieldState = state[field];
+		const annotatedFieldState = getAnnotatedFieldState(state, field, fieldParser);
+		if (exec?.effectfulCompletionSession?.policy === "demand-only" && typeof fieldParser.shouldDeferCompletion === "function" && fieldParser.shouldDeferCompletion(annotatedFieldState, withChildExecPath(exec, field)) === true) continue;
+		if (fieldParser.dependencyMetadata?.source?.getMissingSourceValue != null && isUnmatchedDependencyState(fieldState, fieldParser)) {
+			const completed = await fieldParser.complete(annotatedFieldState, withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			const depState = wrapAsDependencySourceState(completed, fieldParser);
+			if (depState) registerCompletedDependency(depState, registry, exec);
+			continue;
+		}
+		if (fieldParser.dependencyMetadata?.source != null && isUnmatchedDependencyState(fieldState, fieldParser) && (annotatedFieldState !== fieldState || isNonCliBoundSourceState(fieldState, fieldParser))) {
+			const completed = await fieldParser.complete(annotatedFieldState, withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			const depState = wrapAsDependencySourceState(completed, fieldParser);
+			if (depState) registerCompletedDependency(depState, registry, exec);
+			continue;
+		}
+		if (Array.isArray(fieldState) && fieldState.length === 1 && isPendingDependencySourceState(fieldState[0])) {
+			const completed = await fieldParser.complete(fieldState, withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			if (isDependencySourceState(completed)) registerCompletedDependency(completed, registry, exec);
+		} else if (fieldState === void 0 && isPendingDependencySourceState(fieldParser.initialState)) {
+			const completed = await fieldParser.complete([fieldParser.initialState], withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			if (isDependencySourceState(completed)) registerCompletedDependency(completed, registry, exec);
+		} else if (fieldState === void 0 && isWrappedDependencySource(fieldParser)) {
+			const pendingState = fieldParser[wrappedDependencySourceMarker];
+			const completed = await fieldParser.complete([pendingState], withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			if (isDependencySourceState(completed)) registerCompletedDependency(completed, registry, exec);
+		} else if (fieldState != null && !Array.isArray(fieldState) && !isDependencySourceState(fieldState) && (isWrappedDependencySource(fieldParser) || isPendingDependencySourceState(fieldParser.initialState))) {
+			const annotatedFieldState$1 = getAnnotatedFieldState(state, field, fieldParser);
+			const completed = await fieldParser.complete(annotatedFieldState$1, withChildExecPath(exec, field));
+			preCompleted.set(field, completed);
+			const depState = wrapAsDependencySourceState(completed, fieldParser);
+			if (depState) registerCompletedDependency(depState, registry, exec);
+		}
+	}
+	return preCompleted;
+}
+function object(labelOrParsers, maybeParsersOrOptions, maybeOptions) {
+	const label = typeof labelOrParsers === "string" ? labelOrParsers : void 0;
+	if (label != null) validateLabel(label);
+	let parsers;
+	let options = {};
+	if (typeof labelOrParsers === "string") {
+		parsers = maybeParsersOrOptions;
+		options = maybeOptions ?? {};
+	} else {
+		parsers = labelOrParsers;
+		options = maybeParsersOrOptions ?? {};
+	}
+	const parserKeys = Reflect.ownKeys(parsers);
+	const parserPairs = parserKeys.map((k) => [k, parsers[k]]);
+	parserPairs.sort(([_, parserA], [__, parserB]) => parserB.priority - parserA.priority);
+	const passThroughParsers = new Set(parserPairs.map(([, parser]) => parser).filter((parser) => hasPassThroughUsage(parser.usage)));
+	const createInitialState = () => {
+		const state = {};
+		for (const key of parserKeys) state[key] = parsers[key].initialState;
+		return state;
+	};
+	const inheritedFieldStateCache = /* @__PURE__ */ new WeakMap();
+	const createFieldStateGetter = (parentState, annotateChildState = getWrappedChildState) => {
+		return (field, parser) => {
+			const fieldKey = field;
+			const cache = parentState != null && typeof parentState === "object" ? (() => {
+				const annotatorCaches = inheritedFieldStateCache.get(parentState) ?? (() => {
+					const nextCaches = /* @__PURE__ */ new WeakMap();
+					inheritedFieldStateCache.set(parentState, nextCaches);
+					return nextCaches;
+				})();
+				return annotatorCaches.get(annotateChildState) ?? (() => {
+					const stateCache = /* @__PURE__ */ new Map();
+					annotatorCaches.set(annotateChildState, stateCache);
+					return stateCache;
+				})();
+			})() : void 0;
+			if (cache?.has(fieldKey)) return cache.get(fieldKey);
+			const inheritedState = annotateChildState(parentState, parentState != null && typeof parentState === "object" && fieldKey in parentState ? parentState[fieldKey] : parser.initialState, parser);
+			cache?.set(fieldKey, inheritedState);
+			return inheritedState;
+		};
+	};
+	if (!options.allowDuplicates) checkDuplicateOptionNames(parserPairs.map(([field, parser]) => [field, parser.usage]));
+	checkDuplicateReachableLeadingCommandNames(parserPairs.map(([field, parser]) => [field, parser]));
+	const noMatchContext = analyzeNoMatchContext(parserKeys.map((k) => parsers[k]));
+	const combinedMode = parserKeys.some((k) => parsers[k].mode === "async") ? "async" : "sync";
+	const getInitialError = (context) => createObjectLikeInitialError(context, noMatchContext, options.errors);
+	const adaptFieldLaneResult = (context, field, parser, fieldState, result) => {
+		if (!result.success) return result;
+		if (result.consumed.length === 0 && result.next.state === fieldState) return {
+			success: true,
+			next: {
+				...context,
+				...getPassThroughFailureHint(result.next)
+			},
+			consumed: []
+		};
+		adoptOptionScope(context, result.next);
+		const mergedExec = mergeChildExec(context.exec, result.next.exec);
+		const nextState = result.next.state === fieldState ? context.state : {
+			...context.state,
+			[field]: getWrappedChildState(context.state, result.next.state, parser)
+		};
+		return {
+			success: true,
+			next: {
+				...context,
+				...getPassThroughFailureHint(result.next),
+				buffer: result.next.buffer,
+				optionsTerminated: result.next.optionsTerminated,
+				state: nextState,
+				...mergedExec != null ? {
+					trace: mergedExec.trace,
+					exec: mergedExec,
+					dependencyRegistry: mergedExec.dependencyRegistry
+				} : {}
+			},
+			consumed: result.consumed
+		};
+	};
+	const objectZeroConsumptionGroup = {};
+	const objectParseLanes = parserPairs.map(([field, parser]) => ({
+		priority: parser.priority,
+		zeroConsumptionGroup: objectZeroConsumptionGroup,
+		settlesZeroConsumption: false,
+		leadingNames: parser.leadingNames,
+		acceptingAnyToken: parser.acceptingAnyToken,
+		parse(context) {
+			const fieldState = createFieldStateGetter(context.state, getObjectParseChildState)(field, parser);
+			return dispatchByMode(combinedMode, () => {
+				const result = parser.parse(withChildContext$1(forkOptionScope(context), field, fieldState, parser));
+				return adaptFieldLaneResult(context, field, parser, fieldState, result);
+			}, async () => {
+				const result = await parser.parse(withChildContext$1(forkOptionScope(context), field, fieldState, parser));
+				return adaptFieldLaneResult(context, field, parser, fieldState, result);
+			});
+		}
+	}));
+	const parseSync = (context) => {
+		let error = getInitialError(context);
+		let currentContext = context;
+		let anySuccess = false;
+		const allConsumed = [];
+		const consumedFields = /* @__PURE__ */ new Set();
+		let consumingFailure;
+		let madeProgress = true;
+		while (madeProgress && currentContext.buffer.length > 0) {
+			madeProgress = false;
+			consumingFailure = void 0;
+			const getFieldState = createFieldStateGetter(currentContext.state, getObjectParseChildState);
+			for (const [field, parser] of orderBeforePassThrough(parserPairs, currentContext, ([, parser$1]) => parser$1, ([field$1, parser$1]) => getFieldState(field$1, parser$1), passThroughParsers)) {
+				const result = parser.parse(withPassThroughFailure(withChildContext$1(forkOptionScope(currentContext), field, getFieldState(field, parser), parser), consumingFailure, getPassThroughPriority(parser, getFieldState(field, parser), currentContext.buffer[0])));
+				if (result.success && result.consumed.length > 0) {
+					adoptOptionScope(currentContext, result.next);
+					const mergedExec = mergeChildExec(currentContext.exec, result.next.exec);
+					currentContext = {
+						...currentContext,
+						...getPassThroughFailureHint(result.next),
+						buffer: result.next.buffer,
+						optionsTerminated: result.next.optionsTerminated,
+						state: {
+							...currentContext.state,
+							[field]: getWrappedChildState(currentContext.state, result.next.state, parser)
+						},
+						...mergedExec != null ? {
+							trace: mergedExec.trace,
+							exec: mergedExec,
+							dependencyRegistry: mergedExec.dependencyRegistry
+						} : {}
+					};
+					allConsumed.push(...result.consumed);
+					anySuccess = true;
+					madeProgress = true;
+					consumedFields.add(field);
+					break;
+				} else if (result.success) {
+					consumingFailure = retainConsumingFailureHint(consumingFailure, currentContext, result.next);
+					if (consumingFailure != null && error.consumed < consumingFailure.failure.consumed) error = consumingFailure.failure;
+				} else {
+					const match = getOptionMatch(parser, getFieldState(field, parser), currentContext.buffer[0]);
+					if (result.consumed > 0 && match != null) consumingFailure = retainConsumingFailure(consumingFailure, result, match.priority);
+					if (error.consumed < result.consumed) error = result;
+				}
+			}
+		}
+		{
+			const getFieldState = createFieldStateGetter(currentContext.state, getObjectParseChildState);
+			for (const [field, parser] of parserPairs) {
+				if (consumedFields.has(field)) continue;
+				const typedParser = parser;
+				if (parser.leadingNames.size > 0 || typedParser.acceptingAnyToken) continue;
+				const fieldState = getFieldState(field, parser);
+				const result = typedParser.parse(withPassThroughFailure(withChildContext$1(forkOptionScope(currentContext), field, fieldState, parser), consumingFailure, getPassThroughPriority(parser, getFieldState(field, parser), currentContext.buffer[0])));
+				if (result.success && result.consumed.length === 0 && result.next.state !== fieldState) {
+					adoptOptionScope(currentContext, result.next);
+					const mergedExec = mergeChildExec(currentContext.exec, result.next.exec);
+					currentContext = {
+						...currentContext,
+						state: {
+							...currentContext.state,
+							[field]: getWrappedChildState(currentContext.state, result.next.state, parser)
+						},
+						...mergedExec != null ? {
+							trace: mergedExec.trace,
+							exec: mergedExec,
+							dependencyRegistry: mergedExec.dependencyRegistry
+						} : {}
+					};
+				}
+			}
+		}
+		if (anySuccess) return {
+			success: true,
+			next: withReturnedConsumingFailure(currentContext, consumingFailure),
+			consumed: allConsumed
+		};
+		if (currentContext.buffer.length === 0) {
+			let allCanComplete = true;
+			const getFieldState = createFieldStateGetter(currentContext.state);
+			const probeExec = currentContext.exec ? {
+				...currentContext.exec,
+				phase: "parse"
+			} : {
+				usage: [],
+				path: [],
+				trace: void 0,
+				phase: "parse"
+			};
+			let probeError;
+			for (const [field, parser] of parserPairs) {
+				const fieldState = getFieldState(field, parser);
+				const completeResult = parser.complete(fieldState, withChildExecPath(probeExec, field));
+				if (!completeResult.success) {
+					allCanComplete = false;
+					probeError = {
+						consumed: 0,
+						error: completeResult.error
+					};
+					break;
+				}
+			}
+			if (allCanComplete) return {
+				success: true,
+				next: currentContext,
+				consumed: []
+			};
+			if (probeError !== void 0 && options.errors?.endOfInput === void 0 && !noMatchContext.hasOptions && !noMatchContext.hasCommands && !noMatchContext.hasArguments) return {
+				...probeError,
+				success: false
+			};
+		}
+		return error;
+	};
+	const parseAsync = async (context) => {
+		let error = getInitialError(context);
+		let currentContext = context;
+		let anySuccess = false;
+		const allConsumed = [];
+		const consumedFields = /* @__PURE__ */ new Set();
+		let consumingFailure;
+		let madeProgress = true;
+		while (madeProgress && currentContext.buffer.length > 0) {
+			madeProgress = false;
+			consumingFailure = void 0;
+			const getFieldState = createFieldStateGetter(currentContext.state, getObjectParseChildState);
+			for (const [field, parser] of orderBeforePassThrough(parserPairs, currentContext, ([, parser$1]) => parser$1, ([field$1, parser$1]) => getFieldState(field$1, parser$1), passThroughParsers)) {
+				const result = await parser.parse(withPassThroughFailure(withChildContext$1(forkOptionScope(currentContext), field, getFieldState(field, parser), parser), consumingFailure, getPassThroughPriority(parser, getFieldState(field, parser), currentContext.buffer[0])));
+				if (result.success && result.consumed.length > 0) {
+					adoptOptionScope(currentContext, result.next);
+					const mergedExec = mergeChildExec(currentContext.exec, result.next.exec);
+					currentContext = {
+						...currentContext,
+						...getPassThroughFailureHint(result.next),
+						buffer: result.next.buffer,
+						optionsTerminated: result.next.optionsTerminated,
+						state: {
+							...currentContext.state,
+							[field]: getWrappedChildState(currentContext.state, result.next.state, parser)
+						},
+						...mergedExec != null ? {
+							trace: mergedExec.trace,
+							exec: mergedExec,
+							dependencyRegistry: mergedExec.dependencyRegistry
+						} : {}
+					};
+					allConsumed.push(...result.consumed);
+					anySuccess = true;
+					madeProgress = true;
+					consumedFields.add(field);
+					break;
+				} else if (result.success) {
+					consumingFailure = retainConsumingFailureHint(consumingFailure, currentContext, result.next);
+					if (consumingFailure != null && error.consumed < consumingFailure.failure.consumed) error = consumingFailure.failure;
+				} else {
+					const match = getOptionMatch(parser, getFieldState(field, parser), currentContext.buffer[0]);
+					if (result.consumed > 0 && match != null) consumingFailure = retainConsumingFailure(consumingFailure, result, match.priority);
+					if (error.consumed < result.consumed) error = result;
+				}
+			}
+		}
+		{
+			const getFieldState = createFieldStateGetter(currentContext.state, getObjectParseChildState);
+			for (const [field, parser] of parserPairs) {
+				if (consumedFields.has(field)) continue;
+				if (parser.leadingNames.size > 0 || parser.acceptingAnyToken) continue;
+				const fieldState = getFieldState(field, parser);
+				const result = await parser.parse(withPassThroughFailure(withChildContext$1(forkOptionScope(currentContext), field, fieldState, parser), consumingFailure, getPassThroughPriority(parser, getFieldState(field, parser), currentContext.buffer[0])));
+				if (result.success && result.consumed.length === 0 && result.next.state !== fieldState) {
+					adoptOptionScope(currentContext, result.next);
+					const mergedExec = mergeChildExec(currentContext.exec, result.next.exec);
+					currentContext = {
+						...currentContext,
+						state: {
+							...currentContext.state,
+							[field]: getWrappedChildState(currentContext.state, result.next.state, parser)
+						},
+						...mergedExec != null ? {
+							trace: mergedExec.trace,
+							exec: mergedExec,
+							dependencyRegistry: mergedExec.dependencyRegistry
+						} : {}
+					};
+				}
+			}
+		}
+		if (anySuccess) return {
+			success: true,
+			next: withReturnedConsumingFailure(currentContext, consumingFailure),
+			consumed: allConsumed
+		};
+		if (currentContext.buffer.length === 0) {
+			let allCanComplete = true;
+			const getFieldState = createFieldStateGetter(currentContext.state);
+			const probeExec = currentContext.exec ? {
+				...currentContext.exec,
+				phase: "parse"
+			} : {
+				usage: [],
+				path: [],
+				trace: void 0,
+				phase: "parse"
+			};
+			let probeError;
+			for (const [field, parser] of parserPairs) {
+				const fieldState = getFieldState(field, parser);
+				const completeResult = await parser.complete(fieldState, withChildExecPath(probeExec, field));
+				if (!completeResult.success) {
+					allCanComplete = false;
+					probeError = {
+						consumed: 0,
+						error: completeResult.error
+					};
+					break;
+				}
+			}
+			if (allCanComplete) return {
+				success: true,
+				next: currentContext,
+				consumed: []
+			};
+			if (probeError !== void 0 && options.errors?.endOfInput === void 0 && !noMatchContext.hasOptions && !noMatchContext.hasCommands && !noMatchContext.hasArguments) return {
+				...probeError,
+				success: false
+			};
+		}
+		return error;
+	};
+	const commandUsageScopes = new Map(parserPairs.map(([field]) => [field, /* @__PURE__ */ new WeakMap()]));
+	const objectParser = {
+		mode: combinedMode,
+		$valueType: [],
+		$stateType: [],
+		[fieldParsersKey]: parserPairs,
+		priority: Math.max(...parserKeys.map((k) => parsers[k].priority)),
+		usage: applyHiddenToUsage(parserPairs.flatMap(([field, p]) => scopeCommandUsage(p.usage, commandUsageScopes.get(field))), options.hidden),
+		leadingNames: sharedBufferLeadingNames(parserPairs.map(([_, p]) => p)),
+		acceptingAnyToken: parserPairs.some(([_, p]) => p.acceptingAnyToken),
+		canSkip(state, exec) {
+			const getFieldState = createFieldStateGetter(state);
+			return parserKeys.every((field) => {
+				const parser = parsers[field];
+				return parser.canSkip?.(getFieldState(field, parser), withChildExecPath(exec, field)) === true;
+			});
+		},
+		get initialState() {
+			return createInitialState();
+		},
+		parse(context) {
+			return dispatchByMode(combinedMode, () => parseSync(context), () => parseAsync(context));
+		},
+		getSuggestRuntimeNodes(state, path) {
+			const stateRecord = state != null && typeof state === "object" ? state : objectParser.initialState;
+			return buildSuggestRuntimeNodesFromPairs(parserPairs, stateRecord, path);
+		},
+		complete(state, exec) {
+			return dispatchByMode(combinedMode, () => {
+				const runtime = exec?.dependencyRuntime ?? createDependencyRuntimeContext(exec?.dependencyRegistry);
+				const childExec = {
+					...exec,
+					dependencyRuntime: runtime
+				};
+				const typedParserPairs = filterExcludedFieldParsers(parserPairs, exec?.excludedSourceFields);
+				const preCompleted = preCompleteAndRegisterDependencies(state, typedParserPairs, runtime.registry, childExec);
+				const phase3Exec = {
+					...childExec,
+					preCompletedByParser: void 0,
+					republishCachedCompletions: void 0
+				};
+				const getFieldState = createFieldStateGetter(state);
+				const annotatedState = {};
+				for (const field of parserKeys) {
+					const fieldKey = field;
+					annotatedState[fieldKey] = getFieldState(field, parsers[field]);
+				}
+				collectExplicitSourceValues(expandSourceCollectionNodes(filterPreCompletedRuntimeNodes(buildRuntimeNodesFromPairs(typedParserPairs, annotatedState, exec?.path), new Set(preCompleted.keys()))), runtime);
+				const resolvedFieldStates = resolveStateWithRuntime(annotatedState, runtime);
+				const result = {};
+				const deferredKeys = /* @__PURE__ */ new Map();
+				let hasDeferred = false;
+				for (const field of parserKeys) {
+					const fieldKey = field;
+					const fieldParser = parsers[field];
+					let valueResult;
+					const preCompletedResult = preCompleted.get(fieldKey);
+					if (preCompletedResult !== void 0) valueResult = unwrapCompleteResult(preCompletedResult);
+					else {
+						const fieldState = resolvedFieldStates[fieldKey];
+						valueResult = unwrapCompleteResult(fieldParser.complete(fieldState, withChildExecPath(phase3Exec, fieldKey)));
+					}
+					if (valueResult.success) {
+						result[fieldKey] = valueResult.value;
+						if (valueResult.deferred) if (valueResult.deferredKeys) deferredKeys.set(fieldKey, valueResult.deferredKeys);
+						else if (valueResult.value == null || typeof valueResult.value !== "object") deferredKeys.set(fieldKey, null);
+						else hasDeferred = true;
+					} else return {
+						success: false,
+						error: valueResult.error
+					};
+				}
+				return {
+					success: true,
+					value: result,
+					...deferredKeys.size > 0 || hasDeferred ? {
+						deferred: true,
+						...deferredKeys.size > 0 ? { deferredKeys } : {}
+					} : {}
+				};
+			}, async () => {
+				const runtime = exec?.dependencyRuntime ?? createDependencyRuntimeContext(exec?.dependencyRegistry);
+				const childExec = {
+					...exec,
+					dependencyRuntime: runtime
+				};
+				const asyncParserPairs = filterExcludedFieldParsers(parserPairs, exec?.excludedSourceFields);
+				const preCompleted = await preCompleteAndRegisterDependenciesAsync(state, asyncParserPairs, runtime.registry, childExec);
+				const phase3Exec = {
+					...childExec,
+					preCompletedByParser: void 0,
+					republishCachedCompletions: void 0
+				};
+				const getFieldState = createFieldStateGetter(state);
+				const annotatedState = {};
+				for (const field of parserKeys) {
+					const fieldKey = field;
+					annotatedState[fieldKey] = getFieldState(field, parsers[field]);
+				}
+				const allRuntimeNodes = buildRuntimeNodesFromPairs(asyncParserPairs, annotatedState, exec?.path);
+				await collectExplicitSourceValuesAsync(expandSourceCollectionNodes(filterPreCompletedRuntimeNodes(allRuntimeNodes, new Set(preCompleted.keys()))), runtime);
+				const effectfulFailure = await scheduleEffectfulSourceCompletions(filterSchedulableRuntimeNodes(allRuntimeNodes, preCompleted), annotatedState, runtime, childExec, preCompleted);
+				if (effectfulFailure != null) return effectfulFailure;
+				const resolvedFieldStates = await resolveStateWithRuntimeAsync(annotatedState, runtime);
+				const result = {};
+				const deferredKeys = /* @__PURE__ */ new Map();
+				let hasDeferred = false;
+				const applyValueResult = (fieldKey, valueResult) => {
+					if (valueResult.success) {
+						result[fieldKey] = valueResult.value;
+						if (valueResult.deferred) if (valueResult.deferredKeys) deferredKeys.set(fieldKey, valueResult.deferredKeys);
+						else if (valueResult.value == null || typeof valueResult.value !== "object") deferredKeys.set(fieldKey, null);
+						else hasDeferred = true;
+					} else return {
+						success: false,
+						error: valueResult.error
+					};
+				};
+				const concurrentFields = [];
+				const deferredFields = [];
+				for (const field of parserKeys) {
+					const fieldKey = field;
+					const fieldParser = parsers[field];
+					const preCompletedResult = preCompleted.get(fieldKey);
+					if (preCompletedResult !== void 0) {
+						const failure = applyValueResult(fieldKey, unwrapCompleteResult(preCompletedResult));
+						if (failure != null) return failure;
+						continue;
+					}
+					if (typeof fieldParser.shouldDeferCompletion === "function" && fieldParser.shouldDeferCompletion(resolvedFieldStates[fieldKey], withChildExecPath(phase3Exec, fieldKey)) === true) deferredFields.push(field);
+					else concurrentFields.push(field);
+				}
+				const concurrentResults = await Promise.all(concurrentFields.map(async (field) => {
+					const fieldKey = field;
+					return {
+						fieldKey,
+						valueResult: unwrapCompleteResult(await parsers[field].complete(resolvedFieldStates[fieldKey], withChildExecPath(phase3Exec, fieldKey)))
+					};
+				}));
+				for (const { fieldKey, valueResult } of concurrentResults) {
+					const failure = applyValueResult(fieldKey, valueResult);
+					if (failure != null) return failure;
+				}
+				for (const field of deferredFields) {
+					const fieldKey = field;
+					const failure = applyValueResult(fieldKey, unwrapCompleteResult(await parsers[field].complete(resolvedFieldStates[fieldKey], withChildExecPath(phase3Exec, fieldKey))));
+					if (failure != null) return failure;
+				}
+				return {
+					success: true,
+					value: result,
+					...deferredKeys.size > 0 || hasDeferred ? {
+						deferred: true,
+						...deferredKeys.size > 0 ? { deferredKeys } : {}
+					} : {}
+				};
+			});
+		},
+		[extractPhase2SeedKey](state, exec) {
+			return dispatchByMode(combinedMode, () => {
+				const runtime = exec?.dependencyRuntime ?? createDependencyRuntimeContext(exec?.dependencyRegistry);
+				const childExec = withDependencyRuntimeExec(objectParser.usage, exec, runtime);
+				const typedParserPairs = filterExcludedFieldParsers(parserPairs, exec?.excludedSourceFields);
+				const preCompleted = preCompleteAndRegisterDependencies(state, typedParserPairs, runtime.registry, childExec);
+				const phase3Exec = {
+					...childExec,
+					preCompletedByParser: void 0,
+					republishCachedCompletions: void 0
+				};
+				const getFieldState = createFieldStateGetter(state);
+				const annotatedState = {};
+				for (const field of parserKeys) {
+					const fieldKey = field;
+					annotatedState[fieldKey] = getFieldState(field, parsers[field]);
+				}
+				collectExplicitSourceValues(expandSourceCollectionNodes(filterPreCompletedRuntimeNodes(buildRuntimeNodesFromPairs(typedParserPairs, annotatedState, exec?.path), new Set(preCompleted.keys()))), runtime);
+				const resolvedFieldStates = resolveStateWithRuntime(annotatedState, runtime);
+				const result = {};
+				const deferredKeys = /* @__PURE__ */ new Map();
+				let hasDeferred = false;
+				let hasAnySeed = false;
+				for (const field of parserKeys) {
+					const fieldKey = field;
+					const fieldParser = parsers[field];
+					const childExec$1 = withChildExecPath(phase3Exec, fieldKey);
+					const preCompletedResult = preCompleted.get(fieldKey);
+					const seed = preCompletedResult !== void 0 ? reusePreCompletedPhase2Seed(fieldParser, resolvedFieldStates[fieldKey], preCompletedResult, childExec$1) : completeOrExtractPhase2Seed(fieldParser, resolvedFieldStates[fieldKey], childExec$1);
+					if (seed == null) continue;
+					hasAnySeed = true;
+					result[fieldKey] = seed.value;
+					if (seed.deferred) if (seed.deferredKeys) deferredKeys.set(fieldKey, seed.deferredKeys);
+					else if (seed.value == null || typeof seed.value !== "object") deferredKeys.set(fieldKey, null);
+					else hasDeferred = true;
+				}
+				if (!hasAnySeed) return null;
+				return {
+					value: result,
+					...deferredKeys.size > 0 || hasDeferred ? {
+						deferred: true,
+						...deferredKeys.size > 0 ? { deferredKeys } : {}
+					} : {}
+				};
+			}, async () => {
+				const runtime = exec?.dependencyRuntime ?? createDependencyRuntimeContext(exec?.dependencyRegistry);
+				const childExec = withDependencyRuntimeExec(objectParser.usage, exec, runtime);
+				const asyncParserPairs = filterExcludedFieldParsers(parserPairs, exec?.excludedSourceFields);
+				const preCompleted = await preCompleteAndRegisterDependenciesAsync(state, asyncParserPairs, runtime.registry, childExec);
+				const phase3Exec = {
+					...childExec,
+					preCompletedByParser: void 0,
+					republishCachedCompletions: void 0
+				};
+				const getFieldState = createFieldStateGetter(state);
+				const annotatedState = {};
+				for (const field of parserKeys) {
+					const fieldKey = field;
+					annotatedState[fieldKey] = getFieldState(field, parsers[field]);
+				}
+				const allRuntimeNodes = buildRuntimeNodesFromPairs(asyncParserPairs, annotatedState, exec?.path);
+				await collectExplicitSourceValuesAsync(expandSourceCollectionNodes(filterPreCompletedRuntimeNodes(allRuntimeNodes, new Set(preCompleted.keys()))), runtime);
+				if (await scheduleEffectfulSourceCompletions(filterSchedulableRuntimeNodes(allRuntimeNodes, preCompleted), annotatedState, runtime, childExec, preCompleted) != null) return null;
+				const resolvedFieldStates = await resolveStateWithRuntimeAsync(annotatedState, runtime);
+				const result = {};
+				const deferredKeys = /* @__PURE__ */ new Map();
+				let hasDeferred = false;
+				let hasAnySeed = false;
+				for (const field of parserKeys) {
+					const fieldKey = field;
+					const fieldParser = parsers[field];
+					const childExec$1 = withChildExecPath(phase3Exec, fieldKey);
+					const preCompletedResult = preCompleted.get(fieldKey);
+					const seed = preCompletedResult !== void 0 ? await reusePreCompletedPhase2SeedAsync(fieldParser, resolvedFieldStates[fieldKey], preCompletedResult, childExec$1) : await completeOrExtractPhase2Seed(fieldParser, resolvedFieldStates[fieldKey], childExec$1);
+					if (seed == null) continue;
+					hasAnySeed = true;
+					result[fieldKey] = seed.value;
+					if (seed.deferred) if (seed.deferredKeys) deferredKeys.set(fieldKey, seed.deferredKeys);
+					else if (seed.value == null || typeof seed.value !== "object") deferredKeys.set(fieldKey, null);
+					else hasDeferred = true;
+				}
+				if (!hasAnySeed) return null;
+				return {
+					value: result,
+					...deferredKeys.size > 0 || hasDeferred ? {
+						deferred: true,
+						...deferredKeys.size > 0 ? { deferredKeys } : {}
+					} : {}
+				};
+			});
+		},
+		suggest(context, prefix) {
+			if (options.hidden === true) return dispatchIterableByMode(combinedMode, function* () {}, async function* () {});
+			return dispatchIterableByMode(combinedMode, () => {
+				return suggestObjectSync(context, prefix, parserPairs);
+			}, () => suggestObjectAsync(context, prefix, parserPairs));
+		},
+		getDocFragments(state, defaultValue) {
+			const children = [];
+			const collect = (docs) => {
+				children.push(docs);
+				return docs.fragments;
+			};
+			let commandMetadata;
+			const hiddenAwareFragments = applyHiddenToDocFragments(parserPairs.flatMap(([field, p]) => {
+				const fieldState = state.kind === "unavailable" ? { kind: "unavailable" } : {
+					kind: "available",
+					state: state.state[field]
+				};
+				const docs = p.getDocFragments(fieldState, defaultValue?.[field]);
+				commandMetadata = collectCommandDocMetadata(commandMetadata, docs, false, commandUsageScopes.get(field));
+				return collect(docs);
+			}), options.hidden);
+			const entries = hiddenAwareFragments.filter((d) => d.type === "entry");
+			const sections = [];
+			for (const fragment of hiddenAwareFragments) {
+				if (fragment.type !== "section") continue;
+				if (fragment.title == null) entries.push(...fragment.entries);
+				else sections.push(fragment);
+			}
+			const section = {
+				title: label,
+				entries
+			};
+			sections.push(section);
+			return withCommandDocMetadata({
+				...sourceDocumentation(children, options.hidden),
+				...commandMetadata,
+				fragments: sections.map((s) => ({
+					...s,
+					type: "section"
+				}))
+			}, commandMetadata);
+		}
+	};
+	const fieldNormalizers = [];
+	for (const [key, fieldParser] of parserPairs) if (typeof fieldParser.normalizeValue === "function") fieldNormalizers.push([key, fieldParser.normalizeValue.bind(fieldParser)]);
+	if (fieldNormalizers.length > 0) Object.defineProperty(objectParser, "normalizeValue", {
+		value(obj) {
+			if (typeof obj !== "object" || obj == null) return obj;
+			let changed = false;
+			let result;
+			for (const [key, normalize] of fieldNormalizers) if (Object.hasOwn(obj, key)) try {
+				const original = obj[key];
+				const normalized = normalize(original);
+				if (normalized !== original) {
+					if (!result) result = { ...obj };
+					result[key] = normalized;
+					changed = true;
+				}
+			} catch {}
+			return changed ? result : obj;
+		},
+		configurable: true,
+		enumerable: false
+	});
+	defineParseLanes(objectParser, objectParseLanes);
+	defineInheritedAnnotationParser(objectParser);
+	defineReachableChildren(objectParser, parserPairs.map(([, parser]) => parser), (state) => {
+		const getFieldState = createFieldStateGetter(state, getObjectParseChildState);
+		return parserPairs.map(([field, parser]) => ({
+			parser,
+			state: getWrappedChildParseState(state, getFieldState(field, parser), parser)
+		}));
+	});
+	return captureDocParser(fluent(withEmptyInputFacts(scopeParser(objectParser, combinedOptionScope(parserPairs.map(([, p]) => p), parserPairs.map(([field]) => field)), void 0, true), combinedMode === "sync" ? objectFacts(parserPairs.map(([, p]) => ({
+		facts: getEmptyInputFacts(p),
+		matchesTokens: p.leadingNames.size > 0 || p.acceptingAnyToken
+	})), parserPairs.map(([field]) => field)) : {})), {
+		kind: "object",
+		children: parserPairs.map((pair) => pair[1]),
+		label,
+		hidden: options.hidden
+	});
+}
+function group(label, parser, options = {}) {
+	validateLabel(label);
+	const groupParser = {
+		mode: parser.mode,
+		$valueType: parser.$valueType,
+		$stateType: parser.$stateType,
+		priority: parser.priority,
+		usage: applyHiddenToUsage(parser.usage, options.hidden),
+		leadingNames: parser.leadingNames,
+		acceptingAnyToken: parser.acceptingAnyToken,
+		initialState: parser.initialState,
+		...fieldParsersKey in parser ? { [fieldParsersKey]: parser[fieldParsersKey] } : {},
+		...effectfulSchedulingNodesKey in parser ? { [effectfulSchedulingNodesKey]: parser[effectfulSchedulingNodesKey] } : {},
+		...sourceCollectionExpansionKey in parser ? { [sourceCollectionExpansionKey]: parser[sourceCollectionExpansionKey] } : {},
+		...exclusiveSourceScopeKey in parser ? { [exclusiveSourceScopeKey]: parser[exclusiveSourceScopeKey] } : {},
+		...typeof parser.shouldDeferCompletion === "function" ? { shouldDeferCompletion: parser.shouldDeferCompletion.bind(parser) } : {},
+		...typeof parser.canSkip === "function" ? { canSkip: parser.canSkip.bind(parser) } : {},
+		getSuggestRuntimeNodes(state, path) {
+			return parser.getSuggestRuntimeNodes?.(state, path) ?? (parser.dependencyMetadata?.source != null ? [{
+				path,
+				parser,
+				state
+			}] : []);
+		},
+		parse: (context) => parser.parse(context),
+		complete: (state, exec) => parser.complete(state, exec),
+		suggest: (context, prefix) => {
+			if (options.hidden === true) return dispatchIterableByMode(parser.mode, function* () {}, async function* () {});
+			return parser.suggest(context, prefix);
+		},
+		getDocFragments: (state, defaultValue) => {
+			const children = [];
+			const collect = (docs$1) => {
+				children.push(docs$1);
+				return docs$1.fragments;
+			};
+			const docs = parser.getDocFragments(state, defaultValue);
+			const { brief, description, footer } = docs;
+			const hiddenAwareFragments = applyHiddenToDocFragments(collect(docs), options.hidden);
+			const allEntries = [];
+			const titledSections = [];
+			for (const fragment of hiddenAwareFragments) if (fragment.type === "entry") allEntries.push(fragment);
+			else if (fragment.type === "section") if (fragment.title) titledSections.push(fragment);
+			else allEntries.push(...fragment.entries);
+			const initialFragments = parser.getDocFragments({
+				kind: "available",
+				state: parser.initialState
+			}, void 0);
+			const initialCommandNames = /* @__PURE__ */ new Set();
+			for (const f of initialFragments.fragments) if (f.type === "entry" && f.term.type === "command") initialCommandNames.add(f.term.name);
+			else if (f.type === "section") {
+				for (const e of f.entries) if (e.term.type === "command") initialCommandNames.add(e.term.name);
+			}
+			const initialHasCommands = initialCommandNames.size > 0;
+			const currentCommandsAreGroupOwn = allEntries.some((e) => e.term.type === "command" && initialCommandNames.has(e.term.name));
+			const labeledSection = !initialHasCommands || currentCommandsAreGroupOwn ? {
+				title: label,
+				entries: allEntries
+			} : { entries: allEntries };
+			return withCommandDocMetadata({
+				...sourceDocumentation(children, options.hidden),
+				brief,
+				description,
+				footer,
+				fragments: [...titledSections.map((s) => ({
+					...s,
+					type: "section"
+				})), {
+					type: "section",
+					...labeledSection
+				}]
+			}, getCommandDocMetadata(docs));
+		}
+	};
+	defineParseLanes(groupParser, getOwnParseLanes(parser));
+	Object.defineProperty(groupParser, staticSourceScopeKey, {
+		value: [parser],
+		configurable: true,
+		enumerable: false
+	});
+	Object.defineProperty(groupParser, extractPhase2SeedKey, {
+		value(state, exec) {
+			return extractPhase2Seed(parser, state, exec);
+		},
+		configurable: true,
+		enumerable: false
+	});
+	if (parser.dependencyMetadata != null) Object.defineProperty(groupParser, "dependencyMetadata", {
+		value: parser.dependencyMetadata,
+		configurable: true,
+		enumerable: false
+	});
+	if (parser[unmatchedNonCliDependencySourceStateMarker] === true) Object.defineProperty(groupParser, unmatchedNonCliDependencySourceStateMarker, {
+		value: true,
+		configurable: true,
+		enumerable: true
+	});
+	if ("placeholder" in parser) Object.defineProperty(groupParser, "placeholder", {
+		get() {
+			return parser.placeholder;
+		},
+		configurable: true,
+		enumerable: false
+	});
+	if (typeof parser.normalizeValue === "function") Object.defineProperty(groupParser, "normalizeValue", {
+		value: parser.normalizeValue.bind(parser),
+		configurable: true,
+		enumerable: false
+	});
+	if (typeof parser.validateValue === "function") Object.defineProperty(groupParser, "validateValue", {
+		value: parser.validateValue.bind(parser),
+		configurable: true,
+		enumerable: false
+	});
+	delegateKnownCompletion(groupParser, parser);
+	defineReachableChildren(groupParser, [parser], (state) => [{
+		parser,
+		state
+	}]);
+	return fluent(withEmptyInputFacts(scopeParser(groupParser, combinedOptionScope([parser])), getEmptyInputFacts(parser)));
+}
+function commandDocBranchContext(context, activeIndex, nextIndex) {
+	if (activeIndex == null || activeIndex === nextIndex) return context;
+	const exec = withoutCommandDocPolicySubtree(context.exec, [...context.exec?.path ?? [], activeIndex]);
+	return exec === context.exec ? context : {
+		...context,
+		exec
+	};
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/nonempty.js
+/**
+* Asserts that a string is non-empty.
+* Throws a `TypeError` if the string is empty.
+* @param value The string to validate.
+* @throws {TypeError} If the string is empty.
+* @since 0.9.0
+*/
+function ensureNonEmptyString(value) {
+	if (value === "") throw new TypeError("Expected a non-empty string.");
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/valueparser.js
+/**
+* A predicate function that checks if an object is a {@link ValueParser}.
+* @param object The object to check.
+* @return `true` if the object is a {@link ValueParser}, `false` otherwise.
+* @throws {TypeError} If the object looks like a value parser (has `mode`,
+*   `metavar`, `parse`, and `format`) but is missing the required
+*   `placeholder` property.
+*/
+function isValueParser(object) {
+	if (typeof object !== "object" || object == null || !("mode" in object) || object.mode !== "sync" && object.mode !== "async") return false;
+	const hasMetavar = "metavar" in object && typeof object.metavar === "string";
+	const hasParse = "parse" in object && typeof object.parse === "function";
+	const hasFormat = "format" in object && typeof object.format === "function";
+	const hasPlaceholder = "placeholder" in object;
+	if (hasMetavar && hasParse && hasFormat && !hasPlaceholder) throw new TypeError("Value parser is missing the required placeholder property. All value parsers must define a placeholder value.");
+	return hasMetavar && hasParse && hasFormat && hasPlaceholder;
+}
+/**
+* Creates a {@link ValueParser} for strings.
+*
+* This parser validates that the input is a string and optionally checks
+* if it matches a specified regular expression pattern.
+*
+* **Security note**: When using the `pattern` option with user-defined or
+* complex patterns, be aware of potential Regular Expression Denial of Service
+* (ReDoS) attacks. See {@link StringOptions.pattern} for more details.
+*
+* @param options Configuration options for the string parser.
+* @returns A {@link ValueParser} that parses strings according to the
+*          specified options.
+* @throws {TypeError} If `options.pattern` is provided but is not a
+*         `RegExp` instance.
+*/
+function string(options = {}) {
+	if (options.pattern != null && !(options.pattern instanceof RegExp)) throw new TypeError(`Expected pattern to be a RegExp, but got: ${Object.prototype.toString.call(options.pattern)}`);
+	const metavar$1 = options.metavar ?? "STRING";
+	ensureNonEmptyString(metavar$1);
+	const patternSource = options.pattern?.source ?? null;
+	const patternFlags = options.pattern?.flags ?? null;
+	const patternMismatch = options.errors?.patternMismatch;
+	return captureDocValue({
+		mode: "sync",
+		metavar: metavar$1,
+		placeholder: options.placeholder ?? "",
+		parse(input) {
+			if (patternSource != null && patternFlags != null) {
+				const pattern = new RegExp(patternSource, patternFlags);
+				if (pattern.test(input)) return {
+					success: true,
+					value: input
+				};
+				return {
+					success: false,
+					error: patternMismatch ? typeof patternMismatch === "function" ? patternMismatch(input, pattern) : patternMismatch : message`Expected a string matching pattern ${text(patternSource)}, but got ${input}.`
+				};
+			}
+			return {
+				success: true,
+				value: input
+			};
+		},
+		format(value) {
+			return value;
+		}
+	}, { kind: "string" });
+}
+const COLOR_NUM_PATTERN = "(?:\\d+(?:\\.\\d*)?|\\d*\\.\\d+)";
+const COLOR_HUE_PATTERN = `(?:-?${COLOR_NUM_PATTERN})`;
+new RegExp(`^rgba?\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*(?:,\\s*(${COLOR_NUM_PATTERN}))?\\s*\\)$`, "i");
+new RegExp(`^hsla?\\(\\s*(${COLOR_HUE_PATTERN})\\s*,\\s*(${COLOR_NUM_PATTERN})%\\s*,\\s*(${COLOR_NUM_PATTERN})%\\s*(?:,\\s*(${COLOR_NUM_PATTERN}))?\\s*\\)$`, "i");
+const SEMVER_SUGGESTIONS = Object.freeze([
+	"0.0.0",
+	"1.0.0",
+	"1.0.0-alpha",
+	"1.0.0-alpha.1",
+	"1.0.0+build.1",
+	"1.0.0-alpha.1+build.1"
+]);
+Object.freeze([...SEMVER_SUGGESTIONS, ...SEMVER_SUGGESTIONS.map((s) => `v${s}`)]);
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/primitives.js
+/**
+* A shared empty set used as the `leadingNames` value for parsers that
+* do not match any specific name at the first buffer position.
+*/
+const EMPTY_LEADING_NAMES = /* @__PURE__ */ new Set();
+function hasParsedOptionValue(state, valueParser) {
+	if (valueParser != null) return state != null && typeof state === "object" && "success" in state && typeof state.success === "boolean";
+	return state != null && "success" in state && state.success && state.value === true;
+}
+function isTerminalValueState(state) {
+	return state != null && typeof state === "object" && "success" in state && typeof state.success === "boolean";
+}
+/**
+* Helper function to create the stored state for an option or argument value.
+*
+* Primitive parsers now keep only the plain parse result as their local state.
+* Any dependency-aware replay information is recorded separately in the
+* execution trace.
+* @internal
+*/
+function createOptionParseState(parseResult, rawInput, valueParser) {
+	if (isDerivedValueParser(valueParser)) recordDerivedRawInput(parseResult, rawInput);
+	return parseResult;
+}
+function buildTraceEntry(kind, rawInput, consumed, valueParser, parseResult, optionNames$1) {
+	const entry = {
+		kind,
+		rawInput,
+		consumed,
+		preliminaryResult: parseResult,
+		...optionNames$1 != null ? { optionNames: optionNames$1 } : {},
+		metavar: valueParser.metavar
+	};
+	if (isDerivedValueParser(valueParser)) {
+		const defaults = getSnapshottedDefaultDependencyValues(parseResult);
+		if (defaults != null) return {
+			...entry,
+			defaultDependencyValues: defaults
+		};
+	}
+	return entry;
+}
+function recordTrace(context, entry) {
+	if (context.exec?.trace == null) return context;
+	const trace = context.exec.trace.set(context.exec.path, entry);
+	return {
+		...context,
+		trace,
+		exec: {
+			...context.exec,
+			trace
+		}
+	};
+}
+function resolveDerivedCompletionSync(derivedMetadata, state, exec) {
+	if (derivedMetadata?.derived == null || exec?.dependencyRuntime == null) return state;
+	const traceEntry = exec.trace?.get(exec.path);
+	if (traceEntry?.rawInput == null) return traceEntry?.preliminaryResult ?? state;
+	if (traceEntry.preliminaryResult != null) {
+		const resolution = exec.dependencyRuntime.resolveDependencies({
+			dependencyIds: derivedMetadata.derived.dependencyIds,
+			defaultValues: traceEntry.defaultDependencyValues
+		});
+		if (resolution.kind === "resolved" && resolution.usedDefaults.length > 0 && resolution.usedDefaults.every((used) => used)) return traceEntry.preliminaryResult;
+	}
+	return replayDerivedParser({
+		path: exec.path,
+		parser: { dependencyMetadata: { derived: derivedMetadata.derived } },
+		state,
+		defaultDependencyValues: traceEntry.defaultDependencyValues
+	}, traceEntry.rawInput, exec.dependencyRuntime) ?? traceEntry.preliminaryResult ?? state;
+}
+function includeDependencyFailureChain(error, dependencyMetadata, exec) {
+	const sourceId = dependencyMetadata?.source?.sourceId;
+	if (sourceId == null || exec?.dependencyRuntime == null) return error;
+	return includeSourceFailureChain(error, sourceId, exec.dependencyRuntime);
+}
+async function resolveDerivedCompletionAsync(derivedMetadata, state, exec) {
+	if (derivedMetadata?.derived == null || exec?.dependencyRuntime == null) return state;
+	const traceEntry = exec.trace?.get(exec.path);
+	if (traceEntry?.rawInput == null) return traceEntry?.preliminaryResult ?? state;
+	if (traceEntry.preliminaryResult != null) {
+		const resolution = exec.dependencyRuntime.resolveDependencies({
+			dependencyIds: derivedMetadata.derived.dependencyIds,
+			defaultValues: traceEntry.defaultDependencyValues
+		});
+		if (resolution.kind === "resolved" && resolution.usedDefaults.length > 0 && resolution.usedDefaults.every((used) => used)) return traceEntry.preliminaryResult;
+	}
+	return await replayDerivedParserAsync({
+		path: exec.path,
+		parser: { dependencyMetadata: { derived: derivedMetadata.derived } },
+		state,
+		defaultDependencyValues: traceEntry.defaultDependencyValues
+	}, traceEntry.rawInput, exec.dependencyRuntime) ?? traceEntry.preliminaryResult ?? state;
+}
+/** Defers option/flag typo work until a failure's message is requested. */
+function unmatchedOptionFailure(invalidOption, usage, errors) {
+	const noMatch = errors?.noMatch;
+	if (noMatch != null && typeof noMatch !== "function") return {
+		success: false,
+		consumed: 0,
+		error: noMatch
+	};
+	return createDeferredFailure(0, () => {
+		if (noMatch != null) {
+			const candidates = new Set(extractOptionNames(usage));
+			return noMatch.call(errors, invalidOption, findSimilar(invalidOption, candidates, DEFAULT_FIND_SIMILAR_OPTIONS));
+		}
+		return createErrorWithSuggestions(message`No matched option for ${optionName(invalidOption)}.`, invalidOption, usage, "option");
+	});
+}
+/**
+* Creates a parser that always succeeds without consuming any input and
+* produces a constant value of the type {@link T}.
+* @template T The type of the constant value produced by the parser.
+*/
+function constant(value) {
+	const result = {
+		$valueType: [],
+		$stateType: [],
+		mode: "sync",
+		priority: 0,
+		usage: [],
+		leadingNames: EMPTY_LEADING_NAMES,
+		acceptingAnyToken: false,
+		initialState: value,
+		canSkip() {
+			return true;
+		},
+		parse(context) {
+			return {
+				success: true,
+				next: context,
+				consumed: []
+			};
+		},
+		complete(state, _exec) {
+			return {
+				success: true,
+				value: state
+			};
+		},
+		suggest(_context, _prefix) {
+			return [];
+		},
+		getDocFragments(_state, _defaultValue) {
+			return {
+				fragments: [],
+				sourceOnly: true
+			};
+		}
+	};
+	defineKnownCompletion(result, (state) => normalizeInjectedAnnotationState(state));
+	defineEmptyInputFacts(result, {
+		step: "success",
+		next: UNCHANGED,
+		afterStep: true,
+		fromInitial: true
+	});
+	Object.defineProperty(result, "placeholder", {
+		value,
+		configurable: true,
+		enumerable: false,
+		writable: false
+	});
+	return fluent(result);
+}
+/**
+* Internal helper to get suggestions from a value parser, using dependency values
+* if the parser is a derived parser and dependency values are available.
+* @internal
+*/
+function* getSuggestionsWithDependency(valueParser, prefix, dependencyRegistry, exec) {
+	if (!valueParser.suggest) return;
+	if (isDerivedValueParser(valueParser) && suggestWithDependency in valueParser) {
+		const derived = valueParser;
+		const suggestWithDep = derived[suggestWithDependency];
+		if (suggestWithDep && dependencyRegistry) {
+			const dependencyRuntime = exec?.dependencyRuntime;
+			const depIds = getDependencyIds(derived);
+			const defaults = getDefaultValuesFunction(derived)?.();
+			const dependencyValues = [];
+			let hasAnyValue = false;
+			for (let i = 0; i < depIds.length; i++) {
+				const depId = depIds[i];
+				if (dependencyRegistry.has(depId)) {
+					dependencyValues.push(dependencyRegistry.get(depId));
+					hasAnyValue = true;
+				} else if (dependencyRuntime?.isSourceFailed(depId)) return;
+				else if (defaults && i < defaults.length) dependencyValues.push(defaults[i]);
+				else {
+					yield* valueParser.suggest(prefix);
+					return;
+				}
+			}
+			if (hasAnyValue) {
+				yield* suggestWithDep(prefix, depIds.length === 1 ? dependencyValues[0] : dependencyValues);
+				return;
+			}
+		}
+	}
+	yield* valueParser.suggest(prefix);
+}
+/** Returns the joined prefix accepted by option parsing. */
+function joinedOptionPrefix(names, input) {
+	return names.filter((name) => name.startsWith("--") || name.startsWith("/") || name.startsWith("-") && name.length > 2).map((name) => name + (name.startsWith("/") ? ":" : "=")).find((prefix) => input.startsWith(prefix));
+}
+/**
+* Internal sync helper for option suggest functionality.
+* @internal
+*/
+function* suggestOptionSync(optionNames$1, valueParser, hidden, description, context, prefix) {
+	if (hidden) return;
+	if (context.optionsTerminated) return;
+	const waitingForValue = context.buffer.length > 0 && optionNames$1.includes(context.buffer[context.buffer.length - 1]);
+	if (valueParser != null && !waitingForValue && !isTerminalValueState(context.state)) {
+		const attached = attachedValuePrefix(context, prefix, optionNames$1);
+		if (attached != null) {
+			if (attached.value.length === 0 && optionNames$1.includes(prefix)) yield {
+				kind: "literal",
+				text: prefix,
+				...description != null ? { description } : {}
+			};
+			if (valueParser.suggest != null) for (const suggestion of getSuggestionsWithDependency(valueParser, attached.value, context.dependencyRegistry, context.exec)) yield prefixSuggestion(attached.head, suggestion);
+			return;
+		}
+	}
+	const joinedPrefix = joinedOptionPrefix(optionNames$1, prefix);
+	if (joinedPrefix !== void 0 && !waitingForValue) {
+		const optionPart = joinedPrefix.slice(0, -1);
+		const valuePart = prefix.slice(joinedPrefix.length);
+		if (optionNames$1.includes(optionPart) && !/^-[^-]$/u.test(optionPart)) {
+			if (valueParser && valueParser.suggest) {
+				const valueSuggestions = getSuggestionsWithDependency(valueParser, valuePart, context.dependencyRegistry, context.exec);
+				for (const suggestion of valueSuggestions) if (suggestion.kind === "literal") yield {
+					kind: "literal",
+					text: `${joinedPrefix}${suggestion.text}`,
+					description: suggestion.description
+				};
+				else yield joinedFileSuggestion(joinedPrefix, suggestion, valuePart);
+			}
+		}
+	} else {
+		if (!waitingForValue && (prefix.startsWith("--") || prefix.startsWith("-") || prefix.startsWith("/") || prefix.startsWith("+"))) {
+			for (const optionName$1 of optionNames$1) if (optionName$1.startsWith(prefix)) {
+				if (prefix === "-" && !/^-[^-]$/u.test(optionName$1)) continue;
+				yield {
+					kind: "literal",
+					text: optionName$1,
+					...description && { description }
+				};
+			}
+		}
+		if (valueParser && valueParser.suggest) {
+			let shouldSuggestValues = false;
+			if (context.buffer.length > 0) {
+				const lastToken = context.buffer[context.buffer.length - 1];
+				if (optionNames$1.includes(lastToken)) shouldSuggestValues = true;
+			} else if (isAnnotationWrappedInitialState(context.state) && context.buffer.length === 0 && (context.exec?.path?.length ?? 0) === 0 && !(prefix.startsWith("--") || prefix.startsWith("-") || prefix.startsWith("/") || prefix.startsWith("+"))) shouldSuggestValues = true;
+			if (shouldSuggestValues) yield* getSuggestionsWithDependency(valueParser, prefix, context.dependencyRegistry, context.exec);
+		}
+	}
+}
+/**
+* Internal async helper to get suggestions from a value parser, using dependency values
+* if the parser is a derived parser and dependency values are available.
+* @internal
+*/
+async function* getSuggestionsWithDependencyAsync(valueParser, prefix, dependencyRegistry, exec) {
+	if (!valueParser.suggest) return;
+	if (isDerivedValueParser(valueParser) && suggestWithDependency in valueParser) {
+		const derived = valueParser;
+		const suggestWithDep = derived[suggestWithDependency];
+		if (suggestWithDep && dependencyRegistry) {
+			const dependencyRuntime = exec?.dependencyRuntime;
+			const depIds = getDependencyIds(derived);
+			const defaults = getDefaultValuesFunction(derived)?.();
+			const dependencyValues = [];
+			let hasAnyValue = false;
+			for (let i = 0; i < depIds.length; i++) {
+				const depId = depIds[i];
+				if (dependencyRegistry.has(depId)) {
+					dependencyValues.push(dependencyRegistry.get(depId));
+					hasAnyValue = true;
+				} else if (dependencyRuntime?.isSourceFailed(depId)) return;
+				else if (defaults && i < defaults.length) dependencyValues.push(defaults[i]);
+				else {
+					for await (const suggestion of valueParser.suggest(prefix)) yield suggestion;
+					return;
+				}
+			}
+			if (hasAnyValue) {
+				const depValue = depIds.length === 1 ? dependencyValues[0] : dependencyValues;
+				for await (const suggestion of suggestWithDep(prefix, depValue)) yield suggestion;
+				return;
+			}
+		}
+	}
+	for await (const suggestion of valueParser.suggest(prefix)) yield suggestion;
+}
+/**
+* Internal async helper for option suggest functionality.
+* @internal
+*/
+async function* suggestOptionAsync(optionNames$1, valueParser, hidden, description, context, prefix) {
+	if (hidden) return;
+	if (context.optionsTerminated) return;
+	const waitingForValue = context.buffer.length > 0 && optionNames$1.includes(context.buffer[context.buffer.length - 1]);
+	if (valueParser != null && !waitingForValue && !isTerminalValueState(context.state)) {
+		const attached = attachedValuePrefix(context, prefix, optionNames$1);
+		if (attached != null) {
+			if (attached.value.length === 0 && optionNames$1.includes(prefix)) yield {
+				kind: "literal",
+				text: prefix,
+				...description != null ? { description } : {}
+			};
+			if (valueParser.suggest != null) for await (const suggestion of getSuggestionsWithDependencyAsync(valueParser, attached.value, context.dependencyRegistry, context.exec)) yield prefixSuggestion(attached.head, suggestion);
+			return;
+		}
+	}
+	const joinedPrefix = joinedOptionPrefix(optionNames$1, prefix);
+	if (joinedPrefix !== void 0 && !waitingForValue) {
+		const optionPart = joinedPrefix.slice(0, -1);
+		const valuePart = prefix.slice(joinedPrefix.length);
+		if (optionNames$1.includes(optionPart) && !/^-[^-]$/u.test(optionPart)) {
+			if (valueParser && valueParser.suggest) {
+				const valueSuggestions = getSuggestionsWithDependencyAsync(valueParser, valuePart, context.dependencyRegistry, context.exec);
+				for await (const suggestion of valueSuggestions) if (suggestion.kind === "literal") yield {
+					kind: "literal",
+					text: `${joinedPrefix}${suggestion.text}`,
+					description: suggestion.description
+				};
+				else yield joinedFileSuggestion(joinedPrefix, suggestion, valuePart);
+			}
+		}
+	} else {
+		if (!waitingForValue && (prefix.startsWith("--") || prefix.startsWith("-") || prefix.startsWith("/") || prefix.startsWith("+"))) {
+			for (const optionName$1 of optionNames$1) if (optionName$1.startsWith(prefix)) {
+				if (prefix === "-" && !/^-[^-]$/u.test(optionName$1)) continue;
+				yield {
+					kind: "literal",
+					text: optionName$1,
+					...description && { description }
+				};
+			}
+		}
+		if (valueParser && valueParser.suggest) {
+			let shouldSuggestValues = false;
+			if (context.buffer.length > 0) {
+				const lastToken = context.buffer[context.buffer.length - 1];
+				if (optionNames$1.includes(lastToken)) shouldSuggestValues = true;
+			} else if (isAnnotationWrappedInitialState(context.state) && context.buffer.length === 0 && (context.exec?.path?.length ?? 0) === 0 && !(prefix.startsWith("--") || prefix.startsWith("-") || prefix.startsWith("/") || prefix.startsWith("+"))) shouldSuggestValues = true;
+			if (shouldSuggestValues) for await (const suggestion of getSuggestionsWithDependencyAsync(valueParser, prefix, context.dependencyRegistry, context.exec)) yield suggestion;
+		}
+	}
+}
+/**
+* Internal sync helper for argument suggest functionality.
+* @internal
+*/
+function* suggestArgumentSync(valueParser, hidden, prefix, dependencyRegistry, exec) {
+	if (hidden) return;
+	if (valueParser.suggest) yield* getSuggestionsWithDependency(valueParser, prefix, dependencyRegistry, exec);
+}
+/**
+* Internal async helper for argument suggest functionality.
+* @internal
+*/
+async function* suggestArgumentAsync(valueParser, hidden, prefix, dependencyRegistry, exec) {
+	if (hidden) return;
+	if (valueParser.suggest) yield* getSuggestionsWithDependencyAsync(valueParser, prefix, dependencyRegistry, exec);
+}
+function option(...args) {
+	const lastArg = args.at(-1);
+	const secondLastArg = args.at(-2);
+	let valueParser;
+	let optionNames$1;
+	let options = {};
+	if (isValueParser(lastArg)) {
+		valueParser = lastArg;
+		optionNames$1 = args.slice(0, -1);
+	} else if (typeof lastArg === "object" && lastArg != null) {
+		options = lastArg;
+		if (isValueParser(secondLastArg)) {
+			valueParser = secondLastArg;
+			optionNames$1 = args.slice(0, -2);
+		} else {
+			valueParser = void 0;
+			optionNames$1 = args.slice(0, -1);
+		}
+	} else {
+		optionNames$1 = args;
+		valueParser = void 0;
+	}
+	validateOptionNames(optionNames$1, "Option");
+	const mode = valueParser?.mode ?? "sync";
+	const isAsync = mode === "async";
+	const syncValueParser = valueParser;
+	const dependencyMetadata = valueParser != null ? extractDependencyMetadata(valueParser) : void 0;
+	const formatInvalidValueError = (error) => options.errors?.invalidValue ? typeof options.errors.invalidValue === "function" ? options.errors.invalidValue(error) : options.errors.invalidValue : message`${optionNames(optionNames$1)}: ${error}`;
+	const result = {
+		mode,
+		$valueType: [],
+		$stateType: [],
+		priority: 10,
+		usage: [valueParser == null ? {
+			type: "optional",
+			terms: [{
+				type: "option",
+				names: optionNames$1,
+				...options.hidden != null && { hidden: options.hidden }
+			}]
+		} : {
+			type: "option",
+			names: optionNames$1,
+			metavar: valueParser.metavar,
+			...options.hidden != null && { hidden: options.hidden }
+		}],
+		leadingNames: new Set(optionNames$1),
+		acceptingAnyToken: false,
+		initialState: valueParser == null ? {
+			success: true,
+			value: false
+		} : void 0,
+		canSkip(state) {
+			return valueParser == null || isTerminalValueState(state);
+		},
+		parse(context) {
+			if (context.optionsTerminated) return {
+				success: false,
+				consumed: 0,
+				error: options.errors?.optionsTerminated ?? message`No more options can be parsed.`
+			};
+			else if (context.buffer.length < 1) return {
+				success: false,
+				consumed: 0,
+				error: options.errors?.endOfInput ?? message`Expected an option, but got end of input.`
+			};
+			if (context.buffer[0] === "--") return {
+				success: true,
+				next: {
+					...context,
+					buffer: context.buffer.slice(1),
+					state: context.state,
+					optionsTerminated: true
+				},
+				consumed: context.buffer.slice(0, 1)
+			};
+			if (optionNames$1.includes(context.buffer[0])) {
+				if (hasParsedOptionValue(context.state, valueParser)) return {
+					success: false,
+					consumed: 1,
+					error: options.errors?.duplicate ? typeof options.errors.duplicate === "function" ? options.errors.duplicate(context.buffer[0]) : options.errors.duplicate : message`${optionName(context.buffer[0])} cannot be used multiple times.`
+				};
+				if (valueParser == null) return {
+					success: true,
+					next: {
+						...context,
+						state: {
+							success: true,
+							value: true
+						},
+						buffer: context.buffer.slice(1)
+					},
+					consumed: context.buffer.slice(0, 1)
+				};
+				if (context.buffer.length < 2) return {
+					success: false,
+					consumed: 1,
+					error: options.errors?.endOfInput ?? message`${optionName(context.buffer[0])} requires ${metavar(valueParser.metavar)}.`
+				};
+				const rawInput = context.buffer[1];
+				return dispatchByMode(mode, () => {
+					const parseResult = syncValueParser.parse(rawInput);
+					return {
+						success: true,
+						next: {
+							...recordTrace(context, buildTraceEntry("option-value", rawInput, context.buffer.slice(0, 2), syncValueParser, parseResult, optionNames$1)),
+							state: createOptionParseState(parseResult, rawInput, syncValueParser),
+							buffer: context.buffer.slice(2)
+						},
+						consumed: context.buffer.slice(0, 2)
+					};
+				}, async () => {
+					const parseResult = await valueParser.parse(rawInput);
+					return {
+						success: true,
+						next: {
+							...recordTrace(context, buildTraceEntry("option-value", rawInput, context.buffer.slice(0, 2), valueParser, parseResult, optionNames$1)),
+							state: createOptionParseState(parseResult, rawInput, valueParser),
+							buffer: context.buffer.slice(2)
+						},
+						consumed: context.buffer.slice(0, 2)
+					};
+				});
+			}
+			const prefixes = optionNames$1.filter((name) => name.startsWith("--") || name.startsWith("/") || name.startsWith("-") && name.length > 2 && !/^-[^-]$/u.test(name)).map((name) => ({
+				optionName: name,
+				prefix: name.startsWith("/") ? `${name}:` : `${name}=`
+			}));
+			if (valueParser != null && optionNames$1.some((name) => /^-[^-]$/u.test(name) && context.buffer[0].startsWith(name)) && !fullNameOwnsToken(context, context.buffer[0])) {
+				for (const name of optionNames$1) if (/^-[^-]$/u.test(name)) prefixes.push({
+					optionName: name,
+					prefix: name
+				});
+			}
+			for (const { prefix, optionName: optionName$1 } of prefixes) {
+				if (!context.buffer[0].startsWith(prefix)) continue;
+				if (hasParsedOptionValue(context.state, valueParser)) return {
+					success: false,
+					consumed: 1,
+					error: options.errors?.duplicate ? typeof options.errors.duplicate === "function" ? options.errors.duplicate(prefix) : options.errors.duplicate : message`${optionName(optionName$1)} cannot be used multiple times.`
+				};
+				const rawInput = context.buffer[0].slice(prefix.length);
+				if (valueParser == null) return {
+					success: false,
+					consumed: 1,
+					error: options.errors?.unexpectedValue ? typeof options.errors.unexpectedValue === "function" ? options.errors.unexpectedValue(rawInput) : options.errors.unexpectedValue : message`Option ${optionName(optionName$1)} is a Boolean flag, but got a value: ${rawInput}.`
+				};
+				return dispatchByMode(mode, () => {
+					const parseResult = syncValueParser.parse(rawInput);
+					return {
+						success: true,
+						next: {
+							...recordTrace(context, buildTraceEntry("option-value", rawInput, context.buffer.slice(0, 1), syncValueParser, parseResult, optionNames$1)),
+							state: createOptionParseState(parseResult, rawInput, syncValueParser),
+							buffer: context.buffer.slice(1)
+						},
+						consumed: context.buffer.slice(0, 1)
+					};
+				}, async () => {
+					const parseResult = await valueParser.parse(rawInput);
+					return {
+						success: true,
+						next: {
+							...recordTrace(context, buildTraceEntry("option-value", rawInput, context.buffer.slice(0, 1), valueParser, parseResult, optionNames$1)),
+							state: createOptionParseState(parseResult, rawInput, valueParser),
+							buffer: context.buffer.slice(1)
+						},
+						consumed: context.buffer.slice(0, 1)
+					};
+				});
+			}
+			if (valueParser == null) {
+				const shortOptions = optionNames$1.filter((name) => name.match(/^-[^-]$/u));
+				for (const shortOption of shortOptions) {
+					if (!context.buffer[0].startsWith(shortOption) || fullNameOwnsToken(context, context.buffer[0])) continue;
+					if (hasParsedOptionValue(context.state, valueParser)) return {
+						success: false,
+						consumed: 1,
+						error: options.errors?.duplicate ? typeof options.errors.duplicate === "function" ? options.errors.duplicate(shortOption) : options.errors.duplicate : message`${optionName(shortOption)} cannot be used multiple times.`
+					};
+					return {
+						success: true,
+						next: {
+							...context,
+							state: {
+								success: true,
+								value: true
+							},
+							buffer: [`-${context.buffer[0].slice(shortOption.length)}`, ...context.buffer.slice(1)]
+						},
+						consumed: [context.buffer[0].slice(0, shortOption.length)]
+					};
+				}
+			}
+			return unmatchedOptionFailure(context.buffer[0], context.usage, options.errors);
+		},
+		complete(state, exec) {
+			const missing = valueParser == null ? {
+				success: true,
+				value: false
+			} : {
+				success: false,
+				error: options.errors?.missing ? typeof options.errors.missing === "function" ? options.errors.missing(optionNames$1) : options.errors.missing : message`Missing option ${optionNames(optionNames$1)}.`
+			};
+			const completeSync = () => {
+				if (state == null) return missing;
+				const resolvedState = valueParser != null && dependencyMetadata?.derived != null ? resolveDerivedCompletionSync(dependencyMetadata, state, exec) : state;
+				return resolvedState.success ? resolvedState : {
+					success: false,
+					error: formatInvalidValueError(includeDependencyFailureChain(resolvedState.error, dependencyMetadata, exec))
+				};
+			};
+			const completeAsync = async () => {
+				if (state == null) return missing;
+				if (valueParser == null || dependencyMetadata?.derived == null) return completeSync();
+				const resolved = await resolveDerivedCompletionAsync(dependencyMetadata, state, exec);
+				return resolved.success ? resolved : {
+					success: false,
+					error: formatInvalidValueError(includeDependencyFailureChain(resolved.error, dependencyMetadata, exec))
+				};
+			};
+			return dispatchByMode(mode, completeSync, completeAsync);
+		},
+		suggest(context, prefix) {
+			if (isAsync) return suggestOptionAsync(optionNames$1, valueParser, isSuggestionHidden(options.hidden), options.description, context, prefix);
+			return suggestOptionSync(optionNames$1, valueParser, isSuggestionHidden(options.hidden), options.description, context, prefix);
+		},
+		getDocFragments(_state, defaultValue) {
+			if (isDocHidden(options.hidden)) return withCommandDocMetadata({
+				fragments: [],
+				description: options.description
+			}, {});
+			const choicesMessage = valueParser?.choices != null && valueParser.choices.length > 0 ? valueSet(valueParser.choices.map((c) => valueParser.format(c)), {
+				fallback: "",
+				type: "unit"
+			}) : void 0;
+			return withCommandDocMetadata({
+				fragments: [{
+					type: "entry",
+					term: {
+						type: "option",
+						names: optionNames$1,
+						metavar: valueParser?.metavar
+					},
+					description: options.description,
+					default: defaultValue != null && valueParser != null ? message`${valueParser.format(defaultValue)}` : void 0,
+					choices: choicesMessage
+				}],
+				description: options.description
+			}, {});
+		},
+		[Symbol.for("Deno.customInspect")]() {
+			return `option(${optionNames$1.map((o) => JSON.stringify(o)).join(", ")})`;
+		}
+	};
+	if (valueParser != null && typeof valueParser.normalize === "function") {
+		const normalize = valueParser.normalize.bind(valueParser);
+		Object.defineProperty(result, "normalizeValue", {
+			value(v) {
+				try {
+					return normalize(v);
+				} catch {
+					return v;
+				}
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	if (valueParser == null) Object.defineProperty(result, "validateValue", {
+		value(v) {
+			if (typeof v !== "boolean") return wrapForMode(mode, {
+				success: false,
+				error: formatInvalidValueError(message`Expected a boolean value, but received ${v === null ? "null" : typeof v}.`)
+			});
+			return wrapForMode(mode, {
+				success: true,
+				value: v
+			});
+		},
+		configurable: true,
+		enumerable: false
+	});
+	else if (!isDerivedValueParser(valueParser)) {
+		const vp = valueParser;
+		const wrapParseResult = (parsed) => parsed.success ? parsed : {
+			success: false,
+			error: formatInvalidValueError(parsed.error)
+		};
+		Object.defineProperty(result, "validateValue", {
+			value(v) {
+				if (typeof vp.validate === "function") return wrapForMode(mode, wrapParseResult(vp.validate(v)));
+				let stringified;
+				try {
+					stringified = vp.format(v);
+				} catch {
+					return wrapForMode(mode, {
+						success: true,
+						value: v
+					});
+				}
+				if (typeof stringified !== "string") return wrapForMode(mode, {
+					success: true,
+					value: v
+				});
+				return dispatchByMode(mode, () => wrapParseResult(vp.parse(stringified)), async () => wrapParseResult(await vp.parse(stringified)));
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	if (valueParser != null) Object.defineProperty(result, "placeholder", {
+		get() {
+			try {
+				return valueParser.placeholder;
+			} catch {
+				return;
+			}
+		},
+		configurable: true,
+		enumerable: false
+	});
+	else Object.defineProperty(result, "placeholder", {
+		value: false,
+		configurable: true,
+		enumerable: false,
+		writable: false
+	});
+	if (dependencyMetadata != null) Object.defineProperty(result, "dependencyMetadata", {
+		value: dependencyMetadata,
+		configurable: true,
+		enumerable: false
+	});
+	else defineEmptyInputFacts(result, failingStepFacts(valueParser == null));
+	return captureDocParser(fluent(result), {
+		kind: "leaf",
+		description: options.description,
+		valueParser,
+		choicesRequested: valueParser != null,
+		boolean: valueParser == null
+	});
+}
+/**
+* Creates a parser for command-line flags that must be explicitly provided.
+* Unlike {@link option}, this parser fails if the flag is not present, making
+* it suitable for required boolean flags that don't have a meaningful default.
+*
+* The key difference from {@link option} is:
+* - {@link option} without a value parser: Returns `false` when not present
+* - {@link flag}: Fails parsing when not present, only produces `true`
+*
+* This is useful for dependent options where the presence of a flag changes
+* the shape of the result type.
+*
+* @param args The {@link OptionName}s to parse, followed by an optional
+*             {@link FlagOptions} object that allows you to specify
+*             a description or other metadata.
+* @returns A {@link Parser} that produces `true` when the flag is present
+*          and fails when it is not present.
+*
+* @example
+* ```typescript
+* // Basic flag usage
+* const parser = flag("-f", "--force");
+* // Succeeds with true: parse(parser, ["-f"])
+* // Fails: parse(parser, [])
+*
+* // With description
+* const verboseFlag = flag("-v", "--verbose", {
+*   description: "Enable verbose output"
+* });
+* ```
+*/
+function flag(...args) {
+	const lastArg = args.at(-1);
+	let optionNames$1;
+	let options = {};
+	if (typeof lastArg === "object" && lastArg != null && !Array.isArray(lastArg)) {
+		options = lastArg;
+		optionNames$1 = args.slice(0, -1);
+	} else optionNames$1 = args;
+	validateOptionNames(optionNames$1, "Flag");
+	const result = {
+		$valueType: [],
+		$stateType: [],
+		mode: "sync",
+		priority: 10,
+		usage: [{
+			type: "option",
+			names: optionNames$1,
+			...options.hidden != null && { hidden: options.hidden }
+		}],
+		leadingNames: new Set(optionNames$1),
+		acceptingAnyToken: false,
+		initialState: void 0,
+		canSkip(state) {
+			return isTerminalValueState(state);
+		},
+		parse(context) {
+			if (context.optionsTerminated) return {
+				success: false,
+				consumed: 0,
+				error: options.errors?.optionsTerminated ?? message`No more options can be parsed.`
+			};
+			else if (context.buffer.length < 1) return {
+				success: false,
+				consumed: 0,
+				error: options.errors?.endOfInput ?? message`Expected an option, but got end of input.`
+			};
+			if (context.buffer[0] === "--") return {
+				success: true,
+				next: {
+					...context,
+					buffer: context.buffer.slice(1),
+					state: context.state,
+					optionsTerminated: true
+				},
+				consumed: context.buffer.slice(0, 1)
+			};
+			if (optionNames$1.includes(context.buffer[0])) {
+				if (context.state?.success) return {
+					success: false,
+					consumed: 1,
+					error: options.errors?.duplicate ? typeof options.errors.duplicate === "function" ? options.errors.duplicate(context.buffer[0]) : options.errors.duplicate : message`${optionName(context.buffer[0])} cannot be used multiple times.`
+				};
+				return {
+					success: true,
+					next: {
+						...context,
+						state: {
+							success: true,
+							value: true
+						},
+						buffer: context.buffer.slice(1)
+					},
+					consumed: context.buffer.slice(0, 1)
+				};
+			}
+			const prefixes = optionNames$1.filter((name) => name.startsWith("--") || name.startsWith("/") || name.startsWith("-") && name.length > 2 && !/^-[^-]$/u.test(name)).map((name) => name.startsWith("/") ? `${name}:` : `${name}=`);
+			for (const prefix of prefixes) if (context.buffer[0].startsWith(prefix)) {
+				const optionName$1 = prefix.slice(0, -1);
+				const value = context.buffer[0].slice(prefix.length);
+				return {
+					success: false,
+					consumed: 1,
+					error: options.errors?.unexpectedValue ? typeof options.errors.unexpectedValue === "function" ? options.errors.unexpectedValue(optionName$1, value) : options.errors.unexpectedValue : message`Flag ${optionName(optionName$1)} does not accept a value, but got: ${value}.`
+				};
+			}
+			const shortOptions = optionNames$1.filter((name) => name.match(/^-[^-]$/u));
+			for (const shortOption of shortOptions) {
+				if (!context.buffer[0].startsWith(shortOption) || fullNameOwnsToken(context, context.buffer[0])) continue;
+				if (context.state?.success) return {
+					success: false,
+					consumed: 1,
+					error: options.errors?.duplicate ? typeof options.errors.duplicate === "function" ? options.errors.duplicate(shortOption) : options.errors.duplicate : message`${optionName(shortOption)} cannot be used multiple times.`
+				};
+				return {
+					success: true,
+					next: {
+						...context,
+						state: {
+							success: true,
+							value: true
+						},
+						buffer: [`-${context.buffer[0].slice(shortOption.length)}`, ...context.buffer.slice(1)]
+					},
+					consumed: [context.buffer[0].slice(0, shortOption.length)]
+				};
+			}
+			return unmatchedOptionFailure(context.buffer[0], context.usage, options.errors);
+		},
+		complete(state, _exec) {
+			if (state == null) return {
+				success: false,
+				error: options.errors?.missing ? typeof options.errors.missing === "function" ? options.errors.missing(optionNames$1) : options.errors.missing : message`Required flag ${optionNames(optionNames$1)} is missing.`
+			};
+			if (state.success) return {
+				success: true,
+				value: true
+			};
+			return {
+				success: false,
+				error: message`${optionNames(optionNames$1)}: ${state.error}`
+			};
+		},
+		suggest(context, prefix) {
+			if (isSuggestionHidden(options.hidden) || context.optionsTerminated) return [];
+			const suggestions = [];
+			if (prefix.startsWith("--") || prefix.startsWith("-") || prefix.startsWith("/") || prefix.startsWith("+")) {
+				for (const optionName$1 of optionNames$1) if (optionName$1.startsWith(prefix)) {
+					if (prefix === "-" && !/^-[^-]$/u.test(optionName$1)) continue;
+					suggestions.push({
+						kind: "literal",
+						text: optionName$1,
+						...options.description && { description: options.description }
+					});
+				}
+			}
+			return suggestions;
+		},
+		getDocFragments(_state, _defaultValue) {
+			if (isDocHidden(options.hidden)) return withCommandDocMetadata({
+				fragments: [],
+				description: options.description
+			}, {});
+			return withCommandDocMetadata({
+				fragments: [{
+					type: "entry",
+					term: {
+						type: "option",
+						names: optionNames$1
+					},
+					description: options.description
+				}],
+				description: options.description
+			}, {});
+		},
+		[Symbol.for("Deno.customInspect")]() {
+			return `flag(${optionNames$1.map((o) => JSON.stringify(o)).join(", ")})`;
+		}
+	};
+	Object.defineProperty(result, "placeholder", {
+		value: true,
+		configurable: true,
+		enumerable: false,
+		writable: false
+	});
+	defineEmptyInputFacts(result, failingStepFacts(false));
+	return captureDocParser(fluent(result), {
+		kind: "leaf",
+		description: options.description,
+		boolean: true
+	});
+}
+/**
+* Creates a parser that expects a single argument value.
+* This parser is typically used for positional arguments
+* that are not options or flags.
+* @template M The execution mode of the parser.
+* @template T The type of the value produced by the parser.
+* @param valueParser The {@link ValueParser} that defines how to parse
+*                    the argument value.
+* @param options Optional configuration for the argument parser,
+*                allowing you to specify a description or other metadata.
+* @returns A {@link Parser} that expects a single argument value and produces
+*          the parsed value of type {@link T}.
+*/
+function argument(valueParser, options = {}) {
+	const isAsync = valueParser.mode === "async";
+	const syncValueParser = valueParser;
+	const dependencyMetadata = extractDependencyMetadata(valueParser);
+	const formatInvalidValueError = (error) => options.errors?.invalidValue ? typeof options.errors.invalidValue === "function" ? options.errors.invalidValue(error) : options.errors.invalidValue : message`${metavar(valueParser.metavar)}: ${error}`;
+	const optionPattern = /^(?!--=)(--?[a-z0-9-]+)(?:=|$)/i;
+	const term = {
+		type: "argument",
+		metavar: valueParser.metavar,
+		...options.hidden != null && { hidden: options.hidden }
+	};
+	const result = {
+		mode: valueParser.mode,
+		$valueType: [],
+		$stateType: [],
+		priority: 5,
+		usage: [term],
+		leadingNames: EMPTY_LEADING_NAMES,
+		acceptingAnyToken: true,
+		initialState: void 0,
+		canSkip(state) {
+			return isTerminalValueState(state);
+		},
+		parse(context) {
+			const localState = normalizeInjectedAnnotationState(context.state);
+			if (context.buffer.length < 1) return {
+				success: false,
+				consumed: 0,
+				error: options.errors?.endOfInput ?? message`Expected an argument, but got end of input.`
+			};
+			let i = 0;
+			let optionsTerminated = context.optionsTerminated;
+			if (!optionsTerminated) if (context.buffer[i] === "--") {
+				optionsTerminated = true;
+				i++;
+			} else {
+				const optionMatch = context.buffer[i].match(optionPattern);
+				if (optionMatch != null) return {
+					success: false,
+					consumed: i,
+					error: message`Expected an argument, but got an option: ${optionName(optionMatch[1])}.`
+				};
+			}
+			if (context.buffer.length < i + 1) return {
+				success: false,
+				consumed: i,
+				error: message`Expected an argument, but got end of input.`
+			};
+			if (localState != null) return {
+				success: false,
+				consumed: i,
+				error: options.errors?.multiple ? typeof options.errors.multiple === "function" ? options.errors.multiple(valueParser.metavar) : options.errors.multiple : message`The argument ${metavar(valueParser.metavar)} cannot be used multiple times.`
+			};
+			const rawInput = context.buffer[i];
+			return dispatchByMode(valueParser.mode, () => {
+				const parseResult = syncValueParser.parse(rawInput);
+				return {
+					success: true,
+					next: {
+						...recordTrace(context, buildTraceEntry("argument-value", rawInput, context.buffer.slice(0, i + 1), syncValueParser, parseResult)),
+						buffer: context.buffer.slice(i + 1),
+						state: createOptionParseState(parseResult, rawInput, syncValueParser),
+						optionsTerminated
+					},
+					consumed: context.buffer.slice(0, i + 1)
+				};
+			}, async () => {
+				const parseResult = await valueParser.parse(rawInput);
+				return {
+					success: true,
+					next: {
+						...recordTrace(context, buildTraceEntry("argument-value", rawInput, context.buffer.slice(0, i + 1), valueParser, parseResult)),
+						buffer: context.buffer.slice(i + 1),
+						state: createOptionParseState(parseResult, rawInput, valueParser),
+						optionsTerminated
+					},
+					consumed: context.buffer.slice(0, i + 1)
+				};
+			});
+		},
+		complete(state, exec) {
+			const missing = {
+				success: false,
+				error: options.errors?.endOfInput ?? message`Expected a ${metavar(valueParser.metavar)}, but too few arguments.`
+			};
+			const completeSync = () => {
+				if (state == null) return missing;
+				const resolvedState = dependencyMetadata?.derived != null ? resolveDerivedCompletionSync(dependencyMetadata, state, exec) : state;
+				return resolvedState.success ? resolvedState : {
+					success: false,
+					error: formatInvalidValueError(includeDependencyFailureChain(resolvedState.error, dependencyMetadata, exec))
+				};
+			};
+			const completeAsync = async () => {
+				if (state == null) return missing;
+				if (dependencyMetadata?.derived == null) return completeSync();
+				const resolved = await resolveDerivedCompletionAsync(dependencyMetadata, state, exec);
+				return resolved.success ? resolved : {
+					success: false,
+					error: formatInvalidValueError(includeDependencyFailureChain(resolved.error, dependencyMetadata, exec))
+				};
+			};
+			return dispatchByMode(valueParser.mode, completeSync, completeAsync);
+		},
+		suggest(context, prefix) {
+			if (normalizeInjectedAnnotationState(context.state) != null) return dispatchIterableByMode(valueParser.mode, function* () {}, async function* () {});
+			if (isAsync) return suggestArgumentAsync(valueParser, isSuggestionHidden(options.hidden), prefix, context.dependencyRegistry, context.exec);
+			return suggestArgumentSync(valueParser, isSuggestionHidden(options.hidden), prefix, context.dependencyRegistry, context.exec);
+		},
+		getDocFragments(_state, defaultValue) {
+			if (isDocHidden(options.hidden)) return withCommandDocMetadata({
+				fragments: [],
+				description: options.description
+			}, {});
+			const choicesMessage = valueParser.choices != null && valueParser.choices.length > 0 ? valueSet(valueParser.choices.map((c) => valueParser.format(c)), {
+				fallback: "",
+				type: "unit"
+			}) : void 0;
+			return withCommandDocMetadata({
+				fragments: [{
+					type: "entry",
+					term,
+					description: options.description,
+					default: defaultValue == null ? void 0 : message`${valueParser.format(defaultValue)}`,
+					choices: choicesMessage
+				}],
+				description: options.description
+			}, {});
+		},
+		[Symbol.for("Deno.customInspect")]() {
+			return `argument()`;
+		}
+	};
+	if (typeof valueParser.normalize === "function") {
+		const normalize = valueParser.normalize.bind(valueParser);
+		Object.defineProperty(result, "normalizeValue", {
+			value(v) {
+				try {
+					return normalize(v);
+				} catch {
+					return v;
+				}
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	if (!isDerivedValueParser(valueParser)) {
+		const vp = valueParser;
+		const vpMode = valueParser.mode;
+		const wrapParseResult = (parsed) => parsed.success ? parsed : {
+			success: false,
+			error: formatInvalidValueError(parsed.error)
+		};
+		Object.defineProperty(result, "validateValue", {
+			value(v) {
+				if (typeof vp.validate === "function") return wrapForMode(vpMode, wrapParseResult(vp.validate(v)));
+				let stringified;
+				try {
+					stringified = vp.format(v);
+				} catch {
+					return wrapForMode(vpMode, {
+						success: true,
+						value: v
+					});
+				}
+				if (typeof stringified !== "string") return wrapForMode(vpMode, {
+					success: true,
+					value: v
+				});
+				return dispatchByMode(vpMode, () => wrapParseResult(syncValueParser.parse(stringified)), async () => wrapParseResult(await vp.parse(stringified)));
+			},
+			configurable: true,
+			enumerable: false
+		});
+	}
+	Object.defineProperty(result, "placeholder", {
+		get() {
+			try {
+				return valueParser.placeholder;
+			} catch {
+				return;
+			}
+		},
+		configurable: true,
+		enumerable: false
+	});
+	if (dependencyMetadata != null) Object.defineProperty(result, "dependencyMetadata", {
+		value: dependencyMetadata,
+		configurable: true,
+		enumerable: false
+	});
+	else defineEmptyInputFacts(result, failingStepFacts(false));
+	return captureDocParser(fluent(result), {
+		kind: "leaf",
+		description: options.description,
+		valueParser,
+		choicesRequested: true
+	});
+}
+function normalizeCommandState(state) {
+	return normalizeInjectedAnnotationState(state);
+}
+function getCommandParseChildState(commandState, childState, parser) {
+	return getWrappedChildParseState(commandState, childState, parser);
+}
+function getCommandChildState(commandState, childState, parser) {
+	return getWrappedChildState(commandState, childState, parser);
+}
+function createCommandState(sourceState, state) {
+	return annotateFreshArray(sourceState, state);
+}
+function appendCommandPath(exec, name) {
+	if (exec == null) return void 0;
+	return {
+		...exec,
+		commandPath: [...exec.commandPath ?? [], name]
+	};
+}
+function getCommandNames(name, options) {
+	return [
+		name,
+		...getVisibleCommandAliases(options),
+		...getHiddenCommandAliases(options)
+	];
+}
+function getVisibleCommandAliases(options) {
+	const aliases = options.aliases;
+	if (aliases == null) return [];
+	if (!isNonEmptyStringArray(aliases)) throw new TypeError("Command aliases must be a non-empty array of strings.");
+	return aliases;
+}
+function getShowCommandAliases(options) {
+	const showAliases = options.showAliases;
+	if (showAliases == null) return void 0;
+	if (typeof showAliases !== "boolean") throw new TypeError("Command showAliases must be a boolean.");
+	return showAliases;
+}
+function getShowCommandUsage(options) {
+	const showUsage = options.showUsage;
+	if (showUsage == null) return void 0;
+	if (typeof showUsage !== "boolean") throw new TypeError("Command showUsage must be a boolean.");
+	return showUsage;
+}
+function getHiddenCommandAliases(options) {
+	const hiddenAliases = options[hiddenCommandAliasesKey];
+	if (hiddenAliases == null) return [];
+	if (!isNonEmptyStringArray(hiddenAliases)) throw new TypeError("Hidden command aliases must be a non-empty array of strings.");
+	return hiddenAliases;
+}
+function isNonEmptyStringArray(value) {
+	if (!Array.isArray(value) || value.length === 0) return false;
+	for (let i = 0; i < value.length; i++) if (typeof value[i] !== "string") return false;
+	return true;
+}
+function validateUniqueCommandNames(names) {
+	const seen = /* @__PURE__ */ new Set();
+	for (const name of names) {
+		if (seen.has(name)) throw new TypeError(`Command has a duplicate name: "${name}".`);
+		seen.add(name);
+	}
+}
+function* suggestCommandSync(context, prefix, name, aliases, parser, options) {
+	if (isSuggestionHidden(options.hidden)) return;
+	const state = normalizeCommandState(context.state);
+	if (state === void 0) {
+		const description = options.brief ?? options.description;
+		for (const commandName of [name, ...aliases]) if (commandName.startsWith(prefix)) yield {
+			kind: "literal",
+			text: commandName,
+			...description && { description }
+		};
+	} else if (state[0] === "matched") yield* parser.suggest(withChildContext(context, name, getCommandChildState(context.state, parser.initialState, parser), parser.usage), prefix);
+	else if (state[0] === "parsing") yield* parser.suggest(withChildContext(context, name, getCommandChildState(context.state, state[1], parser), parser.usage), prefix);
+}
+async function* suggestCommandAsync(context, prefix, name, aliases, parser, options) {
+	if (isSuggestionHidden(options.hidden)) return;
+	const state = normalizeCommandState(context.state);
+	if (state === void 0) {
+		const description = options.brief ?? options.description;
+		for (const commandName of [name, ...aliases]) if (commandName.startsWith(prefix)) yield {
+			kind: "literal",
+			text: commandName,
+			...description && { description }
+		};
+	} else if (state[0] === "matched") {
+		const suggestions = parser.suggest(withChildContext(context, name, getCommandChildState(context.state, parser.initialState, parser), parser.usage), prefix);
+		for await (const s of suggestions) yield s;
+	} else if (state[0] === "parsing") {
+		const suggestions = parser.suggest(withChildContext(context, name, getCommandChildState(context.state, state[1], parser), parser.usage), prefix);
+		for await (const s of suggestions) yield s;
+	}
+}
+/**
+* Creates a parser that matches a specific subcommand name and then applies
+* an inner parser to the remaining arguments.
+* This is useful for building CLI tools with subcommands like git, npm, etc.
+* @template M The execution mode of the parser.
+* @template T The type of the value returned by the inner parser.
+* @template TState The type of the state used by the inner parser.
+* @param name The subcommand name to match (e.g., `"show"`, `"edit"`).
+* @param parser The {@link Parser} to apply after the command is matched.
+* @param options Optional configuration for the command parser, such as
+*                a description for documentation.
+* @returns A {@link Parser} that matches the command name and delegates
+*          to the inner parser for the remaining arguments.
+* @throws {TypeError} If `name` is empty, whitespace-only, contains
+*         embedded whitespace, or contains control characters.
+* @throws {TypeError} If `options.showAliases` or `options.showUsage` is
+*         non-nullish and not a boolean.
+*/
+function command(name, parser, options = {}) {
+	const commandNames = getCommandNames(name, options);
+	const aliases = getVisibleCommandAliases(options);
+	const showAliases = getShowCommandAliases(options);
+	const showUsage = getShowCommandUsage(options);
+	const commandId = Symbol("commandDocScope");
+	const hiddenAliases = getHiddenCommandAliases(options);
+	validateCommandNames(commandNames, "Command");
+	validateUniqueCommandNames(commandNames);
+	const isAsync = parser.mode === "async";
+	const syncInnerParser = parser;
+	const asyncInnerParser = parser;
+	const getChildState = (state, active) => getCommandParseChildState(state, active[0] === "matched" ? parser.initialState : active[1], parser);
+	const selectChild = (state) => {
+		const active = normalizeCommandState(state);
+		return active == null ? void 0 : {
+			parser,
+			state: getChildState(state, active),
+			continuesCommand: true
+		};
+	};
+	const commandScope = selectableOptionScope(() => /* @__PURE__ */ new Set());
+	const enteredScope = combinedOptionScope([parser], [name]);
+	const commandUsageId = {};
+	const childUsageScope = /* @__PURE__ */ new WeakMap();
+	const result = {
+		[Symbol.for("@optique/core/commandParser")]: true,
+		mode: parser.mode,
+		$valueType: [],
+		$stateType: [],
+		priority: 15,
+		usage: [identifyCommandUsage({
+			type: "command",
+			name,
+			...aliases.length > 0 && { aliases },
+			...hiddenAliases.length > 0 && { hiddenAliases },
+			...options.usageLine != null && { usageLine: options.usageLine },
+			...options.hidden != null && { hidden: options.hidden }
+		}, commandUsageId), ...scopeCommandUsage(parser.usage, childUsageScope)],
+		leadingNames: new Set(commandNames),
+		acceptingAnyToken: false,
+		initialState: void 0,
+		canSkip(state, exec) {
+			const normalizedState = normalizeCommandState(state);
+			if (normalizedState === void 0) return false;
+			if (normalizedState[0] === "matched") return parser.canSkip?.(getCommandChildState(state, parser.initialState, parser), withChildExecPath(exec, name)) === true;
+			return parser.canSkip?.(getCommandChildState(state, normalizedState[1], parser), withChildExecPath(exec, name)) === true;
+		},
+		getSuggestRuntimeNodes(state, path) {
+			const normalizedState = normalizeCommandState(state);
+			if (normalizedState === void 0) return [];
+			const childState = normalizedState[0] === "matched" ? getCommandChildState(state, parser.initialState, parser) : getCommandChildState(state, normalizedState[1], parser);
+			const childPath = [...path, name];
+			return parser.getSuggestRuntimeNodes?.(childState, childPath) ?? (parser.dependencyMetadata?.source != null ? [{
+				path: childPath,
+				parser,
+				state: childState
+			}] : []);
+		},
+		parse(context) {
+			const state = normalizeCommandState(context.state);
+			if (state === void 0) {
+				if (context.buffer.length < 1 || !commandNames.includes(context.buffer[0])) {
+					const actual = context.buffer.length > 0 ? context.buffer[0] : null;
+					const notMatched = options.errors?.notMatched;
+					if (notMatched != null && typeof notMatched !== "function") return {
+						success: false,
+						consumed: 0,
+						error: notMatched
+					};
+					const usage = context.usage;
+					return createDeferredFailure(0, () => {
+						const leadingCmds = extractLeadingCommandNames(usage);
+						const rawSuggestions = actual ? findSimilar(actual, leadingCmds, DEFAULT_FIND_SIMILAR_OPTIONS) : [];
+						const suggestions = expandCommandAliasSuggestions(usage, rawSuggestions);
+						if (notMatched != null) return notMatched(name, actual, suggestions);
+						if (actual == null) return message`Expected command ${optionName(name)}, but got end of input.`;
+						const baseError = message`Expected command ${optionName(name)}, but got ${actual}.`;
+						const suggestionMsg = createSuggestionMessage(suggestions);
+						return suggestionMsg.length > 0 ? [
+							...baseError,
+							text("\n\n"),
+							...suggestionMsg
+						] : baseError;
+					});
+				}
+				commandScope.select(context, enteredScope);
+				return {
+					success: true,
+					next: {
+						...context,
+						buffer: context.buffer.slice(1),
+						state: createCommandState(context.state, ["matched", name]),
+						...context.exec != null ? { exec: matchCommandDocPolicy(appendCommandPath(context.exec, name), commandId, showUsage) } : {}
+					},
+					consumed: context.buffer.slice(0, 1)
+				};
+			} else if (state[0] === "matched" || state[0] === "parsing") {
+				const innerState = getChildState(context.state, state);
+				const wrapState = (parseResult) => {
+					if (parseResult.success) {
+						const mergedExec = mergeChildExec(context.exec, parseResult.next.exec);
+						return {
+							success: true,
+							next: {
+								...parseResult.next,
+								state: createCommandState(context.state, ["parsing", parseResult.next.state]),
+								...mergedExec != null ? {
+									exec: mergedExec,
+									dependencyRegistry: mergedExec.dependencyRegistry
+								} : {}
+							},
+							consumed: parseResult.consumed
+						};
+					}
+					return parseResult;
+				};
+				return dispatchByMode(parser.mode, () => wrapState(syncInnerParser.parse(withChildContext({
+					...context,
+					exec: enterCommandDocPolicy(context.exec, commandId)
+				}, name, innerState, parser.usage))), async () => wrapState(await parser.parse(withChildContext({
+					...context,
+					exec: enterCommandDocPolicy(context.exec, commandId)
+				}, name, innerState, parser.usage))));
+			}
+			return {
+				success: false,
+				consumed: 0,
+				error: options.errors?.invalidState ?? message`Invalid command state.`
+			};
+		},
+		complete(state, exec) {
+			const normalizedState = normalizeCommandState(state);
+			if (typeof normalizedState === "undefined") return {
+				success: false,
+				error: options.errors?.notFound ?? message`Command ${optionName(name)} was not matched.`
+			};
+			else if (normalizedState[0] === "matched") {
+				const childExec = withChildExecPath(exec, name);
+				const childContext = {
+					buffer: [],
+					optionsTerminated: false,
+					usage: parser.usage,
+					state: getCommandParseChildState(state, parser.initialState, parser),
+					...childExec != null ? {
+						exec: childExec,
+						trace: childExec.trace,
+						dependencyRegistry: childExec.dependencyRegistry
+					} : {}
+				};
+				return dispatchByMode(parser.mode, () => {
+					const parseResult = syncInnerParser.parse(childContext);
+					const nextExec = parseResult.success ? mergeChildExec(childExec, parseResult.next.exec) : childExec;
+					return syncInnerParser.complete(parseResult.success ? getCommandChildState(state, parseResult.next.state, parser) : getCommandChildState(state, syncInnerParser.initialState, parser), nextExec);
+				}, async () => {
+					const parseResult = await asyncInnerParser.parse(childContext);
+					const nextExec = parseResult.success ? mergeChildExec(childExec, parseResult.next.exec) : childExec;
+					return asyncInnerParser.complete(parseResult.success ? getCommandChildState(state, parseResult.next.state, parser) : getCommandChildState(state, parser.initialState, parser), nextExec);
+				});
+			} else if (normalizedState[0] === "parsing") {
+				const childExec = withChildExecPath(exec, name);
+				return dispatchByMode(parser.mode, () => syncInnerParser.complete(getCommandChildState(state, normalizedState[1], parser), childExec), async () => await asyncInnerParser.complete(getCommandChildState(state, normalizedState[1], parser), childExec));
+			}
+			return {
+				success: false,
+				error: options.errors?.invalidState ?? message`Invalid command state during completion.`
+			};
+		},
+		[extractPhase2SeedKey](state, exec) {
+			const normalizedState = normalizeCommandState(state);
+			if (typeof normalizedState === "undefined") return wrapForMode(parser.mode, null);
+			if (normalizedState[0] === "matched") {
+				const childExec = withChildExecPath(exec, name);
+				const childContext = {
+					buffer: [],
+					optionsTerminated: false,
+					usage: parser.usage,
+					state: getCommandParseChildState(state, parser.initialState, parser),
+					...childExec != null ? {
+						exec: childExec,
+						trace: childExec.trace,
+						dependencyRegistry: childExec.dependencyRegistry
+					} : {}
+				};
+				return dispatchByMode(parser.mode, () => {
+					const parseResult = syncInnerParser.parse(childContext);
+					const nextExec = parseResult.success ? mergeChildExec(childExec, parseResult.next.exec) : childExec;
+					return completeOrExtractPhase2Seed(syncInnerParser, parseResult.success ? getCommandChildState(state, parseResult.next.state, parser) : getCommandChildState(state, syncInnerParser.initialState, parser), nextExec);
+				}, async () => {
+					const parseResult = await asyncInnerParser.parse(childContext);
+					const nextExec = parseResult.success ? mergeChildExec(childExec, parseResult.next.exec) : childExec;
+					return await completeOrExtractPhase2Seed(asyncInnerParser, parseResult.success ? getCommandChildState(state, parseResult.next.state, parser) : getCommandChildState(state, parser.initialState, parser), nextExec);
+				});
+			}
+			if (normalizedState[0] === "parsing") return completeOrExtractPhase2Seed(parser, getCommandChildState(state, normalizedState[1], parser), withChildExecPath(exec, name));
+			return wrapForMode(parser.mode, null);
+		},
+		suggest(context, prefix) {
+			if (isAsync) return suggestCommandAsync(context, prefix, name, aliases, parser, options);
+			return suggestCommandSync(context, prefix, name, aliases, parser, options);
+		},
+		getDocFragments(state, defaultValue) {
+			const commandState = state.kind === "available" ? normalizeCommandState(state.state) : void 0;
+			if (state.kind === "unavailable" || typeof commandState === "undefined") {
+				if (isDocHidden(options.hidden)) return withCommandDocMetadata({
+					fragments: [],
+					description: options.description
+				}, {});
+				return withCommandDocMetadata({
+					description: options.description,
+					fragments: [{
+						type: "entry",
+						term: {
+							type: "command",
+							name,
+							...aliases.length > 0 && { aliases }
+						},
+						description: options.brief ?? options.description,
+						...showAliases != null && { showAliases }
+					}]
+				}, {});
+			}
+			const innerState = commandState[0] === "parsing" ? {
+				kind: "available",
+				state: getCommandChildState(state.state, commandState[1], parser)
+			} : {
+				kind: "available",
+				state: getCommandChildState(state.state, parser.initialState, parser)
+			};
+			const innerFragments = parser.getDocFragments(innerState, defaultValue);
+			const innerMetadata = getCommandDocMetadata(innerFragments) ?? innerFragments;
+			return withCommandDocMetadata({
+				...innerFragments,
+				brief: innerFragments.brief ?? options.brief,
+				description: innerFragments.description ?? options.description,
+				footer: innerFragments.footer ?? options.footer
+			}, withSelectedCommandUsage({
+				origin: "command",
+				brief: innerMetadata?.brief ?? options.brief,
+				description: innerMetadata?.description ?? options.description,
+				footer: innerMetadata?.footer ?? options.footer
+			}, [commandUsageId, ...getSelectedCommandUsage(scopeCommandDocMetadata(getCommandDocMetadata(innerFragments), childUsageScope))]));
+		},
+		[Symbol.for("Deno.customInspect")]() {
+			return `command(${JSON.stringify(name)})`;
+		}
+	};
+	defineBareCommandDocPolicy(result, showUsage);
+	if (typeof parser.normalizeValue === "function") Object.defineProperty(result, "normalizeValue", {
+		value: parser.normalizeValue.bind(parser),
+		configurable: true,
+		enumerable: false
+	});
+	if (typeof parser.validateValue === "function") Object.defineProperty(result, "validateValue", {
+		value: parser.validateValue.bind(parser),
+		configurable: true,
+		enumerable: false
+	});
+	Object.defineProperty(result, effectfulSchedulingNodesKey, {
+		value: ((state, parentPath) => {
+			const normalizedState = normalizeCommandState(state);
+			if (normalizedState == null) return [];
+			const innerState = normalizedState[0] === "parsing" ? normalizedState[1] : parser.initialState;
+			return [{
+				path: [...parentPath ?? [], name],
+				parser,
+				state: getCommandChildState(state, innerState, parser)
+			}];
+		}),
+		configurable: true,
+		enumerable: false
+	});
+	Object.defineProperty(result, sourceCollectionExpansionKey, {
+		value: true,
+		configurable: true,
+		enumerable: false
+	});
+	Object.defineProperty(result, exclusiveSourceScopeKey, {
+		value: [parser],
+		configurable: true,
+		enumerable: false
+	});
+	defineReachableChildren(result, [parser], (state) => {
+		const child = selectChild(state);
+		return child == null ? [] : [child];
+	});
+	const scoped = scopeParser(result, commandScope.source, (context) => {
+		if (normalizeCommandState(context.state) != null) commandScope.select(context, enteredScope);
+	});
+	defineEmptyInputFacts(scoped, failingStepFacts(false));
+	return captureDocParser(fluent(scoped), {
+		kind: "command",
+		name,
+		aliases,
+		hiddenAliases,
+		showAliases,
+		showUsage,
+		hidden: options.hidden,
+		brief: options.brief,
+		description: options.description,
+		footer: options.footer,
+		usageLine: options.usageLine,
+		children: [parser]
+	});
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/completion.js
+/**
+* A regular expression pattern for valid program names that can be safely
+* interpolated into shell scripts.
+*
+* The first character must be alphanumeric or underscore.  Subsequent
+* characters may also include hyphens and dots:
+* - Letters (a-z, A-Z)
+* - Numbers (0-9)
+* - Underscore (_)
+* - Hyphen (-) — not as the first character
+* - Dot (.) — not as the first character
+*
+* @internal
+*/
+const SAFE_PROGRAM_NAME_PATTERN = /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/;
+/**
+* Validates a program name for safe use in shell scripts.
+*
+* Program names that contain shell metacharacters or other special characters
+* could enable command injection attacks when interpolated into shell scripts.
+* This function ensures only safe characters are used.
+*
+* @param programName The program name to validate.
+* @throws {Error} If the program name contains invalid characters.
+* @internal
+*/
+function validateProgramName(programName) {
+	if (!SAFE_PROGRAM_NAME_PATTERN.test(programName)) throw new Error(`Invalid program name for shell completion: "${programName}". Program names must start with an alphanumeric character or underscore, and contain only alphanumeric characters, underscores, hyphens, and dots.`);
+}
+/**
+* Percent-encodes colons and percent signs in a pattern string so that it
+* can be safely embedded in the colon-delimited `__FILE__` transport format.
+* @param pattern The raw pattern string.
+* @returns The encoded pattern string.
+* @internal
+*/
+function encodePattern(pattern) {
+	return pattern.replace(/%/g, "%25").replace(/:/g, "%3A");
+}
+/** Encodes optional literal insertion metadata without changing old directives. */
+function encodeFilePrefix(suggestion) {
+	const prefix = suggestion.prefix ?? "";
+	if (prefix === "" || !(suggestion.pattern ?? "").startsWith(prefix) || sanitizeForTransport(prefix) !== prefix) return "";
+	return `:${encodePattern(prefix)}`;
+}
+/** Escapes literal records that could otherwise be read as Bash directives. */
+function encodeBashLiteral(value) {
+	const text = sanitizeForTransport(value);
+	return /^(?:__FILE__|__JOINED_FILE__|__LITERAL__):/.test(text) ? `__LITERAL__:${text}` : text;
+}
+function encodeExtensions(extensions) {
+	return extensions?.map((ext) => ext.replace(/^\./, "")).join(",") ?? "";
+}
+/**
+* Replaces control characters that would corrupt shell completion protocols.
+* Shell completion formats use tabs as field delimiters and newlines as record
+* delimiters.  Null bytes are used as delimiters in zsh's format.
+* This is used for both suggestion text and descriptions.
+* @param text The string to sanitize.
+* @returns The sanitized string with control characters replaced by spaces.
+* @internal
+*/
+function sanitizeForTransport(text) {
+	return text.replace(/[\t\n\r\0]/g, " ");
+}
+/**
+* Escapes literal values that would otherwise be interpreted as transport
+* directives.  Escape the escape prefix itself so decoding is unambiguous.
+* @param text The literal suggestion text.
+* @returns The sanitized and, if necessary, escaped literal text.
+* @internal
+*/
+function encodeLiteral(text) {
+	const sanitized = sanitizeForTransport(text);
+	return sanitized.startsWith("__FILE__:") || sanitized.startsWith("__LITERAL__:") ? `__LITERAL__:${sanitized}` : sanitized;
+}
+/**
+* The Bash shell completion generator.
+* @since 0.6.0
+*/
+const bash = {
+	name: "bash",
+	generateScript(programName, args = []) {
+		validateProgramName(programName);
+		return `
+function _${programName} () {
+  COMPREPLY=()
+  local __raw_current="\${COMP_WORDS[COMP_CWORD]}"
+  local current="" __quote="" __char __next __index __quote_offset=0
+  local __file_mode=0
+  if [[ $(type -t compopt) == builtin ]]; then
+    compopt +o filenames 2>/dev/null || true
+  fi
+  # Dequote the shell word without evaluating filename contents.  Readline
+  # returns escaped words after Tab, and users may start with an open quote.
+  for ((__index=0; __index<\${#__raw_current}; __index++)); do
+    __char="\${__raw_current:__index:1}"
+    if [[ -z "$__quote" ]]; then
+      case "$__char" in
+        \\\\) ((++__index)); current+="\${__raw_current:__index:1}" ;;
+        \\'|\\") __quote="$__char"; __quote_offset=\${#current} ;;
+        *) current+="$__char" ;;
+      esac
+    elif [[ "$__quote" == "'" ]]; then
+      if [[ "$__char" == "'" ]]; then
+        __quote=""
+      else
+        current+="$__char"
+      fi
+    else
+      case "$__char" in
+        \\") __quote="" ;;
+        \\\\)
+          __next="\${__raw_current:__index+1:1}"
+          case "$__next" in
+            \\$|\\\`|\\"|\\\\)
+              ((++__index)); current+="$__next" ;;
+            *) current+="$__char" ;;
+          esac ;;
+        *) current+="$__char" ;;
+      esac
+    fi
+  done
+  local __tilde_pattern='^(~[a-zA-Z0-9_.+-]*)(/.*)?$'
+  local __tilde_glob_pattern='^(~[a-zA-Z0-9_.+-]*)(/.*)?$'
+  local prev=("\${COMP_WORDS[@]:1:COMP_CWORD-1}")
+  # Bash splits unquoted '=' at its default word breaks. Reassemble only
+  # adjacent fragments, including further word breaks inside a joined value,
+  # leaving whitespace-separated arguments intact.
+  local __plain_current="$current" __remove="" __word __joined=0
+  local __raw_joined_current="$__raw_current"
+  local -a __raw_offsets=() __raw_quotes=()
+  if [[ \${COMP_LINE+x} ]]; then
+    local -a __words=()
+    local __rest="$COMP_LINE" __previous="" __space __valid=1 __i __j=0
+    local __shell_quote="" __shell_escape=0 __boundary=0 __previous_boundary=0 __scan __symbol __shell_dollar=0
+    # Reconstruct the prefix at the cursor, leaving any suffix to Readline.
+    if [[ \${COMP_POINT+x} ]]; then
+      __rest="\${COMP_LINE:0:COMP_POINT}"
+    fi
+    for ((__i=0; __i<=COMP_CWORD; __i++)); do
+      __word="\${COMP_WORDS[__i]}"
+      __space=0
+      while [[ "$__rest" == [[:space:]]* ]]; do
+        __space=1
+        __rest="\${__rest:1}"
+      done
+      if (( __i == COMP_CWORD && \${#__rest} < \${#__word} )); then
+        __word="\${__word:0:\${#__rest}}"
+      fi
+      if [[ "\${__rest:0:\${#__word}}" != "$__word" ]]; then
+        __valid=0
+        break
+      fi
+      # Quoted or escaped operators belong to words; bare operators separate
+      # shell syntax even when no whitespace surrounds a redirection.
+      __boundary=0
+      for ((__scan=0; __scan<\${#__word}; __scan++)); do
+        __symbol="\${__word:__scan:1}"
+        if (( __shell_escape )); then
+          __shell_escape=0
+        elif [[ "$__shell_quote" == ansi ]]; then
+          if [[ "$__symbol" == '\\' ]]; then __shell_escape=1
+          elif [[ "$__symbol" == "'" ]]; then __shell_quote=""; fi
+        elif [[ "$__shell_quote" == "'" ]]; then
+          [[ "$__symbol" == "'" ]] && __shell_quote=""
+        elif [[ "$__symbol" == '\\' ]]; then
+          __shell_escape=1
+        elif [[ -n "$__shell_quote" ]]; then
+          [[ "$__symbol" == "$__shell_quote" ]] && __shell_quote=""
+        else
+          case "$__symbol" in
+            "'")
+              if (( __shell_dollar )); then __shell_quote=ansi
+              else __shell_quote="'"; fi ;;
+            '"') __shell_quote='"' ;;
+            '$') __shell_dollar=1 ;;
+            '>'|'<'|'|'|'&'|';'|'('|')') __boundary=1 ;;
+          esac
+        fi
+        [[ "$__symbol" == '$' && -z "$__shell_quote" ]] || __shell_dollar=0
+      done
+      if (( __i > 1 && !__space && !__boundary && !__previous_boundary )) &&
+          { [[ -n "$__word" && -z "\${__word//=/}" ]] ||
+            [[ -n "$__previous" && -z "\${__previous//=/}" ]] ||
+            [[ "\${__words[__j-1]}" == [-/+]* ]] ||
+            [[ "$__word" == =* && "\${__words[__j-1]}" == [-/+]* ]]; }; then
+        __words[__j-1]+="$__word"
+      else
+        __words[__j]="$__word"
+        ((++__j))
+      fi
+      __rest="\${__rest:\${#__word}}"
+      __previous="$__word"
+      __previous_boundary=$__boundary
+    done
+    if (( __valid )); then
+      current="\${__words[__j-1]}"
+      __raw_joined_current="$current"
+      prev=("\${__words[@]:1:__j-2}")
+      # Bash passes the fragment Readline will replace as the second argument,
+      # which is empty when the cursor follows a word-break character.
+      if [[ \${2+x} ]]; then
+        __remove="\${current:0:\${#current}-\${#2}}"
+      elif [[ -n "$__raw_current" && -z "\${__raw_current//=/}" ]]; then
+        __remove="$current"
+      else
+        __remove="\${current:0:\${#current}-\${#__raw_current}}"
+      fi
+      # Decode joined shell words without evaluating substitutions. Keep quote
+      # state across the reassembled fragments and decode the preserved prefix
+      # separately so trimming uses the same representation as suggestions.
+      __words[__j]="$__remove"
+      local __decoded __decoded_option=0 __before_quote __join_quote __char __next __k __ansi __part __digits __code __join_quote_offset
+      for ((__i=1; __i<=__j; __i++)); do
+        __word="\${__words[__i]}"
+        __decoded=""; __join_quote=""; __join_quote_offset=0
+        for ((__k=0; __k<\${#__word}; __k++)); do
+          __char="\${__word:__k:1}"
+          __before_quote="$__join_quote"
+          if [[ -z "$__join_quote" ]]; then
+            case "$__char" in
+              '\\') ((++__k)); __decoded+="\${__word:__k:1}" ;;
+              '$')
+                if [[ "\${__word:__k+1:1}" == "'" ]]; then
+                  __join_quote=ansi; __join_quote_offset=\${#__decoded}; __ansi=""; ((++__k))
+                elif [[ "\${__word:__k+1:1}" == '"' ]]; then
+                  __join_quote='"'; __join_quote_offset=\${#__decoded}; ((++__k))
+                else __decoded+="$__char"; fi ;;
+              "'"|'"') __join_quote="$__char"; __join_quote_offset=\${#__decoded} ;;
+              *) __decoded+="$__char" ;;
+            esac
+          elif [[ "$__join_quote" == ansi ]]; then
+            if [[ "$__char" == "'" ]]; then
+              printf -v __part '%b' "$__ansi"
+              __decoded+="$__part"; __join_quote=""
+            elif [[ "$__char" == '\\' ]]; then
+              ((++__k)); __next="\${__word:__k:1}"
+              case "$__next" in
+                [0-7])
+                  __digits="$__next"
+                  while (( \${#__digits} < 3 )) && [[ "\${__word:__k+1:1}" == [0-7] ]]; do
+                    ((++__k)); __digits+="\${__word:__k:1}"
+                  done
+                  __ansi+='\\0'"$__digits" ;;
+                c)
+                  __next="\${__word:__k+1:1}"
+                  if [[ -n "$__next" && "$__next" != "'" ]]; then
+                    ((++__k)); printf -v __code '%d' "'$__next"
+                    if [[ "$__next" == '?' ]]; then __code=127
+                    else __code=$((__code & 31)); fi
+                    printf -v __part '\\\\%03o' "$__code"
+                    __ansi+="$__part"
+                  else __ansi+='\\\\c'; fi ;;
+                "'"|'"'|'?') __ansi+="$__next" ;;
+                *) __ansi+='\\'"$__next" ;;
+              esac
+            else __ansi+="$__char"; fi
+          elif [[ "$__join_quote" == "'" ]]; then
+            if [[ "$__char" == "'" ]]; then __join_quote=""
+            else __decoded+="$__char"; fi
+          else
+            case "$__char" in
+              '"') __join_quote="" ;;
+              '\\')
+                __next="\${__word:__k+1:1}"
+                case "$__next" in
+                  '$'|'\`'|'"'|'\\') ((++__k)); __decoded+="$__next" ;;
+                  *) __decoded+="$__char" ;;
+                esac ;;
+              *) __decoded+="$__char" ;;
+            esac
+          fi
+          if (( __i == __j - 1 )) &&
+              { [[ ! \${__raw_offsets[\${#__decoded}]+x} ]] ||
+                [[ -n "$__before_quote" && -z "$__join_quote" ]]; }; then
+            __raw_offsets[\${#__decoded}]=$((__k + 1))
+            __raw_quotes[\${#__decoded}]="$__join_quote"
+          fi
+        done
+        if [[ "$__join_quote" == ansi ]]; then
+          printf -v __part '%b' "$__ansi"
+          __decoded+="$__part"
+        fi
+        # Shell syntax may precede the option prefix. Decide from decoded text,
+        # retaining the existing native-file handling for non-option words.
+        if [[ "$__decoded" == [-/+]* ]] || (( __i == __j && __decoded_option )); then
+          if (( __i == __j - 1 )); then
+            __decoded_option=1
+            __quote="$__join_quote"
+            [[ "$__quote" == ansi ]] && __quote="'"
+            __quote_offset=$__join_quote_offset
+          fi
+          __words[__i]="$__decoded"
+        fi
+      done
+      if [[ "\${__words[__j-1]}" == -*=* || "\${__words[__j-1]}" == /*:* || "\${__words[__j-1]}" != "$__raw_current" ]]; then
+        current="\${__words[__j-1]}"
+        __joined=1
+      else
+        current="$__plain_current"
+        __words[__j]=""
+      fi
+      prev=("\${__words[@]:1:__j-2}")
+      __remove="\${__words[__j]}"
+    fi
+  fi
+
+  # Joined file directives retain the exact option prefix and metadata chosen
+  # by the parser; do not infer option boundaries through speculative retries.
+  local __protocol_current="$__raw_current"
+  (( __joined )) && __protocol_current="$current"
+  local -a __lines=() __replies=()
+  local line __reply_prefix="" __file_current="$current" __literal=0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -n "$line" ]] && __lines+=("$line")
+  done < <(${programName} ${args.map((arg) => `'${arg.replace(/'/g, "'\\''")}'`).join(" ")} "\${prev[@]}" "$__protocol_current" 2>/dev/null)
+  for line in "\${__lines[@]}"; do
+    COMPREPLY=()
+    __reply_prefix=""
+    __file_current="$current"
+    __literal=0
+    # Protocol tags are case-sensitive even when nocasematch is enabled.
+    if [ "\${line:0:12}" = '__LITERAL__:' ]; then
+      line="\${line#__LITERAL__:}"
+      __literal=1
+    elif [ "\${line:0:16}" = '__JOINED_FILE__:' ]; then
+      line="\${line#__JOINED_FILE__:}"
+      __reply_prefix="\${line%%:*}"
+      __reply_prefix="\${__reply_prefix//%3A/:}"
+      __reply_prefix="\${__reply_prefix//%25/%}"
+      line="__FILE__:\${line#*:}"
+      __file_current="\${current:\${#__reply_prefix}}"
+    fi
+    local __raw_file_current="$__raw_current" __file_quote_offset=$__quote_offset __file_tilde_quoted=0
+    if [[ -n "$__reply_prefix" ]]; then
+      local __raw_offset="\${__raw_offsets[\${#__reply_prefix}]:-\${#__reply_prefix}}"
+      __raw_file_current="\${__raw_joined_current:__raw_offset}"
+      # Quoting may start before the option name and remain active at the
+      # delimiter. Keep that context when deciding whether tilde is literal.
+      if [[ -n "\${__raw_quotes[\${#__reply_prefix}]-}" ]]; then
+        __file_tilde_quoted=1
+      fi
+      if (( __file_quote_offset >= \${#__reply_prefix} )); then
+        __file_quote_offset=$((__file_quote_offset - \${#__reply_prefix}))
+      fi
+    fi
+    if [ "$__literal" = 0 ] && [ "\${line:0:9}" = '__FILE__:' ]; then
+      # Parse file completion directive:
+      # __FILE__:type:extensions:pattern:hidden[:insertion_prefix]
+      local insertion_prefix="" __key_current="$__file_current"
+      IFS=':' read -r _ type extensions pattern hidden insertion_prefix <<< "$line"
+      extensions="\${extensions//,\\./,}"; extensions="\${extensions#.}"
+      pattern="\${pattern//%3A/:}"; pattern="\${pattern//%25/%}"
+      insertion_prefix="\${insertion_prefix//%3A/:}"; insertion_prefix="\${insertion_prefix//%25/%}"
+      local __reply_start=\${#COMPREPLY[@]}
+
+      # Inserted keys are not filesystem paths.  Match only the value part,
+      # then restore the key once the file candidates have been filtered.
+      if [[ -n "$insertion_prefix" ]] &&
+          [ "\${pattern:0:\${#insertion_prefix}}" = "$insertion_prefix" ] &&
+          [ "\${__file_current:0:\${#insertion_prefix}}" = "$insertion_prefix" ]; then
+        pattern="\${pattern:\${#insertion_prefix}}"
+        __file_current="\${__file_current:\${#insertion_prefix}}"
+        if [ "\${__raw_file_current:0:\${#insertion_prefix}}" = "$insertion_prefix" ]; then
+          __raw_file_current="\${__raw_file_current:\${#insertion_prefix}}"
+        fi
+      else
+        insertion_prefix=""
+      fi
+
+      # path() echoes the raw shell word as its pattern.  Once dequoted,
+      # use the literal current-word prefix instead of the escaped pattern.
+      if [[ "$pattern" == "$__raw_file_current" && "$__file_current" != "$__raw_file_current" ]] ||
+          { [[ -n "$__reply_prefix" ]] && [ "$pattern" = "$__file_current" ] &&
+            { [[ "$pattern" != *[\*\?]* ]] || [ "$__raw_file_current" != "$__file_current" ]; }; }; then
+        pattern=""
+      fi
+
+      # Save and adjust glob/shell options for safe file completion
+      local __dotglob_was_set=0 __failglob_was_set=0 __noglob_was_set=0
+      local __globignore_was_set=0 __saved_globignore="\${GLOBIGNORE-}"
+      [[ \${GLOBIGNORE+x} == x ]] && __globignore_was_set=1
+      shopt -q dotglob && __dotglob_was_set=1
+      shopt -q failglob && __failglob_was_set=1
+      [[ $- == *f* ]] && __noglob_was_set=1
+      # Unset GLOBIGNORE before enabling dotglob because unsetting
+      # GLOBIGNORE implicitly clears dotglob in Bash
+      shopt -u failglob 2>/dev/null
+      set +f
+      unset GLOBIGNORE
+
+      # Expand tilde prefix for file globbing
+      local __glob_current="$__file_current" __tilde_prefix="" __tilde_expanded=""
+      if [[ $__file_tilde_quoted == 0 && "$__raw_file_current" == "~"* && "$__file_current" =~ $__tilde_pattern ]]; then
+        __tilde_prefix="\${BASH_REMATCH[1]}"
+        eval "__tilde_expanded=\$__tilde_prefix" 2>/dev/null || true
+        if [[ -n "$__tilde_expanded" && "$__tilde_expanded" != "$__tilde_prefix" ]]; then
+          __glob_current="\${__tilde_expanded}\${__file_current#\$__tilde_prefix}"
+        else
+          __tilde_prefix=""
+        fi
+      fi
+
+      # When a pattern is specified, use it as the glob base instead of the
+      # current word so that completions enumerate the pattern's directory.
+      # However, if the user has already typed beyond the pattern (e.g.,
+      # pattern="src/" and current="src/ma"), preserve the typed suffix
+      # for incremental filtering.
+      local __from_pattern=0 __filter_pattern=0 __pattern_prefix=""
+      local __pattern_tilde_prefix="" __pattern_tilde_expanded=""
+      if [[ -n "$pattern" ]]; then
+        # Normalize leading ./ so that ./src/ma matches pattern src/
+        local __norm_current="\${__file_current#./}"
+        local __norm_pattern="\${pattern#./}"
+        # For wildcard patterns, compare only the directory prefix before
+        # any wildcards so that typing src/ma narrows src/*.ts correctly
+        local __compare_pattern="$__norm_pattern"
+        if [[ "$__compare_pattern" == *[\*\?]* ]]; then
+          __compare_pattern="\${__compare_pattern%%[\*\?]*}"
+          [[ "$__compare_pattern" == */* ]] && __compare_pattern="\${__compare_pattern%/*}/" || __compare_pattern=""
+        fi
+        local __extends_pattern=0
+        if [[ ( -n "$__compare_pattern" || -n "$__norm_current" ) && \${#__norm_current} -ge \${#__compare_pattern} && "\${__norm_current:0:\${#__compare_pattern}}" == "$__compare_pattern" && "$__file_current" != "$pattern" ]]; then
+          __extends_pattern=1
+        fi
+        if (( __extends_pattern )) && [[ "$__norm_pattern" != *[\*\?]* ]]; then
+          # User has typed beyond or an equivalent form of the pattern
+          true
+        else
+          # Wildcards keep their file filter while the typed prefix narrows
+          # the resulting paths. Save the expanded prefix before using pattern.
+          if [[ "$__norm_pattern" == *[\*\?]* ]]; then
+            __filter_pattern=1
+            __pattern_prefix="$__glob_current"
+            # An unquoted value equal to its wildcard is a complete search
+            # pattern, not a literal filename prefix to filter against.
+            if [ "$__file_current" = "$pattern" ] && [ "$__raw_file_current" = "$__file_current" ]; then
+              __pattern_prefix=""
+            fi
+            __pattern_tilde_prefix="$__tilde_prefix"
+            __pattern_tilde_expanded="$__tilde_expanded"
+          fi
+          __from_pattern=1
+          # Reset tilde state from the current-word expansion so that a
+          # non-tilde pattern is not rewritten through stale tilde state
+          __tilde_prefix=""
+          __tilde_expanded=""
+          __glob_current="$pattern"
+          if [[ "$pattern" =~ $__tilde_glob_pattern ]]; then
+            __tilde_prefix="\${BASH_REMATCH[1]}"
+            eval "__tilde_expanded=\$__tilde_prefix" 2>/dev/null || true
+            if [[ -n "$__tilde_expanded" && "$__tilde_expanded" != "$__tilde_prefix" ]]; then
+              __glob_current="\${__tilde_expanded}\${pattern#\$__tilde_prefix}"
+            else
+              __tilde_prefix=""
+            fi
+          fi
+          # If the glob base is a directory without a trailing slash,
+          # append one so that the glob enumerates its contents
+          if [[ -d "$__glob_current" && "$__glob_current" != */ ]]; then
+            __glob_current="$__glob_current/"
+          fi
+        fi
+      fi
+
+      # Enable dotglob when hidden files are requested, or when the user
+      # is already navigating inside a hidden directory (e.g., ~/.config/nvim/)
+      # This runs after tilde expansion so that paths like ~/.config/ are
+      # checked against the expanded path, not the literal ~ string.
+      local __inside_hidden_path=0
+      local __hidden_directory_pattern='/[.]([^./][^/]*|[.][^/]+)/'
+      if [[ "/\${__glob_current%/}/" =~ $__hidden_directory_pattern ||
+            "/\${__pattern_prefix%/}/" =~ $__hidden_directory_pattern ]]; then
+        __inside_hidden_path=1
+      fi
+      # Also check if the current prefix explicitly targets hidden entries
+      # (e.g., user typed "." or ".e" to complete .env)
+      local __prefix_targets_hidden=0
+      local __prefix_base="\${__glob_current##*/}"
+      if [[ -n "$__pattern_prefix" ]]; then __prefix_base="\${__pattern_prefix##*/}"; fi
+      [[ "$__prefix_base" == .* ]] && __prefix_targets_hidden=1
+      if [[ "$hidden" == "1" || "$__inside_hidden_path" == "1" || "$__prefix_targets_hidden" == "1" ]]; then shopt -s dotglob; fi
+
+      # Pre-expand file candidates.  When the glob base came from the
+      # program's pattern and contains wildcard characters (* or ?),
+      # expand it as data with shell globbing. Empty IFS avoids splitting paths;
+      # NUL records preserve spaces and newlines without requiring mapfile.
+      # Shell expansion respects dotglob on older Bash versions as well.
+      # Otherwise append * to treat it as a prefix.
+      # Only * and ? are wildcard syntax; escape brackets, backslashes, and
+      # extended-glob operators so other pattern characters stay literal.
+      local -a __candidates=()
+      if [[ "$__from_pattern" == "1" && "$__glob_current" == *[\*\?]* ]]; then
+        local __pathname_glob="" __glob_char __glob_index
+        for ((__glob_index=0; __glob_index<\${#__glob_current}; __glob_index++)); do
+          __glob_char="\${__glob_current:__glob_index:1}"
+          case "$__glob_char" in
+            '['|']'|'\\'|'('|')'|'|'|'+'|'@'|'!')
+              __pathname_glob+="\\\\$__glob_char" ;;
+            *) __pathname_glob+="$__glob_char" ;;
+          esac
+        done
+        [[ "$type" == "directory" ]] && __pathname_glob="\${__pathname_glob%/}"
+        local __glob_dir="\${__pathname_glob%/*}"
+        [[ "$__glob_dir" == "$__pathname_glob" ]] && __glob_dir="."
+        [[ -z "$__glob_dir" ]] && __glob_dir="/"
+        local __navigation_dir="" __basename_glob="\${__pathname_glob##*/}"
+        # Once an offered directory is entered, keep the basename filter but
+        # enumerate there. Only descendants of matching pattern bases qualify.
+        if [[ "$__pattern_prefix" == */* ]]; then
+          local __typed_dir="\${__pattern_prefix%/*}" __base_dir __norm_base __norm_dir
+          # Resolve directory ancestry in subshells, preserving the typed spelling
+          # for insertion. The trailing slash also preserves newline-ending names.
+          if __norm_dir=$(CDPATH= builtin cd -P -- "$__typed_dir" >/dev/null 2>&1 && printf '%s/' "\${PWD%/}"); then
+            while IFS= read -r -d '' __base_dir; do
+              [[ -d "$__base_dir" ]] || continue
+              __norm_base=$(CDPATH= builtin cd -P -- "$__base_dir" >/dev/null 2>&1 && printf '%s/' "\${PWD%/}") || continue
+              if [ "\${__norm_dir:0:\${#__norm_base}}" = "$__norm_base" ]; then
+                __navigation_dir="$__typed_dir"
+                break
+              fi
+            done < <(IFS=; printf '%s\\0' $__glob_dir)
+          fi
+        fi
+        local __candidate
+        while IFS= read -r -d '' __candidate; do
+          if [[ -e "$__candidate" || -L "$__candidate" ]]; then
+            [[ -d "$__candidate" ]] && __candidate="\${__candidate%/}"
+            __candidates+=("$__candidate")
+          fi
+        done < <(
+          IFS=
+          if [[ -n "$__navigation_dir" ]]; then
+            printf '%s\\0' "$__navigation_dir"/$__basename_glob
+          else
+            printf '%s\\0' $__pathname_glob
+          fi
+        )
+        # For file/any modes, also include directories from the base
+        # directory for navigation even when the glob itself does not
+        # match directory names.  Skip this for directory mode so that
+        # the pattern's basename filter is respected.
+        if [[ "$type" != "directory" ]]; then
+          local __d
+          local __directory_pattern="\${__glob_dir%/}/*/"
+          while IFS= read -r -d '' __d; do
+            [[ -d "$__d" ]] || continue
+            __d="\${__d%/}"
+            __candidates+=("$__d")
+          done < <(
+            IFS=
+            if [[ -n "$__navigation_dir" ]]; then
+              printf '%s\\0' "$__navigation_dir"/*/
+            else
+              printf '%s\\0' $__directory_pattern
+            fi
+          )
+        fi
+      else
+        __candidates=("$__glob_current"*)
+        # Remove no-match sentinel (bash returns the literal pattern).
+        # Also check -L for dangling symlinks which are valid candidates.
+        if [[ \${#__candidates[@]} -eq 1 && ! -e "\${__candidates[0]}" && ! -L "\${__candidates[0]}" ]]; then
+          __candidates=()
+        fi
+      fi
+
+      if (( __filter_pattern )); then
+        local __nocasematch_was_set=0
+        shopt -q nocasematch && __nocasematch_was_set=1
+        if shopt -q nocaseglob; then shopt -s nocasematch; else shopt -u nocasematch; fi
+        local -a __filtered_candidates=()
+        for __candidate in "\${__candidates[@]}"; do
+          if [[ "$__candidate" == "$__pattern_prefix"* ||
+              "\${__candidate#./}" == "\${__pattern_prefix#./}"* ]]; then
+            if [[ "$__pattern_prefix" == ./* && "$__candidate" != ./* ]]; then
+              __candidate="./$__candidate"
+            elif [[ "$__pattern_prefix" != ./* && "$__pattern_prefix" != . ]]; then
+              __candidate="\${__candidate#./}"
+            fi
+            __filtered_candidates+=("$__candidate")
+          fi
+        done
+        if (( __nocasematch_was_set )); then shopt -s nocasematch; else shopt -u nocasematch; fi
+        __candidates=("\${__filtered_candidates[@]}")
+      fi
+
+      # Generate file completions based on type
+      case "$type" in
+        file)
+          # Complete files and directories (directories for navigation)
+          if [[ -n "$extensions" ]]; then
+            # Files with extension filtering + directories
+            local ext_pattern="\${extensions//,/|}"
+            ext_pattern='\\.('"$ext_pattern"')$'
+            for item in "\${__candidates[@]}"; do
+              if [[ -d "$item" ]]; then
+                COMPREPLY+=("$item/")
+              elif [[ -f "$item" && "$item" =~ $ext_pattern ]]; then
+                COMPREPLY+=("$item")
+              fi
+            done
+          else
+            # Complete files and directories for navigation
+            for item in "\${__candidates[@]}"; do
+              if [[ -d "$item" ]]; then
+                COMPREPLY+=("$item/")
+              elif [[ -f "$item" ]]; then
+                COMPREPLY+=("$item")
+              fi
+            done
+          fi
+          ;;
+        directory)
+          # Complete directories only
+          for dir in "\${__candidates[@]}"; do
+            [[ -d "$dir" ]] && COMPREPLY+=("$dir/")
+          done
+          ;;
+        any)
+          # Complete both files and directories
+          if [[ -n "$extensions" ]]; then
+            # Files with extension filtering + directories
+            # Files with extension filtering
+            local ext_pattern="\${extensions//,/|}"
+            ext_pattern='\\.('"$ext_pattern"')$'
+            for item in "\${__candidates[@]}"; do
+              if [[ -d "$item" ]]; then
+                COMPREPLY+=("$item/")
+              elif [[ ( -e "$item" || -L "$item" ) && "$item" =~ $ext_pattern ]]; then
+                COMPREPLY+=("$item")
+              fi
+            done
+          else
+            # Complete files and directories, add slash to directories
+            for item in "\${__candidates[@]}"; do
+              if [[ -d "$item" ]]; then
+                COMPREPLY+=("$item/")
+              # Use -e || -L to include non-regular files (sockets, FIFOs, dangling symlinks)
+              elif [[ -e "$item" || -L "$item" ]]; then
+                COMPREPLY+=("$item")
+              fi
+            done
+          fi
+          ;;
+      esac
+
+      # Restore tilde prefix in completion results
+      if (( __filter_pattern )); then
+        __tilde_prefix="$__pattern_tilde_prefix"
+        __tilde_expanded="$__pattern_tilde_expanded"
+      fi
+      if [[ -n "$__tilde_prefix" &&
+            ( -z "$__quote" || $__file_quote_offset -gt 0 ) ]]; then
+        local __i
+        for __i in "\${!COMPREPLY[@]}"; do
+          COMPREPLY[\$__i]="\${COMPREPLY[\$__i]/#\$__tilde_expanded/\$__tilde_prefix}"
+        done
+      fi
+
+      # Restore glob/shell options
+      # Restore GLOBIGNORE before dotglob because assigning GLOBIGNORE
+      # implicitly enables dotglob in Bash
+      if [[ "$__globignore_was_set" == "1" ]]; then GLOBIGNORE="$__saved_globignore"; fi
+      if [[ "$__dotglob_was_set" == "0" ]]; then shopt -u dotglob; else shopt -s dotglob; fi
+      if [[ "$__failglob_was_set" == "1" ]]; then shopt -s failglob; fi
+      if [[ "$__noglob_was_set" == "1" ]]; then set -f; fi
+
+      # Readline appends directory separators when it receives the full path.
+      # Midword quotes still need ours because replies omit the typed prefix.
+      if [[ -n "$__quote" && $__file_quote_offset -eq 0 ]]; then
+        local __reply_index
+        for ((__reply_index=__reply_start; __reply_index<\${#COMPREPLY[@]}; __reply_index++)); do
+          COMPREPLY[__reply_index]="\${COMPREPLY[__reply_index]%/}"
+        done
+      fi
+
+      # Readline replaces only the text after an open quote.  Remove the
+      # already typed prefix so it is not inserted a second time.
+      # Joined replies are trimmed once against __remove after restoring option=,
+      # and keyed replies once their key has been restored.
+      if [[ -n "$__quote" && $__file_quote_offset -gt 0 && -z "$__reply_prefix" && -z "$insertion_prefix" ]]; then
+        local __quote_prefix="\${__file_current:0:__file_quote_offset}"
+        local __reply_index
+        for ((__reply_index=__reply_start; __reply_index<\${#COMPREPLY[@]}; __reply_index++)); do
+          COMPREPLY[__reply_index]="\${COMPREPLY[__reply_index]#"$__quote_prefix"}"
+        done
+      fi
+
+      # Readline expands a leading tilde in a returned filename even when the
+      # user did not type one.  Keep such local paths explicitly relative.
+      if [[ ( "$__raw_file_current" != "~"* || $__file_tilde_quoted == 1 ) && -z "$__tilde_prefix" ]]; then
+        local __reply_index
+        for ((__reply_index=__reply_start; __reply_index<\${#COMPREPLY[@]}; __reply_index++)); do
+          if [[ "\${COMPREPLY[__reply_index]}" =~ $__tilde_glob_pattern ]]; then
+            COMPREPLY[__reply_index]="./\${COMPREPLY[__reply_index]}"
+          fi
+        done
+      fi
+
+      # Bash 5.3 leaves substitutions unescaped inside an open double quote.
+      # Earlier versions already escape them during filename processing.
+      if [[ "$__quote" == '"' &&
+            ( \${BASH_VERSINFO[0]} -gt 5 ||
+              ( \${BASH_VERSINFO[0]} -eq 5 && \${BASH_VERSINFO[1]} -ge 3 ) ) &&
+            $(type -t compopt) == builtin ]]; then
+        local __escaped_reply __escape_index __reply_index
+        for ((__reply_index=__reply_start; __reply_index<\${#COMPREPLY[@]}; __reply_index++)); do
+          __escaped_reply=""
+          for ((__escape_index=0; __escape_index<\${#COMPREPLY[__reply_index]}; __escape_index++)); do
+            __char="\${COMPREPLY[__reply_index]:__escape_index:1}"
+            __next="\${COMPREPLY[__reply_index]:__escape_index+1:1}"
+            if [[ "$__char" == '\\' &&
+                  ( "$__next" == '$' || "$__next" == '\`' ) ]]; then
+              __escaped_reply+="\\\\$__char"
+            elif [[ "$__char" == '$' || "$__char" == '\`' ]]; then
+              __escaped_reply+="\\\\$__char"
+            else
+              __escaped_reply+="$__char"
+            fi
+          done
+          COMPREPLY[__reply_index]="$__escaped_reply"
+        done
+      fi
+
+      # Filter out hidden files unless requested
+      if [[ "$hidden" != "1" && "$__inside_hidden_path" == "0" && "$__prefix_targets_hidden" == "0" ]]; then
+        local filtered=()
+        local __name
+        for item in "\${COMPREPLY[@]}"; do
+          __name="\${item%/}"; __name="\${__name##*/}"
+          if [[ "$__name" != .* ]]; then
+            filtered+=("$item")
+          fi
+        done
+        COMPREPLY=("\${filtered[@]}")
+      fi
+      if [[ -n "$insertion_prefix" ]]; then
+        local __reply_index
+        for ((__reply_index=__reply_start; __reply_index<\${#COMPREPLY[@]}; __reply_index++)); do
+          COMPREPLY[__reply_index]="$insertion_prefix\${COMPREPLY[__reply_index]}"
+        done
+        if [[ -n "$__quote" && $__file_quote_offset -gt 0 && -z "$__reply_prefix" ]]; then
+          local __quote_prefix="\${__key_current:0:__file_quote_offset}"
+          for ((__reply_index=__reply_start; __reply_index<\${#COMPREPLY[@]}; __reply_index++)); do
+            COMPREPLY[__reply_index]="\${COMPREPLY[__reply_index]#"$__quote_prefix"}"
+          done
+        fi
+      fi
+      if [[ \${#COMPREPLY[@]} -gt $__reply_start ]]; then __file_mode=1; fi
+    else
+      # Regular literal completion
+      COMPREPLY+=("$line")
+    fi
+    for __word in "\${COMPREPLY[@]}"; do
+      __replies+=("$__reply_prefix$__word")
+    done
+  done
+  COMPREPLY=()
+  for __word in "\${__replies[@]}"; do
+    if [[ "\${__word:0:\${#__remove}}" == "$__remove" ]]; then
+      COMPREPLY+=("\${__word:\${#__remove}}")
+    fi
+  done
+  if (( \${#COMPREPLY[@]} > 1 )) && command -v sort >/dev/null 2>&1; then
+    # Sort shell-escaped keys, not filenames: each key occupies one line even
+    # when a candidate contains tabs or newlines. Keep the first occurrence's
+    # index, then restore the original order without evaluating escaped data.
+    # This works without associative arrays or NUL-aware sort on Bash 3.2.
+    local -a __unique_replies=()
+    local __index __key __last_key=""
+    while IFS= read -r __index; do
+      __unique_replies+=("\${COMPREPLY[__index]}")
+    done < <(
+      for ((__index=0; __index<\${#COMPREPLY[@]}; __index++)); do
+        printf '%q\\t%d\\n' "\${COMPREPLY[__index]}" "$__index"
+      done |
+        LC_ALL=C sort -t $'\\t' -k1,1 -k2,2n |
+        {
+          while IFS=$'\\t' read -r __key __index; do
+            if [ "$__key" != "$__last_key" ]; then
+              printf '%s\\n' "$__index"
+              __last_key="$__key"
+            fi
+          done
+        } | LC_ALL=C sort -n
+    )
+    COMPREPLY=("\${__unique_replies[@]}")
+  fi
+  if [[ $__file_mode == 1 && $(type -t compopt) == builtin ]]; then
+    compopt -o filenames 2>/dev/null || true
+  fi
+}
+
+# Bash 3.2 has no compopt: use filename quoting for all candidates there.
+if [[ $(type -t compopt) == builtin ]]; then
+  complete -F _${programName} -- ${programName}
+else
+  complete -o filenames -F _${programName} -- ${programName}
+fi
+    `;
+	},
+	*encodeSuggestions(suggestions) {
+		let i = 0;
+		for (const suggestion of suggestions) {
+			if (i > 0) yield "\n";
+			const joined = getJoinedFileSuggestion(suggestion);
+			if (joined !== void 0) {
+				if (joined.literal && suggestion.kind === "literal") {
+					yield encodeBashLiteral(suggestion.text);
+					yield "\n";
+				}
+				for (const [index, { prefix, file }] of joined.files.entries()) {
+					if (index > 0) yield "\n";
+					yield `__JOINED_FILE__:${encodePattern(prefix)}:${file.type}:${encodeExtensions(file.extensions)}:${encodePattern(sanitizeForTransport(file.pattern ?? ""))}:${file.includeHidden ? "1" : "0"}${encodeFilePrefix(file)}`;
+				}
+			} else if (suggestion.kind === "literal") yield encodeBashLiteral(suggestion.text);
+			else {
+				const extensions = encodeExtensions(suggestion.extensions);
+				const hidden = suggestion.includeHidden ? "1" : "0";
+				const pattern = encodePattern(suggestion.pattern ?? "");
+				yield `__FILE__:${suggestion.type}:${extensions}:${pattern}:${hidden}${encodeFilePrefix(suggestion)}`;
+			}
+			i++;
+		}
+	}
+};
+/**
+* The Zsh shell completion generator.
+* @since 0.6.0
+*/
+const zsh = {
+	name: "zsh",
+	generateScript(programName, args = []) {
+		validateProgramName(programName);
+		const escapedArgs = args.map((arg) => `'${arg.replace(/'/g, "'\\''")}'`).join(" ");
+		const functionName = /[.-]/.test(programName) ? `_optique:${programName}` : `_${programName}`;
+		const fixedGlobFunction = "__optique-fixed-glob-" + Array.from(programName, (character) => character.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+		return `#compdef ${programName}
+function ${functionName} () {
+  # Completion fields omit surrounding quotes, unlike words[CURRENT].
+  # Single-quoted fields are already literal; other fields retain escapes.
+  local current="\$IPREFIX\$PREFIX\$SUFFIX\$ISUFFIX"
+  local __logical_prefix="\$IPREFIX\$PREFIX"
+  # Let zsh match the suffix when completing in the middle of a word.
+  if [[ -o complete_in_word ]]; then
+    current="\$__logical_prefix"
+  fi
+  if [[ "\$compstate[quote]" == '\"' ]]; then
+    # Restore the omitted quoting context before removing shell escapes.
+    # In double quotes, a backslash before an ordinary character is literal.
+    current="\$QIPREFIX\$current\${QISUFFIX:-\$compstate[quote]}"
+    __logical_prefix="\$QIPREFIX\$__logical_prefix\$compstate[quote]"
+    current="\${(Q)current}"
+    __logical_prefix="\${(Q)__logical_prefix}"
+  elif [[ "\$compstate[quote]" != "'" ]]; then
+    current="\${(Q)current}"
+    __logical_prefix="\${(Q)__logical_prefix}"
+  fi
+  local -a prev
+  # Extract previous arguments, skipping empty ones
+  prev=()
+  local i
+  for (( i=2; i < CURRENT; i++ )); do
+    if [[ -n "\$words[i]" ]]; then
+      prev+=("\${(Q)words[i]}")
+    fi
+  done
+
+  # Call the completion function and capture output
+  local output
+  if (( \${#prev[@]} == 0 )); then
+    output=\$(${programName} ${escapedArgs} "\$current" 2>/dev/null)
+  else
+    output=\$(${programName} ${escapedArgs} "\${prev[@]}" "\$current" 2>/dev/null)
+  fi
+
+  # Split output into lines and process each line
+  local -a completions descriptions
+  local line value desc
+  local has_file_completion=0
+
+  while IFS= read -r line; do
+    if [[ -n "\$line" ]]; then
+      # Split by null character - first part is value, second is description
+      value=\${line%%\$'\\0'*}
+      desc=\${line#*\$'\\0'}
+      desc=\${desc%%\$'\\0'*}
+
+      local __literal=0
+      if [[ "\$value" == __LITERAL__:* ]]; then
+        value="\${value#__LITERAL__:}"
+        __literal=1
+      fi
+      if [[ \$__literal == 0 && "\$value" == __FILE__:* ]]; then
+        # Parse file completion directive: __FILE__:type:extensions:pattern:hidden
+        local type extensions pattern hidden insertion_prefix
+        IFS=':' read -r _ type extensions pattern hidden insertion_prefix <<< "\$value"
+        local __decoded_pattern="\$pattern"
+        __decoded_pattern="\${__decoded_pattern//\\%3A/:}"; __decoded_pattern="\${__decoded_pattern//\\%25/%}"
+        insertion_prefix="\${insertion_prefix//\\%3A/:}"; insertion_prefix="\${insertion_prefix//\\%25/%}"
+        local __saved_prefix="\$PREFIX" __saved_iprefix="\$IPREFIX"
+        local __saved_current="\$current" __saved_logical_prefix="\$__logical_prefix"
+        if [[ -n "\$insertion_prefix" && "\$__decoded_pattern" == "\$insertion_prefix"* &&
+              "\$PREFIX" == "\$insertion_prefix"* &&
+              "\$__logical_prefix" == "\$insertion_prefix"* &&
+              "\$current" == "\$insertion_prefix"* ]]; then
+          pattern="\${__decoded_pattern#"\$insertion_prefix"}"
+          PREFIX="\${PREFIX#"\$insertion_prefix"}"
+          IPREFIX="\$IPREFIX\$insertion_prefix"
+          # Compare file patterns with the value part, not the inserted key.
+          current="\${current#"\$insertion_prefix"}"
+          __logical_prefix="\${__logical_prefix#"\$insertion_prefix"}"
+        else
+          # Preserve legacy decoding for directives without active metadata.
+          pattern="\${pattern//%3A/:}"; pattern="\${pattern//%25/%}"
+        fi
+        has_file_completion=1
+
+        # Native completion helpers expect normal zsh glob grouping even if
+        # the caller enabled SH_GLOB in their shell options.
+        local __was_sh_glob=0
+        [[ -o sh_glob ]] && __was_sh_glob=1
+        unsetopt sh_glob
+        local __was_extended_glob=0
+        [[ -o extended_glob ]] && __was_extended_glob=1
+        local __was_sh_word_split=0
+        [[ -o sh_word_split ]] && __was_sh_word_split=1
+        unsetopt sh_word_split
+
+        # Enable glob_dots when hidden files are requested so that
+        # _files and _directories include dot-prefixed entries
+        local __was_glob_dots=0
+        [[ -o glob_dots ]] && __was_glob_dots=1
+        if [[ "\$hidden" == "1" ]]; then setopt glob_dots; fi
+
+        # When a pattern is specified, override PREFIX so that _files and
+        # _directories enumerate the pattern's directory instead of the
+        # current word.  If the user has already typed beyond the pattern,
+        # keep PREFIX unchanged for incremental narrowing.
+        local __fixed_glob=0
+        local -a __fixed_matches
+        local __initial_file_pattern="" __initial_directory="" __initial_leaf=""
+        if [[ ( "\$type" == "file" || "\$type" == "any" || "\$type" == "directory" ) &&
+              -z "\$current\$PREFIX\$SUFFIX" &&
+              -z "\${compstate[pattern_match]}" &&
+              "\$pattern" != /* && "\$pattern" != "~"* ]]; then
+          if [[ "\$pattern" == */* ]]; then
+            __initial_directory="\${pattern%/*}/"
+          fi
+          __initial_leaf="\${pattern##*/}"
+          # Native -g filters are split as shell words and use extended glob
+          # syntax. Keep unsupported filename forms on the existing path.
+          if [[ "\$__initial_leaf" == *[\*\?]* &&
+                "\$__initial_directory" != *[\*\?]* &&
+                "\$__initial_directory" != *["[]()"]* &&
+                "\$__initial_leaf" != *["[]"]* &&
+                "\$__initial_leaf" != *'\\'* &&
+                "\$__initial_leaf" != *[[:space:]]* &&
+                "\$__initial_leaf" != *["#~^()|<>;&"]* &&
+                "\$__initial_leaf" != *"'"* && "\$__initial_leaf" != *'"'* ]]; then
+            __initial_file_pattern="\$__initial_leaf"
+            # Only the literal directory belongs in PREFIX. Quote it so
+            # spaces and shell metacharacters remain literal path text.
+            if [[ -n "\$__initial_directory" ]]; then
+              PREFIX="\${(q)__initial_directory}"
+            fi
+          fi
+        fi
+        local __saved_pattern_match="\$compstate[pattern_match]"
+        local __pattern_match_changed=0
+        # path() echoes current as its pattern.  Keep zsh's escaped PREFIX
+        # in that case instead of reinterpreting logical text as shell syntax.
+        if [[ -n "\$pattern" && "\$pattern" != "\$current" && -z "\$__initial_file_pattern" ]]; then
+          # Normalize leading ./ so that ./src/ma matches pattern src/
+          local __norm_prefix="\${__logical_prefix#./}"
+          local __norm_pattern="\${pattern#./}"
+          local __compare_pattern="\$__norm_pattern"
+          if [[ "\$__compare_pattern" == *[\*\?]* ]]; then
+            __compare_pattern="\${__compare_pattern%%[\*\?]*}"
+            [[ "\$__compare_pattern" == */* ]] && __compare_pattern="\${__compare_pattern%/*}/" || __compare_pattern=""
+          fi
+          if [[ ( -n "\$__compare_pattern" || -n "\$__norm_prefix" ) && \${#__norm_prefix} -ge \${#__compare_pattern} && "\${__norm_prefix[1,\${#__compare_pattern}]}" == "\$__compare_pattern" && "\$__logical_prefix" != "\$pattern" ]]; then
+            # Keep the typed prefix, but retain a fixed file glob separately.
+            if [[ "\$type" != "directory" && "\$__norm_pattern" == *[\*\?]* ]]; then
+              __fixed_glob=1
+              local __fixed_was_glob_dots=0
+              [[ -o glob_dots ]] && __fixed_was_glob_dots=1
+              if [[ "\$PREFIX" == .* || "\$PREFIX" == */.* ]]; then setopt glob_dots; fi
+              # Keep qualifiers in a string so sourcing also works with SH_GLOB.
+              local __fixed_pattern="" __glob_char="" __glob_previous=""
+              local __glob_escaped=0
+              local __glob_class=0 __glob_class_start=0 __glob_class_nested=""
+              local -i __glob_index
+              for (( __glob_index=1; __glob_index <= \${#pattern}; __glob_index++ )); do
+                __glob_char="\${pattern[__glob_index]}"
+                if [[ "\$__glob_class" == "1" ]]; then
+                  # Class members are already literal.  Preserve leading ]
+                  # and nested POSIX classes without adding backslashes.
+                  __fixed_pattern+="\$__glob_char"
+                  if [[ -n "\$__glob_class_nested" ]]; then
+                    if [[ "\$__glob_char" == "]" && "\$__glob_previous" == "\$__glob_class_nested" ]]; then
+                      __glob_class_nested=""
+                    fi
+                  elif [[ "\$__glob_char" == "[" && "\${pattern[__glob_index+1]}" == ":" ]]; then
+                    __glob_class_nested="\${pattern[__glob_index+1]}"
+                    __glob_class_start=0
+                  elif [[ "\$__glob_char" == "]" && "\$__glob_class_start" == "0" ]]; then
+                    __glob_class=0
+                  elif [[ "\$__glob_class_start" == "1" && ( "\$__glob_char" == "!" || "\$__glob_char" == "^" ) &&
+                          ( "\${pattern[__glob_index+1]}" != "]" || "\${pattern[__glob_index+2,-1]}" == *']'* ) ]]; then
+                    __glob_class_start=2
+                  else
+                    __glob_class_start=0
+                  fi
+                  __glob_previous="\$__glob_char"
+                  continue
+                fi
+                if [[ "\$__glob_escaped" == "1" ]]; then
+                  __fixed_pattern+="\$__glob_char"
+                  __glob_escaped=0
+                  __glob_previous=""
+                  continue
+                fi
+                if [[ "\$__glob_char" == "\\\\" ]]; then
+                  __fixed_pattern+="\$__glob_char"
+                  __glob_escaped=1
+                elif [[ "\$__glob_char" == "[" ]]; then
+                  __fixed_pattern+="\$__glob_char"
+                  __glob_class=1
+                  __glob_class_start=1
+                elif [[ "\$__glob_char" == [#^~\\(\\)\\|\\<\\>] &&
+                        ! ( "\$__glob_char" == "~" && "\$__glob_index" == "1" ) ]]; then
+                  # Keep class negation and leading home expansion; escape
+                  # extended-glob operators in literal pathname components.
+                  __fixed_pattern+="\\\\\$__glob_char"
+                else
+                  __fixed_pattern+="\$__glob_char"
+                fi
+                __glob_previous="\$__glob_char"
+              done
+              __fixed_pattern+="(#qN)"
+              __fixed_matches=( \${~__fixed_pattern} )
+              __fixed_matches=( "\${(@)__fixed_matches:a}" )
+              # Hidden parents widen fixed matches, not native child suggestions.
+              if [[ "\$__fixed_was_glob_dots" == "0" && "\${PREFIX##*/}" != .* ]]; then unsetopt glob_dots; fi
+            fi
+          else
+            local __native_pattern="\$pattern"
+            # Initial globs use the conservative native filters above.
+            # Retained input and protected markers still need pattern matching.
+            if [[ -n "\$compstate[context]" && "\$pattern" == *[\\*\\?\\[]* &&
+                  ( -n "\$current" || "\$pattern" == *'$'* || "\$pattern" == *'\`'* ) ]]; then
+              compstate[pattern_match]='*'
+              __pattern_match_changed=1
+            fi
+            # Native helpers expand substitutions, tilde names and executable
+            # glob qualifiers.  Input-derived patterns must keep these literal.
+            # Ordinary fixed glob/tilde patterns retain their native behavior.
+            local __tilde_name="\${pattern#\\~}"
+            __tilde_name="\${__tilde_name%%/*}"
+            local -a match mbegin mend
+            local __code_qualifier=0
+            local __fixed_qualifier_base=""
+            local __safe_qualifiers='([-/F.@=p*rwxAIERWXsStUG^MTNDn,]|[ugdl]<->|[amc]([Mwhmsd]|)([-+]|)<->|L([kKmMgGtTpP]|)([-+]|)<->|[oO][nLlamcdN])##'
+            local __qualifier_pattern="\$pattern" __qualifier
+            while _have_glob_qual "\$__qualifier_pattern" complete; do
+              __qualifier="\${match[5]#\\#q}"
+              __qualifier_pattern="\$match[2]"
+              # A numeric sense (+1) is not a function qualifier (+name).
+              # Accept only bounded attribute/sort syntax in this exception.
+              # Expand the pattern at runtime after unsetting SH_GLOB.
+              if [[ "\$__qualifier" == \${~__safe_qualifiers} ]]; then
+                __fixed_qualifier_base="\$__qualifier_pattern"
+              elif [[ "\$__qualifier" == *[e+]* ]]; then
+                __code_qualifier=1
+              fi
+            done
+            # Partial overlaps with complete backend classes/groups remain
+            # syntax. A complete input-provided expression can be literal.
+            local -a __syntax_starts=() __syntax_ends=() __group_stack=()
+            local -i __scan_index __class_begin=0 __member_begin=0
+            local __scan_char __nested_class=""
+            for (( __scan_index=1; __scan_index <= \${#pattern}; __scan_index++ )); do
+              __scan_char="\${pattern[__scan_index]}"
+              if [[ "\$__scan_char" == '\\' ]]; then
+                (( __scan_index++ ))
+              elif (( __class_begin )); then
+                if [[ "\$__scan_char" == '[' && "\${pattern[__scan_index+1]}" == [:.=] ]]; then
+                  __nested_class="\${pattern[__scan_index+1]}"
+                elif [[ -n "\$__nested_class" && "\$__scan_char" == "\$__nested_class" && "\${pattern[__scan_index+1]}" == ']' ]]; then
+                  (( __scan_index++ ))
+                  __nested_class=""
+                elif [[ -z "\$__nested_class" && "\$__scan_char" == ']' ]] && (( __scan_index > __member_begin )); then
+                  __syntax_starts+=("\$__class_begin")
+                  __syntax_ends+=("\$__scan_index")
+                  __class_begin=0
+                elif (( __scan_index == __member_begin )) &&
+                     [[ "\$__scan_char" == '!' || "\$__scan_char" == '^' ]] &&
+                     [[ "\${pattern[__scan_index+1]}" != ']' || "\${pattern[__scan_index+2,-1]}" == *']'* ]]; then
+                  (( __member_begin++ ))
+                fi
+              elif [[ "\$__scan_char" == '[' ]]; then
+                __class_begin=\$__scan_index
+                __member_begin=\$(( __scan_index + 1 ))
+              elif [[ "\$__scan_char" == '(' ]]; then
+                __group_stack+=("\$__scan_index")
+              elif [[ "\$__scan_char" == ')' ]] && (( \${#__group_stack} )); then
+                __syntax_starts+=("\${__group_stack[-1]}")
+                __syntax_ends+=("\$__scan_index")
+                __group_stack[-1]=()
+              fi
+            done
+            # Search retained input only where it cannot split fixed syntax.
+            local __input_part="\$current"
+            local __backend_prefix="\$pattern" __backend_suffix=""
+            local __search_pattern __candidate_prefix
+            local -i __search_offset __overlap_start __overlap_end __range_index __syntax_overlap
+            local -i __fixed_tilde_end=0
+            local __tilde_expression='([+-]|[+-]<->|[[:alnum:]_.-]#)'
+            if [[ "\$pattern" == '~'* &&
+                  "\$__tilde_name" == \${~__tilde_expression} ]]; then
+              __fixed_tilde_end=\$(( \${#__tilde_name} + 1 ))
+            fi
+            while [[ -n "\$__input_part" ]]; do
+              __search_pattern="\$pattern"
+              __search_offset=0
+              while [[ "\$__search_pattern" == *"\$__input_part"* ]]; do
+                __candidate_prefix="\${__search_pattern%%"\$__input_part"*}"
+                __overlap_start=\$(( __search_offset + \${#__candidate_prefix} + 1 ))
+                __overlap_end=\$(( __overlap_start + \${#__input_part} - 1 ))
+                __syntax_overlap=0
+                # Leading home/directory-stack/named-directory syntax belongs
+                # to the fixed pattern, even when the input overlaps it.
+                if (( __fixed_tilde_end && __overlap_start <= __fixed_tilde_end )); then
+                  __syntax_overlap=1
+                fi
+                for (( __range_index=1; __range_index <= \${#__syntax_starts}; __range_index++ )); do
+                  if (( __overlap_start <= __syntax_ends[__range_index] &&
+                        __overlap_end >= __syntax_starts[__range_index] &&
+                        ( __overlap_start > __syntax_starts[__range_index] ||
+                          __overlap_end < __syntax_ends[__range_index] ) )); then
+                    __syntax_overlap=1
+                    break
+                  fi
+                done
+                # Every position in a recognized fixed attribute qualifier
+                # is backend syntax, including its closing parenthesis.
+                if [[ "\$__fixed_qualifier_base" == *[\\*\\?\\]] ]] &&
+                   (( __overlap_end > \${#__fixed_qualifier_base} )); then
+                  __syntax_overlap=1
+                fi
+                if (( ! __syntax_overlap )); then
+                  if (( __overlap_start == 1 )); then
+                    __backend_prefix=""
+                  else
+                    __backend_prefix="\${pattern[1,__overlap_start-1]}"
+                  fi
+                  __backend_suffix="\${pattern[__overlap_end+1,-1]}"
+                  break 2
+                fi
+                __search_offset=\$__overlap_start
+                __search_pattern="\${pattern[__overlap_start+1,-1]}"
+              done
+              __input_part="\${__input_part[2,-1]}"
+            done
+            local __quoted_input="\${(q)__input_part}"
+            # Pattern matching removes quoting differently from normal
+            # completion.  Character classes keep these characters literal.
+            if [[ -n "\$compstate[pattern_match]" ]]; then
+              __quoted_input="\${(b)__input_part}"
+              __quoted_input="\${__quoted_input//\\\$/[\\\$]}"
+              __quoted_input="\${__quoted_input//\\\`/[\\\`]}"
+            fi
+            if [[ "\$pattern" == *'$'* || "\$pattern" == *'\`'* ||
+                  ( "\$pattern" == '~'* && "\$__tilde_name" == *[^[:alnum:]_.+-]* ) ]] ||
+               (( __code_qualifier )); then
+              __native_pattern="\${(q)pattern}"
+              local __backend_pattern="\$__backend_prefix\$__backend_suffix"
+              local __backend_tilde="\${__backend_pattern#\\~}"
+              __backend_tilde="\${__backend_tilde%%/*}"
+              local __unsafe_backend_qualifier=0
+              __qualifier_pattern="\$__backend_pattern"
+              while _have_glob_qual "\$__qualifier_pattern" complete; do
+                __qualifier="\${match[5]#\\#q}"
+                __qualifier_pattern="\$match[2]"
+                if [[ "\$__qualifier" != \${~__safe_qualifiers} ]]; then
+                  __unsafe_backend_qualifier=1
+                fi
+              done
+              # Retain trusted wildcards and safe attribute qualifiers when
+              # all executable syntax belongs to the quoted input.
+              if [[ -n "\$__input_part" &&
+                    "\$__backend_pattern" != *'$'* &&
+                    "\$__backend_pattern" != *'\`'* &&
+                    ( "\$__backend_pattern" != '~'* ||
+                      "\$__backend_tilde" != *[^[:alnum:]_.+-]* ) ]] &&
+                 (( ! __unsafe_backend_qualifier )); then
+                __native_pattern="\$__backend_prefix\$__quoted_input\$__backend_suffix"
+              elif [[ "\$__backend_pattern" != *'$('* &&
+                      "\$__backend_pattern" != *'\${'* &&
+                      "\$__backend_pattern" != *'$['* &&
+                      ( "\$pattern" != '~'* ||
+                        "\$__tilde_name" != *[^[:alnum:]_.+-]* ) ]] &&
+                   (( ! __unsafe_backend_qualifier )); then
+                # Fixed patterns also need literal substitution markers,
+                # without quoting their wildcards or safe qualifiers.
+                local __dollar='\\\$'
+                local __backtick='\\\`'
+                if [[ -n "\$compstate[pattern_match]" ]]; then
+                  __dollar='[\$]'
+                  __backtick='[\`]'
+                fi
+                # Existing glob classes already protect their markers.
+                local -a __backend_parts=()
+                local __part __escaped __char __class_kind
+                local -i __index __in_class __class_start
+                for __part in "\$__backend_prefix" "\$__backend_suffix"; do
+                  __escaped=""
+                  __in_class=0
+                  __class_kind=""
+                  for (( __index=1; __index <= \${#__part}; __index++ )); do
+                    __char="\${__part[__index]}"
+                    if [[ "\$__char" == '\\' ]]; then
+                      __escaped+="\$__char\${__part[__index+1]}"
+                      (( __index++ ))
+                      continue
+                    elif (( __in_class )); then
+                      if [[ "\$__char" == '[' && "\${__part[__index+1]}" == [:.=] ]]; then
+                        __class_kind="\${__part[__index+1]}"
+                      elif [[ -n "\$__class_kind" && "\$__char" == "\$__class_kind" && "\${__part[__index+1]}" == ']' ]]; then
+                        __escaped+="\$__char]"
+                        (( __index++ ))
+                        __class_kind=""
+                        continue
+                      elif [[ -z "\$__class_kind" && "\$__char" == ']' ]] && (( __index > __class_start )); then
+                        __in_class=0
+                      elif (( __index == __class_start )) && [[ "\$__char" == '!' || "\$__char" == '^' ]]; then
+                        (( __class_start++ ))
+                      fi
+                    elif [[ "\$__char" == '[' ]]; then
+                      __in_class=1
+                      __class_start=$(( __index + 1 ))
+                    elif [[ "\$__char" == '$' ]]; then
+                      __char="\$__dollar"
+                    elif [[ "\$__char" == '\`' ]]; then
+                      __char="\$__backtick"
+                    fi
+                    __escaped+="\$__char"
+                  done
+                  __backend_parts+=("\$__escaped")
+                done
+                __backend_prefix="\${__backend_parts[1]}"
+                __backend_suffix="\${__backend_parts[2]}"
+                __native_pattern="\$__backend_prefix\$__quoted_input\$__backend_suffix"
+              fi
+            else
+              # Quote retained metacharacters, including segments made only
+              # of them.  Wildcard-only overlap remains backend syntax.
+              if [[ "\$__input_part" == *[\\\\\\(\\)\\[\\#\\^\\|\\~\\<\\>\\*\\?]* &&
+                    "\$__input_part" != [\\*\\?]## ]]; then
+                __native_pattern="\$__backend_prefix\$__quoted_input\$__backend_suffix"
+              fi
+            fi
+            PREFIX="\$__native_pattern"
+            # Match simple fixed tilde globs through native -g filters. The
+            # pattern matcher otherwise treats the leading ~ as glob syntax,
+            # even after _path_files has expanded it for filesystem lookup.
+            if (( __fixed_tilde_end )) && [[ -z "\$__input_part" &&
+                  "\$__native_pattern" == "\$pattern" && "\$pattern" == */* ]]; then
+              __initial_directory="\${pattern%/*}/"
+              __initial_leaf="\${pattern##*/}"
+              if [[ "\$__initial_leaf" == *[\*\?]* &&
+                    "\$__initial_directory" != *[\*\?]* &&
+                    "\$__initial_directory" != *["[]()"]* &&
+                    "\$__initial_leaf" != *["[]()#~^|<>;&"]* &&
+                    "\$__initial_leaf" != *'\\'* &&
+                    "\$__initial_leaf" != *[[:space:]]* &&
+                    "\$__initial_leaf" != *"'"* && "\$__initial_leaf" != *'"'* ]]; then
+                __initial_file_pattern="\$__initial_leaf"
+                PREFIX="\$__initial_directory"
+                compstate[pattern_match]=""
+                __pattern_match_changed=1
+              fi
+            fi
+          fi
+        fi
+
+        local ext_pattern=""
+        if [[ -n "\$extensions" ]]; then
+          if [[ "\$extensions" == *,* ]]; then
+            ext_pattern="*.(\${extensions//,/|})"
+          else
+            ext_pattern="*.\$extensions"
+          fi
+        fi
+        # _wanted/_next_label write to the named explanation parameter.
+        # Keep it local for every file directive, including directory/any.
+        local -a expl=()
+        # Use zsh's native file completion
+        case "\$type" in
+          file|any)
+            if [[ "\$type" == "file" || -n "\$__initial_file_pattern" ]]; then
+              # Regular-file suggestions retain symlinked files; initial
+              # any globs use a non-directory qualifier instead.
+              local file_pattern="\${ext_pattern:-*}(#q-.)"
+              if [[ "\$__fixed_glob" == "1" ]]; then
+                file_pattern="\${ext_pattern:-*}(#q-.e:${fixedGlobFunction}:)"
+              fi
+              if [[ -n "\$__initial_file_pattern" ]]; then
+                local __file_qualifier="-."
+                [[ "\$type" == "any" ]] && __file_qualifier="^-/"
+                local -a __initial_file_patterns=()
+                if [[ -n "\$extensions" ]]; then
+                  setopt extended_glob
+                  local __initial_extension
+                  for __initial_extension in "\${(@s:,:)extensions}"; do
+                    __initial_file_patterns+=("(\${__initial_file_pattern}~^*.\${__initial_extension})(#q\${__file_qualifier})")
+                  done
+                else
+                  __initial_file_patterns=("\${__initial_file_pattern}(#q\${__file_qualifier})")
+                fi
+                file_pattern="\${(j: :)__initial_file_patterns}"
+              fi
+              local file_pattern_prefix="\$PREFIX"
+              local -a match mbegin mend
+              # Native qualifier copying concatenates flags with the explicit
+              # regular-file group.  Keep backend attributes in their own group.
+              if [[ -n "\$compstate[pattern_match]" && -z "\$SUFFIX" ]]; then
+                local file_qualifier file_qualifiers=""
+                while _have_glob_qual "\$file_pattern_prefix" complete; do
+                  file_qualifier="\${match[5]#\\#q}"
+                  file_pattern_prefix="\$match[2]"
+                  file_qualifiers="(#q\$file_qualifier)\$file_qualifiers"
+                done
+                if [[ -n "\$file_qualifiers" ]]; then
+                  file_pattern+="\$file_qualifiers"
+                fi
+              fi
+              local file_subtree_pattern="**/*(#q/N)"
+              local -a file_subtree=() file_recursive_patterns=()
+              local -a file_tags=(files directories)
+              local file_recursive_pattern file_directory file_prefix file_tag
+              if [[ -n "\$__initial_file_pattern" || -z "\$ext_pattern" ]] &&
+                 zstyle -t ":completion:\${curcontext}:" list-dirs-first; then
+                file_tags=(directories files)
+              fi
+              _tags "\${file_tags[@]}"
+              while _tags; do
+                local file_matched=0
+                for file_tag in "\${file_tags[@]}"; do
+                  if [[ "\$file_tag" == directories ]]; then
+                    local file_tag_prefix="\$PREFIX"
+                    PREFIX="\$file_pattern_prefix"
+                    while _next_label directories expl directory; do
+                      # File qualifiers constrain final results, not the
+                      # directories needed to navigate to those results.
+                      _path_files -/ "\${expl[@]}" && file_matched=1
+                    done
+                    PREFIX="\$file_tag_prefix"
+                  else
+                    local file_tag_prefix="\$PREFIX"
+                    PREFIX="\$file_pattern_prefix"
+                    while _next_label files expl file; do
+                      local -a file_ignore=() file_ignore_args=()
+                      # Explicit globs bypass automatic fignore.  Apply it only
+                      # when the tag has not supplied its own ignore patterns.
+                      if [[ -z "\$__initial_file_pattern" && -z "\$ext_pattern" && ( "\$__fixed_glob" != "1" || "\$pattern" == "*" ) && -z "\$_comp_no_ignore" && -n "\$FIGNORE" ]] && (( \${#_comp_ignore[@]} == 0 )); then
+                        file_ignore=("?*\${^fignore[@]}")
+                        file_ignore_args=(-F file_ignore)
+                      fi
+                      if _path_files -g "\${file_pattern}" "\${expl[@]}" "\${file_ignore_args[@]}"; then
+                        file_matched=1
+                      elif [[ ( -n "\$__initial_file_pattern" || -z "\$ext_pattern" ) && "\$PREFIX\$SUFFIX" != */* ]] &&
+                           zstyle -a ":completion:\${curcontext}:files" recursive-files file_recursive_patterns; then
+                        # Match _files' recursive fallback, retaining the same
+                        # file filter and tag-specific ignore options.
+                        for file_recursive_pattern in "\${file_recursive_patterns[@]}"; do
+                          if [[ "\$PWD/" = \${~file_recursive_pattern} ]]; then
+                            if (( \${#file_subtree[@]} == 0 )); then
+                              file_subtree=(\${~file_subtree_pattern})
+                            fi
+                            for file_directory in "\${file_subtree[@]}"; do
+                              file_prefix="\$PREFIX"
+                              PREFIX="\$file_directory/\$PREFIX"
+                              _path_files -g "\${file_pattern}" "\${expl[@]}" "\${file_ignore_args[@]}" && file_matched=1
+                              PREFIX="\$file_prefix"
+                            done
+                            break
+                          fi
+                        done
+                      fi
+                    done
+                    PREFIX="\$file_tag_prefix"
+                  fi
+                done
+                (( file_matched )) && break
+              done
+            elif [[ -n "\$ext_pattern" || "\$__fixed_glob" == "1" ]]; then
+              local file_pattern="\${ext_pattern}(#q^-/)"
+              if [[ "\$__fixed_glob" == "1" ]]; then
+                # Put the predicate before ^, which negates later qualifiers.
+                file_pattern="\${ext_pattern:-*}(#qe:${fixedGlobFunction}:^-/)"
+              fi
+              _wanted files expl file _path_files -g "\${file_pattern}"
+              _wanted directories expl directory _path_files -/
+            else
+              _files
+            fi
+            ;;
+          directory)
+            if [[ -n "\$__initial_file_pattern" ]]; then
+              # -/ would add every directory alongside the filtered glob.
+              _wanted directories expl directory _path_files -g "\${__initial_file_pattern}(#q-/)"
+            else
+              _directories
+            fi
+            ;;
+        esac
+        # Restore PREFIX and glob_dots to their previous state
+        PREFIX="\$__saved_prefix"
+        IPREFIX="\$__saved_iprefix"
+        current="\$__saved_current"
+        __logical_prefix="\$__saved_logical_prefix"
+        if [[ "\$__was_extended_glob" == "1" ]]; then setopt extended_glob; else unsetopt extended_glob; fi
+        if (( __pattern_match_changed )); then
+          compstate[pattern_match]="\$__saved_pattern_match"
+        fi
+        if [[ "\$__was_sh_glob" == "1" ]]; then setopt sh_glob; else unsetopt sh_glob; fi
+        if [[ "\$__was_sh_word_split" == "1" ]]; then setopt sh_word_split; else unsetopt sh_word_split; fi
+        if [[ "\$__was_glob_dots" == "1" ]]; then setopt glob_dots; else unsetopt glob_dots; fi
+      else
+        # Regular literal completion
+        if [[ -n "\$value" ]]; then
+          completions+=("\$value")
+          descriptions+=("\$desc")
+        fi
+      fi
+    fi
+  done <<< "\$output"
+
+  # Add literal completions with descriptions if we have any
+  if (( \${#completions[@]} > 0 )); then
+    # Prepare completion with descriptions for _describe
+    local -a matches
+    local -i i
+    local __match
+    for (( i=1; i <= \${#completions[@]}; i++ )); do
+      # _describe uses backslashes to escape its colon separator.
+      __match="\${completions[i]//\\\\/\\\\\\\\}"
+      __match="\${__match//:/\\\\:}"
+      if [[ -n "\${descriptions[i]}" ]]; then
+        matches+=("\$__match:\${descriptions[i]}")
+      else
+        matches+=("\$__match")
+      fi
+    done
+    if [[ -n "\$QISUFFIX" ]]; then
+      # A closing quote already exists; do not append a space inside it.
+      _describe 'commands' matches -S ''
+    else
+      _describe 'commands' matches
+    fi
+  fi
+}
+
+function ${fixedGlobFunction} () {
+  local __fixed_candidate="\${REPLY:a}"
+  (( \${__fixed_matches[(Ie)\$__fixed_candidate]} ))
+}
+
+if (( $+functions[compdef] )); then
+  compdef ${functionName} ${programName}
+fi
+
+# An autoloaded file runs as a function body.  Dispatch its initial request;
+# sourcing the file only defines and registers the completion helper.
+if [[ \$ZSH_EVAL_CONTEXT == *:loadautofunc || \$ZSH_EVAL_CONTEXT == *:shfunc ]]; then
+  ${functionName} "\$@"
+fi
+    `;
+	},
+	*encodeSuggestions(suggestions) {
+		for (const suggestion of suggestions) if (suggestion.kind === "literal") {
+			const description = suggestion.description == null ? "" : sanitizeForTransport(formatMessage(suggestion.description, { colors: false }));
+			yield `${encodeLiteral(suggestion.text)}\0${description}\0`;
+		} else {
+			const extensions = encodeExtensions(suggestion.extensions);
+			const hidden = suggestion.includeHidden ? "1" : "0";
+			const description = suggestion.description == null ? "" : sanitizeForTransport(formatMessage(suggestion.description, { colors: false }));
+			const pattern = encodePattern(suggestion.pattern ?? "");
+			yield `__FILE__:${suggestion.type}:${extensions}:${pattern}:${hidden}${encodeFilePrefix(suggestion)}\0${description}\0`;
+		}
+	}
+};
+/**
+* The fish shell completion generator.
+* @since 0.6.0
+*/
+const fish = {
+	name: "fish",
+	generateScript(programName, args = []) {
+		validateProgramName(programName);
+		const escapedArgs = args.map((arg) => `'${arg.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`).join(" ");
+		const functionName = `__${programName}_complete`;
+		return `
+function ${functionName}
+    set -l tokens (commandline -poc)
+    set -l current (commandline -ct)
+
+    # commandline -poc decodes previous tokens, but commandline -ct returns
+    # the current token as typed.  Decode its quotes and escapes as well.
+    # Keep the token as typed if decoding fails or yields a newline or tab,
+    # which completion output cannot carry.
+    set -l __raw_current "$current"
+    set -l __decoded (string unescape -- "$current")
+    or begin
+        # string unescape rejects an unfinished trailing backslash.  fish
+        # keeps it literally inside single quotes, which also keep a " as
+        # is, and otherwise waits for the character it escapes.
+        set -l __prefix (string replace -r '\\\\\\\\$' '' -- "$current")
+        set -l __probe (string unescape -- "$__prefix\\"")
+        set -l __plain (string unescape -- "$__prefix")
+        if test "$__probe" = "$__plain\\""
+            set __decoded (string unescape -- "$current\\\\")
+        else
+            set __decoded (string unescape -- "$__prefix")
+        end
+    end
+    and test (count $__decoded) -eq 1
+    and not string match -qr '\\t' -- "$__decoded"
+    and set current "$__decoded"
+
+    # Extract previous arguments (skip the command name)
+    set -l prev
+    set -l count (count $tokens)
+    if test $count -gt 1
+        set prev $tokens[2..$count]
+    end
+
+    # Call completion command and capture output
+${escapedArgs ? `    set -l output (${programName} ${escapedArgs} $prev $current 2>/dev/null)\n` : `    set -l output (${programName} $prev $current 2>/dev/null)\n`}
+    # Process each line of output
+    for line in $output
+        set -l literal 0
+        if string match -q '__LITERAL__:*' -- $line
+            set line (string sub -s 13 -- $line)
+            set literal 1
+        end
+        if test $literal -eq 0; and string match -q '__FILE__:*' -- $line
+            # Parse file completion directive: __FILE__:type:extensions:pattern:hidden
+            set -l directive (string split \\t -- $line)[1]
+            set -l parts (string split ':' -- $directive)
+            set -l type $parts[2]
+            set -l extensions $parts[3]
+            set -l pattern (string replace -a '%25' '%' -- (string replace -a '%3A' ':' -- $parts[4]))
+            set -l hidden $parts[5]
+            set -l insertion_prefix ""
+            if test (count $parts) -ge 6
+                set insertion_prefix (string replace -a '%25' '%' -- (string replace -a '%3A' ':' -- $parts[6]))
+            end
+            set -l saved_current "$current"
+            set -l saved_raw_current "$__raw_current"
+            set -l prefix_length (string length -- "$insertion_prefix")
+            if test $prefix_length -gt 0
+                and test (string sub -l $prefix_length -- "$pattern") = "$insertion_prefix"
+                and test (string sub -l $prefix_length -- "$current") = "$insertion_prefix"
+                set -l start (math $prefix_length + 1)
+                set pattern (string sub -s $start -- "$pattern")
+                set current (string sub -s $start -- "$current")
+                # Keep the raw word aligned so an unquoted key is not mistaken
+                # for quoting when comparing it with the decoded value.
+                if test (string sub -l $prefix_length -- "$__raw_current") = "$insertion_prefix"
+                    set __raw_current (string sub -s $start -- "$__raw_current")
+                end
+            else
+                set insertion_prefix ""
+            end
+
+            # path() echoes the current word as its pattern.  When that word
+            # was quoted or escaped, treat the echo as the typed word rather
+            # than as a pattern from the program.
+            if test "$current" != "$__raw_current"; and test "$pattern" = "$current"
+                set pattern ""
+            end
+
+            # When a pattern is specified, use it as the glob base instead
+            # of the current word.  If the user has already typed beyond the
+            # pattern (e.g., pattern="src/" and current="src/ma"), keep the
+            # current word for incremental narrowing.
+            set -l glob_base $current
+            set -l __tilde_prefix ""
+            set -l __from_pattern 0
+            if test -n "$pattern"
+                # Normalize leading ./ so that ./src/ma matches pattern src/
+                set -l __norm_current (string replace -r '^\\./' '' -- "$current")
+                set -l __norm_pattern (string replace -r '^\\./' '' -- "$pattern")
+                # For wildcard patterns, compare only the directory prefix.
+                # Use a regex: fish wildcards have no character classes.
+                # Only the basename can hold wildcards; a ? or * in a
+                # directory name such as What?/ is literal.
+                set -l __compare_pattern "$__norm_pattern"
+                if string match -qr '[*?][^/]*$' -- "$__compare_pattern"
+                    set __compare_pattern (string replace -r '[^/]*$' '' -- "$__compare_pattern")
+                end
+                set -l __cp_len (string length -- "$__compare_pattern")
+                set -l __nc_len (string length -- "$__norm_current")
+                if begin; test -n "$__compare_pattern"; or test -n "$__norm_current"; end
+                    and test $__nc_len -ge $__cp_len
+                    and test (string sub -l $__cp_len -- "$__norm_current") = "$__compare_pattern"
+                    and test "$current" != "$pattern"
+                    set glob_base $current
+                else
+                    set glob_base $pattern
+                    set __from_pattern 1
+                end
+            end
+
+            # Expand tilde prefix for globbing — fish does not expand ~
+            # inside variable substitutions, so replace it with $HOME.  Like
+            # fish itself, keep a quoted or escaped tilde in the word literal.
+            if test $__from_pattern -eq 1; or string match -q '~*' -- "$__raw_current"
+                if string match -q '~/*' -- "$glob_base"
+                    set __tilde_prefix "~"
+                    set glob_base (string replace -r '^~' "$HOME" -- "$glob_base")
+                else if string match -q '~' -- "$glob_base"
+                    set __tilde_prefix "~"
+                    set glob_base "$HOME/"
+                end
+            end
+
+            # If the glob base is a directory without a trailing slash,
+            # append one so that the glob enumerates its contents
+            if test -d "$glob_base"; and not string match -q '*/' -- "$glob_base"
+                set glob_base "$glob_base/"
+            end
+
+            # Pre-expand file candidates.  When the glob base came from
+            # the program's pattern and its basename contains * or ?, use
+            # it as the complete glob expression.  Otherwise append * as a
+            # prefix, so a literal ? in a directory name such as What?/
+            # still lists that directory.  A pattern equal to the current
+            # word is the typed text echoed back (as path() does), so its
+            # ? and * are literal characters, not wildcards.
+            # Note: [ is NOT treated as a glob because it commonly
+            # appears in literal filenames like [draft] or foo[1].txt.
+            set -l __has_glob 0
+            if test $__from_pattern -eq 1
+                and string match -qr '[*?][^/]*$' -- "$glob_base"
+                and test "$pattern" != "$current"
+                set __has_glob 1
+            end
+            set -l __candidates
+            if test $__has_glob -eq 1
+                # Safe glob expansion without eval: split the pattern into
+                # a directory prefix and a basename filter, list the
+                # directory, then match basenames against a regex built
+                # from the filter.  The prefix keeps one empty element for
+                # bare patterns so that $__glob_prefix* still expands.
+                set -l __glob_prefix ""
+                if string match -q '*/*' -- "$glob_base"
+                    set __glob_prefix (string replace -r '[^/]*$' '' -- "$glob_base")
+                end
+                set -l __glob_filter (string replace -r '.*/' '' -- "$glob_base")
+                # Translate the filter into an anchored regex: * and ? are
+                # wildcards and every other character is literal.  Fish's
+                # own wildcards cannot be used here because ? is literal
+                # when the qmark-noglob feature is enabled (fish 4 default).
+                set -l __glob_regex '^'
+                for __ch in (string split '' -- "$__glob_filter")
+                    if test "$__ch" = '*'
+                        set __glob_regex "$__glob_regex.*"
+                    else if test "$__ch" = '?'
+                        set __glob_regex "$__glob_regex."
+                    else
+                        set __glob_regex "$__glob_regex"(string escape --style=regex -- "$__ch")
+                    end
+                end
+                set __glob_regex "$__glob_regex"'$'
+                # Match files by the glob filter.  Fish's * does not match
+                # dotfiles, so also scan .* when the filter targets them or
+                # hidden files are requested.
+                set -l __entries $__glob_prefix*
+                if test "$hidden" = "1"; or string match -q '.*' -- "$__glob_filter"
+                    set -a __entries $__glob_prefix.*
+                end
+                for __item in $__entries
+                    if test -e "$__item"
+                        set -l __bn (string replace -r '.*/' '' -- "$__item")
+                        if contains -- "$__bn" . ..
+                            continue
+                        end
+                        if string match -qr -- "$__glob_regex" "$__bn"
+                            set -a __candidates "$__item"
+                        end
+                    end
+                end
+                # For file/any modes, also include directories for navigation.
+                # Skip for directory mode so the pattern filter is respected.
+                # Directories the filter already matched are not repeated.
+                if test "$type" != "directory"
+                    set -l __nav_dirs $__glob_prefix*/
+                    if test "$hidden" = "1"
+                        set -a __nav_dirs $__glob_prefix.*/
+                    end
+                    for __item in $__nav_dirs
+                        set __item (string replace -r '/$' '' -- "$__item")
+                        set -l __bn (string replace -r '.*/' '' -- "$__item")
+                        if contains -- "$__bn" . ..
+                            continue
+                        end
+                        if test -d "$__item"
+                            and not string match -qr -- "$__glob_regex" "$__bn"
+                            set -a __candidates "$__item"
+                        end
+                    end
+                end
+            else
+                set __candidates $glob_base*
+            end
+
+            # Generate file completions based on type
+            set -l items
+            switch $type
+                case file
+                    # Complete files and directories (directories for navigation)
+                    for item in $__candidates
+                        if test -d $item
+                            set -a items $item/
+                        else if test -f $item
+                            set -a items $item
+                        end
+                    end
+                    # Fish's * glob does not match dotfiles; add them
+                    # explicitly when the basename is empty (i.e., $glob_base
+                    # is "" or ends with "/"), because only then are * and
+                    # .* complementary.  When a non-empty basename is present
+                    # (e.g., "foo"), foo* already covers foo.txt, so foo.*
+                    # would just produce duplicates.
+                    if test "$hidden" = "1" -a $__has_glob -eq 0
+                        if test -z "$glob_base"; or string match -q '*/' -- "$glob_base"
+                            for item in $glob_base.*
+                                if test -d $item
+                                    set -a items $item/
+                                else if test -f $item
+                                    set -a items $item
+                                end
+                            end
+                        end
+                    end
+                case directory
+                    # Complete directories only
+                    for item in $__candidates
+                        if test -d $item
+                            set -a items $item/
+                        end
+                    end
+                    if test "$hidden" = "1" -a $__has_glob -eq 0
+                        if test -z "$glob_base"; or string match -q '*/' -- "$glob_base"
+                            for item in $glob_base.*
+                                if test -d $item
+                                    set -a items $item/
+                                end
+                            end
+                        end
+                    end
+                case any
+                    # Complete both files and directories
+                    for item in $__candidates
+                        if test -d $item
+                            set -a items $item/
+                        else if test -f $item
+                            set -a items $item
+                        end
+                    end
+                    if test "$hidden" = "1" -a $__has_glob -eq 0
+                        if test -z "$glob_base"; or string match -q '*/' -- "$glob_base"
+                            for item in $glob_base.*
+                                if test -d $item
+                                    set -a items $item/
+                                else if test -f $item
+                                    set -a items $item
+                                end
+                            end
+                        end
+                    end
+            end
+
+            # Filter by extensions if specified
+            if test -n "$extensions" -a "$type" != directory
+                set -l filtered
+                set -l ext_list (string replace -r '^\\.' '' -- (string split ',' -- $extensions))
+                for item in $items
+                    # Skip directories, they don't have extensions
+                    if string match -q '*/' -- $item
+                        set -a filtered $item
+                        continue
+                    end
+                    # Check if file matches any extension
+                    for ext in $ext_list
+                        if string match -q "*.$ext" -- $item
+                            set -a filtered $item
+                            break
+                        end
+                    end
+                end
+                set items $filtered
+            end
+
+            # Filter out hidden files unless requested.
+            # Check the basename of glob_base so that patterns like
+            # "src/.e" correctly target hidden entries.
+            set -l __glob_basename (string replace -r '.*/(.*)' '$1' -- $glob_base)
+            if test "$hidden" != "1" -a (string sub -l 1 -- $__glob_basename) != "."
+                set -l filtered
+                for item in $items
+                    set -l basename (basename -- "$item")
+                    if not string match -q '.*' -- $basename
+                        set -a filtered $item
+                    end
+                end
+                set items $filtered
+            end
+
+            # Restore tilde prefix in completion results
+            if test -n "$__tilde_prefix"
+                set -l restored
+                for item in $items
+                    set -a restored (string replace "$HOME" "~" -- $item)
+                end
+                set items $restored
+            end
+
+            # Output file completions.  Use printf rather than echo, which
+            # would take filenames like -n or -e as its own options.
+            for item in $items
+                printf '%s\\n' "$insertion_prefix$item"
+            end
+            set current "$saved_current"
+            set __raw_current "$saved_raw_current"
+        else
+            # Regular literal completion - split by tab
+            set -l parts (string split \\t -- $line)
+            if test (count $parts) -ge 2
+                # value\tdescription format
+                echo $parts[1]\\t$parts[2]
+            else
+                # Just value
+                echo $line
+            end
+        end
+    end
+end
+
+complete -c ${programName} -f -a '(${functionName})'
+    `;
+	},
+	*encodeSuggestions(suggestions) {
+		let i = 0;
+		for (const suggestion of suggestions) {
+			if (i > 0) yield "\n";
+			if (suggestion.kind === "literal") {
+				const description = suggestion.description == null ? "" : sanitizeForTransport(formatMessage(suggestion.description, { colors: false }));
+				yield `${encodeLiteral(suggestion.text)}\t${description}`;
+			} else {
+				const extensions = encodeExtensions(suggestion.extensions);
+				const hidden = suggestion.includeHidden ? "1" : "0";
+				const description = suggestion.description == null ? "" : sanitizeForTransport(formatMessage(suggestion.description, { colors: false }));
+				const pattern = encodePattern(suggestion.pattern ?? "");
+				yield `__FILE__:${suggestion.type}:${extensions}:${pattern}:${hidden}${encodeFilePrefix(suggestion)}\t${description}`;
+			}
+			i++;
+		}
+	}
+};
+/**
+* Quotes a string as a Nushell string literal.  Nushell single-quoted strings
+* have no escape sequences, so a value containing an apostrophe is written as
+* a double-quoted string, in which only backslashes and double quotes need
+* escaping.
+*/
+function quoteNuString(value) {
+	if (!value.includes("'")) return `'${value}'`;
+	return `"${value.replace(/["\\]/g, "\\$&")}"`;
+}
+/**
+* The Nushell completion generator.
+* @since 0.6.0
+*/
+const nu = {
+	name: "nu",
+	generateScript(programName, args = []) {
+		validateProgramName(programName);
+		const escapedArgs = args.map(quoteNuString).join(" ");
+		const functionName = `nu-complete-${programName.replace(/[^a-zA-Z0-9]+/g, "-")}`;
+		return `
+# Helper to split a command line into the arguments Nushell would pass to
+# an external command.  Words are found the way Nushell's lexer finds them
+# (quotes and raw strings may contain whitespace), then each word is decoded
+# like an external argument.  A final empty argument is added when the line
+# ends in unquoted whitespace, for the word about to be completed.
+def args-split []: string -> list<string> {
+  let WHITESPACES = [" " "\\t" "\\n" "\\r"]
+  let QUOTES = ["'" '"' "\`"]
+
+  # Decodes one word.  An unterminated word is the one still being typed,
+  # so its open quote is taken as if it were closed.
+  let decode = {|word: string, unterminated: bool|
+    let hashes = if ($word | str starts-with "r#") {
+      $word | str replace -r '(?s)^r(#+).*$' '$1'
+    } else {
+      ""
+    }
+    if ($hashes | is-not-empty) {
+      let prefix = "r" + $hashes + "'"
+      let suffix = "'" + $hashes
+      let size = ($hashes | str length)
+      if ($word | str starts-with $prefix) and ($word | str ends-with $suffix) and (($word | str length) >= ($size * 2 + 3)) {
+        $word | str replace $prefix "" | str replace -r ($suffix + '$') ""
+      } else if $unterminated and ($word | str starts-with $prefix) {
+        $word | str replace $prefix ""
+      } else {
+        $word
+      }
+    } else {
+      mut result = ""
+      mut quote = ""
+      mut quoted = ""
+      mut escaped = false
+      for char in ($word | split chars) {
+        if $quote == "" {
+          if ($char in $QUOTES) {
+            $quote = $char
+            $quoted = ""
+          } else {
+            $result = $result + $char
+          }
+        } else if $escaped {
+          $quoted = $quoted + $char
+          $escaped = false
+        } else if $char == $quote {
+          let body = $quoted
+          $result = $result + (if $quote == '"' {
+            try { '"' + $body + '"' | from nuon } catch { $body }
+          } else {
+            $body
+          })
+          $quote = ""
+        } else {
+          $quoted = $quoted + $char
+          $escaped = ($quote == '"' and $char == '\\')
+        }
+      }
+      if $quote != "" {
+        let body = $quoted
+        $result = $result + (if not $unterminated {
+          $quote + $body
+        } else if $quote == '"' {
+          try { '"' + $body + '"' | from nuon } catch { $body }
+        } else {
+          $body
+        })
+      }
+      $result
+    }
+  }
+
+  mut words: list<string> = []
+  mut word = ""
+  mut in_word = false
+  mut quote = ""
+  mut escaped = false
+  mut raw_hashes = ""
+  mut raw_pending = ""
+  mut prev = ""
+  mut trailing_space = false
+
+  for char in ($in | split chars) {
+    $trailing_space = false
+    if $quote == "#" and $char != "#" and $char != "'" {
+      # Not a raw string after all; lex this character normally
+      $quote = ""
+    }
+    if $quote == "r" {
+      # Inside a raw string, which ends at ' followed by the same number of #
+      if ($raw_pending | is-not-empty) and $char == "#" {
+        $raw_pending = $raw_pending + $char
+      } else if $char == "'" {
+        $raw_pending = $char
+      } else {
+        $raw_pending = ""
+      }
+      if $raw_pending == ("'" + $raw_hashes) {
+        $quote = ""
+        $raw_pending = ""
+      }
+      $word = $word + $char
+    } else if $quote == "#" {
+      # Between r# and the opening ' of a raw string
+      $word = $word + $char
+      if $char == "#" {
+        $raw_hashes = $raw_hashes + $char
+      } else {
+        $quote = "r"
+      }
+    } else if $quote != "" {
+      $word = $word + $char
+      if $escaped {
+        $escaped = false
+      } else if $char == $quote {
+        $quote = ""
+      } else {
+        $escaped = ($quote == '"' and $char == '\\')
+      }
+    } else if ($char in $WHITESPACES) {
+      if $in_word {
+        $words = $words | append (do $decode $word false)
+        $word = ""
+        $in_word = false
+      }
+      $trailing_space = true
+    } else {
+      if ($char in $QUOTES) {
+        $quote = $char
+      } else if $char == "#" and $prev == "r" {
+        $quote = "#"
+        $raw_hashes = "#"
+      }
+      $word = $word + $char
+      $in_word = true
+    }
+    $prev = $char
+  }
+  if $in_word {
+    $words = $words | append (do $decode $word ($quote != ""))
+  } else if $trailing_space {
+    $words = $words | append ""
+  }
+  $words
+}
+
+# Helper to tell whether Nushell would not read a value back verbatim as a
+# single argument.  A leading ! is included because the line editor expands
+# history (e.g., !!) there.  With --allow-expansion, a leading tilde and n-dot
+# path segments (e.g., ...) are allowed to expand.
+def needs-quote [--allow-expansion]: string -> bool {
+  let value = $in
+  let special = ["'" '"' '\`' "#" "(" ")" "[" "]" "{" "}" "|" ";" "&" "$" "*" "?" "<" ">"]
+  (
+    ($value =~ '\\s')
+    or ($special | any {|c| $value | str contains $c })
+    or ($value =~ '^(\\+\\+|[-+*/])?=$')
+    or ($value | str starts-with '!')
+    or ((not $allow_expansion) and (
+      ($value | str starts-with '~')
+      or ($value | split row -r '[/\\\\]' | any {|s| $s =~ '^\\.{3,}$' })
+    ))
+  )
+}
+
+# Helper to quote a value so that Nushell reads it back verbatim as a
+# single argument.  The line editor expands history at a ! that follows
+# whitespace even inside quotes, so such a ! is put between two quoted parts,
+# right after a quote, where it is left alone.
+def quote-arg []: string -> string {
+  let value = $in
+  if ($value | is-empty) or not ($value | needs-quote) {
+    $value
+  } else if ($value | str contains "'") {
+    '"' + ($value | str replace -a '\\' '\\\\' | str replace -a '"' '\\"' | str replace -ar '(\\s)!' '\${1}"!"') + '"'
+  } else {
+    "'" + ($value | str replace -ar '(\\s)!' "\${1}'!'") + "'"
+  }
+}
+
+# Completion command that calls back to the CLI
+export def "${functionName}" [context: string] {
+  # Split context into the arguments Nushell would pass, including an empty
+  # one for a new word when the context ends in unquoted whitespace
+  let tokens = $context | args-split
+
+  # Remove the command name (first token) to get arguments
+  let args = if ($tokens | length) > 1 {
+    $tokens | skip 1
+  } else {
+    []
+  }
+
+  # Ensure at least one argument (empty string) to get completions not script
+  let final_args = if ($args | is-empty) {
+    ['']
+  } else {
+    $args
+  }
+
+  let output = try {
+${escapedArgs ? `    ^${programName} ${escapedArgs} ...$final_args | complete | get stdout\n` : `    ^${programName} ...$final_args | complete | get stdout\n`}  } catch {
+    ""
+  }
+
+  # Process each line of output
+  $output | lines | each {|raw_line|
+    let literal = ($raw_line | str starts-with '__LITERAL__:')
+    let line = if $literal { $raw_line | str substring 12.. } else { $raw_line }
+    if (not $literal) and ($line | str starts-with '__FILE__:') {
+      # Parse file completion directive: __FILE__:type:extensions:pattern:hidden
+      let directive = ($line | split row "\t" | first)
+      let parts = ($directive | split row ':')
+      let type = ($parts | get 1)
+      let extensions = ($parts | get 2)
+      let pattern = ($parts | get 3 | str replace -a '%3A' ':' | str replace -a '%25' '%')
+      let hidden = ($parts | get 4) == '1'
+
+      let insertion_prefix = if ($parts | length) > 5 {
+        $parts | get 5 | str replace -a '%3A' ':' | str replace -a '%25' '%'
+      } else { "" }
+
+      # Extract prefix from the last argument if it exists
+      let prefix = if ($final_args | length) > 0 {
+        $final_args | last
+      } else {
+        ""
+      }
+
+      let insertion_prefix = if ($insertion_prefix | is-not-empty) and ($pattern | str starts-with $insertion_prefix) and ($prefix | str starts-with $insertion_prefix) { $insertion_prefix } else { "" }
+      let prefix_length = ($insertion_prefix | str length)
+      let pattern = if $prefix_length > 0 { $pattern | str substring $prefix_length.. } else { $pattern }
+      let prefix = if $prefix_length > 0 { $prefix | str substring $prefix_length.. } else { $prefix }
+
+      # When a pattern is specified, use it as the glob base instead of
+      # the user-typed prefix.  If the user has already typed beyond the
+      # pattern (e.g., pattern="src/" and prefix="src/ma"), keep the
+      # prefix for incremental narrowing.  Normalize path separators
+      # before comparing so that Windows backslashes match forward slashes
+      # in the transported pattern.
+      let is_win = (($nu.os-info.name | str downcase) == "windows")
+      let glob_base = if ($pattern | is-not-empty) {
+        # Normalize separators and leading ./; downcase only on Windows
+        # where filesystems are typically case-insensitive
+        let norm_prefix_raw = ($prefix | str replace -a '\\' '/' | str replace -r '^\\./' '')
+        let norm_pattern_raw = ($pattern | str replace -a '\\' '/' | str replace -r '^\\./' '')
+        let norm_prefix = (if $is_win { $norm_prefix_raw | str downcase } else { $norm_prefix_raw })
+        let norm_pattern = (if $is_win { $norm_pattern_raw | str downcase } else { $norm_pattern_raw })
+        # For wildcard patterns, compare only the directory prefix
+        let compare_pattern = if ($norm_pattern =~ '[*?]') {
+          let before_wild = ($norm_pattern | str replace -r '[*?].*' '')
+          if ($before_wild =~ '/') { $before_wild | str replace -r '/[^/]*$' '/' } else { "" }
+        } else {
+          $norm_pattern
+        }
+        if (($compare_pattern | is-not-empty) or ($norm_prefix | is-not-empty)) and ($norm_prefix | str starts-with $compare_pattern) and (($norm_prefix | str length) >= ($compare_pattern | str length)) and ($prefix != $pattern) {
+          $prefix
+        } else {
+          $pattern
+        }
+      } else {
+        $prefix
+      }
+
+      # Intersect fixed glob matches with the narrowed prefix candidates.
+      # Directory-only suggestions retain their existing navigation behavior.
+      let narrow_fixed_glob = ($type != "directory") and ($pattern =~ '[*?]') and ($prefix != $pattern) and ($glob_base == $prefix)
+      let fixed_matches = if $narrow_fixed_glob {
+        try {
+          let fixed_pattern = ($pattern | into glob)
+          let include_hidden = $hidden or ($prefix | path basename | str starts-with '.')
+          let matches = if $include_hidden { ls -a --directory $fixed_pattern } else { ls --directory $fixed_pattern }
+          $matches | each {|item|
+            let name = ($env.PWD | path join $item.name | path expand --no-symlink)
+            if $is_win { $name | str downcase } else { $name }
+          }
+        } catch { [] }
+      } else { [] }
+
+      # If the glob base is a directory without a trailing slash (e.g., "src"),
+      # append one so that ls enumerates its contents instead of matching
+      # siblings like "src-old".  path expand follows symlinks, so that
+      # a symlink to a directory is treated the same way; --no-symlink first
+      # resolves .. against the logical $env.PWD as ls does
+      let glob_base = if ($glob_base | is-not-empty) and ($glob_base | path expand --no-symlink | path expand | path type) == "dir" and (not ($glob_base | str ends-with "/")) {
+        $glob_base + "/"
+      } else {
+        $glob_base
+      }
+
+      # Generate file completions based on type.
+      # When the glob base contains wildcard characters, use it as-is;
+      # otherwise append * to treat it as a prefix.
+      # Note: into glob is required so that ls expands wildcards from a variable.
+      # A literal prefix has its brackets wrapped as [[] and []] so that path
+      # text like "report[1]" is not parsed as a glob character class; a
+      # wildcard pattern is a glob as a whole, so its brackets stay classes.
+      let has_glob = ($glob_base =~ '[*?]')
+      let ls_pattern = if ($glob_base | is-empty) {
+        "."
+      } else if $has_glob {
+        ($glob_base | into glob)
+      } else {
+        (($glob_base | str replace -a -r '([\\[\\]])' '[$1]') + "*" | into glob)
+      }
+
+      # When using a glob pattern, also compute a directory listing pattern
+      # so that file/any modes can include directories for navigation; its
+      # directory part is a literal path
+      let glob_dir_pattern = if $has_glob {
+        let dir_part = ($glob_base | path dirname)
+        let dir = if ($dir_part | is-empty) or ($dir_part == $glob_base) { "." } else { $dir_part }
+        (($dir | str replace -a -r '([\\[\\]])' '[$1]') + "/*" | into glob)
+      } else {
+        null
+      }
+
+      # List entries matching a pattern, using ls -a to include hidden
+      # files when requested.  ls reports every symlink as type "symlink",
+      # so classify each one by its target's type instead (path expand
+      # follows symlinks); broken or looping symlinks stay "symlink".
+      # Join the name to $env.PWD first so that a leading ~ in an entry
+      # name is not expanded to a home directory, and resolve .. against
+      # the logical $env.PWD (--no-symlink) before following the symlink
+      let list_entries = {|pattern|
+        (if $hidden { ls -a $pattern } else { ls $pattern }) | each {|item|
+          if $item.type == symlink {
+            $item | update type ($env.PWD | path join $item.name | path expand --no-symlink | path expand | path type)
+          } else {
+            $item
+          }
+        }
+      }
+
+      let items = try {
+        match $type {
+          "file" => {
+            if ($extensions | is-empty) {
+              (do $list_entries $ls_pattern) | where type == file or type == dir
+            } else {
+              let ext_list = ($extensions | split row ',' | each {|e| $e | str replace -r '^\\.' '' })
+              let all_items = (do $list_entries $ls_pattern)
+              let dirs = $all_items | where type == dir
+              let files = $all_items | where type == file | where {|f|
+                $ext_list | any {|ext|
+                  $f.name | path basename | str ends-with ('.' + $ext)
+                }
+              }
+              $dirs | append $files
+            }
+          },
+          "directory" => {
+            (do $list_entries $ls_pattern) | where type == dir
+          },
+          "any" => {
+            if ($extensions | is-empty) {
+              do $list_entries $ls_pattern
+            } else {
+              let ext_list = ($extensions | split row ',' | each {|e| $e | str replace -r '^\\.' '' })
+              let all_items = (do $list_entries $ls_pattern)
+              let dirs = $all_items | where type == dir
+              let files = $all_items | where type == file | where {|f|
+                $ext_list | any {|ext|
+                  $f.name | path basename | str ends-with ('.' + $ext)
+                }
+              }
+              $dirs | append $files
+            }
+          }
+        }
+      } catch {
+        []
+      }
+
+      # When using a glob pattern, also add directories from the base
+      # directory for navigation (file/any modes should list directories
+      # even when the glob itself does not match directory names)
+      let items = if ($glob_dir_pattern != null) and ($type != "directory") {
+        let extra_dirs = try {
+          (do $list_entries $glob_dir_pattern) | where type == dir
+        } catch {
+          []
+        }
+        $items | append $extra_dirs | uniq-by name
+      } else {
+        $items
+      }
+
+      # Filter out hidden files unless requested.
+      # Check the basename of glob_base so that patterns like "src/.e"
+      # correctly target hidden entries.
+      let glob_basename = ($glob_base | path basename)
+      let filtered = if $hidden or ($glob_basename | str starts-with '.') {
+        $items
+      } else {
+        $items | where {|item|
+          let basename = ($item.name | path basename)
+          not ($basename | str starts-with '.')
+        }
+      }
+
+      let filtered = if $narrow_fixed_glob {
+        $filtered | where {|item|
+          # Any-mode listings already include directory symlinks; keep them
+          # navigable without changing their existing completion rendering.
+          let navigation_dir = ($item.type == dir) or ($item.type == symlink and (try { ($item.name | path expand | path type) == "dir" } catch { false }))
+          let name = ($env.PWD | path join $item.name | path expand --no-symlink)
+          let normalized_name = if $is_win { $name | str downcase } else { $name }
+          $navigation_dir or ($normalized_name in $fixed_matches)
+        }
+      } else { $filtered }
+
+      # Extract directory prefix to preserve in completion text
+      let dir_prefix = if ($glob_base | is-empty) {
+        ""
+      } else if ($glob_base | str ends-with "/") {
+        $glob_base
+      } else {
+        let parsed = ($glob_base | path parse)
+        if ($parsed.parent | is-empty) { "" } else if ($parsed.parent | str ends-with "/") { $parsed.parent } else { $parsed.parent + "/" }
+      }
+
+      # Format file completions, quoting names that Nushell would not read
+      # back as a single argument
+      $filtered | each {|item|
+        let base = if $item.type == dir {
+          ($item.name | path basename) + "/"
+        } else {
+          $item.name | path basename
+        }
+        let name = $dir_prefix + $base
+        # Nushell expands a leading tilde even in a file name, but not after ./
+        let spelled = if ($dir_prefix | is-empty) and ($base | str starts-with '~') {
+          './' + $base
+        } else {
+          $name
+        }
+        # A tilde or n-dot prefix typed by the user is meant to be expanded
+        # by Nushell, which quoting would prevent, so expand such a prefix
+        # here when the value has to be quoted
+        let literal_ndots = ($base | str replace -r '[/\\\\]$' '') =~ '^\\.{3,}$'
+        let expandable = ($dir_prefix | str starts-with '~') or ($dir_prefix | split row -r '[/\\\\]' | any {|s| $s =~ '^\\.{3,}$' })
+        let value = if not ($literal_ndots or ($spelled | needs-quote --allow-expansion)) {
+          $spelled
+        } else if $expandable {
+          let expanded_prefix = ($dir_prefix | path expand --no-symlink)
+          let expanded_prefix = if ($expanded_prefix | str ends-with "/") { $expanded_prefix } else { $expanded_prefix + "/" }
+          ($expanded_prefix + $base) | quote-arg
+        } else {
+          $spelled | quote-arg
+        }
+        if ($insertion_prefix | is-not-empty) {
+          # A key before the path keeps any tilde or n-dot segment from
+          # being expanded, so quote the whole argument as written and show
+          # the key in the menu as well.
+          let keyed = $insertion_prefix + $name
+          let keyed_value = ($keyed | quote-arg)
+          if $keyed_value == $keyed {
+            { value: $keyed_value }
+          } else {
+            { value: $keyed_value, display_override: $keyed }
+          }
+        } else if $value == $name {
+          { value: $value }
+        } else {
+          { value: $value, display_override: $name }
+        }
+      }
+    } else {
+      # Regular literal completion - split by tab
+      let parts = ($line | split row "\t")
+      let record = if ($parts | length) >= 2 {
+        # value\\tdescription format
+        { value: ($parts | get 0), description: ($parts | get 1) }
+      } else if ($parts | length) == 1 and ($parts | get 0 | is-not-empty) {
+        # Just value
+        { value: ($parts | get 0) }
+      } else {
+        null
+      }
+      # Quote values that Nushell would not read back as a single argument,
+      # while the menu keeps showing them as they are
+      if $record == null {
+        null
+      } else {
+        let value = ($record.value | quote-arg)
+        if $value == $record.value {
+          $record
+        } else {
+          $record | upsert value $value | insert display_override $record.value
+        }
+      }
+    }
+  } | flatten | compact
+}
+
+# Custom completer for external commands
+# This function will be called by Nushell's completion system
+def --env "${functionName}-external" [] {
+  let existing_completer = $env.config.completions.external.completer
+
+  $env.config.completions.external.completer = {|spans|
+    # Check if this is for our program
+    if ($spans.0 == "${programName}") {
+      # Build context string from spans
+      let context = $spans | str join ' '
+      ${functionName} $context
+    } else if ($existing_completer != null) {
+      # Delegate to existing completer
+      do $existing_completer $spans
+    } else {
+      # No completions
+      null
+    }
+  }
+
+  $env.config.completions.external.enable = true
+}
+
+# Auto-setup: register the completer when this module is imported
+${functionName}-external
+    `;
+	},
+	*encodeSuggestions(suggestions) {
+		let i = 0;
+		for (const suggestion of suggestions) {
+			if (i > 0) yield "\n";
+			if (suggestion.kind === "literal") {
+				const description = suggestion.description == null ? "" : sanitizeForTransport(formatMessage(suggestion.description, { colors: false }));
+				yield `${encodeLiteral(suggestion.text)}\t${description}`;
+			} else {
+				const extensions = encodeExtensions(suggestion.extensions);
+				const hidden = suggestion.includeHidden ? "1" : "0";
+				const description = suggestion.description == null ? "" : sanitizeForTransport(formatMessage(suggestion.description, { colors: false }));
+				const pattern = encodePattern(suggestion.pattern ?? "");
+				yield `__FILE__:${suggestion.type}:${extensions}:${pattern}:${hidden}${encodeFilePrefix(suggestion)}\t${description}`;
+			}
+			i++;
+		}
+	}
+};
+/**
+* The PowerShell completion generator.
+* @since 0.6.0
+*/
+const pwsh = {
+	name: "pwsh",
+	generateScript(programName, args = []) {
+		validateProgramName(programName);
+		const escapedArgs = args.map((arg) => `'${arg.replace(/'/g, "''")}'`).join(", ");
+		return `
+Register-ArgumentCompleter -Native -CommandName ${programName} -ScriptBlock {
+    param(\$wordToComplete, \$commandAst, \$cursorPosition)
+
+    # CompletionText is shell syntax; display labels remain unquoted.
+    \$quoteArgument = {
+        param([string]\$value)
+        if (\$value -cmatch '\\A[a-zA-Z0-9_./:\\\\-]+\\z' -and \$value -cnotmatch '\\A-(?!-).*[.:]' -and \$value -cnotmatch '\\A-?(?:[0-9]|\\.[0-9])') {
+            return \$value
+        }
+        return "'" + [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent(\$value) + "'"
+    }
+
+    # Extract arguments from AST (handles quoted strings properly)
+    \$arguments = @()
+    \$commandElements = \$commandAst.CommandElements
+    \$valuePrefix = \$wordToComplete
+    \$quoteType = \$null
+
+    # Keep only complete arguments before the cursor.  The current word
+    # (including a token ending exactly at the cursor) is appended below.
+    for (\$i = 1; \$i -lt \$commandElements.Count; \$i++) {
+        \$element = \$commandElements[\$i]
+        if (\$element.Extent.EndOffset -ge \$cursorPosition) {
+            # wordToComplete has synthesized delimiters and decoded escapes.
+            # Only the AST retains the literal value and original quote type.
+            # PSReadLine leaves the cursor before a directory's closing quote.
+            if (\$element -is [System.Management.Automation.Language.StringConstantExpressionAst] -and
+                (\$element.Extent.EndOffset -eq \$cursorPosition -or
+                 (\$element.Extent.EndOffset -eq (\$cursorPosition + 1) -and
+                  \$element.StringConstantType -in @('SingleQuoted', 'DoubleQuoted')))) {
+                if (\$element.StringConstantType -in @('SingleQuoted', 'DoubleQuoted')) {
+                    \$valuePrefix = \$element.Value
+                    \$quoteType = \$element.StringConstantType
+                } elseif (\$element.Extent.Text -match "^[^=]+=['\\u2018-\\u201b]") {
+                    # Joined values are BareWord constants despite their quotes.
+                    # Quote the entire replacement to keep it one argument.
+                    \$valuePrefix = \$element.Value
+                    \$quoteType = 'SingleQuoted'
+                } elseif (\$element.Extent.Text -match '^[^=]+=["\\u201c-\\u201e]') {
+                    \$valuePrefix = \$element.Value
+                    \$quoteType = 'DoubleQuoted'
+                }
+            }
+            break
+        }
+
+        if (\$element -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
+            \$arguments += \$element.Value
+        } else {
+            \$arguments += \$element.Extent.Text
+        }
+    }
+
+    # CompletionText replaces the whole token, including its opening quote.
+    # Escape literals without evaluating variables or expressions.
+    \$quoteCompletion = {
+        param(\$text)
+        if (\$quoteType -eq 'SingleQuoted') {
+            "'" + (\$text -replace "['\\u2018-\\u201b]", '\$0\$0') + "'"
+        } elseif (\$quoteType -eq 'DoubleQuoted') {
+            '"' + (\$text -replace '[\\x60\$"\\u201c-\\u201e]', '\`\$0') + '"'
+        } else {
+            & \$quoteArgument \$text
+        }
+    }
+
+    # Build arguments array for completion command
+    \$completionArgs = @()
+${escapedArgs ? `    \$completionArgs += @(${escapedArgs})
+` : ""}    \$completionArgs += \$arguments
+
+    # Call completion command and capture output
+    try {
+        # Quote the prefix separately: array arguments expand a literal tilde
+        # when passed to native programs on Unix.
+        \$output = & ${programName} \$completionArgs "\$valuePrefix" 2>\$null
+        if (-not \$output) { return }
+
+        # Parse tab-separated output and create CompletionResult objects
+        \$output -split "\`n" | ForEach-Object {
+            \$literal = \$_.StartsWith('__LITERAL__:', [System.StringComparison]::Ordinal)
+            # Quoted values preserve whitespace; only remove the CR of CRLF.
+            # Keep the existing trimming for unquoted completions.
+            \$line = if (\$null -ne \$quoteType) { \$_.TrimEnd([char]13) } else { \$_.Trim() }
+            if (-not \$line) { return }
+            if (\$literal) { \$line = \$line.Substring(12) }
+
+            if (-not \$literal -and \$_.StartsWith('__FILE__:', [System.StringComparison]::Ordinal)) {
+                # Parse file completion directive: __FILE__:type:extensions:pattern:hidden
+                \$directive = (\$line -split "\`t")[0]
+                \$parts = \$directive -split ':', 6
+                \$type = \$parts[1]
+                \$extensions = \$parts[2]
+                \$pattern = \$parts[3] -replace '%3A', ':' -replace '%25', '%'
+                \$hidden = \$parts[4] -eq '1'
+                \$insertionPrefix = if (\$parts.Length -gt 5) { \$parts[5] -replace '%3A', ':' -replace '%25', '%' } else { '' }
+                \$matchingWord = \$valuePrefix
+                if (\$insertionPrefix -and \$pattern.StartsWith(\$insertionPrefix, [System.StringComparison]::Ordinal) -and \$matchingWord.StartsWith(\$insertionPrefix, [System.StringComparison]::Ordinal)) {
+                    \$pattern = \$pattern.Substring(\$insertionPrefix.Length)
+                    \$matchingWord = \$matchingWord.Substring(\$insertionPrefix.Length)
+                } else { \$insertionPrefix = '' }
+
+                # When a pattern is specified, use it as the file matching
+                # prefix instead of the current word.  If the user has
+                # already typed beyond the pattern, keep their input for
+                # incremental narrowing.  Normalize path separators before
+                # comparing so that Windows backslashes match forward slashes
+                # in the transported pattern.
+                \$normalizedPattern = if (\$pattern) { \$pattern.Replace('\\', '/') -replace '^\\./','' } else { '' }
+                \$normalizedWord = if (\$matchingWord) { \$matchingWord.Replace('\\', '/') -replace '^\\./','' } else { '' }
+                \$comparison = if (\$IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+                # For wildcard patterns, compare only the directory prefix
+                \$comparePattern = \$normalizedPattern
+                if (\$comparePattern -match '[\*\?]') {
+                    \$beforeWild = \$comparePattern -replace '[\*\?].*', ''
+                    if (\$beforeWild.Contains('/')) {
+                        \$comparePattern = \$beforeWild.Substring(0, \$beforeWild.LastIndexOf('/') + 1)
+                    } else {
+                        \$comparePattern = ''
+                    }
+                }
+                # A quoted home-pattern directory inserts an absolute path.
+                # Compare subsequent input against the same expanded prefix.
+                # Detect home syntax before removing ./, which can target a
+                # literal local tilde directory rather than the home directory.
+                \$homePattern = \$pattern -and (\$pattern -eq '~' -or \$pattern.Replace('\\', '/').StartsWith('~/'))
+                if (\$homePattern) {
+                    # Preserve the home root when the pattern is exactly ~.
+                    \$expandedPattern = if (\$comparePattern -eq '~') { \$HOME } else { \$HOME.Replace('\\', '/').TrimEnd('/') + \$comparePattern.Substring(1) }
+                    \$expandedPattern = [IO.Path]::GetFullPath(\$expandedPattern).Replace('\\', '/')
+                    if (\$normalizedWord.StartsWith(\$expandedPattern, \$comparison)) {
+                        \$comparePattern = \$expandedPattern
+                    }
+                }
+                \$prefix = if ((\$comparePattern -or \$normalizedWord) -and \$normalizedWord -and \$normalizedWord.StartsWith(\$comparePattern, \$comparison) -and \$normalizedWord.Length -ge \$comparePattern.Length -and \$matchingWord -ne \$pattern) {
+                    \$matchingWord
+                } elseif (\$pattern) {
+                    \$pattern
+                } elseif (\$matchingWord) {
+                    \$matchingWord
+                } else { '' }
+
+                # Use -Force to include hidden files when requested, or when
+                # the prefix basename targets dotfiles (e.g., src/.e)
+                \$prefixBasename = if (\$prefix) { Split-Path -Leaf \$prefix } else { '' }
+                \$forceParam = if (\$hidden -or (\$prefixBasename -and \$prefixBasename.StartsWith('.'))) { @{Force = \$true} } else { @{} }
+
+                # A quoted tilde is literal when passed to a native command.
+                # Prevent PowerShell's file provider from expanding it to home.
+                # Parser-provided home patterns still need home expansion.
+                \$prefixFromInput = \$matchingWord -and \$prefix -ceq \$matchingWord
+                \$lookupPrefix = if (\$prefixFromInput -and \$null -ne \$quoteType -and \$prefix.StartsWith('~')) { './' + \$prefix } else { \$prefix }
+
+                # Detect narrowing before directory normalization changes prefix.
+                \$narrowFixedGlob = \$type -ne 'directory' -and \$pattern -match '[\*\?]' -and \$prefix -ceq \$matchingWord -and \$pattern -cne \$matchingWord
+
+                # If prefix is a directory without trailing slash, append
+                # one so Get-ChildItem lists its contents
+                if (\$prefix -and (Test-Path -Path \$lookupPrefix -PathType Container) -and -not \$prefix.EndsWith('/') -and -not \$prefix.EndsWith('\\')) {
+                    \$prefix = \$prefix + '/'
+                    \$lookupPrefix = \$lookupPrefix + '/'
+                }
+
+                # Build the glob path—when the prefix contains wildcard
+                # characters, use it as-is; otherwise append *
+                \$globPath = if (\$lookupPrefix -match '[\*\?]') { \$lookupPrefix } else { "\${lookupPrefix}*" }
+
+                # Keep the original native glob as an independent file filter
+                # when the current word narrows its candidates.
+                \$fixedMatches = @()
+                if (\$narrowFixedGlob) {
+                    # Include hidden parents here; candidate enumeration still
+                    # controls which hidden children can be suggested.
+                    \$fixedMatches = @(Get-Item -Force -Path \$pattern -ErrorAction SilentlyContinue |
+                        Select-Object -ExpandProperty FullName)
+                }
+
+                # Get file system items based on type
+                \$items = @()
+                switch (\$type) {
+                    'file' {
+                        if (\$extensions) {
+                            # Filter by extensions, always include directories
+                            \$extList = (\$extensions -split ',') -replace '^\\.',''
+                            \$items = Get-ChildItem @forceParam -Path \$globPath -ErrorAction SilentlyContinue |
+                                Where-Object {
+                                    \$fileName = \$_.Name
+                                    \$_.PSIsContainer -or (@(\$extList | Where-Object {
+                                        \$fileName.EndsWith('.' + \$_, [System.StringComparison]::Ordinal)
+                                    }).Count -gt 0)
+                                }
+                        } else {
+                            \$items = Get-ChildItem @forceParam -Path \$globPath -ErrorAction SilentlyContinue
+                        }
+                    }
+                    'directory' {
+                        \$items = Get-ChildItem @forceParam -Directory -Path \$globPath -ErrorAction SilentlyContinue
+                    }
+                    'any' {
+                        if (\$extensions) {
+                            # Filter by extensions, always include directories
+                            \$extList = (\$extensions -split ',') -replace '^\\.',''
+                            \$items = Get-ChildItem @forceParam -Path \$globPath -ErrorAction SilentlyContinue |
+                                Where-Object {
+                                    \$fileName = \$_.Name
+                                    \$_.PSIsContainer -or (@(\$extList | Where-Object {
+                                        \$fileName.EndsWith('.' + \$_, [System.StringComparison]::Ordinal)
+                                    }).Count -gt 0)
+                                }
+                        } else {
+                            \$items = Get-ChildItem @forceParam -Path \$globPath -ErrorAction SilentlyContinue
+                        }
+                    }
+                }
+
+                # For file/any modes with glob patterns, also add directories
+                # from the base directory for navigation
+                if (\$prefix -match '[\*\?]' -and \$type -ne 'directory') {
+                    \$globDir = Split-Path -Parent \$lookupPrefix
+                    if (-not \$globDir) { \$globDir = '.' }
+                    \$extraDirs = Get-ChildItem @forceParam -Directory -Path "\$globDir/*" -ErrorAction SilentlyContinue
+                    if (\$extraDirs) { \$items = @(\$items) + @(\$extraDirs) | Select-Object -Unique }
+                }
+
+                # Filter hidden files unless requested or the prefix targets dotfiles
+                if (-not \$hidden -and -not (\$prefixBasename -and \$prefixBasename.StartsWith('.'))) {
+                    \$items = \$items | Where-Object { -not \$_.Attributes.HasFlag([System.IO.FileAttributes]::Hidden) }
+                }
+
+                if (\$narrowFixedGlob) {
+                    \$items = \$items | Where-Object {
+                        if (\$_.PSIsContainer) { \$true }
+                        elseif (\$IsWindows) { \$fixedMatches -contains \$_.FullName }
+                        else { \$fixedMatches -ccontains \$_.FullName }
+                    }
+                }
+
+                # Extract directory prefix to preserve in completion text
+                \$dirPrefix = if (\$prefix -and (\$prefix.Contains('/') -or \$prefix.Contains('\\'))) {
+                    \$slashIdx = [Math]::Max(\$prefix.LastIndexOf('/'), \$prefix.LastIndexOf('\\'))
+                    \$prefix.Substring(0, \$slashIdx + 1)
+                } else { '' }
+
+                # Create completion results for files
+                \$items | ForEach-Object {
+                    \$completionText = if (\$_.PSIsContainer) { "\$dirPrefix\$(\$_.Name)/" } else { "\$dirPrefix\$(\$_.Name)" }
+                    \$itemType = if (\$_.PSIsContainer) { 'Directory' } else { 'File' }
+                    \$resultType = if (\$_.PSIsContainer) { 'ProviderContainer' } else { 'ParameterValue' }
+                    # PSReadLine recognizes the platform separator for containers.
+                    # Keep the display label's existing slash convention.
+                    \$directorySuffix = [IO.Path]::DirectorySeparatorChar
+                    \$pathText = if (\$_.PSIsContainer) { "\$dirPrefix\$(\$_.Name)\$directorySuffix" } else { \$completionText }
+                    # Quoting disables native tilde expansion.  A home pattern
+                    # supplied by the parser must insert the discovered path.
+                    \$replacementText = if (\$null -ne \$quoteType -and -not \$prefixFromInput -and \$homePattern) {
+                        if (\$_.PSIsContainer) { \$_.FullName + \$directorySuffix } else { \$_.FullName }
+                    } else { \$pathText }
+                    # Quoting suppresses native tilde expansion.  Keep safe
+                    # ~/ paths bare; otherwise use the enumerated full path.
+                    # Keyed paths keep the typed spelling, including ~/, and
+                    # always take the quoted argument form.
+                    \$insertionText = if (\$null -ne \$quoteType) {
+                        & \$quoteCompletion (\$insertionPrefix + \$replacementText)
+                    } elseif (-not \$insertionPrefix -and \$completionText -cmatch '\\A~/[a-zA-Z0-9_./:\\\\-]*\\z') {
+                        \$pathText
+                    } else {
+                        \$argumentText = if (-not \$insertionPrefix -and (\$completionText.StartsWith('~/') -or \$completionText.StartsWith('~\\'))) {
+                            if (\$_.PSIsContainer) { \$_.FullName + \$directorySuffix } else { \$_.FullName }
+                        } else { \$pathText }
+                        & \$quoteArgument (\$insertionPrefix + \$argumentText)
+                    }
+                    [System.Management.Automation.CompletionResult]::new(
+                        \$insertionText,
+                        \$completionText,
+                        \$resultType,
+                        \$itemType
+                    )
+                }
+            } else {
+                # Parse literal completion: text\\tlistItemText\\tdescription
+                \$parts = \$line -split "\`t", 3
+                \$completionText = \$parts[0]
+                # Empty display text is invalid for CompletionResult.  Keep
+                # ignoring empty suggestions without dropping later records.
+                if (-not \$completionText) { return }
+                \$listItemText = if (\$parts.Length -gt 1 -and \$parts[1]) { \$parts[1] } else { \$completionText }
+                \$toolTip = if (\$parts.Length -gt 2 -and \$parts[2]) { \$parts[2] } else { \$completionText }
+
+                [System.Management.Automation.CompletionResult]::new(
+                    (& \$quoteCompletion \$completionText),
+                    \$listItemText,
+                    'ParameterValue',
+                    \$toolTip
+                )
+            }
+        }
+    } catch {
+        # Silently ignore errors
+    }
+}
+    `;
+	},
+	*encodeSuggestions(suggestions) {
+		let i = 0;
+		for (const suggestion of suggestions) {
+			if (i > 0) yield "\n";
+			if (suggestion.kind === "literal") {
+				const description = suggestion.description == null ? "" : sanitizeForTransport(formatMessage(suggestion.description, { colors: false }));
+				const text = sanitizeForTransport(suggestion.text);
+				yield `${encodeLiteral(suggestion.text)}\t${text}\t${description}`;
+			} else {
+				const extensions = encodeExtensions(suggestion.extensions);
+				const hidden = suggestion.includeHidden ? "1" : "0";
+				const description = suggestion.description == null ? "" : sanitizeForTransport(formatMessage(suggestion.description, { colors: false }));
+				const pattern = encodePattern(suggestion.pattern ?? "");
+				yield `__FILE__:${suggestion.type}:${extensions}:${pattern}:${hidden}${encodeFilePrefix(suggestion)}\t[file]\t${description}`;
+			}
+			i++;
+		}
+	}
+};
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/internal/help-request.js
+const helpRequestKey = Symbol.for("@optique/core/internal/help-request");
+const defaultDispatchKey = Symbol.for("@optique/core/internal/default-dispatch");
+/**
+* Reads the default dispatch policy, if present.
+* @param parser The full program parser.
+* @returns The policy or undefined for ordinary parsers.
+* @internal
+*/
+function getDefaultDispatch(parser) {
+	return Reflect.get(parser, defaultDispatchKey);
+}
+/**
+* Reads an internal help target, including the empty root path.
+* @param options The runner options.
+* @returns The requested path, or undefined when no request exists.
+* @internal
+* @since 1.4.0
+*/
+function getHelpRequest(options) {
+	const value = Reflect.get(options, helpRequestKey);
+	return Array.isArray(value) && value.every((part) => typeof part === "string") ? value : void 0;
+}
+// node_modules/.pnpm/@optique+core@1.4.0/node_modules/@optique/core/dist/facade.js
+/**
+* Combines built-in meta commands while intentionally bypassing duplicate
+* leading command name validation in `createLongestMatch()`.
+*/
+function longestMatchForMetaCommands(...parsers) {
+	const options = { [allowDuplicateLeadingCommandNamesKey]: true };
+	return longestMatch(...parsers, options);
+}
+const effectfulSessionOptionsKey = Symbol("@optique/core/facade/effectfulSessionOptionsKey");
+function getEffectfulSessionOption(options) {
+	return options[effectfulSessionOptionsKey];
+}
+function getMetaCommandAliases(names) {
+	const [, firstAlias, ...restAliases] = names;
+	return firstAlias == null ? void 0 : [firstAlias, ...restAliases];
+}
+/**
+* Creates help parsers based on the sub-config.
+*/
+function createHelpParser(commandConfig, optionConfig) {
+	let helpCommand = null;
+	let helpOption = null;
+	if (commandConfig) {
+		const names = commandConfig.names ?? ["help"];
+		const innerParser = multiple(argument(string({ metavar: "COMMAND" }), { description: message`Command name to show help for.` }));
+		const aliases = getMetaCommandAliases(names);
+		helpCommand = command(names[0], innerParser, {
+			description: message`Show help information.`,
+			...aliases != null ? { [hiddenCommandAliasesKey]: aliases } : {},
+			hidden: commandConfig.hidden
+		});
+	}
+	if (optionConfig) helpOption = flag(...optionConfig.names ?? ["--help"], {
+		description: message`Show help information.`,
+		hidden: optionConfig.hidden
+	});
+	return {
+		helpCommand,
+		helpOption
+	};
+}
+/**
+* Creates version parsers based on the sub-config.
+*/
+function createVersionParser(commandConfig, optionConfig) {
+	let versionCommand = null;
+	let versionOption = null;
+	if (commandConfig) {
+		const names = commandConfig.names ?? ["version"];
+		const innerParser = object({});
+		const aliases = getMetaCommandAliases(names);
+		versionCommand = command(names[0], innerParser, {
+			description: message`Show version information.`,
+			...aliases != null ? { [hiddenCommandAliasesKey]: aliases } : {},
+			hidden: commandConfig.hidden
+		});
+	}
+	if (optionConfig) versionOption = flag(...optionConfig.names ?? ["--version"], {
+		description: message`Show version information.`,
+		hidden: optionConfig.hidden
+	});
+	return {
+		versionCommand,
+		versionOption
+	};
+}
+const metaResultBrand = Symbol("@optique/core/facade/meta");
+/**
+* Creates completion parsers based on the sub-config.
+*/
+function createCompletionParser(programName, availableShells, commandConfig, optionConfig) {
+	let completionCommand = null;
+	let completionOption = null;
+	const shellList = [];
+	for (const shell in availableShells) {
+		if (shellList.length > 0) shellList.push(text(", "));
+		shellList.push(value(shell));
+	}
+	const completionInner = object({
+		shell: optional(argument(string({ metavar: "SHELL" }), { description: message`Shell type (${shellList}). Generate completion script when used alone, or provide completions when followed by arguments.` })),
+		args: multiple(argument(string({ metavar: "ARG" }), { description: message`Command line arguments for completion suggestions (used by shell integration; you usually don't need to provide this).` }))
+	});
+	if (commandConfig) {
+		const names = commandConfig.names ?? ["completion"];
+		const displayName = names[0];
+		const completionCommandConfig = {
+			brief: message`Generate shell completion script or provide completions.`,
+			description: message`Generate shell completion script or provide completions.`,
+			footer: message`Examples:${lineBreak()}  Bash:       ${commandLine(`eval "$(${programName} ${displayName} bash)"`)}${lineBreak()}  zsh:        ${commandLine(`eval "$(${programName} ${displayName} zsh)"`)}${lineBreak()}  fish:       ${commandLine(`eval "$(${programName} ${displayName} fish)"`)}${lineBreak()}  PowerShell: ${commandLine(`${programName} ${displayName} pwsh > ${programName}-completion.ps1; . ./${programName}-completion.ps1`)}${lineBreak()}  Nushell:    ${commandLine(`${programName} ${displayName} nu | save ${programName}-completion.nu; source ./${programName}-completion.nu`)}`
+		};
+		const aliases = getMetaCommandAliases(names);
+		completionCommand = command(names[0], completionInner, {
+			...completionCommandConfig,
+			...aliases != null ? { [hiddenCommandAliasesKey]: aliases } : {},
+			hidden: commandConfig.hidden
+		});
+	}
+	if (optionConfig) {
+		const names = optionConfig.names ?? ["--completion"];
+		const completionOptions = [];
+		for (const name of names) completionOptions.push(option(name, string({ metavar: "SHELL" }), {
+			description: message`Generate shell completion script.`,
+			hidden: optionConfig.hidden
+		}));
+		completionOption = object({
+			shell: completionOptions.length === 1 ? completionOptions[0] : longestMatch(...completionOptions),
+			args: withDefault(multiple(argument(string({ metavar: "ARG" }), {
+				description: message`Command line arguments for completion suggestions (used by shell integration; you usually don't need to provide this).`,
+				hidden: optionConfig.hidden
+			})), [])
+		});
+	}
+	return {
+		completionCommand,
+		completionOption
+	};
+}
+function getFirstMetaEntries(options) {
+	return [
+		[
+			"help",
+			"command",
+			options.help?.command,
+			"help"
+		],
+		[
+			"version",
+			"command",
+			options.version?.command,
+			"version"
+		],
+		[
+			"completion",
+			"command",
+			options.completion?.command,
+			"completion"
+		],
+		[
+			"help",
+			"option",
+			options.help?.option,
+			"--help"
+		],
+		[
+			"version",
+			"option",
+			options.version?.option,
+			"--version"
+		],
+		[
+			"completion",
+			"option",
+			options.completion?.option,
+			"--completion"
+		]
+	];
+}
+function matchFirstMeta(parser, options, args) {
+	const first = args[0];
+	const dispatch = getDefaultDispatch(parser);
+	if (dispatch == null || first == null || first === "--" || dispatch.isNamed(first)) return void 0;
+	for (const [feature, form, config, fallback] of getFirstMetaEntries(options)) {
+		if (!config) continue;
+		for (const name of (config === true ? void 0 : config.names) ?? [fallback]) {
+			if (first === name) return {
+				feature,
+				form,
+				name,
+				attached: void 0
+			};
+			if (feature === "completion" && form === "option" && first.startsWith(`${name}=`)) return {
+				feature,
+				form,
+				name,
+				attached: first.slice(name.length + 1)
+			};
+		}
+	}
+}
+function classifyFirstMeta(entry, args, helpOptionNames) {
+	const next = args[1];
+	if (entry.form === "command" && helpOptionNames.includes(next)) return {
+		type: "help",
+		commands: [entry.name]
+	};
+	switch (entry.feature) {
+		case "help": return {
+			type: "help",
+			commands: entry.form === "command" ? args.slice(1) : []
+		};
+		case "version": return entry.form === "option" || next == null ? { type: "version" } : {
+			type: "error",
+			error: message`Unexpected option or argument: ${next}.`,
+			commandPath: [],
+			rootDocs: true
+		};
+		case "completion": return {
+			type: "completion",
+			source: entry.form,
+			scriptArgs: args.slice(0, entry.attached == null ? 2 : 1),
+			shell: entry.attached ?? next ?? "",
+			args: args.slice(entry.attached == null ? 2 : 1)
+		};
+	}
+}
+function createMetaOptionDocParser(source) {
+	return {
+		mode: "sync",
+		$valueType: [],
+		$stateType: [],
+		priority: 200,
+		usage: source.usage,
+		leadingNames: source.leadingNames,
+		acceptingAnyToken: false,
+		initialState: null,
+		parse: () => ({
+			success: false,
+			error: message`Documentation-only meta option.`,
+			consumed: 0
+		}),
+		complete: (state) => ({
+			success: true,
+			value: state
+		}),
+		suggest: function* () {},
+		getDocFragments: (_state, defaultValue) => source.getDocFragments({
+			kind: "available",
+			state: source.initialState
+		}, defaultValue)
+	};
+}
+function combineWithHelpVersion(originalParser, helpParsers, versionParsers, completionParsers, groups) {
+	const parsers = [];
+	if (helpParsers.helpOption) {
+		const helpOptionDocParser = createMetaOptionDocParser(helpParsers.helpOption);
+		const wrappedHelp = groups?.helpOptionGroup ? group(groups.helpOptionGroup, helpOptionDocParser) : helpOptionDocParser;
+		parsers.push(wrappedHelp);
+	}
+	if (versionParsers.versionOption) {
+		const versionOptionDocParser = createMetaOptionDocParser(versionParsers.versionOption);
+		const wrappedVersion = groups?.versionOptionGroup ? group(groups.versionOptionGroup, versionOptionDocParser) : versionOptionDocParser;
+		parsers.push(wrappedVersion);
+	}
+	if (versionParsers.versionCommand) {
+		const versionParser = object({
+			[metaResultBrand]: constant(true),
+			help: constant(false),
+			version: constant(true),
+			completion: constant(false),
+			result: versionParsers.versionCommand,
+			helpFlag: helpParsers.helpOption ? optional(helpParsers.helpOption) : constant(false)
+		});
+		parsers.push(groups?.versionCommandGroup ? group(groups.versionCommandGroup, versionParser) : versionParser);
+	}
+	if (completionParsers.completionCommand) {
+		const completionParser = object({
+			[metaResultBrand]: constant(true),
+			help: constant(false),
+			version: constant(false),
+			completion: constant(true),
+			completionData: completionParsers.completionCommand,
+			helpFlag: helpParsers.helpOption ? optional(helpParsers.helpOption) : constant(false)
+		});
+		parsers.push(groups?.completionCommandGroup ? group(groups.completionCommandGroup, completionParser) : completionParser);
+	}
+	if (helpParsers.helpCommand) {
+		const helpParser = object({
+			[metaResultBrand]: constant(true),
+			help: constant(true),
+			version: constant(false),
+			completion: constant(false),
+			commands: helpParsers.helpCommand
+		});
+		parsers.push(groups?.helpCommandGroup ? group(groups.helpCommandGroup, helpParser) : helpParser);
+	}
+	parsers.push(object({
+		[metaResultBrand]: constant(true),
+		help: constant(false),
+		version: constant(false),
+		completion: constant(false),
+		result: originalParser
+	}));
+	const mainParserIndex = parsers.length - 1;
+	if (parsers.length === 1) return parsers[0];
+	let combined = longestMatchForMetaCommands(...parsers);
+	const topUsage = combined.usage[0];
+	if (topUsage?.type === "exclusive" && mainParserIndex > 0) {
+		const terms = [...topUsage.terms];
+		const [mainTerm] = terms.splice(mainParserIndex, 1);
+		const lenientCount = (helpParsers.helpOption ? 1 : 0) + (versionParsers.versionOption ? 1 : 0);
+		terms.splice(lenientCount, 0, mainTerm);
+		combined = {
+			...combined,
+			usage: [{
+				...topUsage,
+				terms
+			}]
+		};
+	}
+	return combined;
+}
+function classifyOptionMeta(scanArgs, fullArgs, helpOptionNames, versionOptionNames, completionOptionNames) {
+	let lastHelpVersion;
+	for (let i = 0; i < scanArgs.length; i++) {
+		const arg = scanArgs[i];
+		if (helpOptionNames.includes(arg)) lastHelpVersion = {
+			index: i,
+			kind: "help"
+		};
+		else if (versionOptionNames.includes(arg)) lastHelpVersion = {
+			index: i,
+			kind: "version"
+		};
+		const equalsMatch = completionOptionNames.find((name) => arg.startsWith(name + "="));
+		if (equalsMatch != null) return {
+			lastHelpVersion,
+			completion: {
+				index: i,
+				shell: arg.slice(equalsMatch.length + 1),
+				args: fullArgs.slice(i + 1)
+			}
+		};
+		if (completionOptionNames.includes(arg)) {
+			const shell = scanArgs[i + 1] ?? "";
+			return {
+				lastHelpVersion,
+				completion: {
+					index: i,
+					shell,
+					args: shell === "" ? [] : fullArgs.slice(i + 2)
+				}
+			};
+		}
+	}
+	return { lastHelpVersion };
+}
+function getHelpCommandContext(commandPath, args, helpIndex) {
+	const commands = [...commandPath];
+	for (let i = 0; i < helpIndex; i++) {
+		const arg = args[i];
+		if (!arg.startsWith("-")) commands.push(arg);
+	}
+	return commands;
+}
+function classifyParseFailure(failure, helpOptionNames, helpCommandNames, versionOptionNames, versionCommandNames, completionOptionNames, completionCommandNames, implicitDefault = false, args = []) {
+	if (failure.remainingArgs.length < 1) return {
+		type: "error",
+		error: failure.error,
+		commandPath: failure.commandPath
+	};
+	const hasConsumedPrefix = failure.consumedCount > 0;
+	const firstArg = failure.remainingArgs[0];
+	if (!hasConsumedPrefix && completionCommandNames.includes(firstArg)) {
+		const secondArg = failure.remainingArgs[1];
+		if (helpOptionNames.includes(secondArg)) return {
+			type: "help",
+			commands: [firstArg]
+		};
+		return {
+			type: "completion",
+			source: "command",
+			shell: secondArg ?? "",
+			args: failure.remainingArgs.slice(2)
+		};
+	}
+	const { lastHelpVersion, completion } = classifyOptionMeta(failure.optionsTerminated ? [] : (() => {
+		const terminatorIndex = failure.remainingArgs.indexOf("--");
+		return terminatorIndex >= 0 ? failure.remainingArgs.slice(0, terminatorIndex) : failure.remainingArgs;
+	})(), failure.remainingArgs, helpOptionNames, versionOptionNames, completionOptionNames);
+	if (!hasConsumedPrefix && versionCommandNames.includes(firstArg)) {
+		const secondArg = failure.remainingArgs[1];
+		if (helpOptionNames.includes(secondArg)) return {
+			type: "help",
+			commands: [firstArg]
+		};
+		const isCompletionImmediatelyAfter = completion?.index === 1;
+		if (secondArg == null || isCompletionImmediatelyAfter || lastHelpVersion?.index === 1 && lastHelpVersion.kind === "version") return { type: "version" };
+		return {
+			type: "error",
+			error: failure.error,
+			commandPath: failure.commandPath
+		};
+	}
+	let commandAction;
+	if (!hasConsumedPrefix && helpCommandNames.includes(firstArg)) commandAction = {
+		index: 0,
+		kind: "help"
+	};
+	const winner = lastHelpVersion == null ? commandAction : commandAction == null || lastHelpVersion.index >= commandAction.index ? lastHelpVersion : commandAction;
+	if (winner?.kind === "help") {
+		if (winner === commandAction) return {
+			type: "help",
+			commands: failure.remainingArgs.slice(1)
+		};
+		return {
+			type: "help",
+			commands: implicitDefault ? failure.commandPath : getHelpCommandContext(failure.commandPath, failure.remainingArgs, winner.index),
+			preferUserCommandDocs: failure.commandPath.length > 0,
+			...implicitDefault && failure.commandPath.length > 0 ? { parsedDefaultPrefix: args.slice(0, failure.consumedCount) } : {}
+		};
+	}
+	if (winner?.kind === "version") return { type: "version" };
+	if (completion != null) return {
+		type: "completion",
+		source: "option",
+		shell: completion.shell,
+		commandPath: failure.commandPath,
+		args: completion.args
+	};
+	return {
+		type: "error",
+		error: failure.error,
+		commandPath: failure.commandPath
+	};
+}
+/**
+* Handles shell completion requests.
+* @since 0.6.0
+*/
+function handleCompletion(completionArgs, programName, parser, completionParser, stdout, stderr, onCompletion, onError, availableShells, colors, maxWidth, termWidth, completionCommandDisplayName, completionOptionDisplayName, isOptionMode, sectionOrder, showUsage, rootOptionSuggestions = [], messageFormatter, theme, automaticWidth = false, errors, includeCommandSuggestions = false, scriptArgs) {
+	const errorOptions = (format) => automaticWidth ? withAutomaticWidth(format, (width) => {
+		maxWidth = width;
+	}) : format;
+	const shellName = completionArgs[0] || "";
+	const args = completionArgs.slice(1);
+	const callOnError = (code, error) => onError(code, error);
+	const callOnCompletion = (code) => onCompletion(code);
+	if (!shellName) {
+		const error = errors?.missingShell ?? message`Missing shell name for completion.`;
+		const writeError = () => stderr(renderErrorMessage(error, errorOptions({
+			messageFormatter,
+			theme,
+			colors,
+			quotes: !colors,
+			maxWidth
+		})) + "\n");
+		if (!automaticWidth) writeError();
+		let wroteError = !automaticWidth;
+		const completionDocOptions = (format) => automaticWidth ? withAutomaticWidth(format, (width) => {
+			maxWidth = width;
+			writeError();
+			wroteError = true;
+		}) : format;
+		if (completionParser) {
+			const doc = getDocPage(completionParser, [isOptionMode ? completionOptionDisplayName ?? "--completion" : completionCommandDisplayName ?? "completion"]);
+			if (doc) stderr(formatDocPage(programName, withDocShowUsage(doc, showUsage), completionDocOptions({
+				messageFormatter,
+				theme,
+				colors,
+				maxWidth,
+				termWidth,
+				sectionOrder
+			})));
+		}
+		if (!wroteError) writeError();
+		return dispatchByMode(parser.mode, () => {
+			const result = callOnError(1, error);
+			if (result instanceof Promise) throw new RunParserError("Synchronous parser returned async result.");
+			return result;
+		}, async () => callOnError(1, error));
+	}
+	const shell = Object.hasOwn(availableShells, shellName) ? availableShells[shellName] : void 0;
+	if (!shell) {
+		const available = [];
+		for (const name in availableShells) {
+			if (available.length > 0) available.push(text(", "));
+			available.push(value(name));
+		}
+		const unsupportedShell = errors?.unsupportedShell;
+		const error = typeof unsupportedShell === "function" ? unsupportedShell(shellName, Object.keys(availableShells)) : unsupportedShell ?? message`Unsupported shell ${shellName}. Available shells: ${available}.`;
+		stderr(renderErrorMessage(error, errorOptions({
+			messageFormatter,
+			theme,
+			colors,
+			quotes: !colors,
+			maxWidth
+		})));
+		return dispatchByMode(parser.mode, () => {
+			const result = callOnError(1, error);
+			if (result instanceof Promise) throw new RunParserError("Synchronous parser returned async result.");
+			return result;
+		}, async () => callOnError(1, error));
+	}
+	if (args.length === 0) {
+		const completionArg = isOptionMode ? completionOptionDisplayName ?? "--completion" : completionCommandDisplayName ?? "completion";
+		stdout(shell.generateScript(programName, scriptArgs ?? [completionArg, shellName]));
+		return dispatchByMode(parser.mode, () => {
+			const result = callOnCompletion(0);
+			if (result instanceof Promise) throw new RunParserError("Synchronous parser returned async result.");
+			return result;
+		}, async () => callOnCompletion(0));
+	}
+	return dispatchByMode(parser.mode, () => {
+		const completionSuggestions = getSyncCompletionSuggestions(parser, args, rootOptionSuggestions);
+		const suggestions = withRootOptionSuggestions(completionSuggestions.suggestions, args, rootOptionSuggestions, completionSuggestions.argumentContext, includeCommandSuggestions);
+		for (const chunk of shell.encodeSuggestions(suggestions)) stdout(chunk);
+		const result = callOnCompletion(0);
+		if (result instanceof Promise) throw new RunParserError("Synchronous parser returned async result.");
+		return result;
+	}, async () => {
+		const completionSuggestions = await getAsyncCompletionSuggestions(parser, args, rootOptionSuggestions);
+		for (const chunk of shell.encodeSuggestions(withRootOptionSuggestions(completionSuggestions.suggestions, args, rootOptionSuggestions, completionSuggestions.argumentContext, includeCommandSuggestions))) stdout(chunk);
+		return callOnCompletion(0);
+	});
+}
+function withRootOptionSuggestions(suggestions, args, extraSuggestions, argumentContext, includeCommandSuggestions = false) {
+	if (extraSuggestions.length === 0) return suggestions;
+	const prefix = args.at(-1) ?? "";
+	if (argumentContext.optionsTerminated) return suggestions;
+	if (argumentContext.completingOptionValue) return suggestions;
+	if (argumentContext.completedRootOption) return suggestions;
+	if (!includeCommandSuggestions && !(prefix === "" || prefix.startsWith("--") || prefix.startsWith("-") || prefix.startsWith("/") || prefix.startsWith("+"))) return suggestions;
+	const seen = new Set(suggestions.flatMap((suggestion) => suggestion.kind === "literal" ? [suggestion.text] : []));
+	const combined = [...suggestions];
+	for (const suggestion of extraSuggestions) {
+		if (prefix === "-" && suggestion.text.startsWith("--")) continue;
+		if (prefix !== "" && !suggestion.text.startsWith(prefix)) continue;
+		if (seen.has(suggestion.text)) continue;
+		combined.push(suggestion);
+		seen.add(suggestion.text);
+	}
+	return combined;
+}
+function getSyncCompletionSuggestions(parser, args, rootOptionSuggestions) {
+	const prefix = args.at(-1) ?? "";
+	let context = createCompletionArgumentParserContext(parser, args.slice(0, -1));
+	while (context.buffer.length > 0) {
+		const result = parser.parse(context);
+		if (result instanceof Promise) throw new RunParserError("Synchronous parser returned async result.");
+		if (!result.success) {
+			const argumentContext = getFailedCompletionArgumentContext(result, context, parser, rootOptionSuggestions);
+			return {
+				suggestions: Array.from(parser.suggest(withCompletionSuggestRuntime(parser, context), prefix)),
+				argumentContext
+			};
+		}
+		const previousBuffer = context.buffer;
+		context = result.next;
+		if (isCompletionBufferUnchanged(previousBuffer, context.buffer)) return {
+			suggestions: [],
+			argumentContext: getCompletedCompletionArgumentContext(context)
+		};
+	}
+	return {
+		suggestions: Array.from(parser.suggest(withCompletionSuggestRuntime(parser, context), prefix)),
+		argumentContext: getCompletedCompletionArgumentContext(context)
+	};
+}
+async function getAsyncCompletionSuggestions(parser, args, rootOptionSuggestions) {
+	const prefix = args.at(-1) ?? "";
+	let context = createCompletionArgumentParserContext(parser, args.slice(0, -1));
+	while (context.buffer.length > 0) {
+		const result = await parser.parse(context);
+		if (!result.success) {
+			const argumentContext = getFailedCompletionArgumentContext(result, context, parser, rootOptionSuggestions);
+			const suggestions$1 = [];
+			const suggestContext$1 = await withCompletionSuggestRuntimeAsync(parser, context);
+			for await (const suggestion of parser.suggest(suggestContext$1, prefix)) suggestions$1.push(suggestion);
+			return {
+				suggestions: suggestions$1,
+				argumentContext
+			};
+		}
+		const previousBuffer = context.buffer;
+		context = result.next;
+		if (isCompletionBufferUnchanged(previousBuffer, context.buffer)) return {
+			suggestions: [],
+			argumentContext: getCompletedCompletionArgumentContext(context)
+		};
+	}
+	const suggestions = [];
+	const suggestContext = await withCompletionSuggestRuntimeAsync(parser, context);
+	for await (const suggestion of parser.suggest(suggestContext, prefix)) suggestions.push(suggestion);
+	return {
+		suggestions,
+		argumentContext: getCompletedCompletionArgumentContext(context)
+	};
+}
+function getCompletedCompletionArgumentContext(context) {
+	return {
+		completingOptionValue: false,
+		completedRootOption: false,
+		optionsTerminated: context.optionsTerminated
+	};
+}
+function withCompletionSuggestRuntime(parser, context) {
+	const runtime = createDependencyRuntimeContext();
+	const nodes = getCompletionSuggestRuntimeNodes(parser, context.state, context.exec?.path ?? []);
+	if (nodes.length > 0) collectExplicitSourceValues(nodes, runtime);
+	return addCompletionSuggestRuntime(context, runtime);
+}
+async function withCompletionSuggestRuntimeAsync(parser, context) {
+	const runtime = createDependencyRuntimeContext();
+	const nodes = getCompletionSuggestRuntimeNodes(parser, context.state, context.exec?.path ?? []);
+	if (nodes.length > 0) await collectExplicitSourceValuesAsync(nodes, runtime);
+	return addCompletionSuggestRuntime(context, runtime);
+}
+function addCompletionSuggestRuntime(context, runtime) {
+	return {
+		...context,
+		dependencyRegistry: runtime.registry,
+		exec: context.exec ? {
+			...context.exec,
+			dependencyRuntime: runtime,
+			dependencyRegistry: runtime.registry
+		} : void 0
+	};
+}
+function getCompletionSuggestRuntimeNodes(parser, state, path) {
+	if (typeof parser.getSuggestRuntimeNodes === "function") return parser.getSuggestRuntimeNodes(state, path);
+	if (parser.dependencyMetadata?.source == null) return [];
+	return [{
+		path,
+		parser,
+		state
+	}];
+}
+function createCompletionArgumentParserContext(parser, args) {
+	return createParserContext({
+		buffer: args,
+		state: parser.initialState,
+		optionsTerminated: false
+	}, {
+		usage: parser.usage,
+		phase: "suggest",
+		path: [],
+		trace: createInputTrace()
+	});
+}
+function getFailedCompletionArgumentContext(result, context, parser, rootOptionSuggestions) {
+	const activeValueOptionNames = collectActiveValueOptionNames(parser.usage, context.exec?.commandPath ?? [], result.consumed > 0, parser.leadingNames);
+	const token = context.buffer[0];
+	return {
+		completingOptionValue: (result.consumed === 0 || result.consumed === 1) && activeValueOptionNames.has(token),
+		completedRootOption: result.consumed === 0 && isRootOptionToken(token, rootOptionSuggestions),
+		optionsTerminated: context.optionsTerminated
+	};
+}
+function isCompletionBufferUnchanged(before, after) {
+	return before.length === after.length && before.every((arg, index) => arg === after[index]);
+}
+function collectActiveValueOptionNames(usage, commandPath, includeDirectAfterCommandOptions, rootLeadingNames) {
+	const optionNames = {
+		value: /* @__PURE__ */ new Set(),
+		flag: /* @__PURE__ */ new Set()
+	};
+	if (commandPath.length === 0) {
+		collectRootOptionNames(usage, optionNames, rootLeadingNames);
+		return optionNames.value;
+	} else collectActiveOptionNames(usage, commandPath, optionNames, false, includeDirectAfterCommandOptions);
+	const names = new Set(optionNames.value);
+	for (const name of optionNames.flag) names.delete(name);
+	return names;
+}
+function isRootOptionToken(token, rootOptionSuggestions) {
+	return token != null && rootOptionSuggestions.some((suggestion) => token === suggestion.text || token.startsWith(`${suggestion.text}=`));
+}
+function getRootMetaOptionSuggestions(helpOptionConfig, helpOptionNames, versionOptionConfig, versionOptionNames) {
+	const suggestions = [];
+	if (helpOptionConfig != null && !isSuggestionHidden(helpOptionConfig.hidden)) suggestions.push(...helpOptionNames.map((name) => ({
+		kind: "literal",
+		text: name
+	})));
+	if (versionOptionConfig != null && !isSuggestionHidden(versionOptionConfig.hidden)) suggestions.push(...versionOptionNames.map((name) => ({
+		kind: "literal",
+		text: name
+	})));
+	return suggestions;
+}
+/**
+* Validates the configured version value.
+*
+* @param value Runtime version value from configuration.
+* @returns The validated version string.
+* @throws {TypeError} If the value is not a string, is empty, or contains
+*         ASCII control characters.
+*/
+function validateVersionValue(value$1) {
+	if (typeof value$1 !== "string") throw new TypeError(`Expected version value to be a string, but got ${Array.isArray(value$1) ? "array" : typeof value$1}.`);
+	if (value$1 === "") throw new TypeError("Version value must not be empty.");
+	if (/[\x00-\x1f\x7f]/.test(value$1)) throw new TypeError("Version value must not contain control characters.");
+	return value$1;
+}
+function runParser(parserOrProgram, programNameOrArgs, argsOrOptions, optionsParam) {
+	const isProgram = typeof programNameOrArgs !== "string";
+	let parser;
+	let programName;
+	let args;
+	let options;
+	if (isProgram) {
+		const program = parserOrProgram;
+		parser = program.parser;
+		programName = program.metadata.name;
+		args = programNameOrArgs;
+		options = argsOrOptions ?? {};
+		options = {
+			...options,
+			brief: options.brief ?? program.metadata.brief,
+			description: options.description ?? program.metadata.description,
+			examples: options.examples ?? program.metadata.examples,
+			author: options.author ?? program.metadata.author,
+			bugs: options.bugs ?? program.metadata.bugs,
+			footer: options.footer ?? program.metadata.footer
+		};
+	} else {
+		parser = parserOrProgram;
+		programName = programNameOrArgs;
+		args = argsOrOptions;
+		options = optionsParam ?? {};
+	}
+	validateProgramName$1(programName);
+	const { colors, messageFormatter, theme: requestedTheme, maxWidth: requestedMaxWidth, termWidth, showDefault, showChoices, showAliases, showEnvironment, sectionOrder, helpSections, showUsage, usageLine, commandList = "recursive", aboveError = "usage", errorUsage = "root", onError = () => {
+		throw new RunParserError("Failed to parse command line arguments.");
+	}, stderr = console.error, stdout = console.log, brief, description, examples, author, bugs, footer } = options;
+	let maxWidth = requestedMaxWidth;
+	const automaticWidth = hasAutomaticWidth(options);
+	const theme = automaticWidth ? cacheTerminalTheme(requestedTheme) : requestedTheme;
+	const formatOptions = (format) => automaticWidth ? withAutomaticWidth(format, (width) => {
+		maxWidth = width;
+	}) : format;
+	const resolveUsageWidth = (usage) => {
+		if (automaticWidth && maxWidth != null && maxWidth < minimumUsageWidth(programName, usage, usageLabel(), theme)) maxWidth = void 0;
+	};
+	let usagePrefix;
+	const usageLabel = () => usagePrefix ??= spaceAfterLabel(renderTerminalTerm({
+		type: "label",
+		label: "Usage:",
+		kind: "usageSummary"
+	}, theme, colors));
+	const usageLabelWidth = () => measureText(usageLabel()).lastLineWidth;
+	const norm = (c) => c === true ? {} : c;
+	const helpCommandConfig = norm(options.help?.command);
+	const helpOptionConfig = norm(options.help?.option);
+	const onHelp = options.help?.onShow ?? (() => ({}));
+	const versionCommandConfig = norm(options.version?.command);
+	const versionOptionConfig = norm(options.version?.option);
+	const versionValue = options.version ? validateVersionValue(options.version.value) : void 0;
+	const onVersion = options.version?.onShow ?? (() => ({}));
+	const completionCommandConfig = norm(options.completion?.command);
+	const completionOptionConfig = norm(options.completion?.option);
+	const onCompletion = options.completion?.onShow ?? (() => ({}));
+	const onCompletionResult = (code) => onCompletion(code);
+	const onErrorResult = (code, error) => onError(code, error);
+	for (const label of [helpSections?.commands, helpSections?.options]) if (label !== void 0) validateLabel(label);
+	if (helpOptionConfig?.names) validateOptionNames(helpOptionConfig.names, "Help option");
+	if (helpCommandConfig?.names) validateCommandNames(helpCommandConfig.names, "Help command");
+	if (versionOptionConfig?.names) validateOptionNames(versionOptionConfig.names, "Version option");
+	if (versionCommandConfig?.names) validateCommandNames(versionCommandConfig.names, "Version command");
+	if (completionOptionConfig?.names) validateOptionNames(completionOptionConfig.names, "Completion option");
+	if (completionCommandConfig?.names) validateCommandNames(completionCommandConfig.names, "Completion command");
+	const helpOptionNames = helpOptionConfig?.names ?? ["--help"];
+	const helpCommandNames = helpCommandConfig?.names ?? ["help"];
+	const versionOptionNames = versionOptionConfig?.names ?? ["--version"];
+	const versionCommandNames = versionCommandConfig?.names ?? ["version"];
+	const completionCommandNames = completionCommandConfig?.names ?? ["completion"];
+	const completionOptionNames = completionOptionConfig?.names ?? ["--completion"];
+	const rootOptionSuggestions = getRootMetaOptionSuggestions(helpOptionConfig, helpOptionNames, versionOptionConfig, versionOptionNames);
+	const defaultDispatch = getDefaultDispatch(parser);
+	const firstMeta = matchFirstMeta(parser, options, args);
+	const implicitDefault = defaultDispatch != null && (args[0] == null || !defaultDispatch.isNamed(args[0]));
+	const activeMetaEntries = [];
+	if (options.help && helpOptionConfig) activeMetaEntries.push([
+		"option",
+		"help option",
+		helpOptionNames
+	]);
+	if (options.help && helpCommandConfig) activeMetaEntries.push([
+		"command",
+		"help command",
+		helpCommandNames
+	]);
+	if (options.version && versionOptionConfig) activeMetaEntries.push([
+		"option",
+		"version option",
+		versionOptionNames
+	]);
+	if (options.version && versionCommandConfig) activeMetaEntries.push([
+		"command",
+		"version command",
+		versionCommandNames
+	]);
+	if (options.completion && completionOptionConfig) activeMetaEntries.push([
+		"option",
+		"completion option",
+		completionOptionNames,
+		true
+	]);
+	if (options.completion && completionCommandConfig) activeMetaEntries.push([
+		"command",
+		"completion command",
+		completionCommandNames
+	]);
+	validateMetaNameCollisions(activeMetaEntries);
+	const defaultShells = {
+		bash,
+		fish,
+		nu,
+		pwsh,
+		zsh
+	};
+	const availableShells = options.completion?.shells ? {
+		...defaultShells,
+		...options.completion.shells
+	} : defaultShells;
+	const helpParsers = options.help ? createHelpParser(helpCommandConfig, helpOptionConfig) : {
+		helpCommand: null,
+		helpOption: null
+	};
+	const versionParsers = options.version ? createVersionParser(versionCommandConfig, versionOptionConfig) : {
+		versionCommand: null,
+		versionOption: null
+	};
+	const completionParsers = options.completion ? createCompletionParser(programName, availableShells, completionCommandConfig, completionOptionConfig) : {
+		completionCommand: null,
+		completionOption: null
+	};
+	const augmentedParser = !options.help && !options.version && !options.completion ? parser : combineWithHelpVersion(parser, helpParsers, versionParsers, completionParsers, {
+		helpCommandGroup: helpCommandConfig?.group,
+		helpOptionGroup: helpOptionConfig?.group,
+		versionCommandGroup: versionCommandConfig?.group,
+		versionOptionGroup: versionOptionConfig?.group,
+		completionCommandGroup: completionCommandConfig?.group,
+		completionOptionGroup: completionOptionConfig?.group
+	});
+	const helpAsCommand = helpCommandConfig != null;
+	const versionAsCommand = versionCommandConfig != null;
+	const completionAsCommand = completionCommandConfig != null;
+	const helpAsOption = helpOptionConfig != null;
+	const versionAsOption = versionOptionConfig != null;
+	const completionAsOption = completionOptionConfig != null;
+	let cachedRootHelpGeneratorParser;
+	const getRootHelpGeneratorParser = () => {
+		if (cachedRootHelpGeneratorParser != null) return cachedRootHelpGeneratorParser;
+		const commandParsers = [parser];
+		const groupedMeta = {};
+		const ungroupedMeta = [];
+		const addMeta = (metaParser, groupLabel) => {
+			if (groupLabel) (groupedMeta[groupLabel] ??= []).push(metaParser);
+			else ungroupedMeta.push(metaParser);
+		};
+		if (helpAsCommand && helpParsers.helpCommand) addMeta(helpParsers.helpCommand, helpCommandConfig?.group);
+		if (versionAsCommand && versionParsers.versionCommand) addMeta(versionParsers.versionCommand, versionCommandConfig?.group);
+		if (completionAsCommand && completionParsers.completionCommand) addMeta(completionParsers.completionCommand, completionCommandConfig?.group);
+		commandParsers.push(...ungroupedMeta);
+		for (const [label, parsers] of Object.entries(groupedMeta)) commandParsers.push(group(label, parsers.length === 1 ? parsers[0] : longestMatch(...parsers)));
+		const groupedMetaOptions = {};
+		const ungroupedMetaOptions = [];
+		const addMetaOption = (metaParser, groupLabel) => {
+			if (groupLabel) (groupedMetaOptions[groupLabel] ??= []).push(metaParser);
+			else ungroupedMetaOptions.push(metaParser);
+		};
+		if (helpAsOption && helpParsers.helpOption) addMetaOption(helpParsers.helpOption, helpOptionConfig?.group);
+		if (versionAsOption && versionParsers.versionOption) addMetaOption(versionParsers.versionOption, versionOptionConfig?.group);
+		if (completionAsOption && completionParsers.completionOption) addMetaOption(completionParsers.completionOption, completionOptionConfig?.group);
+		commandParsers.push(...ungroupedMetaOptions);
+		for (const [label, parsers] of Object.entries(groupedMetaOptions)) commandParsers.push(group(label, parsers.length === 1 ? parsers[0] : longestMatch(...parsers)));
+		cachedRootHelpGeneratorParser = commandParsers.length === 1 ? commandParsers[0] : longestMatchForMetaCommands(...commandParsers);
+		return cachedRootHelpGeneratorParser;
+	};
+	const handleResult = (classified) => {
+		switch (classified.type) {
+			case "success": return classified.value;
+			case "version":
+				stdout(versionValue);
+				return onVersion(0);
+			case "completion": {
+				const completionInput = [...classified.commandPath ?? [], ...classified.args];
+				const completed = completionInput.slice(0, -1);
+				const meta = matchFirstMeta(parser, options, completed);
+				const completionView = meta?.feature === "help" ? meta.form === "command" ? helpParsers.helpCommand : helpParsers.helpOption : meta?.feature === "version" ? meta.form === "command" ? versionParsers.versionCommand : versionParsers.versionOption : meta?.feature === "completion" ? meta.form === "command" ? completionParsers.completionCommand : completionParsers.completionOption : null;
+				const entryPointSuggestions = defaultDispatch != null && meta?.feature === "help" && meta.form === "command" ? defaultDispatch.helpNames(completed.slice(1)).map((text$1) => ({
+					kind: "literal",
+					text: text$1
+				})) : defaultDispatch == null || completed.length !== 0 ? [] : getFirstMetaEntries(options).flatMap(([, form, config, name]) => config && (config === true || !isSuggestionHidden(config.hidden)) ? (config === true ? [name] : config.names ?? [name]).slice(0, form === "command" ? 1 : void 0).filter((text$1) => !defaultDispatch.isNamed(text$1)).map((text$1) => ({
+					kind: "literal",
+					text: text$1
+				})) : []);
+				return handleCompletion([classified.shell, ...completionInput], programName, completionView ?? parser, classified.source === "command" ? completionParsers.completionCommand : completionParsers.completionOption, stdout, stderr, onCompletionResult, onErrorResult, availableShells, colors, maxWidth, termWidth, completionCommandNames[0], completionOptionNames[0], classified.source === "option", sectionOrder, showUsage, defaultDispatch == null || completed.length > 0 && meta == null ? rootOptionSuggestions : entryPointSuggestions, messageFormatter, theme, automaticWidth, options.completion?.errors, defaultDispatch != null, classified.scriptArgs);
+			}
+			case "help": {
+				let helpGeneratorParser;
+				let docGeneratorParser;
+				const requestedCommand = classified.commands[0];
+				if (requestedCommand != null && !classified.preferUserCommandDocs && !defaultDispatch?.isNamed(requestedCommand) && completionCommandNames.includes(requestedCommand) && completionAsCommand && completionParsers.completionCommand) {
+					helpGeneratorParser = completionParsers.completionCommand;
+					docGeneratorParser = helpGeneratorParser;
+				} else if (requestedCommand != null && !classified.preferUserCommandDocs && !defaultDispatch?.isNamed(requestedCommand) && helpCommandNames.includes(requestedCommand) && helpAsCommand && helpParsers.helpCommand) {
+					helpGeneratorParser = helpParsers.helpCommand;
+					docGeneratorParser = helpGeneratorParser;
+				} else if (requestedCommand != null && !classified.preferUserCommandDocs && !defaultDispatch?.isNamed(requestedCommand) && versionCommandNames.includes(requestedCommand) && versionAsCommand && versionParsers.versionCommand) {
+					helpGeneratorParser = versionParsers.versionCommand;
+					docGeneratorParser = helpGeneratorParser;
+				} else {
+					helpGeneratorParser = getRootHelpGeneratorParser();
+					docGeneratorParser = classified.commands.length > 0 ? parser : helpGeneratorParser;
+				}
+				const reportInvalidHelpCommand = (validationError) => {
+					resolveUsageWidth(augmentedParser.usage);
+					stderr(`${usageLabel()}${indentLines(formatUsage(programName, augmentedParser.usage, {
+						theme,
+						colors,
+						maxWidth: maxWidth == null ? void 0 : maxWidth - usageLabelWidth(),
+						expandCommands: true
+					}), usageLabelWidth())}`);
+					stderr(renderErrorMessage(validationError, formatOptions({
+						messageFormatter,
+						theme,
+						colors,
+						quotes: !colors,
+						maxWidth
+					})));
+					return onError(1, validationError);
+				};
+				const displayHelp = (doc) => {
+					if (doc != null) {
+						const isMetaCommandHelp = requestedCommand != null && completionCommandNames.includes(requestedCommand) || requestedCommand != null && helpCommandNames.includes(requestedCommand) || requestedCommand != null && versionCommandNames.includes(requestedCommand);
+						const isSubcommandHelp = classified.commands.length > 0;
+						const isTopLevel = !isSubcommandHelp;
+						const shouldOverride = !isMetaCommandHelp && !isSubcommandHelp;
+						const groupedDoc = applyHelpSections(maybeCollapseCommandList({
+							...doc,
+							brief: shouldOverride ? brief ?? doc.brief : doc.brief,
+							description: shouldOverride ? description ?? doc.description : doc.description,
+							examples: isTopLevel && !isMetaCommandHelp ? examples ?? doc.examples : void 0,
+							author: isTopLevel && !isMetaCommandHelp ? author ?? doc.author : void 0,
+							bugs: isTopLevel && !isMetaCommandHelp ? bugs ?? doc.bugs : void 0,
+							footer: shouldOverride ? footer ?? doc.footer : doc.footer ?? footer
+						}, commandList, isTopLevel), helpSections);
+						const renderedDoc = withDocShowUsage(isTopLevel && usageLine != null ? applyUsageLine(groupedDoc, usageLine) : groupedDoc, showUsage);
+						stdout(formatDocPage(programName, renderedDoc, formatOptions({
+							messageFormatter,
+							theme,
+							colors,
+							maxWidth,
+							termWidth,
+							showDefault,
+							showChoices,
+							showAliases,
+							showEnvironment,
+							sectionOrder
+						})));
+						return onHelp(0, renderedDoc);
+					}
+					throw new RunParserError("Failed to generate help page.");
+				};
+				if (classified.commands.length > 0 && classified.parsedDefaultPrefix == null) {
+					const validateNamed = defaultDispatch != null && docGeneratorParser === parser;
+					const validationParser = validateNamed ? parser : helpGeneratorParser;
+					let validationContext = {
+						buffer: [...classified.commands],
+						optionsTerminated: false,
+						state: validationParser.initialState,
+						usage: validationParser.usage
+					};
+					const processStep = (stepResult) => {
+						if (!stepResult.success) return stepResult.error;
+						if (stepResult.consumed.length < 1) return message`Unexpected option or subcommand: ${optionName(validationContext.buffer[0])}.`;
+						validationContext = {
+							...validationContext,
+							buffer: stepResult.next.buffer,
+							optionsTerminated: stepResult.next.optionsTerminated,
+							state: stepResult.next.state,
+							usage: stepResult.next.usage ?? validationContext.usage
+						};
+						return validationContext.buffer.length > 0 ? "continue" : null;
+					};
+					if (validateNamed && !defaultDispatch.isNamed(classified.commands[0])) return reportInvalidHelpCommand(message`Unknown command: ${classified.commands.join(" ")}.`);
+					let validationResult = "continue";
+					while (validationResult === "continue") {
+						const stepResult = validationParser.parse(validationContext);
+						if (stepResult instanceof Promise) {
+							const asyncValidate = async (result) => {
+								let res = processStep(result);
+								while (res === "continue") {
+									const next = validationParser.parse(validationContext);
+									const resolved = next instanceof Promise ? await next : next;
+									res = processStep(resolved);
+								}
+								if (res != null) return reportInvalidHelpCommand(res);
+								const docOrPromise$1 = getDocPage(docGeneratorParser, classified.commands);
+								return docOrPromise$1 instanceof Promise ? docOrPromise$1.then(displayHelp) : displayHelp(docOrPromise$1);
+							};
+							return stepResult.then(asyncValidate);
+						}
+						validationResult = processStep(stepResult);
+					}
+					if (validationResult != null) return reportInvalidHelpCommand(validationResult);
+				}
+				const docOrPromise = classified.parsedDefaultPrefix == null ? getDocPage(docGeneratorParser, classified.commands) : getDocPageForConsumedPrefix(docGeneratorParser, classified.parsedDefaultPrefix);
+				if (docOrPromise instanceof Promise) return docOrPromise.then(displayHelp);
+				return displayHelp(docOrPromise);
+			}
+			case "error": {
+				const displayError = (doc, currentAboveError) => {
+					let effectiveAboveError = currentAboveError;
+					if (effectiveAboveError === "help") if (doc == null) effectiveAboveError = "usage";
+					else {
+						const isTopLevel = classified.commandPath.length < 1;
+						const augmentedDoc = maybeCollapseCommandList({
+							...doc,
+							brief: brief ?? doc.brief,
+							description: description ?? doc.description,
+							examples: examples ?? doc.examples,
+							author: author ?? doc.author,
+							bugs: bugs ?? doc.bugs,
+							footer: footer ?? doc.footer
+						}, commandList, isTopLevel);
+						const defaultRootUsage = typeof usageLine === "function" && (options.help || options.version || options.completion) ? normalizeUsage(getRootHelpGeneratorParser().usage) : augmentedDoc.usage ?? [];
+						const groupedDoc = applyHelpSections(augmentedDoc, helpSections);
+						const renderedDoc = withDocShowUsage(isTopLevel && usageLine != null ? applyUsageLine(groupedDoc, usageLine, defaultRootUsage) : groupedDoc, showUsage);
+						stderr(formatDocPage(programName, renderedDoc, formatOptions({
+							messageFormatter,
+							theme,
+							colors,
+							maxWidth,
+							termWidth,
+							showDefault,
+							showChoices,
+							showAliases,
+							showEnvironment,
+							sectionOrder
+						})));
+					}
+					if (effectiveAboveError === "usage") {
+						const rootUsage = augmentedParser.usage;
+						const optionCount = Number(helpParsers.helpOption != null) + Number(versionParsers.versionOption != null);
+						const alternativeCount = optionCount + Number(helpParsers.helpCommand != null) + Number(versionParsers.versionCommand != null) + Number(completionParsers.completionCommand != null);
+						const errorUsageTerms = aboveError === "usage" && errorUsage === "command" ? projectCommandUsage(rootUsage, classified.commandPath, alternativeCount === 0 ? void 0 : {
+							optionCount,
+							alternativeCount
+						}) ?? rootUsage : rootUsage;
+						resolveUsageWidth(errorUsageTerms);
+						stderr(`${usageLabel()}${indentLines(formatUsage(programName, errorUsageTerms, {
+							theme,
+							colors,
+							maxWidth: maxWidth == null ? void 0 : maxWidth - usageLabelWidth(),
+							expandCommands: true
+						}), usageLabelWidth())}`);
+					}
+					stderr(renderErrorMessage(classified.error, formatOptions({
+						messageFormatter,
+						theme,
+						colors,
+						quotes: !colors,
+						maxWidth
+					})));
+					return onError(1, classified.error);
+				};
+				if (aboveError === "help") {
+					const docOrPromise = getDocPage(classified.rootDocs ? getRootHelpGeneratorParser() : args.length < 1 ? augmentedParser : parser, classified.rootDocs ? [] : args);
+					if (docOrPromise instanceof Promise) return docOrPromise.then((doc) => displayError(doc, aboveError));
+					return displayError(docOrPromise, aboveError);
+				}
+				return displayError(void 0, aboveError);
+			}
+			default: throw new RunParserError("Unexpected parse result type");
+		}
+	};
+	const parserMode = parser.mode;
+	const helpRequest = getHelpRequest(options);
+	if (helpRequest != null) return dispatchByMode(parserMode, () => {
+		const handled = handleResult({
+			type: "help",
+			commands: helpRequest,
+			preferUserCommandDocs: true
+		});
+		if (handled instanceof Promise) throw new RunParserError("Synchronous parser returned async result.");
+		return handled;
+	}, async () => await handleResult({
+		type: "help",
+		commands: helpRequest,
+		preferUserCommandDocs: true
+	}));
+	if (firstMeta != null) {
+		const classified = classifyFirstMeta(firstMeta, args, helpAsOption ? helpOptionNames : []);
+		return dispatchByMode(parserMode, () => {
+			const handled = handleResult(classified);
+			if (handled instanceof Promise) throw new RunParserError("Synchronous parser returned async result.");
+			return handled;
+		}, async () => await handleResult(classified));
+	}
+	return dispatchByMode(parserMode, () => {
+		const attempted = attemptParseSync(parser, args, {
+			mode: "complete",
+			session: getEffectfulSessionOption(options)
+		});
+		const classified = attempted.kind === "success" ? {
+			type: "success",
+			value: attempted.result.value
+		} : classifyParseFailure(attempted, helpOptionConfig ? [...helpOptionNames] : [], helpCommandConfig ? [...helpCommandNames] : [], versionOptionConfig ? [...versionOptionNames] : [], versionCommandConfig ? [...versionCommandNames] : [], completionOptionConfig ? [...completionOptionNames] : [], completionCommandConfig ? [...completionCommandNames] : [], implicitDefault, args);
+		const handled = handleResult(classified);
+		if (handled instanceof Promise) throw new RunParserError("Synchronous parser returned async result.");
+		return handled;
+	}, async () => {
+		const attempted = await attemptParseAsync(parser, args, {
+			mode: "complete",
+			session: getEffectfulSessionOption(options)
+		});
+		const classified = attempted.kind === "success" ? {
+			type: "success",
+			value: attempted.result.value
+		} : classifyParseFailure(attempted, helpOptionConfig ? [...helpOptionNames] : [], helpCommandConfig ? [...helpCommandNames] : [], versionOptionConfig ? [...versionOptionNames] : [], versionCommandConfig ? [...versionCommandNames] : [], completionOptionConfig ? [...completionOptionNames] : [], completionCommandConfig ? [...completionCommandNames] : [], implicitDefault, args);
+		const handled = handleResult(classified);
+		return handled instanceof Promise ? await handled : handled;
+	});
+}
+/**
+* Runs a synchronous command-line parser with the given options.
+*
+* This is a type-safe version of {@link runParser} that only accepts sync
+* parsers. Use this when you know your parser is sync-only to get direct
+* return values without Promise wrappers.
+*
+* @template TParser The sync parser type being executed.
+* @template THelp The return type of the onHelp callback.
+* @template TError The return type of the onError callback.
+* @param parser The synchronous command-line parser to execute.
+* @param programName The name of the program for help messages.
+* @param args The command-line arguments to parse.
+* @param options Configuration options for customizing behavior.
+* @throws {RangeError} If rendering help or errors encounters an invalid theme
+* color, even when colors are disabled.
+* @returns The parsed result if successful.
+* @throws {TypeError} If an async parser is passed at runtime.  Use
+* {@link runParser} or {@link runParserAsync} for async parsers.
+* @throws {TypeError} If a `helpSections` label is invalid.
+* @since 0.9.0
+*/
+function runParserSync(parser, programName, args, options) {
+	if (parser.mode !== "sync") throw new TypeError("Cannot use an async parser with runParserSync(). Use runParser() or runParserAsync() instead.");
+	return runParser(parser, programName, args, options);
+}
+function withDocShowUsage(page, fallback) {
+	const showUsage = page.showUsage ?? fallback;
+	return showUsage == null ? page : {
+		...page,
+		showUsage
+	};
+}
+function applyUsageLine(doc, usageLine, defaultUsageLine = doc.usage ?? []) {
+	const customUsageLine = typeof usageLine === "function" ? usageLine(cloneUsage(defaultUsageLine)) : usageLine;
+	return {
+		...doc,
+		usage: normalizeUsage(customUsageLine)
+	};
+}
+/** Prepares the runner's final page without changing parser documentation. */
+function applyHelpSections(doc, labels) {
+	if (labels == null || labels.commands == null && labels.options == null) return doc;
+	const visible = (entry) => !isDocEntryHidden(entry) && formatUsageTerm(entry.term, { context: "doc" }).trim() !== "";
+	if (!doc.sections.some((section) => section.entries.some((entry) => entry.term.type === "command" && visible(entry)))) return doc;
+	const existingTitles = new Set(doc.sections.flatMap((section) => section.title == null ? [] : [section.title]));
+	const additions = /* @__PURE__ */ new Map();
+	const residuals = /* @__PURE__ */ new Map();
+	const newSections = /* @__PURE__ */ new Map();
+	for (const section of doc.sections) {
+		if (section.title != null) continue;
+		const commands = [];
+		const options = [];
+		const remaining = [];
+		for (const entry of section.entries) if (entry.term.type === "command" && labels.commands != null && visible(entry)) commands.push(entry);
+		else if (entry.term.type === "option" && labels.options != null && visible(entry)) options.push(entry);
+		else remaining.push(entry);
+		if (commands.length === 0 && options.length === 0) continue;
+		residuals.set(section, remaining);
+		for (const [label, entries] of [[labels.commands, commands], [labels.options, options]]) {
+			if (label == null || entries.length === 0) continue;
+			const previous = additions.get(label);
+			if (previous != null) previous.push(...entries);
+			else {
+				additions.set(label, entries);
+				if (!existingTitles.has(label)) {
+					const titles = newSections.get(section) ?? [];
+					titles.push(label);
+					newSections.set(section, titles);
+				}
+			}
+		}
+	}
+	if (additions.size === 0) return doc;
+	const sections = [];
+	for (const section of doc.sections) {
+		if (section.title != null) {
+			const entries$1 = additions.get(section.title);
+			sections.push(entries$1 == null ? section : {
+				...section,
+				entries: [...section.entries, ...entries$1]
+			});
+			continue;
+		}
+		for (const title of newSections.get(section) ?? []) sections.push({
+			title,
+			entries: additions.get(title) ?? []
+		});
+		const entries = residuals.get(section);
+		if (entries == null) sections.push(section);
+		else if (entries.length > 0) sections.push({
+			...section,
+			entries
+		});
+	}
+	return {
+		...doc,
+		sections
+	};
+}
+function maybeCollapseCommandList(doc, commandList, isTopLevel) {
+	if (commandList !== "top-level" || !isTopLevel) return doc;
+	return {
+		...doc,
+		sections: doc.sections.map((section) => ({
+			...section,
+			entries: collapseTopLevelCommandEntries(section.entries)
+		}))
+	};
+}
+function collapseTopLevelCommandEntries(entries) {
+	const collapsed = [];
+	const commandIndexes = /* @__PURE__ */ new Map();
+	for (const entry of entries) {
+		if (entry.term.type !== "command") {
+			collapsed.push(entry);
+			continue;
+		}
+		const topLevelName = getTopLevelCommandName(entry.term.name);
+		const existingIndex = commandIndexes.get(topLevelName);
+		const isTopLevel = entry.term.name === topLevelName;
+		if (existingIndex == null) {
+			commandIndexes.set(topLevelName, collapsed.length);
+			collapsed.push(isTopLevel ? entry : { term: omitCommandAliases({
+				...entry.term,
+				name: topLevelName
+			}) });
+			continue;
+		}
+		if (isTopLevel) collapsed[existingIndex] = entry;
+	}
+	return collapsed;
+}
+function omitCommandAliases(term) {
+	const { aliases: _aliases, ...rest } = term;
+	return rest;
+}
+function getTopLevelCommandName(name) {
+	return name.split(" ", 1)[0] ?? name;
+}
+/**
+* An error class used to indicate that the command line arguments
+* could not be parsed successfully.
+*/
+var RunParserError = class extends Error {
+	constructor(message$1) {
+		super(message$1);
+		this.name = "RunParserError";
+	}
+};
+function indentLines(text$1, indent) {
+	return text$1.split("\n").join("\n" + " ".repeat(indent));
+}
+// packages/prim/src/options.mts
+const HELP_REQUESTED = Symbol("help-requested");
+const common = () => ({
+	target: optional(option("--target", string())),
+	dir: optional(option("--dir", string())),
+	json: withDefault(flag("--json"), false)
+});
+const audit = command("audit", object({
+	command: constant("audit"),
+	...common(),
+	coverage: withDefault(flag("--coverage"), false),
+	gaps: withDefault(flag("--gaps"), false),
+	surface: optional(option("--surface", string()))
+}), { description: message`Find call sites where primordials apply.` });
+const mod = command("mod", object({
+	command: constant("mod"),
+	...common(),
+	apply: withDefault(flag("--apply"), false),
+	diff: withDefault(flag("--diff"), false),
+	includeGuessed: withDefault(flag("--include-guessed"), false),
+	noValidate: withDefault(flag("--no-validate"), false),
+	surface: optional(option("--surface", string()))
+}), { description: message`Rewrite call sites to use primordials.` });
+const lint = command("lint", object({
+	command: constant("lint"),
+	...common(),
+	primordialSources: multiple(option("--primordials-source", string()))
+}), { description: message`Check primordials style rules.` });
+const parser = or(object({
+	command: constant(void 0),
+	target: optional(option("--target", string())),
+	json: withDefault(flag("--json"), false),
+	describe: withDefault(flag("--describe"), false)
+}), audit, mod, lint);
+function parseArgs({ args }) {
+	return runParserSync(parser, "prim", args, {
+		help: {
+			option: { names: ["-h", "--help"] },
+			onShow: () => HELP_REQUESTED
+		},
+		onError: () => {
+			throw new Error("Invalid primordial command or options");
+		}
+	});
+}
+// packages/prim/src/metadata.mts
+function buildCliManifest(parts) {
+	return { ...parts };
+}
+function describeRequest(args) {
+	return args.includes("--describe") ? args.includes("--json") ? "json" : "text" : void 0;
+}
+function renderDescribe(manifest, format) {
+	return format === "json" ? JSON.stringify(manifest) + "\n" : manifest.description + "\n";
+}
+// packages/pasta/src/primordials/array.mts
+/**
+* @file Safe references to `Array`, typed-array, `ArrayBuffer`, `DataView`,
+*   `Atomics`, and shared iterator-prototype primordials. `Array.fromAsync` and
+*   `Array.prototype.with` are ES2024 / ES2023; the primordial captures the
+*   live reference at module load so consumers never see a tampered global.
+*/
+const smolPrimordial$2 = getSmolPrimordial();
+const ArrayCtor = Array;
+Array.from;
+Array.fromAsync;
+smolPrimordial$2?.arrayIsArray ?? Array.isArray;
+Array.of;
+ArrayBuffer.isView;
+Atomics.wait;
+uncurryThis(Array.prototype.at);
+uncurryThis(Array.prototype.concat);
+uncurryThis(Array.prototype.copyWithin);
+uncurryThis(Array.prototype.entries);
+uncurryThis(Array.prototype.every);
+uncurryThis(Array.prototype.fill);
+uncurryThis(Array.prototype.filter);
+uncurryThis(Array.prototype.find);
+uncurryThis(Array.prototype.findIndex);
+uncurryThis(Array.prototype.findLast);
+uncurryThis(Array.prototype.findLastIndex);
+uncurryThis(Array.prototype.flat);
+uncurryThis(Array.prototype.flatMap);
+uncurryThis(Array.prototype.forEach);
+uncurryThis(Array.prototype.includes);
+uncurryThis(Array.prototype.indexOf);
+uncurryThis(Array.prototype.join);
+uncurryThis(Array.prototype.keys);
+uncurryThis(Array.prototype.lastIndexOf);
+uncurryThis(Array.prototype.map);
+uncurryThis(Array.prototype.pop);
+uncurryThis(Array.prototype.push);
+uncurryThis(Array.prototype.reduce);
+uncurryThis(Array.prototype.reduceRight);
+uncurryThis(Array.prototype.reverse);
+uncurryThis(Array.prototype.shift);
+uncurryThis(Array.prototype.slice);
+uncurryThis(Array.prototype.some);
+uncurryThis(Array.prototype.sort);
+uncurryThis(Array.prototype.splice);
+uncurryThis(Array.prototype.toLocaleString);
+typeof Array.prototype.toReversed === "function" && uncurryThis(Array.prototype.toReversed);
+typeof Array.prototype.toSorted === "function" && uncurryThis(Array.prototype.toSorted);
+typeof Array.prototype.toSpliced === "function" && uncurryThis(Array.prototype.toSpliced);
+uncurryThis(Array.prototype.toString);
+uncurryThis(Array.prototype.unshift);
+uncurryThis(Array.prototype.values);
+typeof Array.prototype.with === "function" && uncurryThis(Array.prototype.with);
+const anyIterator = (/* @__PURE__ */ new Map()).keys();
+let iteratorLookup = Object.getPrototypeOf(anyIterator);
+while (iteratorLookup && typeof iteratorLookup.next !== "function")
+ /* c8 ignore next - Modern V8 puts Iterator.prototype one hop up the chain
+so the first check already finds .next; the walk-further branch fires
+only on hypothetical engines where the prototype layout differs. */
+iteratorLookup = Object.getPrototypeOf(iteratorLookup);
+const iteratorProto = iteratorLookup;
+uncurryThis(iteratorProto.next);
+typeof iteratorProto.return === "function" && uncurryThis(iteratorProto.return);
+Error.isError;
+Error.captureStackTrace;
+Error.prepareStackTrace;
+(() => {
+	const getter = Error.__lookupGetter__?.("stackTraceLimit");
+	/* c8 ignore start */
+	if (typeof getter === "function") return () => getter.call(Error);
+	/* c8 ignore stop */
+})();
+// packages/pasta/src/primordials/math.mts
+/**
+* @file Safe references to `Math` constants and methods. Methods prefer the
+*   smol fast-path (`node:smol-primordial`) when available — V8 Fast API typed
+*   implementations TurboFan inlines into JIT'd callers. Constants stay as the
+*   stock `Math.X` since they are pre-computed scalar values with no fast-path
+*   benefit.
+*/
+const smolPrimordial$1 = getSmolPrimordial();
+smolPrimordial$1?.mathAbs;
+smolPrimordial$1?.mathAcos;
+smolPrimordial$1?.mathAcosh;
+smolPrimordial$1?.mathAsin;
+smolPrimordial$1?.mathAsinh;
+smolPrimordial$1?.mathAtan;
+smolPrimordial$1?.mathAtan2;
+smolPrimordial$1?.mathAtanh;
+smolPrimordial$1?.mathCbrt;
+smolPrimordial$1?.mathCeil;
+smolPrimordial$1?.mathClz32;
+smolPrimordial$1?.mathCos;
+smolPrimordial$1?.mathCosh;
+smolPrimordial$1?.mathExp;
+smolPrimordial$1?.mathExpm1;
+Math.f16round;
+smolPrimordial$1?.mathFloor;
+smolPrimordial$1?.mathFround;
+smolPrimordial$1?.mathHypot;
+smolPrimordial$1?.mathImul;
+smolPrimordial$1?.mathLog;
+smolPrimordial$1?.mathLog1p;
+smolPrimordial$1?.mathLog2;
+smolPrimordial$1?.mathLog10;
+smolPrimordial$1?.mathPow;
+smolPrimordial$1?.mathRound;
+smolPrimordial$1?.mathSign;
+smolPrimordial$1?.mathSin;
+smolPrimordial$1?.mathSinh;
+smolPrimordial$1?.mathSqrt;
+smolPrimordial$1?.mathTan;
+smolPrimordial$1?.mathTanh;
+smolPrimordial$1?.mathTrunc;
+// packages/pasta/src/primordials/number.mts
+/**
+* @file Safe references to `Number`, its constants, predicates, and parse
+*   helpers. Predicates prefer the smol fast-path (`node:smol-primordial`);
+*   static `parseFloat` / `parseInt` use the FastOneByteString-typed bindings
+*   for ASCII inputs and fall back to stock `Number.parse*` otherwise.
+*/
+const smolPrimordial = getSmolPrimordial();
+smolPrimordial?.numberIsFinite ?? Number.isFinite;
+smolPrimordial?.numberIsInteger ?? Number.isInteger;
+smolPrimordial?.numberIsNaN ?? Number.isNaN;
+smolPrimordial?.numberIsSafeInteger ?? Number.isSafeInteger;
+smolPrimordial?.numberParseFloat ?? Number.parseFloat;
+smolPrimordial?.numberParseInt10;
+Number.parseInt;
+uncurryThis(Number.prototype.toExponential);
+uncurryThis(Number.prototype.toFixed);
+uncurryThis(Number.prototype.toPrecision);
+uncurryThis(Number.prototype.toString);
+uncurryThis(Number.prototype.valueOf);
+ArrayCtor.prototype.toReversed;
+ArrayCtor.prototype.toSorted;
+// packages/pasta/src/primordials/json.mts
+const JSONStringify = JSON.stringify;
+Object.hasOwn;
+uncurryThis(Object.prototype.hasOwnProperty);
+uncurryThis(Object.prototype.isPrototypeOf);
+uncurryThis(Object.prototype.propertyIsEnumerable);
+uncurryThis(Object.prototype.toString);
+uncurryThis(Object.prototype.valueOf);
+const objectProto = Object.prototype;
+uncurryThis(objectProto.__defineGetter__);
+uncurryThis(objectProto.__defineSetter__);
+uncurryThis(objectProto.__lookupGetter__);
+uncurryThis(objectProto.__lookupSetter__);
+// packages/pasta/src/json/format.mts
+/**
+* Get default formatting for JSON files.
+*
+* @example
+*   ;```typescript
+*   const fmt = getDefaultFormatting()
+*   // { indent: 2, newline: '\n' }
+*   ```
+*
+* @returns Default formatting (2 spaces, LF line endings)
+*/
+function getDefaultFormatting() {
+	return {
+		indent: 2,
+		newline: "\n"
+	};
+}
+/**
+* Stringify JSON with specific formatting. Applies indentation and line ending
+* preferences.
+*
+* @example
+*   ;```ts
+*   stringifyWithFormatting({ key: 'value' }, { indent: 4, newline: '\r\n' })
+*   // => '{\r\n    "key": "value"\r\n}\r\n'
+*   ```
+*
+* @param content - Object to stringify.
+* @param formatting - Formatting preferences: indent and newline.
+*
+* @returns Formatted JSON string with trailing newline
+*/
+function stringifyWithFormatting(content, formatting) {
+	const { indent, newline } = formatting;
+	const format = indent === void 0 || indent === null ? "  " : indent;
+	const eol = newline === void 0 || newline === null ? "\n" : newline;
+	return `${JSONStringify(content, void 0, format)}\n`.replace(/\n/g, () => eol);
+}
+// packages/prim/src/describe.mts
+/**
+* @file `prim` self-description surfaces: the human help text and the
+*   machine-readable `--describe` manifest, kept beside each other so the two
+*   views of the interface cannot drift apart unnoticed.
+*/
+const PRIM_VERSION = "0.1.0";
+const HELP = `prim — audit & migrate JavaScript built-in usage to primordials
+
+USAGE
+  prim <command> [options]
+
+COMMANDS
+  audit                Find call sites where primordials apply.
+                       Default: shows migration candidates AND surface
+                       gaps. Filter with --coverage or --gaps.
+  mod                  Rewrite call sites to use primordials. Dry-run
+                       by default; pass --apply to write. .js only.
+  lint                 Structural lint rules for primordials usage.
+                       Currently: ctor-rename (constructor primordials
+                       must be aliased \`<Name>: <Name>Ctor\`).
+                       Exits 1 if violations are found.
+
+COMMON OPTIONS
+  --target <path>      Repo to audit (default: cwd).
+  --dir <name>         Subdirectory to scan. Default \`dist\` for audit;
+                       default \`src\` for mod and lint.
+  --json               JSON output instead of human-readable text.
+  --describe           What this tool does, one line. With --json, a
+                       machine-readable command manifest.
+  --help, -h           Show this help.
+
+\`audit\` OPTIONS
+  --coverage           Show only migration candidates.
+  --gaps               Show only surface gaps.
+                       (No flag = both.)
+  --surface <path>     Explicit primordials source file (overrides the
+                       default sibling/installed lookup). Use this to
+                       audit against Node's
+                       lib/internal/per_context/primordials.js or any
+                       other primordials-shaped source.
+
+\`mod\` OPTIONS
+  --apply              Actually write file changes. Without this, runs
+                       as a dry-run and prints the diff summary only.
+  --include-guessed    Also rewrite prototype-method calls where the
+                       receiver type was guessed from the identifier
+                       name. Off by default — these need manual review.
+  --no-validate        Skip the cross-batch validation pass (self-imports,
+                       writes inside the primordials root, unparseable
+                       output). ON by default — opt out only when you know
+                       the rewrite is safe and the validator is being too
+                       conservative. Bypassing has caused real install
+                       breaks; the default is the safer choice.
+  --diff               In dry-run mode, render a unified line-diff per
+                       file after the summary so you can review the
+                       exact rewrites before passing --apply. No-op
+                       when --apply is set or no rewrites are planned.
+  --surface <path>     Explicit primordials source file (same as audit).
+
+\`lint\` OPTIONS
+  --primordials-source <name>  (repeatable) Identifier or require()
+                       specifier to treat as a primordials-shaped source.
+                       Defaults: \`primordials\`,
+                       \`internal/vowen/primordials\`,
+                       \`internal/vowen/safe-references\`,
+                       \`safe-references\`.
+
+EXAMPLES
+  # See migration candidates + surface gaps in src/:
+  prim audit --target . --dir src
+
+  # Only the gaps (what's missing from vowen-utilities's primordials):
+  prim audit --target ../sibling-repo --gaps
+
+  # Only the migration candidates (what we could rewrite today):
+  prim audit --target . --dir dist --coverage
+
+  # Dry-run a codemod over the source tree:
+  prim mod --target . --dir src
+
+  # Apply for real (only after reviewing the dry-run):
+  prim mod --target . --dir src --apply
+
+  # Lint additions for ctor-rename violations:
+  prim lint --target additions/source-patched --dir lib
+`;
+const MANIFEST = buildCliManifest({
+	name: "prim",
+	version: PRIM_VERSION,
+	description: "Audit and migrate JavaScript built-in usage to primordials, and lint primordials style",
+	commands: [
+		{
+			name: "audit",
+			description: "Find call sites where primordials apply: migration candidates and surface gaps",
+			flags: [
+				{
+					name: "coverage",
+					type: "boolean",
+					default: false,
+					description: "Show only migration candidates"
+				},
+				{
+					name: "gaps",
+					type: "boolean",
+					default: false,
+					description: "Show only surface gaps"
+				},
+				{
+					name: "surface",
+					type: "string",
+					description: "Explicit primordials source file"
+				}
+			]
+		},
+		{
+			name: "mod",
+			description: "Rewrite call sites to use primordials; dry-run unless --apply",
+			flags: [
+				{
+					name: "apply",
+					type: "boolean",
+					default: false,
+					description: "Write file changes instead of dry-running"
+				},
+				{
+					name: "diff",
+					type: "boolean",
+					default: false,
+					description: "Render a unified diff per planned rewrite"
+				},
+				{
+					name: "include-guessed",
+					type: "boolean",
+					default: false,
+					description: "Also rewrite receiver-type-guessed prototype calls"
+				},
+				{
+					name: "surface",
+					type: "string",
+					description: "Explicit primordials source file"
+				}
+			]
+		},
+		{
+			name: "lint",
+			description: "Structural lint rules for primordials usage",
+			flags: [{
+				name: "primordials-source",
+				type: "string",
+				description: "Identifier or require() specifier treated as a primordials-shaped source; repeatable"
+			}]
+		}
+	],
+	flags: [
+		{
+			name: "target",
+			type: "string",
+			description: "Repo to audit; defaults to cwd"
+		},
+		{
+			name: "dir",
+			type: "string",
+			description: "Subdirectory to scan; audit defaults to dist, mod and lint to src"
+		},
+		{
+			name: "json",
+			type: "boolean",
+			default: false,
+			description: "Output as JSON"
+		},
+		{
+			name: "describe",
+			type: "boolean",
+			default: false,
+			description: "Print what this tool does and exit; with --json, a machine-readable command manifest"
+		},
+		{
+			name: "help",
+			type: "boolean",
+			short: "h",
+			default: false,
+			description: "Show help"
+		}
+	]
+});
+/**
+* The `{describe, help}` JSON envelope for a `--json` request with no
+* command-specific result to report: `prim --describe --json` (either
+* order), or bare `prim --json` with no command. Deliberately minimal — the
+* full command/flag manifest is what plain `--describe --json` used to dump;
+* this is the vowen-runner-shaped self-description instead, so a caller
+* scripting against `prim --json` gets the same two fields every vowen
+* script answers with.
+*/
+function renderDescribeHelpJson() {
+	return stringifyWithFormatting({
+		describe: MANIFEST.description,
+		help: HELP
+	}, getDefaultFormatting());
+}
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/diff/base.js
+var Diff = class {
+	diff(oldStr, newStr, options = {}) {
+		let callback;
+		if (typeof options === "function") {
+			callback = options;
+			options = {};
+		} else if ("callback" in options) callback = options.callback;
+		const oldString = this.castInput(oldStr, options);
+		const newString = this.castInput(newStr, options);
+		const oldTokens = this.removeEmpty(this.tokenize(oldString, options));
+		const newTokens = this.removeEmpty(this.tokenize(newString, options));
+		return this.diffWithOptionsObj(oldTokens, newTokens, options, callback);
+	}
+	diffWithOptionsObj(oldTokens, newTokens, options, callback) {
+		var _a;
+		const done = (value) => {
+			value = this.postProcess(value, options);
+			if (callback) {
+				setTimeout(function() {
+					callback(value);
+				}, 0);
+				return;
+			} else return value;
+		};
+		const newLen = newTokens.length, oldLen = oldTokens.length;
+		let editLength = 1;
+		let maxEditLength = newLen + oldLen;
+		if (options.maxEditLength != null) maxEditLength = Math.min(maxEditLength, options.maxEditLength);
+		const maxExecutionTime = (_a = options.timeout) !== null && _a !== void 0 ? _a : 1e400;
+		const abortAfterTimestamp = Date.now() + maxExecutionTime;
+		const bestPath = [{
+			oldPos: -1,
+			lastComponent: void 0
+		}];
+		let newPos = this.extractCommon(bestPath[0], newTokens, oldTokens, 0, options);
+		if (bestPath[0].oldPos + 1 >= oldLen && newPos + 1 >= newLen) return done(this.buildValues(bestPath[0].lastComponent, newTokens, oldTokens));
+		let minDiagonalToConsider = -1e400, maxDiagonalToConsider = 1e400;
+		const execEditLength = () => {
+			for (let diagonalPath = Math.max(minDiagonalToConsider, -editLength); diagonalPath <= Math.min(maxDiagonalToConsider, editLength); diagonalPath += 2) {
+				let basePath;
+				const removePath = bestPath[diagonalPath - 1], addPath = bestPath[diagonalPath + 1];
+				if (removePath) bestPath[diagonalPath - 1] = void 0;
+				let canAdd = false;
+				if (addPath) {
+					const addPathNewPos = addPath.oldPos - diagonalPath;
+					canAdd = addPath && 0 <= addPathNewPos && addPathNewPos < newLen;
+				}
+				const canRemove = removePath && removePath.oldPos + 1 < oldLen;
+				if (!canAdd && !canRemove) {
+					bestPath[diagonalPath] = void 0;
+					continue;
+				}
+				if (!canRemove || canAdd && removePath.oldPos < addPath.oldPos) basePath = this.addToPath(addPath, true, false, 0, options);
+				else basePath = this.addToPath(removePath, false, true, 1, options);
+				newPos = this.extractCommon(basePath, newTokens, oldTokens, diagonalPath, options);
+				if (basePath.oldPos + 1 >= oldLen && newPos + 1 >= newLen) return done(this.buildValues(basePath.lastComponent, newTokens, oldTokens)) || true;
+				else {
+					bestPath[diagonalPath] = basePath;
+					if (basePath.oldPos + 1 >= oldLen) maxDiagonalToConsider = Math.min(maxDiagonalToConsider, diagonalPath - 1);
+					if (newPos + 1 >= newLen) minDiagonalToConsider = Math.max(minDiagonalToConsider, diagonalPath + 1);
+				}
+			}
+			editLength++;
+		};
+		if (callback) (function exec() {
+			setTimeout(function() {
+				if (editLength > maxEditLength || Date.now() > abortAfterTimestamp) return callback(void 0);
+				if (!execEditLength()) exec();
+			}, 0);
+		})();
+		else while (editLength <= maxEditLength && Date.now() <= abortAfterTimestamp) {
+			const ret = execEditLength();
+			if (ret) return ret;
+		}
+	}
+	addToPath(path, added, removed, oldPosInc, options) {
+		const last = path.lastComponent;
+		if (last && !options.oneChangePerToken && last.added === added && last.removed === removed) return {
+			oldPos: path.oldPos + oldPosInc,
+			lastComponent: {
+				count: last.count + 1,
+				added,
+				removed,
+				previousComponent: last.previousComponent
+			}
+		};
+		else return {
+			oldPos: path.oldPos + oldPosInc,
+			lastComponent: {
+				count: 1,
+				added,
+				removed,
+				previousComponent: last
+			}
+		};
+	}
+	extractCommon(basePath, newTokens, oldTokens, diagonalPath, options) {
+		const newLen = newTokens.length, oldLen = oldTokens.length;
+		let oldPos = basePath.oldPos, newPos = oldPos - diagonalPath, commonCount = 0;
+		while (newPos + 1 < newLen && oldPos + 1 < oldLen && this.equals(oldTokens[oldPos + 1], newTokens[newPos + 1], options)) {
+			newPos++;
+			oldPos++;
+			commonCount++;
+			if (options.oneChangePerToken) basePath.lastComponent = {
+				count: 1,
+				previousComponent: basePath.lastComponent,
+				added: false,
+				removed: false
+			};
+		}
+		if (commonCount && !options.oneChangePerToken) basePath.lastComponent = {
+			count: commonCount,
+			previousComponent: basePath.lastComponent,
+			added: false,
+			removed: false
+		};
+		basePath.oldPos = oldPos;
+		return newPos;
+	}
+	equals(left, right, options) {
+		if (options.comparator) return options.comparator(left, right);
+		else return left === right || !!options.ignoreCase && left.toLowerCase() === right.toLowerCase();
+	}
+	removeEmpty(array) {
+		const ret = [];
+		for (let i = 0; i < array.length; i++) if (array[i]) ret.push(array[i]);
+		return ret;
+	}
+	castInput(value, options) {
+		return value;
+	}
+	tokenize(value, options) {
+		return Array.from(value);
+	}
+	join(chars) {
+		return chars.join("");
+	}
+	postProcess(changeObjects, options) {
+		return changeObjects;
+	}
+	get useLongestToken() {
+		return false;
+	}
+	buildValues(lastComponent, newTokens, oldTokens) {
+		const components = [];
+		let nextComponent;
+		while (lastComponent) {
+			components.push(lastComponent);
+			nextComponent = lastComponent.previousComponent;
+			delete lastComponent.previousComponent;
+			lastComponent = nextComponent;
+		}
+		components.reverse();
+		const componentLen = components.length;
+		let componentPos = 0, newPos = 0, oldPos = 0;
+		for (; componentPos < componentLen; componentPos++) {
+			const component = components[componentPos];
+			if (!component.removed) {
+				if (!component.added && this.useLongestToken) {
+					let value = newTokens.slice(newPos, newPos + component.count);
+					value = value.map(function(value, i) {
+						const oldValue = oldTokens[oldPos + i];
+						return oldValue.length > value.length ? oldValue : value;
+					});
+					component.value = this.join(value);
+				} else component.value = this.join(newTokens.slice(newPos, newPos + component.count));
+				newPos += component.count;
+				if (!component.added) oldPos += component.count;
+			} else {
+				component.value = this.join(oldTokens.slice(oldPos, oldPos + component.count));
+				oldPos += component.count;
+			}
+		}
+		return components;
+	}
+};
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/diff/character.js
+var CharacterDiff = class extends Diff {};
+new CharacterDiff();
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/util/string.js
+function longestCommonPrefix(str1, str2) {
+	let i = 0;
+	for (; i < str1.length && i < str2.length; i++) if (str1[i] != str2[i]) return str1.slice(0, i);
+	return str1.slice(0, i);
+}
+function longestCommonSuffix(str1, str2) {
+	let i;
+	if (!str1 || !str2 || str1[str1.length - 1] != str2[str2.length - 1]) return "";
+	for (i = 0; i < str1.length && i < str2.length; i++) if (str1[str1.length - (i + 1)] != str2[str2.length - (i + 1)]) return str1.slice(-i);
+	return str1.slice(-i);
+}
+function replacePrefix(string, oldPrefix, newPrefix) {
+	if (string.slice(0, oldPrefix.length) != oldPrefix) throw Error(`string ${JSON.stringify(string)} doesn't start with prefix ${JSON.stringify(oldPrefix)}; this is a bug`);
+	return newPrefix + string.slice(oldPrefix.length);
+}
+function replaceSuffix(string, oldSuffix, newSuffix) {
+	if (!oldSuffix) return string + newSuffix;
+	if (string.slice(-oldSuffix.length) != oldSuffix) throw Error(`string ${JSON.stringify(string)} doesn't end with suffix ${JSON.stringify(oldSuffix)}; this is a bug`);
+	return string.slice(0, -oldSuffix.length) + newSuffix;
+}
+function removePrefix(string, oldPrefix) {
+	return replacePrefix(string, oldPrefix, "");
+}
+function removeSuffix(string, oldSuffix) {
+	return replaceSuffix(string, oldSuffix, "");
+}
+function maximumOverlap(string1, string2) {
+	return string2.slice(0, overlapCount(string1, string2));
+}
+function overlapCount(a, b) {
+	let startA = 0;
+	if (a.length > b.length) startA = a.length - b.length;
+	let endB = b.length;
+	if (a.length < b.length) endB = a.length;
+	const map = Array(endB);
+	let k = 0;
+	map[0] = 0;
+	for (let j = 1; j < endB; j++) {
+		if (b[j] == b[k]) map[j] = map[k];
+		else map[j] = k;
+		while (k > 0 && b[j] != b[k]) k = map[k];
+		if (b[j] == b[k]) k++;
+	}
+	k = 0;
+	for (let i = startA; i < a.length; i++) {
+		while (k > 0 && a[i] != b[k]) k = map[k];
+		if (a[i] == b[k]) k++;
+	}
+	return k;
+}
+/**
+* Split a string into segments using a word segmenter, merging consecutive
+* segments if they are both whitespace segments. Whitespace segments can
+* appear adjacent to one another for two reasons:
+* - newlines always get their own segment
+* - where a diacritic is attached to a whitespace character in the text, the
+*   segment ends after the diacritic, so e.g. " \u0300 " becomes two segments.
+* This function therefore runs the segmenter's .segment() method and then
+* merges consecutive segments of whitespace into a single part.
+*/
+function segment(string, segmenter) {
+	const parts = [];
+	for (const segmentObj of Array.from(segmenter.segment(string))) {
+		const segment = segmentObj.segment;
+		if (parts.length && /\s/.test(parts[parts.length - 1]) && /\s/.test(segment)) parts[parts.length - 1] += segment;
+		else parts.push(segment);
+	}
+	return parts;
+}
+function trailingWs(string, segmenter) {
+	if (segmenter) return leadingAndTrailingWs(string, segmenter)[1];
+	let i;
+	for (i = string.length - 1; i >= 0; i--) if (!string[i].match(/\s/)) break;
+	return string.substring(i + 1);
+}
+function leadingWs(string, segmenter) {
+	if (segmenter) return leadingAndTrailingWs(string, segmenter)[0];
+	const match = string.match(/^\s*/);
+	return match ? match[0] : "";
+}
+function leadingAndTrailingWs(string, segmenter) {
+	if (!segmenter) return [leadingWs(string), trailingWs(string)];
+	if (segmenter.resolvedOptions().granularity != "word") throw new Error("The segmenter passed must have a granularity of \"word\"");
+	const segments = segment(string, segmenter);
+	const firstSeg = segments[0];
+	const lastSeg = segments[segments.length - 1];
+	return [/\s/.test(firstSeg) ? firstSeg : "", /\s/.test(lastSeg) ? lastSeg : ""];
+}
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/diff/word.js
+const extendedWordChars = "a-zA-Z0-9_\\u{AD}\\u{C0}-\\u{D6}\\u{D8}-\\u{F6}\\u{F8}-\\u{2C6}\\u{2C8}-\\u{2D7}\\u{2DE}-\\u{2FF}\\u{1E00}-\\u{1EFF}";
+const tokenizeIncludingWhitespace = new RegExp(`[${extendedWordChars}]+|\\s+|[^${extendedWordChars}]`, "ug");
+var WordDiff = class extends Diff {
+	equals(left, right, options) {
+		if (options.ignoreCase) {
+			left = left.toLowerCase();
+			right = right.toLowerCase();
+		}
+		return left.trim() === right.trim();
+	}
+	tokenize(value, options = {}) {
+		let parts;
+		if (options.intlSegmenter) {
+			const segmenter = options.intlSegmenter;
+			if (segmenter.resolvedOptions().granularity != "word") throw new Error("The segmenter passed must have a granularity of \"word\"");
+			parts = segment(value, segmenter);
+		} else parts = value.match(tokenizeIncludingWhitespace) || [];
+		const tokens = [];
+		let prevPart = null;
+		parts.forEach((part) => {
+			if (/\s/.test(part)) {
+				if (prevPart == null) tokens.push(part);
+				else tokens.push(tokens.pop() + part);
+			} else if (prevPart != null && /\s/.test(prevPart)) {
+				if (tokens[tokens.length - 1] == prevPart) tokens.push(tokens.pop() + part);
+				else tokens.push(prevPart + part);
+			} else tokens.push(part);
+			prevPart = part;
+		});
+		return tokens;
+	}
+	join(tokens) {
+		return tokens.map((token, i) => {
+			if (i == 0) return token;
+			else return token.replace(/^\s+/, "");
+		}).join("");
+	}
+	postProcess(changes, options) {
+		if (!changes || options.oneChangePerToken) return changes;
+		let lastKeep = null;
+		let insertion = null;
+		let deletion = null;
+		changes.forEach((change) => {
+			if (change.added) insertion = change;
+			else if (change.removed) deletion = change;
+			else {
+				if (insertion || deletion) dedupeWhitespaceInChangeObjects(lastKeep, deletion, insertion, change, options.intlSegmenter);
+				lastKeep = change;
+				insertion = null;
+				deletion = null;
+			}
+		});
+		if (insertion || deletion) dedupeWhitespaceInChangeObjects(lastKeep, deletion, insertion, null, options.intlSegmenter);
+		return changes;
+	}
+};
+new WordDiff();
+function dedupeWhitespaceInChangeObjects(startKeep, deletion, insertion, endKeep, segmenter) {
+	if (deletion && insertion) {
+		const [oldWsPrefix, oldWsSuffix] = leadingAndTrailingWs(deletion.value, segmenter);
+		const [newWsPrefix, newWsSuffix] = leadingAndTrailingWs(insertion.value, segmenter);
+		if (startKeep) {
+			const commonWsPrefix = longestCommonPrefix(oldWsPrefix, newWsPrefix);
+			startKeep.value = replaceSuffix(startKeep.value, newWsPrefix, commonWsPrefix);
+			deletion.value = removePrefix(deletion.value, commonWsPrefix);
+			insertion.value = removePrefix(insertion.value, commonWsPrefix);
+		}
+		if (endKeep) {
+			const commonWsSuffix = longestCommonSuffix(oldWsSuffix, newWsSuffix);
+			endKeep.value = replacePrefix(endKeep.value, newWsSuffix, commonWsSuffix);
+			deletion.value = removeSuffix(deletion.value, commonWsSuffix);
+			insertion.value = removeSuffix(insertion.value, commonWsSuffix);
+		}
+	} else if (insertion) {
+		if (startKeep) {
+			const ws = leadingWs(insertion.value, segmenter);
+			insertion.value = insertion.value.substring(ws.length);
+		}
+		if (endKeep) {
+			const ws = leadingWs(endKeep.value, segmenter);
+			endKeep.value = endKeep.value.substring(ws.length);
+		}
+	} else if (startKeep && endKeep) {
+		const newWsFull = leadingWs(endKeep.value, segmenter), [delWsStart, delWsEnd] = leadingAndTrailingWs(deletion.value, segmenter);
+		const newWsStart = longestCommonPrefix(newWsFull, delWsStart);
+		deletion.value = removePrefix(deletion.value, newWsStart);
+		const newWsEnd = longestCommonSuffix(removePrefix(newWsFull, newWsStart), delWsEnd);
+		deletion.value = removeSuffix(deletion.value, newWsEnd);
+		endKeep.value = replacePrefix(endKeep.value, newWsFull, newWsEnd);
+		startKeep.value = replaceSuffix(startKeep.value, newWsFull, newWsFull.slice(0, newWsFull.length - newWsEnd.length));
+	} else if (endKeep) {
+		const endKeepWsPrefix = leadingWs(endKeep.value, segmenter);
+		const overlap = maximumOverlap(trailingWs(deletion.value, segmenter), endKeepWsPrefix);
+		deletion.value = removeSuffix(deletion.value, overlap);
+	} else if (startKeep) {
+		const overlap = maximumOverlap(trailingWs(startKeep.value, segmenter), leadingWs(deletion.value, segmenter));
+		deletion.value = removePrefix(deletion.value, overlap);
+	}
+}
+var WordsWithSpaceDiff = class extends Diff {
+	tokenize(value) {
+		const regex = new RegExp(`(\\r?\\n)|[${extendedWordChars}]+|[^\\S\\n\\r]+|[^${extendedWordChars}]`, "ug");
+		return value.match(regex) || [];
+	}
+};
+new WordsWithSpaceDiff();
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/diff/line.js
+var LineDiff = class extends Diff {
+	constructor() {
+		super(...arguments);
+		this.tokenize = tokenize;
+	}
+	equals(left, right, options) {
+		if (options.ignoreWhitespace) {
+			if (!options.newlineIsToken || !left.includes("\n")) left = left.trim();
+			if (!options.newlineIsToken || !right.includes("\n")) right = right.trim();
+		} else if (options.ignoreNewlineAtEof && !options.newlineIsToken) {
+			if (left.endsWith("\n")) left = left.slice(0, -1);
+			if (right.endsWith("\n")) right = right.slice(0, -1);
+		}
+		return super.equals(left, right, options);
+	}
+};
+const lineDiff = new LineDiff();
+function diffLines(oldStr, newStr, options) {
+	return lineDiff.diff(oldStr, newStr, options);
+}
+function tokenize(value, options) {
+	if (options.stripTrailingCr) value = value.replace(/\r\n/g, "\n");
+	const retLines = [], linesAndNewlines = value.split(/(\n|\r\n)/);
+	if (!linesAndNewlines[linesAndNewlines.length - 1]) linesAndNewlines.pop();
+	for (let i = 0; i < linesAndNewlines.length; i++) {
+		const line = linesAndNewlines[i];
+		if (i % 2 && !options.newlineIsToken) retLines[retLines.length - 1] += line;
+		else retLines.push(line);
+	}
+	return retLines;
+}
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/diff/sentence.js
+function isSentenceEndPunct(char) {
+	return char == "." || char == "!" || char == "?";
+}
+var SentenceDiff = class extends Diff {
+	tokenize(value) {
+		var _a;
+		const result = [];
+		let tokenStartI = 0;
+		for (let i = 0; i < value.length; i++) {
+			if (i == value.length - 1) {
+				result.push(value.slice(tokenStartI));
+				break;
+			}
+			if (isSentenceEndPunct(value[i]) && value[i + 1].match(/\s/)) {
+				result.push(value.slice(tokenStartI, i + 1));
+				i = tokenStartI = i + 1;
+				while ((_a = value[i + 1]) === null || _a === void 0 ? void 0 : _a.match(/\s/)) i++;
+				result.push(value.slice(tokenStartI, i + 1));
+				tokenStartI = i + 1;
+			}
+		}
+		return result;
+	}
+};
+new SentenceDiff();
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/diff/css.js
+var CssDiff = class extends Diff {
+	tokenize(value) {
+		return value.split(/([{}:;,]|\s+)/);
+	}
+};
+new CssDiff();
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/diff/json.js
+var JsonDiff = class extends Diff {
+	constructor() {
+		super(...arguments);
+		this.tokenize = tokenize;
+	}
+	get useLongestToken() {
+		return true;
+	}
+	castInput(value, options) {
+		const { undefinedReplacement, stringifyReplacer = (k, v) => typeof v === "undefined" ? undefinedReplacement : v } = options;
+		return typeof value === "string" ? value : JSON.stringify(canonicalize(value, null, null, stringifyReplacer), null, "  ");
+	}
+	equals(left, right, options) {
+		return super.equals(left.replace(/,([\r\n])/g, "$1"), right.replace(/,([\r\n])/g, "$1"), options);
+	}
+};
+new JsonDiff();
+function canonicalize(obj, stack, replacementStack, replacer, key) {
+	stack = stack || [];
+	replacementStack = replacementStack || [];
+	if (replacer) obj = replacer(key === void 0 ? "" : key, obj);
+	let i = 0;
+	for (; i < stack.length; i += 1) if (stack[i] === obj) return replacementStack[i];
+	let canonicalizedObj;
+	if ("[object Array]" === Object.prototype.toString.call(obj)) {
+		stack.push(obj);
+		canonicalizedObj = new Array(obj.length);
+		replacementStack.push(canonicalizedObj);
+		for (i = 0; i < obj.length; i += 1) canonicalizedObj[i] = canonicalize(obj[i], stack, replacementStack, replacer, String(i));
+		stack.pop();
+		replacementStack.pop();
+		return canonicalizedObj;
+	}
+	if (obj && obj.toJSON) obj = obj.toJSON();
+	if (typeof obj === "object" && obj !== null) {
+		stack.push(obj);
+		canonicalizedObj = {};
+		replacementStack.push(canonicalizedObj);
+		const sortedKeys = [];
+		let key;
+		for (key in obj)
+ /* istanbul ignore else */
+		if (Object.prototype.hasOwnProperty.call(obj, key)) sortedKeys.push(key);
+		sortedKeys.sort();
+		for (i = 0; i < sortedKeys.length; i += 1) {
+			key = sortedKeys[i];
+			canonicalizedObj[key] = canonicalize(obj[key], stack, replacementStack, replacer, key);
+		}
+		stack.pop();
+		replacementStack.pop();
+	} else canonicalizedObj = obj;
+	return canonicalizedObj;
+}
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/diff/array.js
+var ArrayDiff = class extends Diff {
+	tokenize(value) {
+		return value.slice();
+	}
+	join(value) {
+		return value;
+	}
+	removeEmpty(value) {
+		return value;
+	}
+};
+new ArrayDiff();
+// node_modules/.pnpm/diff@9.0.0/node_modules/diff/libesm/patch/create.js
+/**
+* Returns true if the filename contains characters that require C-style
+* quoting (as used by Git and GNU diffutils in diff output).
+*/
+function needsQuoting(s) {
+	for (let i = 0; i < s.length; i++) if (s[i] < " " || s[i] > "~" || s[i] === "\"" || s[i] === "\\") return true;
+	return false;
+}
+/**
+* C-style quotes a filename, encoding special characters as escape sequences
+* and non-ASCII bytes as octal escapes. This is the inverse of
+* `parseQuotedFileName` in parse.ts.
+*
+* Non-ASCII bytes are encoded as UTF-8 before being emitted as octal escapes.
+* This matches the behaviour of both Git and GNU diffutils, which always emit
+* UTF-8 octal escapes regardless of the underlying filesystem encoding (e.g.
+* Git for Windows converts from NTFS's UTF-16 to UTF-8 internally).
+*
+* If the filename doesn't need quoting, returns it as-is.
+*/
+function quoteFileNameIfNeeded(s) {
+	if (!needsQuoting(s)) return s;
+	let result = "\"";
+	const bytes = new TextEncoder().encode(s);
+	let i = 0;
+	while (i < bytes.length) {
+		const b = bytes[i];
+		if (b === 7) result += "\\a";
+		else if (b === 8) result += "\\b";
+		else if (b === 9) result += "\\t";
+		else if (b === 10) result += "\\n";
+		else if (b === 11) result += "\\v";
+		else if (b === 12) result += "\\f";
+		else if (b === 13) result += "\\r";
+		else if (b === 34) result += "\\\"";
+		else if (b === 92) result += "\\\\";
+		else if (b >= 32 && b <= 126) result += String.fromCharCode(b);
+		else result += "\\" + b.toString(8).padStart(3, "0");
+		i++;
+	}
+	result += "\"";
+	return result;
+}
+const INCLUDE_HEADERS = {
+	includeIndex: true,
+	includeUnderline: true,
+	includeFileHeaders: true
+};
+function structuredPatch(oldFileName, newFileName, oldStr, newStr, oldHeader, newHeader, options) {
+	let optionsObj;
+	if (!options) optionsObj = {};
+	else if (typeof options === "function") optionsObj = { callback: options };
+	else optionsObj = options;
+	if (typeof optionsObj.context === "undefined") optionsObj.context = 4;
+	const context = optionsObj.context;
+	if (optionsObj.newlineIsToken) throw new Error("newlineIsToken may not be used with patch-generation functions, only with diffing functions");
+	if (!optionsObj.callback) return diffLinesResultToPatch(diffLines(oldStr, newStr, optionsObj));
+	else {
+		const { callback } = optionsObj;
+		diffLines(oldStr, newStr, Object.assign(Object.assign({}, optionsObj), { callback: (diff) => {
+			const patch = diffLinesResultToPatch(diff);
+			callback(patch);
+		} }));
+	}
+	function diffLinesResultToPatch(diff) {
+		if (!diff) return;
+		diff.push({
+			value: "",
+			lines: []
+		});
+		function contextLines(lines) {
+			return lines.map(function(entry) {
+				return " " + entry;
+			});
+		}
+		const hunks = [];
+		let oldRangeStart = 0, newRangeStart = 0, curRange = [], oldLine = 1, newLine = 1;
+		for (let i = 0; i < diff.length; i++) {
+			const current = diff[i], lines = current.lines || splitLines(current.value);
+			current.lines = lines;
+			if (current.added || current.removed) {
+				if (!oldRangeStart) {
+					const prev = diff[i - 1];
+					oldRangeStart = oldLine;
+					newRangeStart = newLine;
+					if (prev) {
+						curRange = context > 0 ? contextLines(prev.lines.slice(-context)) : [];
+						oldRangeStart -= curRange.length;
+						newRangeStart -= curRange.length;
+					}
+				}
+				for (const line of lines) curRange.push((current.added ? "+" : "-") + line);
+				if (current.added) newLine += lines.length;
+				else oldLine += lines.length;
+			} else {
+				if (oldRangeStart) {
+					if (lines.length <= context * 2 && i < diff.length - 2) for (const line of contextLines(lines)) curRange.push(line);
+					else {
+						const contextSize = Math.min(lines.length, context);
+						for (const line of contextLines(lines.slice(0, contextSize))) curRange.push(line);
+						const hunk = {
+							oldStart: oldRangeStart,
+							oldLines: oldLine - oldRangeStart + contextSize,
+							newStart: newRangeStart,
+							newLines: newLine - newRangeStart + contextSize,
+							lines: curRange
+						};
+						hunks.push(hunk);
+						oldRangeStart = 0;
+						newRangeStart = 0;
+						curRange = [];
+					}
+				}
+				oldLine += lines.length;
+				newLine += lines.length;
+			}
+		}
+		for (const hunk of hunks) for (let i = 0; i < hunk.lines.length; i++) if (hunk.lines[i].endsWith("\n")) hunk.lines[i] = hunk.lines[i].slice(0, -1);
+		else {
+			hunk.lines.splice(i + 1, 0, "\\ No newline at end of file");
+			i++;
+		}
+		return {
+			oldFileName,
+			newFileName,
+			oldHeader,
+			newHeader,
+			hunks
+		};
+	}
+}
+/**
+* creates a unified diff patch.
+*
+* @param patch either a single structured patch object (as returned by `structuredPatch`) or an
+*   array of them (as returned by `parsePatch`).
+* @param headerOptions behaves the same as the `headerOptions` option of `createTwoFilesPatch`.
+*   Ignored for patches where `isGit` is `true`.
+*
+* When a patch has `isGit: true`, `formatPatch` output is changed to more closely match Git's
+* output: it emits a `diff --git` header, emits Git extended headers as appropriate based on
+* properties like `isRename`, `isCreate`, `newMode`, etc, and will omit `---`/`+++` file
+* headers for patches with no hunks (e.g. renames without content changes).
+*/
+function formatPatch(patch, headerOptions) {
+	var _a, _b, _c, _d, _e, _f;
+	if (!headerOptions) headerOptions = INCLUDE_HEADERS;
+	if (Array.isArray(patch)) {
+		if (patch.length > 1 && !headerOptions.includeFileHeaders && !patch.every((p) => p.isGit)) throw new Error("Cannot omit file headers on a multi-file patch. (The result would be unparseable; how would a tool trying to apply the patch know which changes are to which file?)");
+		return patch.map((p) => formatPatch(p, headerOptions)).join("\n");
+	}
+	const ret = [];
+	if (patch.isGit) {
+		headerOptions = INCLUDE_HEADERS;
+		if (!patch.oldFileName) throw new Error("oldFileName must be specified for Git patches");
+		if (!patch.newFileName) throw new Error("newFileName must be specified for Git patches");
+		let gitOldName = patch.oldFileName;
+		let gitNewName = patch.newFileName;
+		if (patch.isCreate && gitOldName === "/dev/null") gitOldName = gitNewName.replace(/^b\//, "a/");
+		else if (patch.isDelete && gitNewName === "/dev/null") gitNewName = gitOldName.replace(/^a\//, "b/");
+		ret.push("diff --git " + quoteFileNameIfNeeded(gitOldName) + " " + quoteFileNameIfNeeded(gitNewName));
+		if (patch.isDelete) ret.push("deleted file mode " + ((_a = patch.oldMode) !== null && _a !== void 0 ? _a : "100644"));
+		if (patch.isCreate) ret.push("new file mode " + ((_b = patch.newMode) !== null && _b !== void 0 ? _b : "100644"));
+		if (patch.oldMode && patch.newMode && !patch.isDelete && !patch.isCreate) {
+			ret.push("old mode " + patch.oldMode);
+			ret.push("new mode " + patch.newMode);
+		}
+		if (patch.isRename) {
+			ret.push("rename from " + quoteFileNameIfNeeded(((_c = patch.oldFileName) !== null && _c !== void 0 ? _c : "").replace(/^a\//, "")));
+			ret.push("rename to " + quoteFileNameIfNeeded(((_d = patch.newFileName) !== null && _d !== void 0 ? _d : "").replace(/^b\//, "")));
+		}
+		if (patch.isCopy) {
+			ret.push("copy from " + quoteFileNameIfNeeded(((_e = patch.oldFileName) !== null && _e !== void 0 ? _e : "").replace(/^a\//, "")));
+			ret.push("copy to " + quoteFileNameIfNeeded(((_f = patch.newFileName) !== null && _f !== void 0 ? _f : "").replace(/^b\//, "")));
+		}
+	} else {
+		if (headerOptions.includeIndex && patch.oldFileName == patch.newFileName && patch.oldFileName !== void 0) ret.push("Index: " + patch.oldFileName);
+		if (headerOptions.includeUnderline) ret.push("===================================================================");
+	}
+	const hasHunks = patch.hunks.length > 0;
+	if (headerOptions.includeFileHeaders && patch.oldFileName !== void 0 && patch.newFileName !== void 0 && (!patch.isGit || hasHunks)) {
+		ret.push("--- " + quoteFileNameIfNeeded(patch.oldFileName) + (patch.oldHeader ? "	" + patch.oldHeader : ""));
+		ret.push("+++ " + quoteFileNameIfNeeded(patch.newFileName) + (patch.newHeader ? "	" + patch.newHeader : ""));
+	}
+	for (let i = 0; i < patch.hunks.length; i++) {
+		const hunk = patch.hunks[i];
+		const oldStart = hunk.oldLines === 0 ? hunk.oldStart - 1 : hunk.oldStart;
+		const newStart = hunk.newLines === 0 ? hunk.newStart - 1 : hunk.newStart;
+		ret.push("@@ -" + oldStart + "," + hunk.oldLines + " +" + newStart + "," + hunk.newLines + " @@");
+		for (const line of hunk.lines) ret.push(line);
+	}
+	return ret.join("\n") + "\n";
+}
+function createTwoFilesPatch(oldFileName, newFileName, oldStr, newStr, oldHeader, newHeader, options) {
+	if (typeof options === "function") options = { callback: options };
+	if (!(options === null || options === void 0 ? void 0 : options.callback)) {
+		const patchObj = structuredPatch(oldFileName, newFileName, oldStr, newStr, oldHeader, newHeader, options);
+		if (!patchObj) return;
+		return formatPatch(patchObj, options === null || options === void 0 ? void 0 : options.headerOptions);
+	} else {
+		const { callback } = options;
+		structuredPatch(oldFileName, newFileName, oldStr, newStr, oldHeader, newHeader, Object.assign(Object.assign({}, options), { callback: (patchObj) => {
+			if (!patchObj) callback(void 0);
+			else callback(formatPatch(patchObj, options.headerOptions));
+		} }));
+	}
+}
+function createPatch(fileName, oldStr, newStr, oldHeader, newHeader, options) {
+	return createTwoFilesPatch(fileName, fileName, oldStr, newStr, oldHeader, newHeader, options);
+}
+/**
+* Split `text` into an array of lines, including the trailing newline character (where present)
+*/
+function splitLines(text) {
+	const hasTrailingNl = text.endsWith("\n");
+	const result = text.split("\n").map((line) => line + "\n");
+	if (hasTrailingNl) result.pop();
+	else result.push(result.pop().slice(0, -1));
+	return result;
+}
+// packages/prim/src/format.mts
+/**
+* @file Output formatters for prim findings.
+*/
+/**
+* @param {{
+*   primordial: string
+*   pattern: string
+*   file: string
+*   line: number
+*   kind: 'covered' | 'gap' | 'redeclaration'
+* }[]} findings
+* @param {{ mode: 'coverage' | 'gaps' | 'audit'; targetName: string }} ctx
+*
+* @returns {string}
+*/
+function formatHuman(findings, ctx) {
+	if (findings.length === 0) {
+		if (ctx.mode === "gaps") return `${ctx.targetName}: surface complete — no gaps.`;
+		if (ctx.mode === "coverage") return `${ctx.targetName}: no migration candidates found. (Either everything's already migrated, or the audited build doesn't exercise built-ins outside of vendored code.)`;
+		return `${ctx.targetName}: nothing to report.`;
+	}
+	const byPrimordial = /* @__PURE__ */ new Map();
+	for (const f of findings) {
+		const arr = byPrimordial.get(f.primordial) ?? [];
+		arr.push(f);
+		byPrimordial.set(f.primordial, arr);
+	}
+	const sorted = [...byPrimordial.entries()].toSorted((a, b) => b[1].length - a[1].length);
+	const lines = [];
+	const header = `${ctx.targetName} (${ctx.mode}): ${findings.length} site(s) → ${sorted.length} distinct primordial(s)`;
+	lines.push(header, "");
+	for (const [primordial, items] of sorted) {
+		const sample = items[0];
+		let verb;
+		if (sample.kind === "redeclaration") verb = `import \`${primordial}\` from \`./primordials\` (${items.length} local redeclaration${items.length === 1 ? "" : "s"} — drop the local alias)`;
+		else if (sample.kind === "covered") verb = `replace ${items.length}× with \`${primordial}\``;
+		else verb = `add \`${primordial}\` to utilities/src/primordials.ts (${items.length} call site${items.length === 1 ? "" : "s"})`;
+		lines.push(verb);
+		const topItems = items.slice(0, 3);
+		for (let i = 0, { length } = topItems; i < length; i += 1) {
+			const item = topItems[i];
+			lines.push(`    ${item.file}:${item.line}  ${item.pattern}`);
+		}
+		if (items.length > 3) lines.push(`    … and ${items.length - 3} more`);
+		lines.push("");
+	}
+	return lines.join("\n").trimEnd();
+}
+/**
+* @param {object} payload
+*
+* @returns {string}
+*/
+function formatJson(payload) {
+	return JSON.stringify(payload, null, 2);
+}
+// packages/prim/src/report.mts
+/**
+* @file `prim` CLI output reporters. Each command (`audit`, `lint`, `mod`)
+*   funnels its results through one of these functions, which emit either
+*   machine-readable JSON (when `--json` is set) or human-readable text. Kept
+*   separate from the argument-parsing entry point in `cli.mts` so the command
+*   dispatch and the presentation layer stay independently testable.
+*/
+const logger = getDefaultLogger();
+function fail(msg) {
+	writeError(`prim: ${msg}\n`);
+	process$1.exit(1);
+}
+function report(findings, json, targetName, mode, parseFailureFiles = [], stripFailureFiles = []) {
+	if (json) write(`${formatJson({
+		targetName,
+		mode,
+		count: findings.length,
+		findings,
+		parseFailures: parseFailureFiles.length,
+		parseFailureFiles,
+		stripFailures: stripFailureFiles.length,
+		stripFailureFiles
+	})}\n`);
+	else write(formatHuman(findings, {
+		mode,
+		targetName
+	}) + "\n");
+}
+function reportLint(findings, json, targetName) {
+	if (json) {
+		write(`${formatJson({
+			targetName,
+			mode: "lint",
+			count: findings.length,
+			findings
+		})}\n`);
+		return;
+	}
+	write(formatLintFindings(findings, { targetName }));
+}
+function reportMod(result, json, applied, showDiff = false) {
+	if (result.validationFailed) {
+		const validationReport = formatValidationReport(result.validationFindings ?? []);
+		if (json) write(`${formatJson({
+			applied: false,
+			validationFailed: true,
+			validationFindings: result.validationFindings
+		})}\n`);
+		else writeError(`${validationReport}\n`);
+		process$1.exitCode = 1;
+		return;
+	}
+	if (json) {
+		write(`${formatJson({
+			applied,
+			filesChanged: result.filesChanged,
+			rewriteCount: result.rewriteCount,
+			skipped: result.skipped,
+			files: result.files
+		})}\n`);
+		return;
+	}
+	const verb = applied ? "Wrote" : "Would write";
+	if (result.rewriteCount === 0) {
+		write("mod: no rewrites needed.\n");
+		return;
+	}
+	write(`mod: ${verb} ${result.rewriteCount} rewrite(s) across ${result.filesChanged} file(s).\n`);
+	if (result.skipped > 0) write(`mod: skipped ${result.skipped} candidate(s) — pass --include-guessed to rewrite receiver-guessed sites too.\n`);
+	if (!applied) write("mod: dry run — pass --apply to write changes.\n");
+	for (const f of result.files) write(`  ${f.file}: ${f.rewrites} rewrite(s), import added: ${f.importAdded ? "yes" : "no"}\n`);
+	function reportPlannedDiffs() {
+		for (const plan of result.plans ?? []) {
+			let oldSource = "";
+			try {
+				oldSource = readFileSync(plan.absPath, "utf8");
+			} catch {
+				continue;
+			}
+			const patch = createPatch(plan.relPath, oldSource, plan.newSource, "", "", { context: 3 });
+			logger.log("");
+			logger.log(String(patch));
+		}
+	}
+	if (showDiff && !applied) reportPlannedDiffs();
+}
+// packages/prim/src/cli.mts
+/**
+* @file `prim` CLI entry point. Subcommands: audit — find call sites where
+*   primordials apply. Shows both migration candidates (covered) and surface
+*   gaps (gap) by default. Filter with `--coverage` or `--gaps` to narrow
+*   output. mod — rewrite call sites to use primordials. Dry-run by default;
+*   `--apply` to write. .js/.mjs/.cjs/.jsx only. lint — structural lint rules
+*   for primordials usage. Currently: ctor-rename (constructor primordials must
+*   be aliased `<Name>: <Name>Ctor` when destructured from `primordials` or any
+*   configured primordials-shaped source). Exits 1 if violations are found.
+*   Common flags: --target <path> The repo to audit. Defaults to cwd. --dir
+*   <name> Subdirectory to scan inside the target. Defaults to `dist`. Use
+*   `src` to scan source instead. --json Emit JSON instead of human-readable
+*   text. --help, -h Print help and exit. `audit`-only flags (filter the
+*   unified findings list): --coverage Show only call sites covered by an
+*   existing primordial, the migration candidates. --gaps Show only call sites
+*   whose primordial doesn't exist yet, the surface-expansion candidates. Both
+*   omitted = both shown. `audit`/`mod`-only flag: --surface <path> Explicit
+*   primordials source file. Overrides the default sibling/installed lookup.
+*   `mod`-only flags: --apply Actually write file changes; the default is
+*   dry-run. --include-guessed Also rewrite prototype-method calls where the
+*   receiver type was guessed from the identifier name (e.g. `arr.map(fn)` →
+*   ArrayPrototypeMap). Off by default — requires manual review. `lint`-only
+*   flag: --primordials-source <name> (repeatable) Identifier or require()
+*   specifier to treat as a primordials-shaped source. Defaults: `primordials`,
+*   `internal/vowen/primordials`,
+*   `internal/vowen/safe-references`, `safe-references`.
+*/
+const COMMANDS = /* @__PURE__ */ new Set([
+	"audit",
+	"lint",
+	"mod"
+]);
+function validateCommand(command) {
+	if (!COMMANDS.has(command)) fail(`unknown command: ${command}\n\n${HELP}`);
+	return command;
+}
+async function runCli(argv) {
+	if (printRequestedHelp(argv)) return;
+	if (argv[0] && !argv[0].startsWith("-") && !COMMANDS.has(argv[0])) validateCommand(argv[0]);
+	let parsed;
+	try {
+		parsed = parseArgs({ args: argv });
+	} catch (e) {
+		fail(`${e.message}\n\n${HELP}`);
+	}
+	if (parsed === HELP_REQUESTED) {
+		write(HELP);
+		return;
+	}
+	if (!parsed || parsed.command === void 0) {
+		if (parsed?.describe) write(parsed.json ? renderDescribeHelpJson() : MANIFEST.description + "\n");
+		else write(parsed?.json ? renderDescribeHelpJson() : HELP);
+		return;
+	}
+	const values = {
+		target: parsed.target,
+		dir: parsed.dir,
+		json: parsed.json,
+		coverage: parsed.coverage,
+		gaps: parsed.gaps,
+		surface: parsed.surface,
+		apply: parsed.apply,
+		diff: parsed.diff,
+		"include-guessed": parsed.includeGuessed,
+		"no-validate": parsed.noValidate,
+		"primordials-source": parsed.primordialSources
+	};
+	const command = validateCommand(parsed.command);
+	const targetArg = values.target ?? ".";
+	const dirDefault = command === "audit" ? "dist" : "src";
+	const dirArg = values.dir ?? dirDefault;
+	const json = values.json;
+	const targetRoot = path.resolve(targetArg);
+	if (!existsSync(targetRoot)) fail(`target not found: ${targetRoot}`);
+	const scanDir = path.join(targetRoot, dirArg);
+	if (!existsSync(scanDir)) fail(`${path.basename(targetRoot)}: \`${dirArg}/\` not found. Run \`pnpm run build\` in the target first, or pass \`--dir src\`.`);
+	if (command === "lint") {
+		runLintCommand();
+		return;
+	}
+	let surface;
+	try {
+		surface = loadPrimordialsSurface(targetRoot, values.surface);
+	} catch (e) {
+		fail(e.message);
+	}
+	if (command === "mod") {
+		await runModCommand();
+		return;
+	}
+	if (command === "audit") {
+		await runAuditCommand();
+		return;
+	}
+	function runLintCommand() {
+		const primordialSources = values["primordials-source"];
+		const findings = lintSource({
+			targetRoot,
+			scanDir,
+			primordialSources: Array.isArray(primordialSources) ? primordialSources.length > 0 ? primordialSources : void 0 : primordialSources ? [primordialSources] : void 0
+		});
+		reportLint(findings, json, path.basename(targetRoot));
+		if (findings.length > 0) process$1.exitCode = 1;
+	}
+	async function runModCommand() {
+		const localPrimordialsPath = findLocalPrimordials(scanDir) || surface.source;
+		let importStyle;
+		if (localPrimordialsPath) {
+			if (isSplitPrimordials(localPrimordialsPath)) importStyle = {
+				kind: "esm",
+				specifier: () => "",
+				splitByLeaf: {
+					exportToLeaf: parseExports(localPrimordialsPath).exportToLeaf,
+					leafSpecifier: (absFile, leaf) => {
+						const fileDir = path.dirname(absFile);
+						let rel = path.relative(fileDir, path.join(localPrimordialsPath, leaf));
+						if (!rel.startsWith("./") && !rel.startsWith("../")) rel = "./" + rel;
+						return rel;
+					}
+				}
+			};
+			else importStyle = {
+				kind: "esm",
+				specifier: (absFile) => {
+					const fileDir = path.dirname(absFile);
+					let rel = path.relative(fileDir, localPrimordialsPath);
+					if (!rel.startsWith("./") && !rel.startsWith("../")) rel = "./" + rel;
+					return rel;
+				}
+			};
+		}
+		reportMod(await applyCodemod({
+			aiDisambiguate: false,
+			apply: values.apply,
+			exported: surface.exports,
+			...importStyle ? { importStyle } : {},
+			includeGuessed: values["include-guessed"],
+			...localPrimordialsPath ? { localPrimordialsPath } : {},
+			nullable: surface.nullable,
+			scanDir,
+			targetRoot,
+			validate: !values["no-validate"]
+		}), json, values.apply, values.diff);
+	}
+	async function runAuditCommand() {
+		const findings = await auditDirectory({
+			aiDisambiguate: false,
+			exported: surface.exports,
+			scanDir,
+			targetRoot
+		});
+		const wantCoverage = values.coverage || !values.gaps;
+		const wantGaps = values.gaps || !values.coverage;
+		let filtered = findings;
+		if (!wantCoverage) filtered = filtered.filter((f) => f.kind !== "covered" && f.kind !== "redeclaration");
+		if (!wantGaps) filtered = filtered.filter((f) => f.kind !== "gap");
+		const mode = auditReportMode(values.coverage, values.gaps);
+		const parseFailureFiles = findings.parseFailureFiles ?? [];
+		const stripFailureFiles = findings.stripFailureFiles ?? [];
+		report(filtered, json, path.basename(targetRoot), mode, parseFailureFiles, stripFailureFiles);
+		if (!json) {
+			const totalSkipped = parseFailureFiles.length + stripFailureFiles.length;
+			if (totalSkipped > 0) {
+				writeError(`prim: warning — ${totalSkipped} file(s) skipped and excluded from findings. Audit is incomplete.\n`);
+				if (parseFailureFiles.length > 0) {
+					writeError(`  parse-failed (${parseFailureFiles.length}):\n`);
+					for (let i = 0, { length } = parseFailureFiles; i < length; i += 1) writeError(`    ${parseFailureFiles[i]}\n`);
+				}
+				if (stripFailureFiles.length > 0) {
+					writeError(`  ts-strip-failed (${stripFailureFiles.length}):\n`);
+					for (let i = 0, { length } = stripFailureFiles; i < length; i += 1) writeError(`    ${stripFailureFiles[i]}\n`);
+				}
+			}
+		}
+	}
+}
+const PRIMORDIALS_FILE_EXTS = [
+	".cjs",
+	".cts",
+	".js",
+	".mjs",
+	".mts",
+	".ts"
+];
+/**
+* Walk up from `scanDir` looking for a sibling
+* `primordials.{ts,mts,cts,js,mjs,cjs}` file, OR a `primordials/` directory
+* containing per-leaf files (`primordials/array.ts`, `primordials/string.ts`,
+* etc. — the split-surface layout vowen-utilities uses today). Returns the
+* absolute path to the file or directory, or `undefined` if neither is found
+* within the scan root.
+*
+* The codemod uses this to decide whether to insert relative-path imports (when
+* the project owns primordials) vs. the package-name specifier (when consuming
+* `@vowen/utilities`).
+*
+* Search order: scanDir itself, then a single level up. Beyond that we assume
+* any primordials.* found is unrelated (avoid drifting up to a monorepo-root
+* primordials owned by a sibling package).
+*/
+function findLocalPrimordials(scanDir) {
+	const candidates = [scanDir, path.dirname(scanDir)];
+	for (let i = 0, { length: dl } = candidates; i < dl; i++) {
+		const dir = candidates[i];
+		for (let j = 0, { length: el } = PRIMORDIALS_FILE_EXTS; j < el; j++) {
+			const candidate = path.join(dir, `primordials${PRIMORDIALS_FILE_EXTS[j]}`);
+			if (existsSync(candidate)) return candidate;
+		}
+		const dirCandidate = path.join(dir, "primordials");
+		if (existsSync(dirCandidate) && statSync(dirCandidate).isDirectory()) {
+			const entries = readdirSync(dirCandidate, { withFileTypes: true });
+			for (let j = 0, { length: el } = entries; j < el; j++) {
+				const entry = entries[j];
+				if (entry.isFile() && PRIMORDIALS_FILE_EXTS.includes(path.extname(entry.name))) return dirCandidate;
+			}
+		}
+	}
+}
+/**
+* Returns true when `localPrimordialsPath` points at a directory of per-leaf
+* primordials files, which is the split-surface layout that vowen-utilities
+* uses; false when it's the legacy single-file shape.
+*
+* Callers use this to choose between top-level `specifier` (single-file) and
+* `splitByLeaf` (directory) import wiring.
+*/
+function isSplitPrimordials(localPrimordialsPath) {
+	try {
+		return statSync(localPrimordialsPath).isDirectory();
+	} catch {
+		return false;
+	}
+}
+function printRequestedHelp(argv) {
+	const describeKind = describeRequest(argv);
+	if (describeKind) {
+		write(describeKind === "json" ? renderDescribeHelpJson() : renderDescribe(MANIFEST, describeKind));
+		return true;
+	}
+	if (argv.length === 0 || argv[0] === "help" || argv.includes("--help") || argv.includes("-h")) {
+		write(argv.includes("--json") ? renderDescribeHelpJson() : HELP);
+		return true;
+	}
+	return false;
+}
+function auditReportMode(coverage, gaps) {
+	return coverage && !gaps ? "coverage" : gaps && !coverage ? "gaps" : "audit";
+}
+// packages/prim/bin/prim.mts
+try {
+	await runCli(process.argv.slice(2));
+} catch (error) {
+	console.error("Vowen primordials: " + (error instanceof Error ? error.message : String(error)));
+	process.exitCode = 1;
+}
+export {};

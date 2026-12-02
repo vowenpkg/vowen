@@ -1,0 +1,87 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+
+export const CODEX_TOOL_NAMES: Readonly<Record<string, string>> = {
+  apply_patch: 'apply_patch',
+  Bash: 'Bash',
+  Edit: 'Edit',
+  exec_command: 'Bash',
+  'functions.exec_command': 'Bash',
+  'functions.request_user_input': 'AskUserQuestion',
+  'functions.request_user_input_async': 'AskUserQuestion',
+  local_shell: 'Bash',
+  Read: 'Read',
+  request_user_input: 'AskUserQuestion',
+  request_user_input_async: 'AskUserQuestion',
+  shell: 'Bash',
+  unified_exec: 'Bash',
+  Write: 'Write',
+}
+
+export function findAdapterRoot(from: string): string {
+  let current = path.resolve(from)
+  for (let hops = 0; hops < 64; hops += 1) {
+    if (existsSync(path.join(current, '.git'))) {
+      return current
+    }
+    const parent = path.dirname(current)
+    if (parent === current) {
+      return path.resolve(from)
+    }
+    current = parent
+  }
+  return path.resolve(from)
+}
+
+function objectInput(input: unknown): Record<string, unknown> {
+  return typeof input === 'object' && input !== null
+    ? (input as Record<string, unknown>)
+    : {}
+}
+
+export function normalizeToolInput(
+  toolName: string,
+  input: unknown,
+): Record<string, unknown> {
+  if (toolName === 'apply_patch' && typeof input === 'string') {
+    return { input }
+  }
+  const source = objectInput(input)
+  if (toolName === 'Bash') {
+    const command = source['command'] ?? source['cmd']
+    return {
+      ...source,
+      ...(command === undefined ? {} : { command }),
+      ...(source['workdir'] === undefined ? {} : { cwd: source['workdir'] }),
+    }
+  }
+  if (toolName === 'Edit' || toolName === 'Read' || toolName === 'Write') {
+    return {
+      ...source,
+      ...(source['path'] === undefined ? {} : { file_path: source['path'] }),
+    }
+  }
+  if (toolName === 'apply_patch') {
+    return {
+      ...source,
+      ...(source['patch'] === undefined ? {} : { input: source['patch'] }),
+    }
+  }
+  return source
+}
+
+export function normalizeToolWorkingDir(
+  baseCwd: string,
+  toolName: string,
+  input: Readonly<Record<string, unknown>>,
+): string {
+  const cwd = toolName === 'Bash' ? input['cwd'] : undefined
+  return typeof cwd === 'string' && cwd ? path.resolve(baseCwd, cwd) : baseCwd
+}
+
+export function normalizeToolName(rawName: string): string {
+  if (rawName.startsWith('mcp__')) {
+    return rawName
+  }
+  return CODEX_TOOL_NAMES[rawName] ?? rawName
+}

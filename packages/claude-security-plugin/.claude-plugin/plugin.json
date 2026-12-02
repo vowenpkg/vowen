@@ -1,0 +1,8 @@
+{
+  "name": "vowen",
+  "version": "0.1.0",
+  "description": "Claude Code plugin bundling Vowen snapshot hooks and MCP server",
+  "license": "MIT",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json"
+}
