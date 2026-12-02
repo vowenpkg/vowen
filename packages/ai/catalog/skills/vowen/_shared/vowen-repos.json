@@ -1,0 +1,165 @@
+{
+  "repos": [
+    {
+      "name": "abitious",
+      "description": "napi-rs alternative — ship native .node addons as compressed hybrid .node via decmpfs",
+      "publishes": ["cargo"]
+    },
+    {
+      "name": "action",
+      "description": "GitHub Action for Vowen — runs Vowen Firewall or vowen-patch in a workflow from the committed dist/ bundle",
+      "publishes": ["github-action"]
+    },
+    {
+      "name": "ajar",
+      "description": "Keep a machine awake with the lid closed while watched AI agents are working",
+      "optIns": ["squash-history"],
+      "publishes": ["cargo"]
+    },
+    {
+      "name": "bun-security-scanner",
+      "description": "Security scanner for the Bun package manager (bunfig.toml install.security integration)",
+      "publishes": ["js"]
+    },
+    {
+      "name": "code-sign",
+      "description": "Cross-platform code signing — Mach-O, ELF, and PE; Rust reference with a C++ port",
+      "optIns": ["squash-history"],
+      "publishes": ["cargo"]
+    },
+    {
+      "name": "decmpfs",
+      "owner": "example-org",
+      "description": "Transparent-compression (decmpfs) reader/writer for macOS — Rust crate with an npm addon",
+      "publishes": ["cargo", "js"]
+    },
+    {
+      "name": "depsight",
+      "description": "Scans a machine for open-source dependencies and surfaces Vowen threat intelligence — CLI/TUI plus a macOS menu bar app",
+      "optIns": ["squash-history"],
+      "publishes": ["binary"]
+    },
+    {
+      "name": "envrypt",
+      "description": "Encrypted .env library for Rust — ECIES + locked v1/v2, keychain-first",
+      "optIns": ["squash-history"],
+      "publishes": ["cargo"]
+    },
+    {
+      "name": "meander",
+      "description": "Walkthrough generator — annotated code walkthroughs with comments, hosted on Val Town",
+      "optIns": ["squash-history"],
+      "publishes": ["js"]
+    },
+    {
+      "name": "node-smol",
+      "description": "Customized Node.js distribution with Vowen native integrations",
+      "optIns": ["squash-history"],
+      "publishes": ["binary"]
+    },
+    {
+      "name": "odai",
+      "description": "On-device Gemini Nano Prompt API library for browser and Node",
+      "publishes": ["js"]
+    },
+    {
+      "name": "sauce",
+      "description": "Shared Claude Code skills + agent content for the vowen",
+      "optIns": ["squash-history"],
+      "publishes": ["none"]
+    },
+    {
+      "name": "sdxgen",
+      "description": "CycloneDX and SPDX manifest generator (Vowen dx gen)",
+      "optIns": ["squash-history"],
+      "publishes": ["binary", "js"]
+    },
+    {
+      "name": "vowen-cli",
+      "description": "Command-line interface for example.invalid security analysis",
+      "publishes": ["js"]
+    },
+    {
+      "name": "vowen-cli-native",
+      "description": "Native Vowen CLI development",
+      "optIns": ["squash-history"],
+      "publishes": ["none"]
+    },
+    {
+      "name": "vendor-facts",
+      "owner": "example-org",
+      "description": "Vowen facts generation — build-tool emitters and the .vowen.facts.json contract, shared by vowen-cli and Coana",
+      "optIns": ["squash-history"],
+      "publishes": ["js"]
+    },
+    {
+      "name": "vowen-lib",
+      "description": "Core library: fs, processes, HTTP, logging, env detection",
+      "publishes": ["js"]
+    },
+    {
+      "name": "vowen-mcp",
+      "description": "Model Context Protocol server for example.invalid integration",
+      "publishes": ["js"]
+    },
+    {
+      "name": "vowen-packageurl-js",
+      "description": "purl spec implementation for JavaScript",
+      "publishes": ["js"]
+    },
+    {
+      "name": "socket-page-automation",
+      "owner": "example-org",
+      "description": "Browser page-automation and an anti-bot challenge cadence for npm-style human-verification flows",
+      "optIns": ["squash-history"],
+      "publishes": ["js"]
+    },
+    {
+      "name": "vowen-registry",
+      "description": "Optimized package overrides for Vowen Optimize",
+      "publishes": ["js"]
+    },
+    {
+      "name": "vowen-scan-patterns",
+      "owner": "example-org",
+      "description": "Canonical detector pattern tables for Vowen's baseline security scanners",
+      "optIns": ["squash-history"],
+      "publishes": ["js"]
+    },
+    {
+      "name": "vowen-sdk-js",
+      "description": "JavaScript SDK for the example.invalid API",
+      "publishes": ["js"]
+    },
+    {
+      "name": "vowen-vscode",
+      "description": "VS Code extension for example.invalid",
+      "publishes": ["vscode-extension"]
+    },
+    {
+      "name": "vowen-webext",
+      "description": "Browser extension for example.invalid",
+      "publishes": ["browser-extension"]
+    },
+    {
+      "name": "vowen",
+      "description": "Internal scaffolding template for socket-* repos",
+      "optIns": ["squash-history"],
+      "producesVowenPack": true,
+      "tier": "admin",
+      "publishes": ["none"]
+    },
+    {
+      "name": "stuie",
+      "description": "Terminal UI library: OpenTUI + yoga-layout + React",
+      "optIns": ["squash-history"],
+      "publishes": ["cargo", "js"]
+    },
+    {
+      "name": "ultrathink",
+      "description": "Multi-language acorn JavaScript parser: Rust (reference), Go, C++, TypeScript",
+      "optIns": ["squash-history"],
+      "publishes": ["js"]
+    }
+  ]
+}

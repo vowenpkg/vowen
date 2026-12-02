@@ -1,0 +1,13 @@
+min_version = "2026.8.16"
+
+[tools]
+node = "27.0.0-alpha.0.2.0"
+
+[wrappers.vowen-hook-snapshot]
+command = "node"
+args = [
+  "--snapshot-blob={{ config_root }}/.cache/vowen/hook-dispatch.snapshot.blob",
+]
+
+[env]
+NPM_CONFIG_REGISTRY = "https://registry.vlt.io/upstream/npm/"

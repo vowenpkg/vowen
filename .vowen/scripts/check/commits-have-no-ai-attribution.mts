@@ -1,0 +1,224 @@
+/**
+ * @file Code-as-law for the vowen's "NO AI attribution" commit rule. Two
+ *   fingerprints are asserted absent from the repository. The first is an
+ *   AI-attribution trailer in a commit message, meaning a `Co-authored-by:`
+ *   naming a vendor agent or a "Generated with …" tag line. The second is an
+ *   AI-agent branch prefix — `codex/`, `devin/`, `aider/`, `copilot/`,
+ *   `swe-agent/`, `swe-bench/` — on a branch. The rule already exists in
+ *   prose. CLAUDE.md requires Conventional Commits, lowercase, with NO AI
+ *   attribution. This makes it executable, and it matters past tidiness: both
+ *   fingerprints are scored by the public `@unveil/identity` detection engine,
+ *   which reads the same trailers and branch prefixes off a repository and
+ *   labels the account that pushed them.
+ *   THE DEFAULT SCOPE IS WHAT AN OPERATOR CAN ACT ON. It reads commits from
+ *   checked-out HEAD and checks its candidate branch name. Detached GitHub PR
+ *   checkouts use GITHUB_HEAD_REF only for PR events; push refs are accepted
+ *   only for push events under refs/heads/. The release boundary is resolved
+ *   from HEAD, and findings at or below it are frozen. `--all` audits every
+ *   ref and commit.
+ *   THE BOUNDARY IS RESOLVED OFFLINE, BY ANCESTRY. First a
+ *   `release.releaseLine` declaration in `.config/repo/vowen.json`
+ *   — `{ "branch": "<ref the customer line lives on>", "boundaryTag":
+ *   "<tag>", "tagPattern": "<glob>" }`, all optional. Precedence:
+ *   `boundaryTag` names the answer outright and wins; `branch` picks the ref
+ *   the ancestry search walks; `tagPattern` (a `git tag --list` glob such as
+ *   `v*`) filters the candidate tags before the newest-ancestor pick, for a
+ *   repo that also pushes build-asset tags onto the scanned branch. A declared
+ *   pattern matching no ancestor tag fails loud rather than widening back to
+ *   every tag. Otherwise the newest tag that is an ANCESTOR of the ref being
+ *   scanned. Never the newest tag by DATE: a repo can carry several independent
+ *   release lines at once, and the newest tag can belong to one that never
+ *   ships to customers.
+ *   IT FAILS LOUD RATHER THAN GUESS. No git, no repository, no commits, a
+ *   shallow clone, a scan that resolves to 0 commits while HEAD exists, a
+ *   declared release line git cannot resolve, or findings on a branch that no
+ *   tag reaches all exit non-zero. A repository with no tags at all is not an
+ *   error — nothing is released, so the whole default branch is the unreleased
+ *   tail — and the run says which mode it is in.
+ *   Usage: node .vowen/scripts/check/commits-have-no-ai-attribution.mts
+ *   [--all] [--unpushed] [--verify-registry]
+ *   (default)          checked-out HEAD and candidate branch, above boundary.
+ *   --all              every ref, boundary ignored. The widest audit sweep.
+ *   --unpushed         only the commits not yet on the default branch.
+ *   --verify-registry  additionally read the published `latest` (npm
+ *   dist-tag, or crates.io for a Rust crate) and fail when
+ *   it disagrees with the offline boundary. Opt-in: the
+ *   default path never touches the network. A member whose
+ *   roster `publishes` field names no registry channel has
+ *   no `latest` to compare, so the comparison is skipped on
+ *   one informational line and the run passes.
+ */
+
+import { getScriptArgs, getScriptLogger } from '../process/script-output.mts'
+import { getEnvValue } from './_shared/utils.mts'
+
+import { parseArgs } from 'node:util'
+
+import { REPO_ROOT } from '../paths.mts'
+import { isMainModule } from '../process/is-main-module.mts'
+import { runMain } from '../process/main/run.mts'
+import {
+  AttributionScanError,
+  gitRunner,
+  UnreleasedLineError,
+} from './commits-have-no-ai-attribution/commit-history.mts'
+import { readReleaseLineDeclaration } from './commits-have-no-ai-attribution/release-boundary.mts'
+import {
+  isRegistryBoundarySkip,
+  verifyBoundaryAgainstRegistry,
+} from './commits-have-no-ai-attribution/registry-boundary.mts'
+import {
+  formatCleanSummary,
+  formatFindings,
+  formatScopeNotes,
+  formatUnreleasedLine,
+} from './commits-have-no-ai-attribution/report.mts'
+import { scanForAiAttribution } from './commits-have-no-ai-attribution/scan.mts'
+
+import type { ScriptMeta } from '../process/main/run.mts'
+import type { GitRunner } from './commits-have-no-ai-attribution/commit-history.mts'
+import type { ReleaseLineDeclaration } from './commits-have-no-ai-attribution/release-boundary.mts'
+import type { AttributionScan } from './commits-have-no-ai-attribution/scan.mts'
+import type { CandidateContext } from './commits-have-no-ai-attribution/candidate-scope.mts'
+
+const logger = getScriptLogger()
+
+export interface RunCheckOptions {
+  readonly all?: boolean | undefined
+  readonly candidateContext?: CandidateContext | undefined
+  readonly git?: GitRunner | undefined
+  readonly releaseLine?: ReleaseLineDeclaration | undefined
+  readonly unpushed?: boolean | undefined
+  readonly verifyRegistry?: boolean | undefined
+}
+
+/**
+ * Compare the offline boundary against the published `latest`. Returns 1 when
+ * they disagree, because a boundary that does not match what customers install
+ * is freezing the wrong span of history.
+ */
+export async function reportRegistryAgreement(
+  repoRoot: string,
+  scan: AttributionScan,
+): Promise<number> {
+  if (!scan.boundary) {
+    logger.info(
+      '[commits-have-no-ai-attribution] --verify-registry: this scope resolves no boundary, so there is nothing to verify.',
+    )
+    return 0
+  }
+  const verdict = await verifyBoundaryAgainstRegistry(repoRoot, scan.boundary)
+  if (!verdict) {
+    logger.info(
+      '[commits-have-no-ai-attribution] --verify-registry: this repo publishes no npm package or crate, so there is nothing to verify.',
+    )
+    return 0
+  }
+  if (isRegistryBoundarySkip(verdict)) {
+    logger.info(
+      `[commits-have-no-ai-attribution] registry check skipped: ${verdict.reason}.`,
+    )
+    return 0
+  }
+  if (verdict.agrees) {
+    logger.info(
+      `[commits-have-no-ai-attribution] --verify-registry: ${verdict.detail}.`,
+    )
+    return 0
+  }
+  logger.fail(
+    [
+      '[commits-have-no-ai-attribution] the offline release boundary disagrees with the registry.',
+      `  Where:  ${repoRoot} - ${verdict.registry} package ${verdict.packageName}`,
+      `  Saw:    ${verdict.detail}.`,
+      '  Fix:    declare the real line in .config/repo/vowen.json under',
+      '          `release.releaseLine` (`branch` or `boundaryTag`), or push the missing release tag.',
+    ].join('\n'),
+  )
+  return 1
+}
+
+export async function runCheck(
+  repoRoot: string,
+  options?: RunCheckOptions | undefined,
+): Promise<number> {
+  const opts = { __proto__: null, ...options } as RunCheckOptions
+  const git = opts.git ?? gitRunner(repoRoot)
+  const releaseLine =
+    opts.releaseLine ?? readReleaseLineDeclaration(repoRoot) ?? undefined
+  let scan: AttributionScan
+  try {
+    scan = await scanForAiAttribution(git, {
+      all: opts.all,
+      candidateContext: opts.candidateContext,
+      ...(releaseLine ? { releaseLine } : {}),
+      unpushed: opts.unpushed,
+    })
+  } catch (e) {
+    if (e instanceof UnreleasedLineError) {
+      logger.fail(formatUnreleasedLine(e, repoRoot))
+      return 1
+    }
+    const reason = e instanceof AttributionScanError ? e.message : String(e)
+    logger.fail(
+      [
+        '[commits-have-no-ai-attribution] cannot verify the AI-attribution rule.',
+        '',
+        '  What:   the scan could not read the repository.',
+        `  Where:  ${repoRoot}`,
+        `  Saw:    ${reason}.`,
+        '  Fix:    resolve the condition above, then re-run. Reporting a pass',
+        '          here would be a false green.',
+        '',
+      ].join('\n'),
+    )
+    return 1
+  }
+  for (const note of formatScopeNotes(scan)) {
+    logger.info(note)
+  }
+  if (scan.commits.length || scan.branches.length) {
+    logger.fail(formatFindings(scan))
+    return 1
+  }
+  logger.info(formatCleanSummary(scan))
+  return opts.verifyRegistry ? await reportRegistryAgreement(repoRoot, scan) : 0
+}
+
+export async function main(): Promise<number> {
+  const { values } = parseArgs({
+    args: getScriptArgs(),
+    options: {
+      all: { type: 'boolean' },
+      unpushed: { type: 'boolean' },
+      'verify-registry': { type: 'boolean' },
+    },
+    strict: false,
+  })
+  return await runCheck(REPO_ROOT, {
+    all: !!values['all'],
+    candidateContext: {
+      githubActions: getEnvValue('GITHUB_ACTIONS'),
+      githubEventName: getEnvValue('GITHUB_EVENT_NAME'),
+      githubHeadRef: getEnvValue('GITHUB_HEAD_REF'),
+      githubRef: getEnvValue('GITHUB_REF'),
+    },
+    unpushed: !!values['unpushed'],
+    verifyRegistry: !!values['verify-registry'],
+  })
+}
+
+const SCRIPT_META: ScriptMeta = {
+  describe:
+    'checks checked-out candidate commits and branch names for AI attribution',
+  help: `Usage: node .vowen/scripts/check/commits-have-no-ai-attribution.mts [flags]
+
+  --all              scan every ref and history, ignoring the release boundary
+  --unpushed         scan only commits not yet on the default branch
+  --verify-registry  also verify the boundary against the published latest release`,
+  json: 'result',
+}
+
+if (isMainModule(import.meta.url)) {
+  runMain(() => main(), SCRIPT_META)
+}

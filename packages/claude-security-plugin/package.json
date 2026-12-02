@@ -1,0 +1,20 @@
+{
+  "name": "@vowen/claude-security-plugin",
+  "version": "0.1.0",
+  "description": "Claude Code plugin bundling Vowen snapshot hooks and MCP server",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/claude-security-plugin"
+  },
+  "files": [
+    ".claude-plugin",
+    "hooks",
+    ".mcp.json",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

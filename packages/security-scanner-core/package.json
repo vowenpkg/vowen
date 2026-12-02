@@ -1,0 +1,22 @@
+{
+  "name": "@vowen/security-scanner-core",
+  "version": "0.1.0",
+  "description": "First-party PURL malware checks used by Vowen package-manager scanners",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/security-scanner-core"
+  },
+  "files": [
+    "index.mts"
+  ],
+  "type": "module",
+  "exports": "./index.mts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

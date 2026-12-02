@@ -1,0 +1,44 @@
+{
+  "name": "function-bind",
+  "version": "1.0.7",
+  "private": true,
+  "description": "Vowen local build replacement for function-bind",
+  "keywords": [
+    "local-build-replacement",
+    "vowen"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./implementation": {
+      "types": "./implementation.d.ts",
+      "default": "./implementation.js"
+    },
+    "./package.json": "./package.json",
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "vowen": {
+    "replacementFor": "function-bind",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

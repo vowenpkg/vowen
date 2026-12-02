@@ -1,0 +1,33 @@
+# Vowen-canonical cargo soak config. A repository that needs target runners,
+# rustflags, or other local Cargo settings puts them in `config.repo.toml`.
+# Rust-capable repos also receive the vowen's optional Darwin signing runner.
+# This split lets the sync stay byte-identical without deleting legitimate
+# repository configuration.
+include = [
+  { path = "config.darwin-signing.toml", optional = true },
+  { path = "config.repo.toml", optional = true },
+]
+
+# Owned by
+# .vowen/scripts/update/cargo.mts (renderMinPublishAgeConfig derives this exact
+# body from SOAK_DAYS, .vowen/scripts/constants/soak.mts); gated by
+# .vowen/scripts/check/cargo-soak-config-is-current.mts, which asserts this
+# file's values still equal SOAK_DAYS (a data file cannot import the
+# constant, so the gate is the parity check). Do not hand-edit the values
+# below — bump SOAK_DAYS and re-sync instead.
+#
+# Cargo 1.100 stabilized min-publish-age (RFC 3923), so these settings apply
+# directly on the pinned stable toolchain during dependency resolution.
+
+# Soak threshold: reject any registry version whose publish time is newer
+# than this window. Duration is "<int> <unit>"
+# (seconds|minutes|hours|days|weeks|months).
+# Source: RFC 3923 (registry.global-min-publish-age).
+[registry]
+global-min-publish-age = "7 days"
+
+# Make the age a HARD gate: the resolver ignores too-new versions unless
+# they are already pinned in Cargo.lock.
+# Source: RFC 3923 (resolver.incompatible-publish-age).
+[resolver]
+incompatible-publish-age = "deny"

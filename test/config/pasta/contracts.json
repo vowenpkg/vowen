@@ -1,0 +1,814 @@
+{
+  "selected": [
+    {
+      "file": "test/pasta/contracts/unit/json/edit.test.mts",
+      "modules": ["json/edit.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/json/edit-save.test.mts",
+      "modules": ["json/edit.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/primordials/checks/primordials.test.mts",
+      "modules": ["primordials/checks/primordials.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/ttl-cache/browser-storage.test.mts",
+      "modules": ["cache/ttl/browser.mts"],
+      "helpers": [
+        "test/pasta/contracts/unit/ttl-cache/browser-storage.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/ttl-cache/browser.test.mts",
+      "modules": ["cache/ttl/browser.mts", "primordials/date.mts"],
+      "helpers": [
+        "test/pasta/contracts/unit/ttl-cache/browser-storage.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/http-request/browser-options.test.mts",
+      "modules": ["http-request/browser.mts", "http-request/fetch/browser.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/timing.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/http-request/browser-retry.test.mts",
+      "modules": ["http-request/browser.mts", "http-request/fetch/browser.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/http-request/browser.test.mts",
+      "modules": ["http-request/browser.mts", "http-request/fetch/browser.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/promises-iterate.test.mts",
+      "modules": ["promises/iterate.mts", "promises/options.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/timing.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/iterate.test.mts",
+      "modules": ["promises/iterate.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/timing.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/policy.test.mts",
+      "modules": ["process/spawn/retry/policy.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/power/node.test.mts",
+      "modules": [
+        "node/child-process.mts",
+        "node/fs/promises.mts",
+        "node/process.mts",
+        "power/node.mts",
+        "power/probe.mts"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/secrets/rc.test.mts",
+      "modules": ["secrets/rc.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/fs/read-json-cache.test.mts",
+      "modules": ["fs/read-json-cache.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/timing.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/dlx/detect-cache.test.mts",
+      "modules": ["dlx/detect.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/dlx/detect-helpers.test.mts",
+      "modules": ["dlx/detect.mts", "paths/normalize.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/dlx/detect.test.mts",
+      "modules": ["dlx/detect.mts", "paths/normalize.mts", "paths/rewire.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/auth.test.mts",
+      "modules": ["eco/npm/registry/auth.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/github/rate-limit.test.mts",
+      "modules": ["github/rate-limit.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/socket.test.mts",
+      "modules": ["paths/normalize.mts", "paths/socket.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/kill-tree-parent-map.test.mts",
+      "modules": ["node/child-process.mts", "process/spawn/kill-tree.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/spawn/pty-run.test.mts",
+      "modules": ["node/child-process.mts", "process/spawn/pty.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/process/open-url.test.mts",
+      "modules": ["node/child-process.mts", "process/open-url.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/oci/registry-token.test.mts",
+      "modules": ["oci/registry-token.mts"],
+      "helpers": [
+        "test/pasta/contracts/unit/fixture/oci-http.mts",
+        "test/pasta/contracts/unit/fixture/oci-http.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/oci/manifest.test.mts",
+      "modules": ["oci/manifest.mts"],
+      "helpers": [
+        "test/pasta/contracts/unit/fixture/oci-http.mts",
+        "test/pasta/contracts/unit/fixture/oci-http.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/tokens.test.mts",
+      "modules": ["eco/npm/registry/tokens.mts"],
+      "helpers": [
+        "test/pasta/contracts/unit/fixture/npm-registry-http.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/access.test.mts",
+      "modules": [
+        "eco/npm/registry/access.mts",
+        "eco/npm/registry/org.mts",
+        "eco/npm/registry/team.mts"
+      ],
+      "helpers": [
+        "test/pasta/contracts/unit/fixture/npm-registry-http.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/publish.test.mts",
+      "modules": [
+        "eco/npm/registry/oidc.mts",
+        "eco/npm/registry/publish.mts",
+        "eco/npm/registry/stage-actions.mts",
+        "eco/npm/registry/stage.mts",
+        "eco/npm/registry/tokens.mts",
+        "eco/npm/registry/trust.mts"
+      ],
+      "helpers": [
+        "test/pasta/contracts/unit/fixture/npm-registry-http.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/meta-slice.test.mts",
+      "modules": ["eco/npm/meta-slice.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/fs/find.test.mts",
+      "modules": ["fs/find.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/temp-files.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/fs/read-file.test.mts",
+      "modules": ["fs/read-file.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/temp-files.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/meta-cache/browser.test.mts",
+      "modules": ["eco/npm/meta-cache/browser.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/constants/node.test.mts",
+      "modules": ["constants/node.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/constants/node-flags.test.mts",
+      "modules": ["constants/node.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/warnings/suppress.test.mts",
+      "modules": ["events/warning/handler.mts", "events/warning/suppress.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/timing.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/all-keyed.test.mts",
+      "modules": ["promises/all-keyed.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/timing.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/promises/abort.test.mts",
+      "modules": ["promises/abort.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/timing.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/term/themes/resolve.test.mts",
+      "modules": ["term/themes/resolve.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/term/themes/context.test.mts",
+      "modules": ["term/themes/context.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/stdio/stdout.test.mts",
+      "modules": ["stdio/stdout.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/stdio-capture.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/stdio/stdout-cursor.test.mts",
+      "modules": ["stdio/stdout.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/stdio-capture.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/search.test.mts",
+      "modules": [
+        "cache/ttl/browser.mts",
+        "eco/npm/registry/audit.mts",
+        "eco/npm/registry/search.mts"
+      ],
+      "helpers": [
+        "test/pasta/contracts/unit/fixture/npm-registry-http.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/browser.test.mts",
+      "modules": ["process/spawn/retry/browser.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/node.test.mts",
+      "modules": ["process/spawn/retry/node.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/stdio/stderr-terminal.test.mts",
+      "modules": ["stdio/stderr.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/stdio-capture.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/stdio/stderr.test.mts",
+      "modules": ["stdio/stderr.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/stdio-capture.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/git/repo.test.mts",
+      "modules": ["git/repo.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/objects-mutate-sort.test.mts",
+      "modules": ["objects/mutate.mts"],
+      "helpers": [],
+      "adaptation": "Only authentic mutation assertion groups retained; sorting source is outside the converted catalog and remains unverified."
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/index.test.mts",
+      "modules": ["eco/npm/registry/index.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/index-provenance.test.mts",
+      "modules": ["eco/npm/registry/index.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/yaml/edit.test.mts",
+      "modules": ["yaml/edit.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/kill-tree.test.mts",
+      "modules": ["process/spawn/kill-tree.mts"],
+      "helpers": [
+        "test/pasta/contracts/_shared/vowen/lib/timing.mts",
+        "test/pasta/contracts/unit/util/platform-suites.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/live.test.mts",
+      "modules": ["eco/npm/registry/live.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/ipc/cli/get.test.mts",
+      "modules": ["ipc/cli/get.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/fake-tokens.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/fs/write-json.test.mts",
+      "modules": ["fs/write-json.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/temp-files.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/ipc/directory.test.mts",
+      "modules": ["ipc/directory.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/oci/blob.test.mts",
+      "modules": ["oci/blob.mts"],
+      "helpers": [
+        "test/pasta/contracts/unit/fixture/oci-http.mts",
+        "test/pasta/contracts/unit/fixture/oci-http.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/oci/registry.test.mts",
+      "modules": ["oci/registry.mts"],
+      "helpers": [
+        "test/pasta/contracts/unit/fixture/oci-http.mts",
+        "test/pasta/contracts/unit/fixture/oci-http.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/unit/external-tools/bazel/read-bazel-version-file.test.mts",
+      "modules": ["external-tools/bazel/read-bazel-version-file.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/tree-kill-timer.test.mts",
+      "modules": [
+        "process/spawn/kill-tree.mts",
+        "process/spawn/tree-kill-timer.mts"
+      ],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/fs/access.test.mts",
+      "modules": ["fs/access.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/fs/unique.test.mts",
+      "modules": ["fs/unique.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/temp-files.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/process/windows-shell.test.mts",
+      "modules": ["process/spawn/windows-shell.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/fs/resolve-module.test.mts",
+      "modules": ["fs/resolve-module.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/eco/npm/registry/stage-tarball.test.mts",
+      "modules": ["eco/npm/registry/stage-tarball.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/spawn/timeout.test.mts",
+      "modules": ["process/spawn/timeout.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/git/status.test.mts",
+      "modules": ["git/status.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/env/windows.test.mts",
+      "modules": ["env/rewire.mts", "env/windows.mts", "paths/normalize.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/external-tools/jre/from-java-home.test.mts",
+      "modules": ["external-tools/jre/from-java-home.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/platform.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/fs/validate.test.mts",
+      "modules": ["fs/validate.mts"],
+      "helpers": ["test/pasta/contracts/unit/util/temp-files.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/unit/paths/normalize-golden.test.mts",
+      "modules": [
+        "paths/normalize.mts",
+        "paths/shared.mts",
+        "strings/search.mts"
+      ],
+      "helpers": ["test/pasta/contracts/unit/paths/normalize-corpus.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/remaining-contracts.test.mts",
+      "modules": [
+        "cache/ttl/browser.mts",
+        "cache/ttl/shared.mts",
+        "power/probe.mts",
+        "promises/iterate.mts",
+        "process/spawn/retry/policy.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/merge-contracts.test.mts",
+      "modules": ["objects/mutate.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/primordials-contracts.test.mts",
+      "modules": ["primordials/checks/primordials.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/spinner-contracts.test.mts",
+      "modules": ["spinner/with.mts", "term/colors/convert.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/json-retry-contracts.test.mts",
+      "modules": ["json/edit.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/meta-policy-contracts.test.mts",
+      "modules": [
+        "eco/npm/meta-cache/shared-policy.mts",
+        "eco/npm/meta-cache/shared.mts",
+        "eco/npm/registry/index.mts",
+        "cache/ttl/shared.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/git-contracts.test.mts",
+      "modules": ["git/repo.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/caller-info-contracts.test.mts",
+      "modules": ["debug/caller-info.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/kill-tree-contracts.test.mts",
+      "modules": ["process/spawn/kill-tree.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/shimmer-timing-contracts.test.mts",
+      "modules": [
+        "term/effects/shimmer.mts",
+        "term/effects/shimmer/terminal.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/manifest-values-contracts.test.mts",
+      "modules": [
+        "eco/manifest/find-packages.mts",
+        "eco/manifest/analyze-lockfile.mts",
+        "eco/manifest/get-package.mts",
+        "eco/manifest/get-package-versions.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/platform-values-contracts.test.mts",
+      "modules": ["constants/platform.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/compression-arguments-contracts.test.mts",
+      "modules": ["compression/shared.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/fs-allowed-roots-contracts.test.mts",
+      "modules": ["fs/shared.mts", "fs/allowed-dirs-cache.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/policy-logger-contracts.test.mts",
+      "modules": [
+        "attestations/_internal/policy.mts",
+        "logger/options.mts",
+        "logger/shared.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/main-module-contracts.test.mts",
+      "modules": ["cli/is-main-module.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/tarball-values-contracts.test.mts",
+      "modules": [
+        "eco/npm/registry/tarball/browser.mts",
+        "eco/npm/registry/tarball/shared.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/exit-process-contracts.test.mts",
+      "modules": [
+        "events/exit/intercept.mts",
+        "events/exit/lifecycle.mts",
+        "events/exit/shared.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/runtime-capability-contracts.test.mts",
+      "modules": [
+        "constants/runtime.mts",
+        "node/module.mts",
+        "node/async-hooks.mts",
+        "node/child-process.mts",
+        "node/crypto.mts",
+        "node/events.mts",
+        "node/fs.mts",
+        "node/fs/promises.mts",
+        "node/http.mts",
+        "node/https.mts",
+        "node/os.mts",
+        "node/path.mts",
+        "node/process.mts",
+        "node/timers/promises.mts",
+        "node/url.mts",
+        "node/util.mts",
+        "events/exit/shared.mts",
+        "events/exit/lifecycle.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/path-shapes-contracts.test.mts",
+      "modules": [
+        "paths/predicates.mts",
+        "paths/shared.mts",
+        "paths/resolve.mts",
+        "paths/conversion.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/stdio-modes-contracts.test.mts",
+      "modules": ["process/spawn/stdio.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/node-version-contracts.test.mts",
+      "modules": ["constants/node.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/caller-directory-contracts.test.mts",
+      "modules": ["paths/socket.mts", "dlx/paths.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/environment-values-contracts.test.mts",
+      "modules": ["env/proxy.mts", "errors/predicates.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/warning-effects-contracts.test.mts",
+      "modules": ["events/warning/suppress.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/export-json-values-contracts.test.mts",
+      "modules": ["packages/exports.mts", "ai/json.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/provider-mapping-contracts.test.mts",
+      "modules": [
+        "external-tools/python/asset-names.mts",
+        "external-tools/jre/from-vfs.mts",
+        "env/package-manager.mts",
+        "external-tools/jre/detect-platform-arch.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/shim-path-contracts.test.mts",
+      "modules": ["exe/path/resolve-shims.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/primordial-fallback-values-contracts.test.mts",
+      "modules": [
+        "primordials/array.mts",
+        "primordials/map-set.mts",
+        "polyfills/array.mts",
+        "polyfills/group-by.mts",
+        "polyfills/promise.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/lockfile-values-contracts.test.mts",
+      "modules": [
+        "eco/npm/yarn/lockfile/parse.mts",
+        "eco/npm/pnpm/lockfile/parse.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/primordial-provider-contracts.test.mts",
+      "modules": [
+        "primordials/array.mts",
+        "primordials/number.mts",
+        "primordials/string.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/exit-embedding-contracts.test.mts",
+      "modules": ["events/exit/lifecycle.mts", "events/exit/shared.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/file-read-values-contracts.test.mts",
+      "modules": ["fs/read-file.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/registry-values-contracts.test.mts",
+      "modules": ["eco/npm/registry/client.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/stream-directory-effects-contracts.test.mts",
+      "modules": ["logger/stream.mts", "ipc/directory.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/package-marker-values-contracts.test.mts",
+      "modules": ["packages/find.mts", "fs/find.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/runtime-regressions.test.mts",
+      "modules": ["promises/retry.mts", "primordials/array.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/small-utility-values-contracts.test.mts",
+      "modules": [
+        "constants/licenses.mts",
+        "dlx/cache.mts",
+        "eco/npm/pnpm/flags.mts",
+        "exe/path/bin-kinds.mts",
+        "logger/browser.mts",
+        "perf/enabled.mts",
+        "releases/github-retry-config.mts",
+        "spinner/default-state.mts",
+        "external-tools/bazel/asset-names.mts",
+        "external-tools/jre/asset-names.mts",
+        "external-tools/sbt/asset-names.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/vfs-adapter-contracts.test.mts",
+      "modules": [
+        "external-tools/cdxgen/from-vfs.mts",
+        "external-tools/janus/from-vfs.mts",
+        "external-tools/opengrep/from-vfs.mts",
+        "external-tools/sbt/from-vfs.mts",
+        "external-tools/skillspector/from-vfs.mts",
+        "external-tools/synp/from-vfs.mts",
+        "external-tools/trivy/from-vfs.mts",
+        "external-tools/trufflehog/from-vfs.mts",
+        "external-tools/uv/from-vfs.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/meta-peer-values-contracts.test.mts",
+      "modules": ["eco/npm/meta-cache/browser.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/optional-https-loader-contracts.test.mts",
+      "modules": ["exe/smol/https.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/shell-rc-effects-contracts.test.mts",
+      "modules": ["secrets/rc.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/branch-values-contracts.test.mts",
+      "modules": [
+        "env/string.mts",
+        "memo/shared.mts",
+        "json/format.mts",
+        "github/rate-limit.mts",
+        "github/rate-limit-wait.mts",
+        "eco/npm/bun/lockfile/parse.mts",
+        "native-messaging/rate-limit.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/find-provider-contracts.test.mts",
+      "modules": ["fs/find.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/optional-binding-contracts.test.mts",
+      "modules": [
+        "exe/smol/detect.mts",
+        "exe/smol/http.mts",
+        "exe/smol/manifest.mts",
+        "exe/smol/path.mts",
+        "exe/smol/primordial.mts",
+        "exe/smol/purl.mts",
+        "exe/smol/versions.mts",
+        "exe/smol/vfs.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/lockfile-dispatch-contracts.test.mts",
+      "modules": [
+        "eco/npm/pnpm/lockfile/parse.mts",
+        "eco/npm/yarn/lockfile/parse.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/coverage-contexts.test.mts",
+      "modules": [],
+      "note": "Coverage harness behavior; never credited as product execution."
+    },
+    {
+      "file": "test/pasta/contracts/embedding-globals-contracts.test.mts",
+      "modules": [
+        "constants/runtime.mts",
+        "primordials/buffer.mts",
+        "primordials/globals.mts",
+        "primordials/symbol.mts",
+        "temporal/system.mts",
+        "events/exit/handler.mts",
+        "process/spawn/retry/node.mts",
+        "env/rewire.mts"
+      ]
+    },
+    {
+      "file": "test/pasta/contracts/validation-edges-contracts.test.mts",
+      "modules": [
+        "attestations/_internal/statement.mts",
+        "packages/advisory.mts",
+        "packages/lockfile-redundancy.mts",
+        "events/warning/handler.mts",
+        "native-messaging/rate-limit.mts",
+        "github/rate-limit.mts",
+        "eco/npm/pnpm/lockfile/package/id-v5.mts",
+        "eco/npm/parse-git-dep.mts"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "file": "test/pasta/contracts/unit/fixture/npm/attestation-bundle.json"
+    },
+    {
+      "file": "test/pasta/contracts/unit/fixture/npm/packument-express.json"
+    },
+    {
+      "file": "test/pasta/contracts/unit/paths/normalize.golden.json"
+    }
+  ],
+  "externalDependencies": ["nock", "yaml"],
+  "helpers": [
+    {
+      "file": "test/pasta/contracts/unit/ttl-cache/browser-storage.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/_shared/vowen/lib/timing.mts",
+      "modules": [],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/platform.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/_shared/vowen/lib/platform.mts",
+      "modules": ["constants/platform.mts", "paths/normalize.mts"],
+      "helpers": ["test/pasta/contracts/_shared/vowen/lib/env.mts"]
+    },
+    {
+      "file": "test/pasta/contracts/_shared/vowen/lib/env.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/fixture/oci-http.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/fixture/npm-registry-http.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/util/temp-files.mts",
+      "modules": ["env/rewire.mts", "paths/rewire.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/util/stdio-capture.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/util/platform-suites.mts",
+      "modules": ["constants/platform.mts"],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/util/fake-tokens.mts",
+      "modules": [],
+      "helpers": []
+    },
+    {
+      "file": "test/pasta/contracts/unit/paths/normalize-corpus.mts",
+      "modules": [],
+      "helpers": []
+    }
+  ],
+  "note": "Reviewed local filesystem fixtures, injected adapters and provider mocks. Assertions retained from upstream; no source-text coverage assertions."
+}

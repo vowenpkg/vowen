@@ -1,0 +1,64 @@
+{
+  "name": "string.prototype.endswith",
+  "version": "1.0.8",
+  "private": true,
+  "description": "Vowen local build replacement for string.prototype.endswith",
+  "keywords": [
+    "local-build-replacement",
+    "vowen"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./auto": {
+      "types": "./auto.d.ts",
+      "default": "./auto.js"
+    },
+    "./implementation": {
+      "types": "./implementation.d.ts",
+      "default": "./implementation.js"
+    },
+    "./polyfill": {
+      "types": "./polyfill.d.ts",
+      "default": "./polyfill.js"
+    },
+    "./shim": {
+      "types": "./shim.d.ts",
+      "default": "./shim.js"
+    },
+    "./package.json": "./package.json",
+    "./endswith.js": {
+      "types": "./auto.d.ts",
+      "default": "./auto.js"
+    },
+    "./endswith": {
+      "types": "./auto.d.ts",
+      "default": "./auto.js"
+    },
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "vowen": {
+    "replacementFor": "string.prototype.endswith",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

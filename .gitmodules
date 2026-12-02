@@ -1,0 +1,1127 @@
+# blakeembrey--array-flatten-v3.0.0 (2019-11-21) sha256:2764dc9644b55625e7aa0889cef6f2646d02f6dd2e8fc435d2aadfb7ff3c2dec
+[submodule "blakeembrey--array-flatten"]
+	ref = 66299a02d2ce6a9b6998be333581a87affbb8631
+	path = upstream/blakeembrey--array-flatten
+	url = https://github.com/blakeembrey/array-flatten.git
+	branch = v3.0.0
+	shallow = true
+# browserify--commonjs-assert-v2.1.0 (2023-09-07) sha256:83a525b5247d00731e8534403ced1f68ce07b0f5b86e96bd234741fff4183996
+[submodule "browserify--commonjs-assert"]
+	ref = fc65923fdbbc3ae72de1ddb15ee54088d201b4f9
+	path = upstream/browserify--commonjs-assert
+	url = https://github.com/browserify/commonjs-assert.git
+	branch = v2.1.0
+	shallow = true
+# chalker--safer-buffer-v2.1.2 (2018-04-08) sha256:cf79502a0beeed72025333b14c355b60441a1ae51ef2d8a112aeb4859664c741
+[submodule "chalker--safer-buffer"]
+	ref = e8ac214944eda30e1e6c6b7d7e7f6a21cf7dce7c
+	path = upstream/chalker--safer-buffer
+	url = https://github.com/ChALkeR/safer-buffer.git
+	branch = v2.1.2
+	shallow = true
+# es-shims--aggregateerror-v1.0.14 (2025-06-02) sha256:21fce161c3c6e1d0d8f14d89d06bc285eb7e187cc56d85b43da6a02e2bc67d57
+[submodule "es-shims--aggregateerror"]
+	ref = 00bde5ba4e32f3be7d29730b80f44086f97c6044
+	path = upstream/es-shims--aggregateerror
+	url = https://github.com/es-shims/AggregateError.git
+	branch = v1.0.14
+	shallow = true
+# es-shims--array-includes-v3.2.0 (2026-09-09) sha256:fd9dead19179854cef4784fa3f3b83f8ef88fa8eebe00ca71314bc20ce5e4445
+[submodule "es-shims--array-includes"]
+	ref = f5f45e273bd273c44d844dc0e4f08546945ab84e
+	path = upstream/es-shims--array-includes
+	url = https://github.com/es-shims/array-includes.git
+	branch = v3.2.0
+	shallow = true
+# es-shims--array.prototype.at-v1.2.0 (2026-09-09) sha256:735098989754aa77a12c992796a42e80f5dbee4326e1c868c7bd920ddee89ab2
+[submodule "es-shims--array.prototype.at"]
+	ref = 0f16ae02ad1d20bdc7b8b0cfbc01461f50e9fd67
+	path = upstream/es-shims--array.prototype.at
+	url = https://github.com/es-shims/Array.prototype.at.git
+	branch = v1.2.0
+	shallow = true
+# es-shims--array.prototype.every-v1.1.7 (2024-12-11) sha256:c81bf646de68c152ab326189fb2f23cbb72dc44babbfed0b4fd181039c0d793d
+[submodule "es-shims--array.prototype.every"]
+	ref = 2630e8d13ff85946c3e8ed194d9edf04c3d62dd5
+	path = upstream/es-shims--array.prototype.every
+	url = https://github.com/es-shims/Array.prototype.every.git
+	branch = v1.1.7
+	shallow = true
+# es-shims--array.prototype.filter-v1.0.4 (2024-03-19) sha256:367d85e57f792e3da721187ed3dad6f75ff4bc9affd045ed43a53b819800ed93
+[submodule "es-shims--array.prototype.filter"]
+	ref = 28594fd0b9640eb92bf62598265ed4c4dcbbb32e
+	path = upstream/es-shims--array.prototype.filter
+	url = https://github.com/es-shims/Array.prototype.filter.git
+	branch = v1.0.4
+	shallow = true
+# es-shims--array.prototype.findlast-v1.2.5 (2024-03-19) sha256:8678b361a71b05d945e47a58defe6c35110ca8c6510f35946e5df398d76199e1
+[submodule "es-shims--array.prototype.findlast"]
+	ref = 86df6af8f39b82ad2d5cac3a362f920813bae030
+	path = upstream/es-shims--array.prototype.findlast
+	url = https://github.com/es-shims/Array.prototype.findLast.git
+	branch = v1.2.5
+	shallow = true
+# es-shims--array.prototype.findlastindex-v1.2.6 (2025-03-14) sha256:5368009bf7f72885007309ed55e8c449639b7ee1d78a02259961770798d99316
+[submodule "es-shims--array.prototype.findlastindex"]
+	ref = e037a525a28d6694481a76db2e8719542b7505e2
+	path = upstream/es-shims--array.prototype.findlastindex
+	url = https://github.com/es-shims/Array.prototype.findLastIndex.git
+	branch = v1.2.6
+	shallow = true
+# es-shims--array.prototype.flat-v1.3.3 (2024-12-15) sha256:7594758a4355149d835f439be1e67791f0e66c93394c0afda07416d1e2c80cf8
+[submodule "es-shims--array.prototype.flat"]
+	ref = a0fa5660c4b1cf49ca9833329ca98aa8e956ed50
+	path = upstream/es-shims--array.prototype.flat
+	url = https://github.com/es-shims/Array.prototype.flat.git
+	branch = v1.3.3
+	shallow = true
+# es-shims--array.prototype.flatmap-v1.3.3 (2024-12-16) sha256:e71876c9ff79df1d54d571afe07d907e423ec0d1a6206cd5d332cab4ae1cec8c
+[submodule "es-shims--array.prototype.flatmap"]
+	ref = 80b9df6aed22a58c804d3bab7811f277fc7018b5
+	path = upstream/es-shims--array.prototype.flatmap
+	url = https://github.com/es-shims/Array.prototype.flatMap.git
+	branch = v1.3.3
+	shallow = true
+# es-shims--array.prototype.foreach-v1.0.7 (2024-03-19) sha256:8e18a7d00338911b409d17c88a84f376ad34df92454b46d2c1fd843776b7cba7
+[submodule "es-shims--array.prototype.foreach"]
+	ref = 221db09c351c56fd4c9172e40391f601cf6b8d8a
+	path = upstream/es-shims--array.prototype.foreach
+	url = https://github.com/es-shims/Array.prototype.forEach.git
+	branch = v1.0.7
+	shallow = true
+# es-shims--array.prototype.map-v1.0.8 (2024-12-20) sha256:7e06eba0464d7c5e71aa9780a6719adadf6c0116941672a0232d54c0bc4f590e
+[submodule "es-shims--array.prototype.map"]
+	ref = 3e6c614156e4efa3d0c8007c49712ee64333a314
+	path = upstream/es-shims--array.prototype.map
+	url = https://github.com/es-shims/Array.prototype.map.git
+	branch = v1.0.8
+	shallow = true
+# es-shims--array.prototype.reduce-v1.0.8 (2025-03-15) sha256:2be7f0ede2855df73802523c3d631dd11ef8bac4bae185b98a5810bd7bb0d7b5
+[submodule "es-shims--array.prototype.reduce"]
+	ref = 27597d0bba6159b678f7d44bbc9cef550f294851
+	path = upstream/es-shims--array.prototype.reduce
+	url = https://github.com/es-shims/Array.prototype.reduce.git
+	branch = v1.0.8
+	shallow = true
+# es-shims--array.prototype.toreversed-v1.1.2 (2023-09-07) sha256:77bb6fa3d137caac4a26ec5836db487b4e36a114a6d7652f9c392c9b1454a4c8
+[submodule "es-shims--array.prototype.toreversed"]
+	ref = dae18065b74fb98686ddfb5462294963c4310600
+	path = upstream/es-shims--array.prototype.toreversed
+	url = https://github.com/es-shims/Array.prototype.toReversed.git
+	branch = v1.1.2
+	shallow = true
+# es-shims--array.prototype.tosorted-v1.1.4 (2024-06-03) sha256:1ab5e8d6e467218e376cece75dcee855762b309a71c9216be219c2ed09818757
+[submodule "es-shims--array.prototype.tosorted"]
+	ref = 850c48e17f4eeffd1eaeff5898b083916224dfef
+	path = upstream/es-shims--array.prototype.tosorted
+	url = https://github.com/es-shims/Array.prototype.toSorted.git
+	branch = v1.1.4
+	shallow = true
+# es-shims--arraybuffer.prototype.slice-v1.0.4 (2024-12-15) sha256:b3f474fad20810aa1c4540511a9fe7d46f1f67c017b64de8045003c67ca25c2e
+[submodule "es-shims--arraybuffer.prototype.slice"]
+	ref = b781900adb00d1fdf04b562c7ba0536b85dd0537
+	path = upstream/es-shims--arraybuffer.prototype.slice
+	url = https://github.com/es-shims/ArrayBuffer.prototype.slice.git
+	branch = v1.0.4
+	shallow = true
+# es-shims--date-v2.0.6 (2024-12-21) sha256:50f39f3918c47ebc36c62f004d5f34f53a10a3c7952864e2a2464446477f8bb3
+[submodule "es-shims--date"]
+	ref = 107a1b86bc6313db3ed28794ef421031e9bd1729
+	path = upstream/es-shims--date
+	url = https://github.com/es-shims/Date.git
+	branch = v2.0.6
+	shallow = true
+# es-shims--es-set-tostringtag-v2.1.0 (2025-01-02) sha256:306b9b783d0bee847564a2db9dc7e8c80658ee1415f039084a4edfd1c7453ced
+[submodule "es-shims--es-set-tostringtag"]
+	ref = 90e506fbfe24630e6fe3871639000d2f0ba09d6f
+	path = upstream/es-shims--es-set-tostringtag
+	url = https://github.com/es-shims/es-set-tostringtag.git
+	branch = v2.1.0
+	shallow = true
+# es-shims--function.prototype.name-v1.2.0 (2026-06-11) sha256:b6f257989130592e494944c5ac1dedee3f03abdccd9932689b47119d36be114b
+[submodule "es-shims--function.prototype.name"]
+	ref = 99c8c07f8b9a22ef074853e022523990321e647c
+	path = upstream/es-shims--function.prototype.name
+	url = https://github.com/es-shims/Function.prototype.name.git
+	branch = v1.2.0
+	shallow = true
+# es-shims--is-nan-v1.3.2 (2020-12-24) sha256:c64e94cca7b16241978e3340b4e232c164bab411cae53d60df12bb3d29239ec9
+[submodule "es-shims--is-nan"]
+	ref = 6a83a0a7d12cdd1a10933b5b32e5d9acb57297cc
+	path = upstream/es-shims--is-nan
+	url = https://github.com/es-shims/is-nan.git
+	branch = v1.3.2
+	shallow = true
+# es-shims--iterator-helpers-v1.4.0 (2026-07-10) sha256:051b97e8fa2d97ba41b67af5764b5666132727af3f24debaf451617c3c1d2e8b
+[submodule "es-shims--iterator-helpers"]
+	ref = 52ba9d88cef5f4a5cb546ea23fd118b3c68d374a
+	path = upstream/es-shims--iterator-helpers
+	url = https://github.com/es-shims/iterator-helpers.git
+	branch = v1.4.0
+	shallow = true
+# es-shims--object-is-v1.1.6 (2024-02-28) sha256:e38c6ea411e4dd367cd60692bea3064b12952b3408f36a7c87d7e6d7c98278a9
+[submodule "es-shims--object-is"]
+	ref = a4d045ace233763a3715d90c3d3af5052a290dc4
+	path = upstream/es-shims--object-is
+	url = https://github.com/es-shims/object-is.git
+	branch = v1.1.6
+	shallow = true
+# es-shims--object.entries-v1.1.8 (2024-03-18) sha256:71e9c9dbc99707af4bd9868ba7010a8a998b62bd8e5757621d7afc53f713d261
+[submodule "es-shims--object.entries"]
+	ref = 42be4344804887875efc9a67f900dd4dac850e0b
+	path = upstream/es-shims--object.entries
+	url = https://github.com/es-shims/Object.entries.git
+	branch = v1.1.8
+	shallow = true
+# es-shims--object.fromentries-v2.0.8 (2024-03-18) sha256:62280108d7932a8c4e48a24f836f24c4717f80ba22207bf9162d844a2cf8d79c
+[submodule "es-shims--object.fromentries"]
+	ref = ee888ebbcf105474c1f803d1ba72dc48e1a1f761
+	path = upstream/es-shims--object.fromentries
+	url = https://github.com/es-shims/Object.fromEntries.git
+	branch = v2.0.8
+	shallow = true
+# es-shims--object.getownpropertydescriptors-v2.1.9 (2025-12-10) sha256:9684c229746dbd75bf5be19121f2078671a4a777d94575896346d7b41218eb20
+[submodule "es-shims--object.getownpropertydescriptors"]
+	ref = f1f1e6f7aa1607fa50b234d06b5885709847c04d
+	path = upstream/es-shims--object.getownpropertydescriptors
+	url = https://github.com/es-shims/object.getownpropertydescriptors.git
+	branch = v2.1.9
+	shallow = true
+# es-shims--object.getprototypeof-v1.0.7 (2025-01-03) sha256:9f8b219e533268462158d76f8c6782fc2d477b76efa10639dd206e6803a0ac43
+[submodule "es-shims--object.getprototypeof"]
+	ref = 1e4e9cd0546da83981f156e8f6d1e1325b150dba
+	path = upstream/es-shims--object.getprototypeof
+	url = https://github.com/es-shims/Object.getPrototypeOf.git
+	branch = v1.0.7
+	shallow = true
+# es-shims--object.groupby-v1.0.3 (2024-03-18) sha256:2b5669fbbca73205af66a89f4d257f1cffec1027388841e0b40da5c8a4c9f5c5
+[submodule "es-shims--object.groupby"]
+	ref = 2440f818b02bb49721e43360786f0ad6049c55ea
+	path = upstream/es-shims--object.groupby
+	url = https://github.com/es-shims/Object.groupBy.git
+	branch = v1.0.3
+	shallow = true
+# es-shims--object.hasown-v1.1.5 (2026-09-15) sha256:aab909cd2b534cde4c8da9c345763223aaeb07f0489b3d6373b0382c72ad65f7
+[submodule "es-shims--object.hasown"]
+	ref = 3f6b934e4343e8f8f0bd5e495ad2476bc0f0a1a5
+	path = upstream/es-shims--object.hasown
+	url = https://github.com/es-shims/Object.hasOwn.git
+	branch = v1.1.5
+	shallow = true
+# es-shims--object.values-v1.2.0 (2024-03-18) sha256:3ef2e9e3bdc209e08b536d1356b4b1a070ca95327cb4174a530ca5a6bb4952cd
+[submodule "es-shims--object.values"]
+	ref = 3bca8da627ee904bd8074ab99965436630c3e78e
+	path = upstream/es-shims--object.values
+	url = https://github.com/es-shims/Object.values.git
+	branch = v1.2.0
+	shallow = true
+# es-shims--promise.allsettled-v1.0.7 (2023-09-03) sha256:98a72269c989d53b600a22419fbc16f4d04967f733cf859b4a5c65a912cb2f80
+[submodule "es-shims--promise.allsettled"]
+	ref = d857dcc2ffc3de617b625c46fa4c0701126961cb
+	path = upstream/es-shims--promise.allsettled
+	url = https://github.com/es-shims/Promise.allSettled.git
+	branch = v1.0.7
+	shallow = true
+# es-shims--promise.any-v2.0.6 (2023-09-03) sha256:1220f157be82979ba3317d56a3dc088175bdbd64c16121c9c51d590d459d3d0b
+[submodule "es-shims--promise.any"]
+	ref = 9dc187a0d49f112ab872c84ff1459b5098c17231
+	path = upstream/es-shims--promise.any
+	url = https://github.com/es-shims/Promise.any.git
+	branch = v2.0.6
+	shallow = true
+# es-shims--reflect.getprototypeof-v1.0.10 (2025-01-02) sha256:51891b2d2cecc451e9b546b94b7b5022538f2e4cd8fec6a40737248404b76c3a
+[submodule "es-shims--reflect.getprototypeof"]
+	ref = 91a8f0d8b9339eaea50002070e552ee1b88e94f7
+	path = upstream/es-shims--reflect.getprototypeof
+	url = https://github.com/es-shims/Reflect.getPrototypeOf.git
+	branch = v1.0.10
+	shallow = true
+# es-shims--reflect.ownkeys-v1.1.6 (2026-01-03) sha256:534531f803277fcba3a7f7ea632e3095ac9399d55a1fd54a0c810d5ed9b93ffa
+[submodule "es-shims--reflect.ownkeys"]
+	ref = 249120172891c410aeb3e723956389666de6a95b
+	path = upstream/es-shims--reflect.ownkeys
+	url = https://github.com/es-shims/Reflect.ownKeys.git
+	branch = v1.1.6
+	shallow = true
+# es-shims--regexp.prototype.flags-v1.5.4 (2025-01-03) sha256:7d0b91bf8e3913f5c691bc923a389482bd8470e4efca08d70ed2a7a60f518717
+[submodule "es-shims--regexp.prototype.flags"]
+	ref = 36fcf221a351d8451d02bcdf91e63cf3ee83b1db
+	path = upstream/es-shims--regexp.prototype.flags
+	url = https://github.com/es-shims/RegExp.prototype.flags.git
+	branch = v1.5.4
+	shallow = true
+# es-shims--string.prototype.at-v1.0.6 (2024-03-20) sha256:2099b8628b2ef2458a3d120e1e2cd19c11902def35914fee68553039dd401b17
+[submodule "es-shims--string.prototype.at"]
+	ref = 7e4f5c1c571fb527fb83544b1b9394daf5a2f0c5
+	path = upstream/es-shims--string.prototype.at
+	url = https://github.com/es-shims/String.prototype.at.git
+	branch = v1.0.6
+	shallow = true
+# es-shims--string.prototype.matchall-v4.1.0 (2026-08-28) sha256:8ac5bc0648013f7be005407be140a67601991b5b0072b250ef8744f6255f7862
+[submodule "es-shims--string.prototype.matchall"]
+	ref = ca6d63503c901168b9d81cebc73fa63edf1f81b6
+	path = upstream/es-shims--string.prototype.matchall
+	url = https://github.com/es-shims/String.prototype.matchAll.git
+	branch = v4.1.0
+	shallow = true
+# es-shims--string.prototype.padend-v3.1.6 (2024-03-21) sha256:ce3eb329cf425a3b4df13a12f9ba5ef949e48431140a6b88bf9c7fa209cc3fa0
+[submodule "es-shims--string.prototype.padend"]
+	ref = 9da1ebe7503b6c0378c0a9f8ca30918a95dbe712
+	path = upstream/es-shims--string.prototype.padend
+	url = https://github.com/es-shims/String.prototype.padEnd.git
+	branch = v3.1.6
+	shallow = true
+# es-shims--string.prototype.padstart-v3.1.7 (2025-03-14) sha256:4283ecd04016e624b8dc4d7e4f577e6b7c805316a32d585c50aa88cccf0b89e6
+[submodule "es-shims--string.prototype.padstart"]
+	ref = d2727d8c6a12ba67b9d9c6e8547869a88662c599
+	path = upstream/es-shims--string.prototype.padstart
+	url = https://github.com/es-shims/String.prototype.padStart.git
+	branch = v3.1.7
+	shallow = true
+# es-shims--string.prototype.replaceall-v1.0.11 (2025-09-12) sha256:2f36e2ceda73e3d5437cd2146b712105910847c1b345fa9b778c0b889e1af482
+[submodule "es-shims--string.prototype.replaceall"]
+	ref = 139da66df7281142d1c49c46ffcecfb4fbaab0a0
+	path = upstream/es-shims--string.prototype.replaceall
+	url = https://github.com/es-shims/String.prototype.replaceAll.git
+	branch = v1.0.11
+	shallow = true
+# es-shims--string.prototype.split-v1.0.9 (2024-03-20) sha256:20e2c7d7d97b6371aeca523e9cd206f8d8e7b3bd39f0f873c2d8ef6735d94645
+[submodule "es-shims--string.prototype.split"]
+	ref = bea06f44d4ef42368a469c460a2ea6b0e5ca7d62
+	path = upstream/es-shims--string.prototype.split
+	url = https://github.com/es-shims/String.prototype.split.git
+	branch = v1.0.9
+	shallow = true
+# es-shims--string.prototype.trim-v1.2.11 (2026-06-05) sha256:faa98cee3a1972b6e0dc2e57dea12a251a18657d738a99682b6f6cc102450dca
+[submodule "es-shims--string.prototype.trim"]
+	ref = 81993cc9f134d72f778bea27d77a4b1ac0e98244
+	path = upstream/es-shims--string.prototype.trim
+	url = https://github.com/es-shims/String.prototype.trim.git
+	branch = v1.2.11
+	shallow = true
+# es-shims--string.prototype.trimend-v1.0.10 (2026-06-06) sha256:2ea9e3feb5add70ce4b232713a98bb64a182052683c5d4a559dc078dd1a15e45
+[submodule "es-shims--string.prototype.trimend"]
+	ref = 9f316ac605e94df4e34c54049be6eb18d3bae83c
+	path = upstream/es-shims--string.prototype.trimend
+	url = https://github.com/es-shims/String.prototype.trimEnd.git
+	branch = v1.0.10
+	shallow = true
+# es-shims--string.prototype.trimleft-v2.1.3 (2020-11-22) sha256:140e84d51195db3cd6de3463d87bee7840f034ae8421a36b7f44c09a28999245
+[submodule "es-shims--string.prototype.trimleft"]
+	ref = 73ddd5df112d932b3ad1d773f445e08267aa8f79
+	path = upstream/es-shims--string.prototype.trimleft
+	url = https://github.com/es-shims/String.prototype.trimLeft.git
+	branch = v2.1.3
+	shallow = true
+# es-shims--string.prototype.trimright-v2.1.3 (2020-11-22) sha256:4f4719a2c8e1f891752fe2c6b428079c66b962fafc6f7198cf9cb81c25eeb21e
+[submodule "es-shims--string.prototype.trimright"]
+	ref = 260269f2c4b23bc7ec7ab272d1bd53cf7e9d8993
+	path = upstream/es-shims--string.prototype.trimright
+	url = https://github.com/es-shims/String.prototype.trimRight.git
+	branch = v2.1.3
+	shallow = true
+# es-shims--string.prototype.trimstart-v1.0.8 (2024-03-21) sha256:bd30be6bae2003c16ad1bcf982a2913c6111010b3893731a149ed250278b3bfc
+[submodule "es-shims--string.prototype.trimstart"]
+	ref = b89ee7c2162bb170b3121ba3f4078a1f3d1e1687
+	path = upstream/es-shims--string.prototype.trimstart
+	url = https://github.com/es-shims/String.prototype.trimStart.git
+	branch = v1.0.8
+	shallow = true
+# es-shims--typedarray-v0.0.7 (2022-10-12) sha256:5e799a0d410b88879d0fc9d11795b9dc3b422c2b05d42376a09d750f9cfc6cb2
+[submodule "es-shims--typedarray"]
+	ref = bfa163321b8ccab9c5351ff7fa71826a9355614d
+	path = upstream/es-shims--typedarray
+	url = https://github.com/es-shims/typedarray.git
+	branch = v0.0.7
+	shallow = true
+# es-shims--typedarray.prototype.slice-v1.0.6 (2026-10-04) sha256:5a97e0adea87d05b2aa6e6bbd4866e0bc6ce490d2226e494f57cba9eee67feb9
+[submodule "es-shims--typedarray.prototype.slice"]
+	ref = 92cad7f8f4212e070e436180f6d184eec40807b9
+	path = upstream/es-shims--typedarray.prototype.slice
+	url = https://github.com/es-shims/TypedArray.prototype.slice.git
+	branch = v1.0.6
+	shallow = true
+# feross--safe-buffer-v5.2.1 (2020-05-10) sha256:eff14c7fc00602e9a6aff782273b1297b7a794ef1c5c1bed9b348225ff551fcb
+[submodule "feross--safe-buffer"]
+	ref = e4d9032c56faa8a024dce8b501b4e31d5c2ab300
+	path = upstream/feross--safe-buffer
+	url = https://github.com/feross/safe-buffer.git
+	branch = v5.2.1
+	shallow = true
+# hyrious--bun.lockb-v0.0.4 (2024-10-04) sha256:b6dd827a676f568e9e20b1fb5c1199a17cdf9ba0e31aabab2727c991b76acea1
+[submodule "hyrious--bun.lockb"]
+	ref = 1174176658f8fb083796b3671ba6f7982d6a03a4
+	path = upstream/hyrious--bun.lockb
+	url = https://github.com/hyrious/bun.lockb.git
+	branch = v0.0.4
+	shallow = true
+# inspect-js--array-buffer-byte-length-v1.0.2 (2024-12-20) sha256:827534277807e59584661b826cac3bf4b3eef299fcc1dedc8e49e7514955f04b
+[submodule "inspect-js--array-buffer-byte-length"]
+	ref = 59deea89141b4aeeb64122e5e15efda485942c00
+	path = upstream/inspect-js--array-buffer-byte-length
+	url = https://github.com/inspect-js/array-buffer-byte-length.git
+	branch = v1.0.2
+	shallow = true
+# inspect-js--available-typed-arrays-v1.0.7 (2024-02-19) sha256:40ff90d720c16722ec1b46aea28e3682d289324044eb51100b0addbd1e35fe6d
+[submodule "inspect-js--available-typed-arrays"]
+	ref = d72cd6154ce39482ca83bed2200ff3b56c76e8d8
+	path = upstream/inspect-js--available-typed-arrays
+	url = https://github.com/inspect-js/available-typed-arrays.git
+	branch = v1.0.7
+	shallow = true
+# inspect-js--functions-have-names-v1.2.3 (2022-04-19) sha256:ebf08e78068a2484f8a7c6289e80fb0061e2d8f8024f05c3aa76aaa0fe441f47
+[submodule "inspect-js--functions-have-names"]
+	ref = 3ac881daaf2066bff7c422fd606271f4976efa8f
+	path = upstream/inspect-js--functions-have-names
+	url = https://github.com/inspect-js/functions-have-names.git
+	branch = v1.2.3
+	shallow = true
+# inspect-js--get-symbol-description-v1.1.0 (2024-12-17) sha256:52f031cd347f4363bf508d6a984572ef9d77af3c7217160557d9762c057c80a7
+[submodule "inspect-js--get-symbol-description"]
+	ref = 1489d87a1af261f0f90faa73c619090363f7976b
+	path = upstream/inspect-js--get-symbol-description
+	url = https://github.com/inspect-js/get-symbol-description.git
+	branch = v1.1.0
+	shallow = true
+# inspect-js--has-property-descriptors-v1.0.2 (2024-02-13) sha256:68cef514f7b1afbb35f1f6c7e079879575c5eb2a959d91cb0e1d7db5e025e4d1
+[submodule "inspect-js--has-property-descriptors"]
+	ref = 69037fc06a4ec7a5a14e66ea029f2769e243c454
+	path = upstream/inspect-js--has-property-descriptors
+	url = https://github.com/inspect-js/has-property-descriptors.git
+	branch = v1.0.2
+	shallow = true
+# inspect-js--has-proto-v1.2.0 (2024-12-06) sha256:b8116fc69b0ba8a156349e54f595d0d0832a7545ba5507b21208a156b82fdb7f
+[submodule "inspect-js--has-proto"]
+	ref = 5749979dd8f25ce86f8afb9ea4cce56bc68ca6b5
+	path = upstream/inspect-js--has-proto
+	url = https://github.com/inspect-js/has-proto.git
+	branch = v1.2.0
+	shallow = true
+# inspect-js--has-symbols-v1.1.0 (2024-12-02) sha256:a77e16e51d02c25ccc424876d64cb75ee14539b2f4cf4716a4938aef9b2acda4
+[submodule "inspect-js--has-symbols"]
+	ref = 270f0a67b5f4cb12715e0a84e672aaee64d1b4f1
+	path = upstream/inspect-js--has-symbols
+	url = https://github.com/inspect-js/has-symbols.git
+	branch = v1.1.0
+	shallow = true
+# inspect-js--has-tostringtag-v1.0.2 (2024-02-01) sha256:d119bb6849b7a8dbba5cd0f95b5bea1e80a0fe83ae9bda480c58d79dd1238971
+[submodule "inspect-js--has-tostringtag"]
+	ref = 690da6a3afbddcf018aa162c42869dcf4f8375f1
+	path = upstream/inspect-js--has-tostringtag
+	url = https://github.com/inspect-js/has-tostringtag.git
+	branch = v1.0.2
+	shallow = true
+# inspect-js--hasown-v2.0.4 (2026-05-28) sha256:c7637f7f6e162f03c067f2205027f032fa5126239d05e8cc157fca7ddba36992
+[submodule "inspect-js--hasown"]
+	ref = 97f3a857d30d06e4081626ea6e5e3c00023627ff
+	path = upstream/inspect-js--hasown
+	url = https://github.com/inspect-js/hasOwn.git
+	branch = v2.0.4
+	shallow = true
+# inspect-js--is-arguments-v1.2.0 (2024-12-13) sha256:e821b54db3759b5295cf7f76cbe8bf572fbe02f725eb4d96653c34cfa7d11e4e
+[submodule "inspect-js--is-arguments"]
+	ref = d81247609b56fa56571d9d74ffc97ed4a3780364
+	path = upstream/inspect-js--is-arguments
+	url = https://github.com/inspect-js/is-arguments.git
+	branch = v1.2.0
+	shallow = true
+# inspect-js--is-array-buffer-v3.0.5 (2024-12-16) sha256:77fc9326e12b573b64c2cedfde6390122d0a5e53b56c5896e2242253c37215e9
+[submodule "inspect-js--is-array-buffer"]
+	ref = 415b6eb1aae305496f376f008e4cf77da0a4d778
+	path = upstream/inspect-js--is-array-buffer
+	url = https://github.com/inspect-js/is-array-buffer.git
+	branch = v3.0.5
+	shallow = true
+# inspect-js--is-bigint-v1.1.0 (2024-12-02) sha256:0015650e31b079f01cb32ce4ab3e99f8590ec9f79d0d51decb1fd109d8bb949d
+[submodule "inspect-js--is-bigint"]
+	ref = a9153e8408499e6531db1db8ccaea27c7e64fdb1
+	path = upstream/inspect-js--is-bigint
+	url = https://github.com/inspect-js/is-bigint.git
+	branch = v1.1.0
+	shallow = true
+# inspect-js--is-boolean-object-v1.2.2 (2025-02-05) sha256:3c0590dea5830ee27e9effc89ed5a86c6c665fbbb133f0ca588d6eec7989493f
+[submodule "inspect-js--is-boolean-object"]
+	ref = a17a5a3b37ef995e94161dc77568359446392cfb
+	path = upstream/inspect-js--is-boolean-object
+	url = https://github.com/inspect-js/is-boolean-object.git
+	branch = v1.2.2
+	shallow = true
+# inspect-js--is-core-module-v2.18.0 (2026-11-03) sha256:f7f50782ed18842d5d77d0cd52aee4256c713f29a9eb5a4cf3af6788ca0c45e1
+[submodule "inspect-js--is-core-module"]
+	ref = 335346560808d35b44a2bded673c0cc3376e29bb
+	path = upstream/inspect-js--is-core-module
+	url = https://github.com/inspect-js/is-core-module.git
+	branch = v2.18.0
+	shallow = true
+# inspect-js--is-date-object-v1.1.0 (2024-12-13) sha256:aaa4cb196ff2a445947ceb0ec38b5413b379498d5845a1cb87b6dff70593a8cb
+[submodule "inspect-js--is-date-object"]
+	ref = a22f8d7d60cbddb809da08e4b47ed510b40a2dd9
+	path = upstream/inspect-js--is-date-object
+	url = https://github.com/inspect-js/is-date-object.git
+	branch = v1.1.0
+	shallow = true
+# inspect-js--is-generator-function-v1.1.2 (2025-09-30) sha256:853d506ebd6afd67c8fa26ad430752653bc4eabab3151465056381f1721f6edb
+[submodule "inspect-js--is-generator-function"]
+	ref = f84a57cf5195c30c6610af3fdaebcf90df9666b5
+	path = upstream/inspect-js--is-generator-function
+	url = https://github.com/inspect-js/is-generator-function.git
+	branch = v1.1.2
+	shallow = true
+# inspect-js--is-map-v2.0.3 (2024-03-08) sha256:02824f36ffe4a6c267053699ed6636a77119a767031dad80f19746c3a5d5dfd9
+[submodule "inspect-js--is-map"]
+	ref = f120adc23ed8b1bb6b605de6b7e371d7a41d1a0b
+	path = upstream/inspect-js--is-map
+	url = https://github.com/inspect-js/is-map.git
+	branch = v2.0.3
+	shallow = true
+# inspect-js--is-negative-zero-v2.0.3 (2024-02-19) sha256:b2ae025ab6ea09c47cebb8512d11bf31e4ffdc93ddac645425e053a9fa5a4a47
+[submodule "inspect-js--is-negative-zero"]
+	ref = 47209df00a494ca70dd02bdc75b69d13c0432545
+	path = upstream/inspect-js--is-negative-zero
+	url = https://github.com/inspect-js/is-negative-zero.git
+	branch = v2.0.3
+	shallow = true
+# inspect-js--is-number-object-v1.1.1 (2024-12-16) sha256:7bc2505ce653136d5245d7bfc94d8ddace74a464b618ebefced8b760ac6a14d2
+[submodule "inspect-js--is-number-object"]
+	ref = faf886f4703b8d38c1aef8a6117b9c6977eed1e5
+	path = upstream/inspect-js--is-number-object
+	url = https://github.com/inspect-js/is-number-object.git
+	branch = v1.1.1
+	shallow = true
+# inspect-js--is-regex-v1.2.1 (2024-12-12) sha256:51d89de398e3438a591d07ed99e40ec6ffa71ca0c12f76aa8fe461734141d711
+[submodule "inspect-js--is-regex"]
+	ref = 7c5a8cf9456d3cfe5e905bc620acb0e1bad61812
+	path = upstream/inspect-js--is-regex
+	url = https://github.com/inspect-js/is-regex.git
+	branch = v1.2.1
+	shallow = true
+# inspect-js--is-set-v2.0.3 (2024-03-08) sha256:79569da9e912ebc455445f42c6c2508d5ea77aac7287acb9655aa541213f8f01
+[submodule "inspect-js--is-set"]
+	ref = 18c4595689e70093194d2064f80469e36c6b068b
+	path = upstream/inspect-js--is-set
+	url = https://github.com/inspect-js/is-set.git
+	branch = v2.0.3
+	shallow = true
+# inspect-js--is-shared-array-buffer-v1.0.4 (2024-12-18) sha256:ebbbba62c5577f0bd3b5d1db5c5d6e9dd9e72fcecfd1e567a4968fcae5d75475
+[submodule "inspect-js--is-shared-array-buffer"]
+	ref = ded256fbfa78fdc7954959671930e71417f4fa7c
+	path = upstream/inspect-js--is-shared-array-buffer
+	url = https://github.com/inspect-js/is-shared-array-buffer.git
+	branch = v1.0.4
+	shallow = true
+# inspect-js--is-string-v1.1.1 (2024-12-16) sha256:bf603fff7a423d912bb25c00e690bca45abf2377b90d793581c7d76a524ee290
+[submodule "inspect-js--is-string"]
+	ref = fbbcdaed74d18b6b6899b0a6e6310f5ce31d70c7
+	path = upstream/inspect-js--is-string
+	url = https://github.com/inspect-js/is-string.git
+	branch = v1.1.1
+	shallow = true
+# inspect-js--is-symbol-v1.1.1 (2024-12-13) sha256:47e402f0ef522c47b146b15fcee0c320b707a900dc3347837a51e49632ad81c1
+[submodule "inspect-js--is-symbol"]
+	ref = db70b773b88a5b43995bea9540d0398773170ed8
+	path = upstream/inspect-js--is-symbol
+	url = https://github.com/inspect-js/is-symbol.git
+	branch = v1.1.1
+	shallow = true
+# inspect-js--is-typed-array-v1.1.15 (2024-12-18) sha256:db297186ecf5756ea43588ed7357f800d192e91e8c9bf1ed45c7e6e88e648354
+[submodule "inspect-js--is-typed-array"]
+	ref = 4310dcb2d390f090bc74f557174301cd8aed5d5c
+	path = upstream/inspect-js--is-typed-array
+	url = https://github.com/inspect-js/is-typed-array.git
+	branch = v1.1.15
+	shallow = true
+# inspect-js--is-weakmap-v2.0.2 (2024-03-08) sha256:0deb0e54bb6a0947e554290b5df9905eb92c28e34810f12f76ada198bab52eaa
+[submodule "inspect-js--is-weakmap"]
+	ref = 7ccef90eb7e20417c70a0fb80ac6fa9dbf7c0dd1
+	path = upstream/inspect-js--is-weakmap
+	url = https://github.com/inspect-js/is-weakmap.git
+	branch = v2.0.2
+	shallow = true
+# inspect-js--is-weakref-v1.1.1 (2025-02-03) sha256:aeb65f27c67875030ac2b200fd7a0c7d8c179cadfd52622af4112b73cca1eb8c
+[submodule "inspect-js--is-weakref"]
+	ref = cfd95f008fa62947affe7b14cdcf1ad3d2a5d3b6
+	path = upstream/inspect-js--is-weakref
+	url = https://github.com/inspect-js/is-weakref.git
+	branch = v1.1.1
+	shallow = true
+# inspect-js--is-weakset-v2.0.4 (2024-12-17) sha256:10b1357a24fb4b47959bd576edd5077081aedb136ad740b438416fa419e04779
+[submodule "inspect-js--is-weakset"]
+	ref = 3cf98e3fd0236a8457861db81cc7c5b8d1f4106d
+	path = upstream/inspect-js--is-weakset
+	url = https://github.com/inspect-js/is-weakset.git
+	branch = v2.0.4
+	shallow = true
+# inspect-js--typed-array-buffer-v1.0.3 (2024-12-18) sha256:26043ae3579acf3540a7b4725e3c7249c3ce9e7afe42aaf22c5690fcf944d199
+[submodule "inspect-js--typed-array-buffer"]
+	ref = 348782b05f29ff3d7a4d947a56fc02c2d87fd83a
+	path = upstream/inspect-js--typed-array-buffer
+	url = https://github.com/inspect-js/typed-array-buffer.git
+	branch = v1.0.3
+	shallow = true
+# inspect-js--typed-array-byte-length-v1.0.3 (2024-12-17) sha256:279a992cfd0953cde5893e134f18ad2fa3b9dfe0509395d30ede950cd959fc69
+[submodule "inspect-js--typed-array-byte-length"]
+	ref = e8e0b5b1625b45fca47eea2931f8b9185fa19da1
+	path = upstream/inspect-js--typed-array-byte-length
+	url = https://github.com/inspect-js/typed-array-byte-length.git
+	branch = v1.0.3
+	shallow = true
+# inspect-js--typed-array-byte-offset-v1.0.5 (2026-09-17) sha256:8f2c7858288536b166416f357e8435a7ef18d991b17bb071230f560b8039a86c
+[submodule "inspect-js--typed-array-byte-offset"]
+	ref = 8a6722008695eaa2497519907e0bfc783be26c9d
+	path = upstream/inspect-js--typed-array-byte-offset
+	url = https://github.com/inspect-js/typed-array-byte-offset.git
+	branch = v1.0.5
+	shallow = true
+# inspect-js--typed-array-length-v1.0.8 (2026-05-28) sha256:e5920ae9e48b7f7df45600f95e3fdf45ce196464fa1e0e4b05bb2f5e7cfc1245
+[submodule "inspect-js--typed-array-length"]
+	ref = a010b13975273ff20a96947fe51ebf59d4c48cc7
+	path = upstream/inspect-js--typed-array-length
+	url = https://github.com/inspect-js/typed-array-length.git
+	branch = v1.0.8
+	shallow = true
+# inspect-js--which-boxed-primitive-v1.1.1 (2024-12-16) sha256:872bfc68881430a819b074786c555d24c361664ad0cc23ecb4f6eb3a8b3ad9e7
+[submodule "inspect-js--which-boxed-primitive"]
+	ref = 3cb1edfed48c1a749cb497fa05b8b3971f798613
+	path = upstream/inspect-js--which-boxed-primitive
+	url = https://github.com/inspect-js/which-boxed-primitive.git
+	branch = v1.1.1
+	shallow = true
+# inspect-js--which-collection-v1.0.2 (2024-03-08) sha256:566f5dcff629fabf28890d91f289f46152e71a2d0f64143a14fa32c83dfb0afd
+[submodule "inspect-js--which-collection"]
+	ref = c0320b4bd454be60d24a3e7bdd76b28df7484399
+	path = upstream/inspect-js--which-collection
+	url = https://github.com/inspect-js/which-collection.git
+	branch = v1.0.2
+	shallow = true
+# inspect-js--which-typed-array-v1.1.24 (2026-09-18) sha256:0b9dcb2eb341f540d7340cbae56db3e2cef1bae7471be83195c6cf7da02935b0
+[submodule "inspect-js--which-typed-array"]
+	ref = 1e359f025d1b38f37f993fcb772d6fe266399002
+	path = upstream/inspect-js--which-typed-array
+	url = https://github.com/inspect-js/which-typed-array.git
+	branch = v1.1.24
+	shallow = true
+# jbgutierrez--path-parse-v1.0.7 (2021-05-25) sha256:4a46da007c338117f5dbed9a6e4ccf17a746c37cbd4d1507bde53f0e4d88a60b
+[submodule "jbgutierrez--path-parse"]
+	ref = 9f1db2802ffbc572e6b447f66126697e33b0055e
+	path = upstream/jbgutierrez--path-parse
+	url = https://github.com/jbgutierrez/path-parse.git
+	branch = v1.0.7
+	shallow = true
+# jsdom--abab-v2.0.6 (2022-04-17) sha256:0261d78654f22d7287f7b65d7a2a5cec8651fd323547a8973d3e8da2b2b95343
+[submodule "jsdom--abab"]
+	ref = 063700eb38c7c4c74530bb7505ad41d097adde54
+	path = upstream/jsdom--abab
+	url = https://github.com/jsdom/abab.git
+	branch = 2.0.6
+	shallow = true
+# juliangruber--isarray-v2.0.5 (2019-07-08) sha256:052c22154e2049fc2eee4bc504b915321eefc4cf15bcc44f3f1101134c2f1a47
+[submodule "juliangruber--isarray"]
+	ref = 63ea4ca0a0d6b0574d6a470ebd26880c3026db4a
+	path = upstream/juliangruber--isarray
+	url = https://github.com/juliangruber/isarray.git
+	branch = v2.0.5
+	shallow = true
+# ljharb--asynciterator.prototype-v1.0.0 (2022-12-09) sha256:9d8400cd9f0b379a4f38e6d5363d52a911823c91ca71c27d069f37306e65cff9
+[submodule "ljharb--asynciterator.prototype"]
+	ref = d6c6aaa18549caa686886e4daf114a03b07c0906
+	path = upstream/ljharb--asynciterator.prototype
+	url = https://github.com/ljharb/AsyncIterator.prototype.git
+	branch = v1.0.0
+	shallow = true
+# ljharb--define-properties-v1.2.1 (2023-09-13) sha256:8c1f491ec60f357c3cb6cc8a736dde82678e4948218809354c9bd09c8e57bfb5
+[submodule "ljharb--define-properties"]
+	ref = d7a4db30214eb06d3997dc3e662c11dfe95b25bd
+	path = upstream/ljharb--define-properties
+	url = https://github.com/ljharb/define-properties.git
+	branch = v1.2.1
+	shallow = true
+# ljharb--es-define-property-v1.0.1 (2024-12-06) sha256:ac33045560ee23ed67e2ec81837d8e73c5f23280adb09dd07a5a8f24781e962c
+[submodule "ljharb--es-define-property"]
+	ref = 50ef129225ae17336a774f0eefc4e6bc88c79b8e
+	path = upstream/ljharb--es-define-property
+	url = https://github.com/ljharb/es-define-property.git
+	branch = v1.0.1
+	shallow = true
+# ljharb--es-get-iterator-v1.1.3 (2023-01-13) sha256:e9478da51767dc3ed5d0852c78c8570f7fe377000a755b99c739039db755c319
+[submodule "ljharb--es-get-iterator"]
+	ref = ed0e55512a2cadbbd845f1fa8e06d51fca606423
+	path = upstream/ljharb--es-get-iterator
+	url = https://github.com/ljharb/es-get-iterator.git
+	branch = v1.1.3
+	shallow = true
+# ljharb--gopd-v1.2.0 (2024-12-04) sha256:bf4f82629d6162e95bd5beab639e8df62d0da66c35a7db3e3392ef782675b6bf
+[submodule "ljharb--gopd"]
+	ref = 7f867f97d7c895a982a3b631287fd2c36d39c2ff
+	path = upstream/ljharb--gopd
+	url = https://github.com/ljharb/gopd.git
+	branch = v1.2.0
+	shallow = true
+# ljharb--internal-slot-v1.1.0 (2024-12-13) sha256:4d7dca5cd97170c496995d01db897afa67133b72a1f32f1c8881fe929a2031dd
+[submodule "ljharb--internal-slot"]
+	ref = 7e8e584fb6b3389ff6305fcbbb213622d75cf0d9
+	path = upstream/ljharb--internal-slot
+	url = https://github.com/ljharb/internal-slot.git
+	branch = v1.1.0
+	shallow = true
+# ljharb--iterator.prototype-v1.1.5 (2025-01-02) sha256:3d6aeabb487a29091782423983d4e2934fddc9971acd02ddc57a34f9bbd5f7bf
+[submodule "ljharb--iterator.prototype"]
+	ref = ace54c73b02db9ef1a9f4515ff048b9031729fd9
+	path = upstream/ljharb--iterator.prototype
+	url = https://github.com/ljharb/Iterator.prototype.git
+	branch = v1.1.5
+	shallow = true
+# ljharb--json-stable-stringify-v1.3.0 (2025-04-22) sha256:2bf074f8c64908ff0cf675347f3eae2e15dae93b940904d47ca005b8e20c981b
+[submodule "ljharb--json-stable-stringify"]
+	ref = 30eaaa1272938a54db90792ca7b3455670136ef9
+	path = upstream/ljharb--json-stable-stringify
+	url = https://github.com/ljharb/json-stable-stringify.git
+	branch = v1.3.0
+	shallow = true
+# ljharb--jsonify-v0.0.1 (2022-10-12) sha256:57f26ac52001a6d199240f95599b702b851c75f9bd809b5dabd313bb7a7f7fa1
+[submodule "ljharb--jsonify"]
+	ref = d26197e6c6357c9f3deec052a97056359f0497ac
+	path = upstream/ljharb--jsonify
+	url = https://github.com/ljharb/jsonify.git
+	branch = v0.0.1
+	shallow = true
+# ljharb--object-keys-v1.1.1 (2019-04-07) sha256:fb1a8097ca0b2f109171f115d7847d15babfa327abddce4381ff0da98903cc06
+[submodule "ljharb--object-keys"]
+	ref = ba2c1989270c7de969aa8498fc3b7c8e677806f3
+	path = upstream/ljharb--object-keys
+	url = https://github.com/ljharb/object-keys.git
+	branch = v1.1.1
+	shallow = true
+# ljharb--object.assign-v4.1.7 (2024-12-18) sha256:80e665582300631a34317f6d65982e64f3239d5d2c3dc033cad6ae334b54eb26
+[submodule "ljharb--object.assign"]
+	ref = 0aa92bc8f1d87c9cae87881cf2e9245093f39bda
+	path = upstream/ljharb--object.assign
+	url = https://github.com/ljharb/object.assign.git
+	branch = v4.1.7
+	shallow = true
+# ljharb--safe-array-concat-v1.1.4 (2026-04-20) sha256:a382bad3219a037389b7d2252c294282126bcc7a9d6c6b2b2c50edac06510efe
+[submodule "ljharb--safe-array-concat"]
+	ref = 255e6251c9b3852b10475ce775499cf88679624e
+	path = upstream/ljharb--safe-array-concat
+	url = https://github.com/ljharb/safe-array-concat.git
+	branch = v1.1.4
+	shallow = true
+# ljharb--safe-regex-test-v1.1.0 (2024-12-12) sha256:e8bd84eb33b1268b81b99c59a4334e12da53be3c2969fabe0513ac34f831ecce
+[submodule "ljharb--safe-regex-test"]
+	ref = ea4173e88d68d8e9a95717fa5548a3ea524c2dc9
+	path = upstream/ljharb--safe-regex-test
+	url = https://github.com/ljharb/safe-regex-test.git
+	branch = v1.1.0
+	shallow = true
+# ljharb--set-function-length-v1.2.2 (2024-03-09) sha256:5911dff53f8ee42c112e81fb1cb8a97fec560e818b1a4935f26d8db85cef5879
+[submodule "ljharb--set-function-length"]
+	ref = 85f4b57ec0560b9fd3ad75eb7b13c05c6af9f42d
+	path = upstream/ljharb--set-function-length
+	url = https://github.com/ljharb/set-function-length.git
+	branch = v1.2.2
+	shallow = true
+# ljharb--side-channel-v1.1.1 (2026-06-08) sha256:017f9fd13da572f11a388e664a04f25ebe1da3583d6f02222b26148c84e969e3
+[submodule "ljharb--side-channel"]
+	ref = 3d260956bc92a85f140352bd814dc5c9d31fc65a
+	path = upstream/ljharb--side-channel
+	url = https://github.com/ljharb/side-channel.git
+	branch = v1.1.1
+	shallow = true
+# ljharb--system.global-v1.0.4 (2024-04-30) sha256:026aee5352567090972ee59de7cdfef83a7880e8794d300d51a7eb1b861bdb75
+[submodule "ljharb--system.global"]
+	ref = ac7b854ca44994583a71a5de17dd73a70e8beeb4
+	path = upstream/ljharb--system.global
+	url = https://github.com/ljharb/System.global.git
+	branch = v1.0.4
+	shallow = true
+# ljharb--unbox-primitive-v1.1.0 (2024-12-16) sha256:8f4a7271f99bf4403070b30b5c863472fd9b86229813204a89be0bbcea2519e8
+[submodule "ljharb--unbox-primitive"]
+	ref = 07ce64a97a0aa8d745e172f26f49eff863adae01
+	path = upstream/ljharb--unbox-primitive
+	url = https://github.com/ljharb/unbox-primitive.git
+	branch = v1.1.0
+	shallow = true
+# ljharb--util.promisify-v1.1.3 (2024-12-18) sha256:6e205e77f13025e40f53863d4d06d3178c5821d2da08fbf359e4c05bacc21990
+[submodule "ljharb--util.promisify"]
+	ref = 817e1b76aa4b0659b07664b4f788b891d0f1fbc1
+	path = upstream/ljharb--util.promisify
+	url = https://github.com/ljharb/util.promisify.git
+	branch = v1.1.3
+	shallow = true
+# mathiasbynens--array.from-v1.1.6 (2024-03-23) sha256:5bb278dbcd068ced29ab577d55ef4de3d6a8b6dd0efc588f05fdcdc224ec88c6
+[submodule "mathiasbynens--array.from"]
+	ref = c20413559aba77a8048f37b11106a9eba0368dc4
+	path = upstream/mathiasbynens--array.from
+	url = https://github.com/mathiasbynens/Array.from.git
+	branch = v1.1.6
+	shallow = true
+# mathiasbynens--array.of-v1.0.4 (2024-09-05) sha256:8b2afa640d6d31e08bcd1b4c80b7e1730b58f0937412dd0c44fc69a091a59148
+[submodule "mathiasbynens--array.of"]
+	ref = 8808af3c5f68a23dd769a063208e5a410bfffbe0
+	path = upstream/mathiasbynens--array.of
+	url = https://github.com/mathiasbynens/Array.of.git
+	branch = v1.0.4
+	shallow = true
+# mathiasbynens--string.fromcodepoint-v1.0.3 (2024-02-06) sha256:5c3ec71fffbe9b1b5e623a79550b788941f83c031e334bc32fa51d339ad9dd7a
+[submodule "mathiasbynens--string.fromcodepoint"]
+	ref = 4ac0808d8d8749d920add5b88b6a2f6c1a33d68b
+	path = upstream/mathiasbynens--string.fromcodepoint
+	url = https://github.com/mathiasbynens/String.fromCodePoint.git
+	branch = v1.0.3
+	shallow = true
+# mathiasbynens--string.prototype.codepointat-v1.0.2 (2026-10-13) sha256:be432c29f8200b3b4e65f05ce5d9548c8d80f6900b81b9a99971ed63789c4f1f
+[submodule "mathiasbynens--string.prototype.codepointat"]
+	ref = 9fd58702e0d2366513f7c8f335a2b4e245b6b5ff
+	path = upstream/mathiasbynens--string.prototype.codepointat
+	url = https://github.com/mathiasbynens/String.prototype.codePointAt.git
+	branch = v1.0.2
+	shallow = true
+# mathiasbynens--string.prototype.endswith-v1.0.2 (2024-03-18) sha256:c4b7b3ab9f154353c65cd9e9a548ea5b2058c3edc777c8d2ee2dce08f0537247
+[submodule "mathiasbynens--string.prototype.endswith"]
+	ref = 43b28c5f4908343cac35b8cecc3c7ad73e321f7b
+	path = upstream/mathiasbynens--string.prototype.endswith
+	url = https://github.com/mathiasbynens/String.prototype.endsWith.git
+	branch = v1.0.2
+	shallow = true
+# mathiasbynens--string.prototype.includes-v2.0.1 (2024-10-15) sha256:81036118b66e4201ccacf17c55b7c69dc7c67612d480504d4fa4ed72d7b43b35
+[submodule "mathiasbynens--string.prototype.includes"]
+	ref = 619300c92e48fe273a535b6de36a9336e38f8f17
+	path = upstream/mathiasbynens--string.prototype.includes
+	url = https://github.com/mathiasbynens/String.prototype.includes.git
+	branch = v2.0.1
+	shallow = true
+# mathiasbynens--string.prototype.repeat-v1.0.0 (2020-05-21) sha256:666fb1a4081eff72587730eccd1222d86faa6fd5f102e39528b218aeda25de9f
+[submodule "mathiasbynens--string.prototype.repeat"]
+	ref = 43a37c2cb6e735483d8b76dc805f3a1c87e8315f
+	path = upstream/mathiasbynens--string.prototype.repeat
+	url = https://github.com/mathiasbynens/String.prototype.repeat.git
+	branch = v1.0.0
+	shallow = true
+# mathiasbynens--string.prototype.startswith-v1.0.1 (2024-09-27) sha256:68cd1201e3958d623a8b7564dccf1497f0ed04d13edcc94957673bacb8123818
+[submodule "mathiasbynens--string.prototype.startswith"]
+	ref = 49c60b02d375b9a3a3d8b58a6d41ff9188f29fd1
+	path = upstream/mathiasbynens--string.prototype.startswith
+	url = https://github.com/mathiasbynens/String.prototype.startsWith.git
+	branch = v1.0.1
+	shallow = true
+# medikoo--es6-symbol-v3.1.4 (2024-03-01) sha256:4faffe5265b005db4605c8eb7783d57085bd3a72c6317994329c70c79446946c
+[submodule "medikoo--es6-symbol"]
+	ref = c57f8d88070cec913ff4e3e0ed5192b2330373b2
+	path = upstream/medikoo--es6-symbol
+	url = https://github.com/medikoo/es6-symbol.git
+	branch = v3.1.4
+	shallow = true
+# package-url--packageurl-js-v2.0.1 (2024-09-04) sha256:73dce4ecaf66a53d927dad193354bf8a2ad446946c6f0b1e12a2f27e8a758772
+[submodule "package-url--packageurl-js"]
+	ref = cd1eb4b050ea66462a729f800166ee0b02fc4c5c
+	path = upstream/package-url--packageurl-js
+	url = https://github.com/package-url/packageurl-js.git
+	branch = v2.0.1
+	shallow = true
+# paulmillr--array.prototype.find-v2.2.3 (2024-03-19) sha256:2e85335646acb24b71e3425ae5802447fd181958b7fbbebf83c77c6b7c7c1f11
+[submodule "paulmillr--array.prototype.find"]
+	ref = cdc51a13770d15cfaa2ef8f650d7bc6627603bf4
+	path = upstream/paulmillr--array.prototype.find
+	url = https://github.com/paulmillr/Array.prototype.find.git
+	branch = v2.2.3
+	shallow = true
+# raynos--for-each-v0.3.5 (2025-02-11) sha256:40218ff0f84a854552295eb775c241170f00a0db9b2f0deaabfd5b5530fe0834
+[submodule "raynos--for-each"]
+	ref = 45229651ed893773058ba9ccc42af8999014409f
+	path = upstream/raynos--for-each
+	url = https://github.com/Raynos/for-each.git
+	branch = v0.3.5
+	shallow = true
+# raynos--function-bind-v1.1.2 (2023-10-12) sha256:d8fcd3b2d5292f1539d2d4f8e030be1e2e2fded06098af24e09645544443a9d1
+[submodule "raynos--function-bind"]
+	ref = 40197beb5f4cf89dd005f0b268256c1e4716ea81
+	path = upstream/raynos--function-bind
+	url = https://github.com/Raynos/function-bind.git
+	branch = v1.1.2
+	shallow = true
+# rubennorte--es6-object-assign-v1.1.0 (2017-03-18) sha256:5da5d89bd2c72a56389a92240c3d8369eb8249062e3cf4e5373bc0b0cd6fe4c0
+[submodule "rubennorte--es6-object-assign"]
+	ref = 83776c241b036b6e368759d8a5620e608cfee0a1
+	path = upstream/rubennorte--es6-object-assign
+	url = https://github.com/rubennorte/es6-object-assign.git
+	branch = v1.1.0
+	shallow = true
+# sindresorhus--aggregate-error-v5.1.0 (2026-10-14) sha256:9ee2e5737293a9f4156e8b494fa31f2b2a2e6145e5ee8f86d65728352dd37ab0
+[submodule "sindresorhus--aggregate-error"]
+	ref = cc0a3d68f11e5c3e84ba2a4526cdd8bb38b282cc
+	path = upstream/sindresorhus--aggregate-error
+	url = https://github.com/sindresorhus/aggregate-error.git
+	branch = v5.1.0
+	shallow = true
+# sindresorhus--indent-string-v6.0.0 (2026-11-15) sha256:9d63b7cb71b2597a1d826b2808ce6ffd36a83a95b69b85172236ecfbe787278b
+[submodule "sindresorhus--indent-string"]
+	ref = 4d37be9198352c1ff458e377d60a88797f0cd666
+	path = upstream/sindresorhus--indent-string
+	url = https://github.com/sindresorhus/indent-string.git
+	branch = v6.0.0
+	shallow = true
+# sindresorhus--is-interactive-v2.0.0 (2021-05-03) sha256:f1d60af845d2aa16b495c82ff0e55706873547ac24e32c226b795be9480e39ae
+[submodule "sindresorhus--is-interactive"]
+	ref = 0001ea8ec644168c0f3567f355c608a346aecddd
+	path = upstream/sindresorhus--is-interactive
+	url = https://github.com/sindresorhus/is-interactive.git
+	branch = v2.0.0
+	shallow = true
+# sindresorhus--is-unicode-supported-v2.1.0 (2024-09-09) sha256:76e7e708962acf8ddd3b1faa674c56eb97c1eedfb635869fc612b436086c582a
+[submodule "sindresorhus--is-unicode-supported"]
+	ref = e0373335038856c63034c8eef6ac43ee3827a601
+	path = upstream/sindresorhus--is-unicode-supported
+	url = https://github.com/sindresorhus/is-unicode-supported.git
+	branch = v2.1.0
+	shallow = true
+# sindresorhus--number-is-nan-v2.0.0 (2020-02-07) sha256:64c3c3746b9dc1f544cf7deabadf39a3ef3c3260a34d8795db74b8067aa3abe5
+[submodule "sindresorhus--number-is-nan"]
+	ref = 05c19267a6abf674303f5fa57b09436cedfbf11e
+	path = upstream/sindresorhus--number-is-nan
+	url = https://github.com/sindresorhus/number-is-nan.git
+	branch = v2.0.0
+	shallow = true
+# sindresorhus--object-assign-v4.1.1 (2017-01-16) sha256:83362d93c0cff953f34e1af74351153336ab1c7148ae67c3bbddff2c635abf81
+[submodule "sindresorhus--object-assign"]
+	ref = a89774b252c91612203876984bbd6addbe3b5a0e
+	path = upstream/sindresorhus--object-assign
+	url = https://github.com/sindresorhus/object-assign.git
+	branch = v4.1.1
+	shallow = true
+# sindresorhus--yocto-spinner-v1.2.2 (2026-07-16) sha256:0b0e82c7b59d4ece17637c007ca97b4605eaea13975432148e567f8c723e6bf1
+[submodule "sindresorhus--yocto-spinner"]
+	ref = 4e51ab9b8cc6a87d3a8d42c10d2e016fe88cfe29
+	path = upstream/sindresorhus--yocto-spinner
+	url = https://github.com/sindresorhus/yocto-spinner.git
+	branch = v1.2.2
+	shallow = true
+# tarruda--has-v1.0.4 (2023-10-03) sha256:db61f9967380adc8738e15e5629487a710489dd90d0a113d5754c95058b744cb
+[submodule "tarruda--has"]
+	ref = 50e19324b8aeb19b4534d5f4e38bba1405463bc1
+	path = upstream/tarruda--has
+	url = https://github.com/tarruda/has.git
+	branch = v1.0.4
+	shallow = true
+# tvcutsem--harmony-reflect-v1.6.2 (2021-04-15) sha256:f0e0a042f5050c96c6b2b293d28352630ac7795a156875022fd25cf8acefee68
+[submodule "tvcutsem--harmony-reflect"]
+	ref = 214fe922b6d66b45e72ed0912861a14dc7e475a3
+	path = upstream/tvcutsem--harmony-reflect
+	url = https://github.com/tvcutsem/harmony-reflect.git
+	branch = v1.6.2
+	shallow = true
+# unshiftio--querystringify-v2.2.0 (2020-08-17) sha256:9e1b72b6beeac4a13d015412ac3d5868da3f7979207102584485638edaff5971
+[submodule "unshiftio--querystringify"]
+	ref = 73db95a504f988dce3f790e174e298ceb2b46a8e
+	path = upstream/unshiftio--querystringify
+	url = https://github.com/unshiftio/querystringify.git
+	branch = 2.2.0
+	shallow = true
+# inspect-js--node-deep-equal-v2.2.3 (2023-11-09) sha256:4539b7d39a7b75506d331dd43a1a441cd02b7987c10992bca8c44a1b491b5973
+[submodule "inspect-js--node-deep-equal"]
+	ref = 48d3bb5b7fe3e65fd564b737c69a9411eb40bc65
+	path = upstream/inspect-js--node-deep-equal
+	url = https://github.com/inspect-js/node-deep-equal.git
+	branch = v2.2.3
+	shallow = true
+# ljharb--shell-quote-v1.12.0 (2026-10-02) sha256:9432c9598d0d2146231d52fc24d8cdaa95f8216e87bcab68c61bbed058f762bc
+[submodule "ljharb--shell-quote"]
+	ref = 6ecb8aa618ba6dc6c3b087fce6d7660320d2adeb
+	path = upstream/ljharb--shell-quote
+	url = https://github.com/ljharb/shell-quote.git
+	branch = v1.12.0
+	shallow = true
+
+# actions-cache-v6.1.0 (2026-06-23) sha256:a1cba4f9b8125ca18bfd117aefcd97ac16a3e57489ed1a3c26eb32f8fec2124d
+[submodule "upstream/actions-cache"]
+	ignore = dirty
+	ref = 55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+	path = upstream/actions-cache
+	url = https://github.com/actions/cache.git
+	branch = v6.1.0
+	shallow = true
+
+# no-release-tag: the repository is a monorepo; ports pin the exact reviewed main commit recorded in action-port-map.mts
+# no-release-tag: upstream is an unversioned monorepo; v2026.07.13 labels this pinned source snapshot.
+# actions-toolkit-v2026.07.13 (2026-07-13) sha256:cbf65f7839c3f1070f7c5f96ca9bc08e3abb9cb84e0805bc8bcbceb972043662
+[submodule "upstream/actions-toolkit"]
+	ignore = dirty
+	ref = ffdc20ef9208b774c9a99db718b9b02c64d84e70
+	path = upstream/actions-toolkit
+	url = https://github.com/actions/toolkit.git
+	branch = main
+	shallow = true
+
+# actions-attest-v4.2.2 (2026-08-04) sha256:74d529be5a01644df95be5bdf4bf5d6eb5201f4aeae3c60acd3d3d07e87c16c0
+[submodule "upstream/actions-attest"]
+	ignore = dirty
+	ref = 1e69f48acb82d1966a394da916b4c1698aa569d6
+	path = upstream/actions-attest
+	url = https://github.com/actions/attest.git
+	branch = v4.2.2
+	shallow = true
+
+# actions-attest-build-provenance-v4.2.2 (2026-08-06) sha256:c0b84cbc0820f13789b830b36fc4d105fa97960a6658de4a219d57e1d3aa0f24
+[submodule "upstream/actions-attest-build-provenance"]
+	ignore = dirty
+	ref = 4d101475d8b20a2381f78447822ac1eab6504dd8
+	path = upstream/actions-attest-build-provenance
+	url = https://github.com/actions/attest-build-provenance.git
+	branch = v4.2.2
+	shallow = true
+
+# actions-checkout-v7.0.1 (2026-07-17) sha256:b59292069298c7be5ffd9c636431a229faff70ece00e0c24fd31baeb7b309fa3
+[submodule "upstream/actions-checkout"]
+	ignore = dirty
+	ref = 3d3c42e5aac5ba805825da76410c181273ba90b1
+	path = upstream/actions-checkout
+	url = https://github.com/actions/checkout.git
+	branch = v7.0.1
+	shallow = true
+
+# actions-create-github-app-token-v3.3.0 (2026-10-12) sha256:d4b94aabc631d3b4cf6f03a9ea6ac8ec685357b8399e2fd6a5f01fde0fcc7958
+[submodule "upstream/actions-create-github-app-token"]
+	ignore = dirty
+	ref = 64ab729a6294000f5aa4a4bc0b73d1f32bc45510
+	path = upstream/actions-create-github-app-token
+	url = https://github.com/actions/create-github-app-token.git
+	branch = v3.3.0
+	shallow = true
+
+# actions-download-artifact-v8.0.2 (2026-10-07) sha256:0469682bf9b16a2ec8fe730420bef575b829dd5c6ab89e37748a361bcad45358
+[submodule "upstream/actions-download-artifact"]
+	ignore = dirty
+	ref = 9000827ccba6bdab643e8b6fd33ac0654aef8333
+	path = upstream/actions-download-artifact
+	url = https://github.com/actions/download-artifact.git
+	branch = v8.0.2
+	shallow = true
+
+# actions-github-script-v9.0.0 (2026-04-09) sha256:611ebf1a5867431821428d2d70995902c6f7746336b4b397ecf5192f3d1d18c1
+[submodule "upstream/actions-github-script"]
+	ignore = dirty
+	ref = 3a2844b7e9c422d3c10d287c895573f7108da1b3
+	path = upstream/actions-github-script
+	url = https://github.com/actions/github-script.git
+	branch = v9.0.0
+	shallow = true
+
+# actions-setup-go-v7.0.0 (2026-07-16) sha256:c0f9ce2412e45f9ed1115f9950a01403b58b7f2b830cbcf52b186bb7a2d5b120
+[submodule "upstream/actions-setup-go"]
+	ignore = dirty
+	ref = b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+	path = upstream/actions-setup-go
+	url = https://github.com/actions/setup-go.git
+	branch = v7.0.0
+	shallow = true
+
+# actions-setup-node-v7.1.0 (2026-10-08) sha256:738f1f022b9004d05770ca7d294748ef37f40f977472ce978c1f3f74aaa45e34
+[submodule "upstream/actions-setup-node"]
+	ignore = dirty
+	ref = 949feb2413d6458794dcd2491c4babbbce0c15c1
+	path = upstream/actions-setup-node
+	url = https://github.com/actions/setup-node.git
+	branch = v7.1.0
+	shallow = true
+
+# actions-upload-artifact-v7.0.2 (2026-10-07) sha256:082ff3f390265f902386d7fc59c52d91fdd8e9d36d4bb5fdc94f44a70ec04b75
+[submodule "upstream/actions-upload-artifact"]
+	ignore = dirty
+	ref = cf430e030ddbb5b0abf93d22962f4752f3646cd9
+	path = upstream/actions-upload-artifact
+	url = https://github.com/actions/upload-artifact.git
+	branch = v7.0.2
+	shallow = true
+
+# crazy-max-ghaction-import-gpg-v7.0.0 (2026-03-02) sha256:782cbc970190fc4c91866c592260171d0a36a5ac0f12d029ec8000a57822b13b
+[submodule "upstream/crazy-max-ghaction-import-gpg"]
+	ignore = dirty
+	ref = 2dc316deee8e90f13e1a351ab510b4d5bc0c82cd
+	path = upstream/crazy-max-ghaction-import-gpg
+	url = https://github.com/crazy-max/ghaction-import-gpg.git
+	branch = v7.0.0
+	shallow = true
+
+# depot-setup-action-v1.7.2 (2026-08-20) sha256:27685dcbec53413c2bb981eb1e8beac0e57f73114f6861c8c4f35589a23542b5
+[submodule "upstream/depot-setup-action"]
+	ignore = dirty
+	ref = 91bc8495a33ebfc504ffc89e5674379ccf23c29c
+	path = upstream/depot-setup-action
+	url = https://github.com/depot/setup-action.git
+	branch = v1.7.2
+	shallow = true
+
+# no-release-tag: ships from branch refs; its one tag (v1) moves, so pinning it by hash would record a commit the tag stops reaching
+# dtolnay-rust-toolchain-v1 (2026-07-16) sha256:b95d5b9e10156d0e460757bba9022a77851c30b6062250871fc767e52b934da3
+[submodule "upstream/dtolnay-rust-toolchain"]
+	ignore = dirty
+	ref = 2c7215f132e9ebf062739d9130488b56d53c060c
+	path = upstream/dtolnay-rust-toolchain
+	url = https://github.com/dtolnay/rust-toolchain.git
+	branch = master
+	shallow = true
+
+# github-codeql-action-codeql-bundle-v2.27.4 (2026-11-02) sha256:42ea6789b4e9f72ac18f165fde37c2c33b27b0d47e2c7b8640bf1b4da5a7dc90
+[submodule "upstream/github-codeql-action"]
+	ignore = dirty
+	ref = 52cf1852265d99e9bea071b03366fc777a602909
+	path = upstream/github-codeql-action
+	url = https://github.com/github/codeql-action.git
+	branch = codeql-bundle-v2.27.4
+	shallow = true
+
+# pnpm-action-setup-v6.1.1 (2026-11-03) sha256:b200b6e446f4829b93eba705797464bdc3ceb8b69a946c7ed5d697241af1b43b
+[submodule "upstream/pnpm-action-setup"]
+	ignore = dirty
+	ref = 73e46992e05b19abd31f2f3c20e0e7370d762115
+	path = upstream/pnpm-action-setup
+	url = https://github.com/pnpm/action-setup.git
+	branch = v6.1.1
+	shallow = true
+
+# rust-lang-crates-io-auth-action-v1.0.6 (2026-10-21) sha256:949ce8b8e8b6d5e85cb27bea999b60c5c3c4ba719ca489284d85fdad7ecaf552
+[submodule "upstream/rust-lang-crates-io-auth-action"]
+	ignore = dirty
+	ref = 3268eb413133e2960fa4ae0e963ca76380c54cd9
+	path = upstream/rust-lang-crates-io-auth-action
+	url = https://github.com/rust-lang/crates-io-auth-action.git
+	branch = v1.0.6
+	shallow = true
+
+# softprops-action-gh-release-v3.0.4 (2026-11-05) sha256:bc8bf5cc27c2c3af989ae89211c846f299a4dadd8aaa1dfa6c65eafd93facf77
+[submodule "upstream/softprops-action-gh-release"]
+	ignore = dirty
+	ref = 8a0cd651e5b2365bd640854a3fa5dfc70e4875f3
+	path = upstream/softprops-action-gh-release
+	url = https://github.com/softprops/action-gh-release.git
+	branch = v3.0.4
+	shallow = true
+
+# std-env-v4.3.0 (2026-09-29) sha256:19e064eb92d1d6ede522b435a7aaade5ac9ff9ff45ddb1ef59dbe6ab2653c3cd
+[submodule "upstream/unjs--std-env"]
+	ignore = dirty
+	ref = 55f056ef2ea475d3536cbb16891c0f77ae164a86
+	path = upstream/unjs--std-env
+	url = https://github.com/unjs/std-env.git
+	branch = v4.3.0
+	shallow = true
+	sparse-checkout = src/ test/ package.json
+
+# no-release-tag: package release has no package-scoped git tag; updater resolves the source commit from package.json history.
+# vercel-detect-agent-v1.2.7 (2026-10-27) sha256:0508878fe9db9ebcf3b9e9cbab1ac353b6f24bb9b96ab4922644234a86923a55
+[submodule "upstream/vercel--vercel-detect-agent"]
+	ignore = dirty
+	ref = 84878e532142f0ac584953695658b324eb9e5b80
+	path = upstream/vercel--vercel-detect-agent
+	url = https://github.com/vercel/vercel.git
+	branch = main
+	shallow = true
+	sparse-checkout = packages/detect-agent/
+
+# pony-cause-v2.1.11 (2024-04-15) sha256:a09ec3484ceb66cb9f3414b8ca5796f1088cfa02220775bb801ad0a6e11f142f
+[submodule "upstream/voxpelli--pony-cause"]
+	ignore = dirty
+	ref = d954ce8d79ad1968d31f583d9edbed2888b8716b
+	path = upstream/voxpelli--pony-cause
+	url = https://github.com/voxpelli/pony-cause.git
+	branch = v2.1.11
+	shallow = true
+	sparse-checkout = lib/ test/ package.json README.md

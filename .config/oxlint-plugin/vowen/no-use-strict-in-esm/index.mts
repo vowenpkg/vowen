@@ -1,0 +1,80 @@
+/**
+ * @file Forbid a `'use strict'` directive in ES modules (`.mjs` / `.mts`). ES
+ *   modules are strict by default — the directive is dead noise that implies
+ *   the file might NOT otherwise be strict, which misleads a reader. It only
+ *   ever does anything in a classic script / CommonJS module, so its presence
+ *   in an ESM file is always a mistake (usually a copy-paste from a `.cjs` file
+ *   or a script template). Scope: files with a `.mjs` / `.mts` extension
+ *   (authoritatively ESM); `.js` / `.ts` / `.cjs` / `.cts` are left alone (a
+ *   `.cjs` is legitimately a script where `'use strict'` is meaningful, and
+ *   ambiguous `.js`/`.ts` may be compiled as a script). Autofix removes the
+ *   directive statement.
+ */
+
+import path from 'node:path'
+
+import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule/types.mts'
+
+// Extensions that are unambiguously ES modules.
+const ESM_EXT = new Set(['.mjs', '.mts'])
+
+/**
+ * @type {import('eslint').Rule.RuleModule}
+ */
+const rule = {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description:
+        "Forbid `'use strict'` in ES modules (.mjs/.mts) — modules are strict by default.",
+      category: 'Best Practices',
+      recommended: true,
+    },
+    fixable: 'code',
+    messages: {
+      useStrictInEsm: "Remove 'use strict' — ES modules are strict by default.",
+    },
+    schema: [],
+  },
+
+  create(context: RuleContext) {
+    const filename: string =
+      typeof context.filename === 'string'
+        ? context.filename
+        : typeof context.getFilename === 'function'
+          ? context.getFilename()
+          : ''
+    const extension = filename ? path.extname(filename) : ''
+    if (!ESM_EXT.has(extension)) {
+      return {}
+    }
+
+    return {
+      // A directive is an ExpressionStatement whose expression is a string
+      // literal. `'use strict'` is only meaningful as a leading directive, but
+      // flag it anywhere in an ESM file — it's redundant in every position.
+      ExpressionStatement(node: AstNode<'ExpressionStatement'>) {
+        const expr = node.expression
+        if (
+          !expr ||
+          expr.type !== 'Literal' ||
+          typeof expr.value !== 'string' ||
+          expr.value !== 'use strict'
+        ) {
+          return
+        }
+        context.report({
+          node,
+          messageId: 'useStrictInEsm',
+          fix(fixer: RuleFixer) {
+            return fixer.remove(node)
+          },
+        })
+      },
+    }
+  },
+}
+
+// Oxlint plugin contract requires default-exported rule object.
+// oxlint-disable-next-line vowen/no-default-export -- oxlint plugin contract
+export default rule

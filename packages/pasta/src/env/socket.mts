@@ -1,0 +1,452 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file Socket Security environment variable getters.
+ */
+
+import { envAsBoolean } from './boolean.mts'
+import { envAsNumber } from './number.mts'
+import { getEnvValue } from './rewire.mts'
+
+/**
+ * SOCKET_ACCEPT_RISKS environment variable getter. Whether to accept all Socket
+ * Security risks.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketAcceptRisks } from '@vowen/utilities/env/socket'
+ *
+ *   if (getSocketAcceptRisks()) {
+ *     console.log('All risks accepted')
+ *   }
+ *   ```
+ *
+ * @returns `true` if risks are accepted, `false` otherwise
+ */
+export function getSocketAcceptRisks() {
+  return envAsBoolean(getEnvValue('SOCKET_ACCEPT_RISKS'))
+}
+
+/**
+ * SOCKET_API_BASE_URL environment variable getter. Socket Security API base
+ * URL.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketApiBaseUrl } from '@vowen/utilities/env/socket'
+ *
+ *   const baseUrl = getSocketApiBaseUrl()
+ *   // e.g. 'https://api.socket.dev' or undefined
+ *   ```
+ *
+ * @returns The API base URL, or `undefined` if not set
+ */
+export function getSocketApiBaseUrl() {
+  return getEnvValue('SOCKET_API_BASE_URL')
+}
+
+/**
+ * SOCKET_API_PROXY environment variable getter. Proxy URL for Socket Security
+ * API requests.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketApiProxy } from '@vowen/utilities/env/socket'
+ *
+ *   const proxy = getSocketApiProxy()
+ *   // e.g. 'http://proxy.example.com:8080' or undefined
+ *   ```
+ *
+ * @returns The API proxy URL, or `undefined` if not set
+ */
+export function getSocketApiProxy() {
+  return getEnvValue('SOCKET_API_PROXY')
+}
+
+/**
+ * SOCKET_API_TIMEOUT environment variable getter. Timeout in milliseconds for
+ * Socket Security API requests.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketApiTimeout } from '@vowen/utilities/env/socket'
+ *
+ *   const timeout = getSocketApiTimeout()
+ *   // e.g. 30000 or 0 if not set
+ *   ```
+ *
+ * @returns The timeout in milliseconds, or `0` if not set
+ */
+export function getSocketApiTimeout() {
+  return envAsNumber(getEnvValue('SOCKET_API_TIMEOUT'))
+}
+
+/**
+ * Socket Security API authentication token.
+ *
+ * Checks the canonical SOCKET_API_TOKEN first, then a chain of legacy aliases
+ * for full v1.x backward compatibility plus the bare SOCKET_API_KEY form used
+ * by older MCP-server installs:
+ *
+ * SOCKET_API_TOKEN → SOCKET_API_KEY → SOCKET_CLI_API_TOKEN → SOCKET_CLI_API_KEY
+ * → SOCKET_SECURITY_API_TOKEN → SOCKET_SECURITY_API_KEY.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketApiToken } from '@vowen/utilities/env/socket'
+ *
+ *   const token = getSocketApiToken()
+ *   // e.g. a Socket API token string or undefined
+ *   ```
+ *
+ * @returns The API token, or `undefined` if no name in the chain is set
+ */
+export function getSocketApiToken() {
+  // This IS the canonical resolver: it reads the legacy-alias fallback chain,
+  // so it legitimately names every alias. Per-line disables (not the custom
+  // `bootstrap` marker) so the suppression is honored regardless of the
+  // synced oxlint-plugin version.
+  return (
+    getEnvValue('SOCKET_API_TOKEN') ||
+    getEnvValue('SOCKET_API_KEY') ||
+    getEnvValue('SOCKET_CLI_API_TOKEN') ||
+    getEnvValue('SOCKET_CLI_API_KEY') ||
+    getEnvValue('SOCKET_SECURITY_API_TOKEN') ||
+    getEnvValue('SOCKET_SECURITY_API_KEY')
+  )
+}
+
+/**
+ * Socket API endpoint URL override. SOCKET_API_URL — when set, replaces the
+ * app's default Socket API base. Each consumer composes its own default (e.g.
+ * socket-mcp's depscore endpoint vs. socket-cli's scan endpoints), so this
+ * helper returns the raw override and lets the caller fall back.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketApiUrl } from '@vowen/utilities/env/socket'
+ *
+ *   const apiUrl = getSocketApiUrl() ?? 'https://api.socket.dev/v0/...'
+ *   ```
+ *
+ * @returns The API URL override, or `undefined` if not set
+ */
+export function getSocketApiUrl() {
+  return getEnvValue('SOCKET_API_URL')
+}
+
+/**
+ * Git branch name for the current Socket scan. SOCKET_BRANCH_NAME — set by CI /
+ * GHA to label the scan with the source branch. Used by basics and coana.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketBranchName } from '@vowen/utilities/env/socket'
+ *
+ *   const branch = getSocketBranchName()
+ *   ```
+ *
+ * @returns The branch name, or `undefined` if not set
+ */
+export function getSocketBranchName() {
+  return getEnvValue('SOCKET_BRANCH_NAME')
+}
+
+/**
+ * SOCKET_CACACHE_DIR environment variable getter. Overrides the default Socket
+ * cacache directory location.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketCacacheDirEnv } from '@vowen/utilities/env/socket'
+ *
+ *   const dir = getSocketCacacheDirEnv()
+ *   // e.g. '/tmp/.socket-cache' or undefined
+ *   ```
+ *
+ * @returns The cacache directory path, or `undefined` if not set
+ */
+export function getSocketCacacheDirEnv() {
+  return getEnvValue('SOCKET_CACACHE_DIR')
+}
+
+/**
+ * SOCKET_CLOUD_AUTH_URL environment variable getter. SocketCloud OAuth
+ * authorization URL. depot's better-auth provider config reads this to override
+ * the default authorize endpoint when pointing at a staging or self-hosted
+ * SocketCloud server.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketCloudAuthUrl } from '@vowen/utilities/env/socket'
+ *
+ *   const url =
+ *     getSocketCloudAuthUrl() ?? 'https://api.socket.dev/v1/oauth2/authorize'
+ *   ```
+ *
+ * @returns The override URL, or `undefined` when default applies
+ */
+export function getSocketCloudAuthUrl() {
+  return getEnvValue('SOCKET_CLOUD_AUTH_URL')
+}
+
+/**
+ * SOCKET_CLOUD_CLIENT_ID environment variable getter. OAuth client ID for
+ * SocketCloud. Required (alongside SOCKET_CLOUD_CLIENT_SECRET) to enable the
+ * SocketCloud auth provider. Returns `undefined` when not configured — callers
+ * should treat that as "SocketCloud auth disabled".
+ *
+ * @returns The client ID, or `undefined` if not set
+ */
+export function getSocketCloudClientId() {
+  return getEnvValue('SOCKET_CLOUD_CLIENT_ID')
+}
+
+/**
+ * SOCKET_CLOUD_CLIENT_SECRET environment variable getter. OAuth client secret
+ * for SocketCloud. Required (alongside SOCKET_CLOUD_CLIENT_ID) to enable the
+ * SocketCloud auth provider. Returns `undefined` when not configured.
+ *
+ * @returns The client secret, or `undefined` if not set
+ */
+export function getSocketCloudClientSecret() {
+  return getEnvValue('SOCKET_CLOUD_CLIENT_SECRET')
+}
+
+/**
+ * SOCKET_CLOUD_INTROSPECT_URL environment variable getter. SocketCloud OAuth
+ * token-introspection URL. depot uses this to verify access tokens against the
+ * SocketCloud authorization server. Defaults handled at the call site.
+ *
+ * @returns The override URL, or `undefined` when default applies
+ */
+export function getSocketCloudIntrospectUrl() {
+  return getEnvValue('SOCKET_CLOUD_INTROSPECT_URL')
+}
+
+/**
+ * SOCKET_CLOUD_TOKEN_URL environment variable getter. SocketCloud OAuth
+ * token-exchange URL. depot's better-auth provider config reads this to
+ * override the default token endpoint.
+ *
+ * @returns The override URL, or `undefined` when default applies
+ */
+export function getSocketCloudTokenUrl() {
+  return getEnvValue('SOCKET_CLOUD_TOKEN_URL')
+}
+
+/**
+ * SOCKET_CLOUD_USERINFO_URL environment variable getter. SocketCloud OAuth
+ * userinfo endpoint. depot uses this to fetch the authenticated principal's
+ * profile after an OAuth code exchange.
+ *
+ * @returns The override URL, or `undefined` when default applies
+ */
+export function getSocketCloudUserinfoUrl() {
+  return getEnvValue('SOCKET_CLOUD_USERINFO_URL')
+}
+
+/**
+ * SOCKET_CONFIG environment variable getter. Socket Security configuration file
+ * path.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketConfig } from '@vowen/utilities/env/socket'
+ *
+ *   const config = getSocketConfig()
+ *   // e.g. '/tmp/project/socket.yml' or undefined
+ *   ```
+ *
+ * @returns The config file path, or `undefined` if not set
+ */
+export function getSocketConfig() {
+  return getEnvValue('SOCKET_CONFIG')
+}
+
+/**
+ * SOCKET_DEBUG environment variable getter. Controls Socket-specific debug
+ * output.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketDebug } from '@vowen/utilities/env/socket'
+ *
+ *   const debug = getSocketDebug()
+ *   // e.g. '*' or 'api' or undefined
+ *   ```
+ *
+ * @returns The Socket debug filter, or `undefined` if not set
+ */
+export function getSocketDebug() {
+  return getEnvValue('SOCKET_DEBUG')
+}
+
+/**
+ * SOCKET_DLX_DIR environment variable getter. Overrides the default Socket DLX
+ * directory location.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketDlxDirEnv } from '@vowen/utilities/env/socket'
+ *
+ *   const dlxDir = getSocketDlxDirEnv()
+ *   // e.g. '/tmp/.socket-dlx' or undefined
+ *   ```
+ *
+ * @returns The DLX directory path, or `undefined` if not set
+ */
+export function getSocketDlxDirEnv() {
+  return getEnvValue('SOCKET_DLX_DIR')
+}
+
+/**
+ * SOCKET_HOME environment variable getter. Socket Security home directory path.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketHome } from '@vowen/utilities/env/socket'
+ *
+ *   const home = getSocketHome()
+ *   // e.g. '/tmp/.socket' or undefined
+ *   ```
+ *
+ * @returns The Socket home directory, or `undefined` if not set
+ */
+export function getSocketHome() {
+  return getEnvValue('SOCKET_HOME')
+}
+
+/**
+ * SOCKET_NO_API_TOKEN environment variable getter. Whether to skip Socket
+ * Security API token requirement.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketNoApiToken } from '@vowen/utilities/env/socket'
+ *
+ *   if (getSocketNoApiToken()) {
+ *     console.log('API token requirement skipped')
+ *   }
+ *   ```
+ *
+ * @returns `true` if the API token requirement is skipped, `false` otherwise
+ */
+export function getSocketNoApiToken() {
+  return envAsBoolean(getEnvValue('SOCKET_NO_API_TOKEN'))
+}
+
+/**
+ * SOCKET_NPM_REGISTRY environment variable getter. Alternative name for the
+ * Socket NPM registry URL.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketNpmRegistry } from '@vowen/utilities/env/socket'
+ *
+ *   const registry = getSocketNpmRegistry()
+ *   // e.g. 'https://npm.socket.dev/' or undefined
+ *   ```
+ *
+ * @returns The Socket NPM registry URL, or `undefined` if not set
+ */
+export function getSocketNpmRegistry() {
+  return getEnvValue('SOCKET_NPM_REGISTRY')
+}
+
+/**
+ * SOCKET_ORG_SLUG environment variable getter. Socket Security organization
+ * slug identifier.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketOrgSlug } from '@vowen/utilities/env/socket'
+ *
+ *   const slug = getSocketOrgSlug()
+ *   // e.g. 'my-org' or undefined
+ *   ```
+ *
+ * @returns The organization slug, or `undefined` if not set
+ */
+export function getSocketOrgSlug() {
+  return getEnvValue('SOCKET_ORG_SLUG')
+}
+
+/**
+ * VOWEN_REGISTRY_URL environment variable getter. Vowen package catalog URL for
+ * package installation.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getPackageRegistryUrl } from '@vowen/utilities/env/socket'
+ *
+ *   const registryUrl = getPackageRegistryUrl()
+ *   // e.g. 'https://registry.socket.dev/' or undefined
+ *   ```
+ *
+ * @returns The configured package registry URL, or `undefined` if not set
+ */
+export function getPackageRegistryUrl() {
+  return getEnvValue('VOWEN_REGISTRY_URL')
+}
+
+/**
+ * Repository name for the current Socket scan. SOCKET_REPOSITORY_NAME
+ * (canonical) — set by CI / GHA to label the scan with the source repository.
+ * Also accepts `SOCKET_REPO_NAME` as an alias. Used by basics and coana.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketRepositoryName } from '@vowen/utilities/env/socket'
+ *
+ *   const repo = getSocketRepositoryName()
+ *   ```
+ *
+ * @returns The repository name, or `undefined` if neither is set
+ */
+export function getSocketRepositoryName() {
+  return (
+    getEnvValue('SOCKET_REPOSITORY_NAME') ||
+    // Used by Coana.
+    getEnvValue('SOCKET_REPO_NAME')
+  )
+}
+
+/**
+ * SOCKET_STATE_DIR environment variable getter. Overrides the default Socket
+ * state directory (~/.socket/_state) location.
+ *
+ * @returns The state directory path, or `undefined` if not set
+ */
+export function getSocketStateDirEnv() {
+  return getEnvValue('SOCKET_STATE_DIR')
+}
+
+/**
+ * SOCKET_VIEW_ALL_RISKS environment variable getter. Whether to view all Socket
+ * Security risks.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getSocketViewAllRisks } from '@vowen/utilities/env/socket'
+ *
+ *   if (getSocketViewAllRisks()) {
+ *     console.log('Viewing all risks')
+ *   }
+ *   ```
+ *
+ * @returns `true` if viewing all risks, `false` otherwise
+ */
+export function getSocketViewAllRisks() {
+  return envAsBoolean(getEnvValue('SOCKET_VIEW_ALL_RISKS'))
+}
+
+export {
+  getMcpHttpMode,
+  getMcpPort,
+  getSocketOauthIntrospectionClientId,
+  getSocketOauthIntrospectionClientSecret,
+  getSocketOauthIssuer,
+  getSocketOauthRequiredScopes,
+  getTrustProxy,
+} from './socket/mcp.mts'

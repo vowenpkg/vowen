@@ -1,0 +1,39 @@
+{
+  "name": "@vowen/purl-guard",
+  "version": "0.1.0",
+  "description": "First-party Vowen PURL Guard for package malware checks",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/vowen-purl-guard"
+  },
+  "files": [
+    "action-setup.mts",
+    "shims.mts",
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml",
+    "rustfmt.toml",
+    ".cargo",
+    "src"
+  ],
+  "type": "module",
+  "scripts": {
+    "update-data-npm": "node scripts/update-data-npm.mts"
+  },
+  "devDependencies": {
+    "@types/pacote": "11.1.8",
+    "@types/validate-npm-package-name": "4.0.2",
+    "all-the-package-names": "2.0.2565",
+    "all-the-package-names-v1.3905.0": "npm:all-the-package-names@1.3905.0",
+    "pacote": "22.0.1",
+    "validate-npm-package-name": "8.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

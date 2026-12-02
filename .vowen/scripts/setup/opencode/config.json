@@ -1,0 +1,13 @@
+{
+  "description": "OpenCode harness configuration the vowen merges into the repo-root opencode.json. shellAskRules names the destructive shell commands OpenCode must ask about before running.",
+  "target": "opencode.json",
+  "schema": "https://opencode.ai/config.json",
+  "shellAskRules": [
+    "*git clean -*d*",
+    "*rm --recursive*",
+    "*rm -fr*",
+    "*rm -r *",
+    "*rm -rf*",
+    "*worktree remove*"
+  ]
+}

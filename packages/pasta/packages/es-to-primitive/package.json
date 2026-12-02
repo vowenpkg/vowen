@@ -1,0 +1,53 @@
+{
+  "name": "es-to-primitive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vowen local build replacement for es-to-primitive",
+  "keywords": [
+    "local-build-replacement",
+    "vowen"
+  ],
+  "license": "MIT",
+  "files": [
+    "*.d.ts",
+    "*.js",
+    "helpers/*.js"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./es5": {
+      "types": "./es5.d.ts",
+      "default": "./es5.js"
+    },
+    "./es6": {
+      "types": "./es6.d.ts",
+      "default": "./es6.js"
+    },
+    "./es2015": {
+      "types": "./es2015.d.ts",
+      "default": "./es2015.js"
+    },
+    "./package.json": "./package.json",
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "vowen": {
+    "replacementFor": "es-to-primitive",
+    "categories": [
+      "cleanup"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+# no-verify-format-nudge
+
+PreToolUse Bash hook, non-blocking. When a `git commit` / `git push --no-verify` is about to run, it runs `oxfmt --check` on the changed format-relevant files and warns about any that are unformatted.
+
+## Why
+
+`--no-verify` skips the **whole** pre-commit / pre-push chain, including the oxfmt **format** gate, not only the test/lint steps. The usual reason to reach for `--no-verify` is a hanging pre-commit, a slow staged-test reminder or a hung install, but the side effect is that unformatted files ship and then fail CI's format check.
+
+This hook closes that gap: at the moment the bypassing command is detected, it checks the files that are about to land and names the ones that need formatting, so the debt gets fixed (`oxfmt` + amend) before it reaches CI.
+
+It complements `pre-commit-race-nudge` (which steers away from `--no-verify` when the failure is an index race); this one covers the skipped format gate.
+
+## What it does
+
+Fires on a Bash `git commit` / `git push` carrying `--no-verify` / `-n`. Stays quiet for `VOWEN_SYNC=1` sync commits (the documented `--no-verify` exception). Collects the changed `.{c,m}?[jt]sx?` files (staged + unstaged), runs `oxfmt -c .config/oxfmtrc.json --check` on each, and writes a stderr reminder listing the unformatted ones plus the fix:
+
+```
+node_modules/.bin/oxfmt -c .config/oxfmtrc.json <files>
+git add <files> && git commit --amend --no-edit --no-verify
+```
+
+Always exits 0. Verified admins use `--no-verify` for default-branch pushes without a bypass phrase, then fix formatting during CI repair. Other uses retain the `Allow no-verify bypass` requirement.
+
+## Failing open
+
+Any error (not a git repo, no `oxfmt` binary, spawn failure) exits 0 with no output. A reminder must never block a commit on its own bug.
+
+## Related
+
+- `pre-commit-race-nudge` - the index-race sibling reminder on `--no-verify`.
+- `no-revert-guard` - permits verified admin default-branch pushes; other `--no-verify` operations require the bypass phrase.
+- CLAUDE.md → "Hook bypasses require the canonical phrase".

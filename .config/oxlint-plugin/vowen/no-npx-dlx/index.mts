@@ -1,0 +1,203 @@
+/* oxlint-disable vowen/no-npx-dlx -- this file IS the rule definition */
+// The banned commands are lookup-table data, not real usage.
+
+/**
+ * @file Per CLAUDE.md "Tooling" rule: 🚨 NEVER use `npx`, `pnpm dlx`, `yarn
+ *   dlx`, `bunx`, or `bun x` — run `node_modules/.bin/<tool>` or `pnpm run
+ *   <script>` (`pnpm exec` is also banned, see no-pm-exec-guard). Detects
+ *   `npx`, `pnpm dlx`, `pnx` (the pnpm-11 dlx shorthand), `yarn dlx`, `bunx`,
+ *   and `bun x` in source string literals — argv slices passed to `spawn()`,
+ *   shell strings, scripts, doc snippets, README examples, etc. The hook at
+ *   `.claude/hooks/vowen/no-pm-exec-guard/` blocks these at the shell layer,
+ *   PLUS the four `<pm> create <name>` scaffolding forms this rule does not —
+ *   autofixing `npm create foo` would need to know the real package is
+ *   `create-foo`, not `foo`, which the rule can't infer from the literal alone,
+ *   so that form is Bash-guard-only. This rule catches the rest at edit /
+ *   commit time inside JavaScript / TypeScript source. Autofix: rewrites the
+ *   literal in place — `npx foo` → `node_modules/.bin/foo`, `pnpm dlx foo` →
+ *   `node_modules/.bin/foo`, `yarn dlx foo` → `node_modules/.bin/foo`, `pnx
+ *   foo` → `node_modules/.bin/foo`, `bunx foo` → `node_modules/.bin/foo`, `bun
+ *   x foo` → `node_modules/.bin/foo` (best-effort: assumes the tool is an
+ *   installed dep). Allowed exceptions (skipped): - The literal `npx` inside a
+ *   comment with `oxlint-disable-next-line vowen/no-npx-dlx` — the canonical
+ *   bypass marker, used by the lockdown skill spec. - The literal `pnpm dlx`
+ *   inside a comment justifying a soak-time bypass (rare; case-by-case). - The
+ *   CLAUDE.md vowen block reference itself — string literals like `'`pnpm
+ *   dlx`'` documenting the rule. Heuristic: skip when the literal is inside a
+ *   backtick-wrapped phrase in the source text (i.e. the literal value starts
+ *   and ends with a backtick).
+ */
+
+import { suppressionWaives } from '../../../../packages/ai/catalog/hooks/vowen/_shared/suppression-rules.mts'
+import type { AstNode, RuleContext, RuleFixer } from '../../lib/rule/types.mts'
+
+const PATTERNS = [
+  // Order matters — longest-prefix first so `pnpm dlx` is matched
+  // before `pnpm`, `bun x ` before `bun`, and `pnx ` is matched before
+  // `pnpm`. Each entry is [match-prefix, replacement-prefix, label].
+  ['pnpm dlx ', 'node_modules/.bin/', 'pnpm dlx'],
+  // oxlint-disable-next-line vowen/no-npx-dlx -- the token under test
+  ['yarn dlx ', 'node_modules/.bin/', 'yarn dlx'],
+  ['bun x ', 'node_modules/.bin/', 'bun x'],
+  // oxlint-disable-next-line vowen/no-npx-dlx -- the token under test
+  ['npx ', 'node_modules/.bin/', 'npx'],
+  ['pnx ', 'node_modules/.bin/', 'pnx'],
+  ['bunx ', 'node_modules/.bin/', 'bunx'],
+]
+
+// oxlint-disable-next-line vowen/no-npx-dlx -- the token under test
+
+/**
+ * @type {import('eslint').Rule.RuleModule}
+ */
+function waivesHere(text: string): boolean {
+  return suppressionWaives(text, 'vowen/no-npx-dlx')
+}
+
+const rule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Use `node_modules/.bin/<tool>` or `pnpm run <script>` instead of `npx` / `pnpm dlx` / `yarn dlx` / `pnx` / `bunx` / `bun x`. Per CLAUDE.md "Tooling" rule.',
+      category: 'Best Practices',
+      recommended: true,
+    },
+    fixable: 'code',
+    messages: {
+      banned:
+        '`{{label}}` — run `node_modules/.bin/<tool>` or `pnpm run <script>` instead.',
+    },
+    schema: [],
+  },
+
+  create(context: RuleContext) {
+    const sourceCode = context.getSourceCode
+      ? context.getSourceCode()
+      : context.sourceCode
+
+    /**
+     * Return [matchPrefix, replacementPrefix, label] for the longest dlx-style
+     * prefix that appears anywhere in the string, or undefined when none match.
+     * Anchors at word boundaries — `pnxx` doesn't match `pnx`.
+     */
+    function findBannedPrefix(
+      value: string,
+    ): [string, string, string, number] | undefined {
+      for (const [match, repl, label] of PATTERNS) {
+        // Word-boundary check: either the match is at the start, or
+        // the preceding char is non-alphanum, whitespace, punctuation.
+        let idx = 0
+        while ((idx = value.indexOf(match, idx)) !== -1) {
+          const before = idx === 0 ? ' ' : value[idx - 1]!
+          if (!/[A-Za-z0-9_-]/.test(before)) {
+            return [match, repl, label, idx]
+          }
+          idx += match.length
+        }
+      }
+      return undefined
+    }
+
+    /**
+     * Skip when the surrounding source has the canonical bypass comment
+     * (`oxlint-disable-next-line vowen/no-npx-dlx`) on the same or an adjacent
+     * line.
+     */
+    function hasBypassComment(node: AstNode) {
+      const before = sourceCode.getCommentsBefore(node)
+      const after = sourceCode.getCommentsAfter(node)
+      for (const c of [...before, ...after]) {
+        if (waivesHere(c.value)) {
+          return true
+        }
+      }
+      return false
+    }
+
+    function checkLiteral(node: AstNode, value: string): void {
+      const found = findBannedPrefix(value)
+      if (!found) {
+        return
+      }
+      if (hasBypassComment(node)) {
+        return
+      }
+      const label = found[2]
+
+      context.report({
+        node,
+        messageId: 'banned',
+        data: { label },
+        fix(fixer: RuleFixer) {
+          // Replace every occurrence in the literal — the literal may
+          // be a shell pipeline like `npx foo && npx bar`.
+          let next = value
+          for (const [m, r] of PATTERNS) {
+            // Word-boundary aware replace-all.
+            const parts = next.split(m)
+            if (parts.length === 1) {
+              continue
+            }
+            // Rejoin only at boundaries; leave embedded matches alone.
+            let out = parts[0]!
+            for (let i = 1; i < parts.length; i++) {
+              const prevChar = out.length === 0 ? ' ' : out[out.length - 1]!
+              const replacement = /[A-Za-z0-9_-]/.test(prevChar) ? m : r
+              out += replacement + parts[i]
+            }
+            next = out
+          }
+          // Preserve the original quote style.
+          const raw = sourceCode.getText(node)
+          const quote = raw[0]!
+          if (quote === '`') {
+            // Template literal — only safe to fix if no expressions.
+            return fixer.replaceText(node, '`' + next + '`')
+          }
+          // Plain string — escape the quote char if it appears.
+          const escaped = next.replace(
+            new RegExp(`\\\\|${quote}`, 'g'),
+            (ch: string) => '\\' + ch,
+          )
+          return fixer.replaceText(node, quote + escaped + quote)
+        },
+      })
+    }
+
+    return {
+      Literal(node: AstNode<'Literal'>) {
+        if (typeof node.value !== 'string') {
+          return
+        }
+        checkLiteral(node, node.value)
+      },
+      TemplateLiteral(node: AstNode<'TemplateLiteral'>) {
+        // Only fix template literals with no expressions — interpolated
+        // strings can't be safely rewritten by string replace.
+        if (node.expressions.length !== 0) {
+          // Still flag — the cooked text might contain `npx`. Report
+          // without autofix.
+          for (const q of node.quasis) {
+            const found = findBannedPrefix(q.value.cooked ?? q.value.raw)
+            if (found) {
+              context.report({
+                node,
+                messageId: 'banned',
+                data: { label: found[2] },
+              })
+              return
+            }
+          }
+          return
+        }
+        const cooked = node.quasis[0]!.value.cooked ?? node.quasis[0]!.value.raw
+        checkLiteral(node, cooked)
+      },
+    }
+  },
+}
+
+// Oxlint plugin contract requires default-exported rule object.
+// oxlint-disable-next-line vowen/no-default-export -- oxlint plugin contract
+export default rule

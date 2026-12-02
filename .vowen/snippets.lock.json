@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "settings/quality": {
+      "settings/oxlintrc.json": "222f9d85878b307688748b4fa9b0cfaa61646b4feb8c1e713df6196fc5dadfc1",
+      "settings/oxfmtrc.json": "db930572e8d55d01fafc67f0a011a5e8bd9d36a24b1215525504df9d122c5fab"
+    }
+  },
+  "files": {
+    ".oxlintrc.json": {
+      "sha256": "222f9d85878b307688748b4fa9b0cfaa61646b4feb8c1e713df6196fc5dadfc1"
+    },
+    ".oxfmtrc.json": {
+      "sha256": "db930572e8d55d01fafc67f0a011a5e8bd9d36a24b1215525504df9d122c5fab"
+    }
+  }
+}

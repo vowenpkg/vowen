@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vowen — Snippet and Rolldown audit</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1115;
+        --surface: #121c23;
+        --raised: #19262f;
+        --line: #2b3b46;
+        --text: #e8eff1;
+        --muted: #a7bac4;
+        --accent: #85e1c4;
+        --blue: #a5c8ff;
+        --warn: #f5cb83;
+        --bad: #ffaaa2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.65 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      select,
+      input {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface);
+        color: var(--text);
+        padding: 8px 12px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--raised);
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button[aria-selected='true'],
+      button.active {
+        color: var(--bg);
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      a {
+        color: var(--blue);
+      }
+      header {
+        max-width: 1440px;
+        margin: auto;
+        padding: 45px 32px 25px;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 62px);
+        letter-spacing: -0.045em;
+        line-height: 1.05;
+        margin: 14px 0;
+      }
+      h2 {
+        font-size: 26px;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      p {
+        max-width: 920px;
+      }
+      .eyebrow {
+        font:
+          700 12px ui-monospace,
+          monospace;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        text-transform: uppercase;
+      }
+      .lead {
+        font-size: 20px;
+        color: #cbd9df;
+        max-width: 940px;
+      }
+      .muted,
+      .small {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 13px;
+      }
+      .topnav {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 26px;
+      }
+      .shell {
+        max-width: 1440px;
+        margin: auto;
+        padding: 0 32px 70px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin: 24px 0;
+      }
+      .metric {
+        border-top: 2px solid var(--line);
+        padding: 15px 0;
+      }
+      .metric b {
+        font-size: 33px;
+        display: block;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      .metric span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 24px;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: 22px;
+        border-radius: 10px;
+        margin: 16px 0;
+      }
+      .callout {
+        border-left: 3px solid var(--warn);
+        padding: 8px 18px;
+        margin: 22px 0;
+        background: #211e16;
+      }
+      .callout.good {
+        border-color: var(--accent);
+        background: #12231f;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding: 14px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+        font-size: 16px;
+      }
+      details p,
+      details ul,
+      details ol {
+        margin-left: 3px;
+      }
+      .badge {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 1px 7px;
+        font:
+          600 11px/1.8 ui-monospace,
+          monospace;
+        color: var(--muted);
+        vertical-align: middle;
+      }
+      .badge.good {
+        color: var(--accent);
+        border-color: #385b4e;
+      }
+      .badge.warn {
+        color: var(--warn);
+        border-color: #66523a;
+      }
+      .badge.bad {
+        color: var(--bad);
+        border-color: #68413f;
+      }
+      .controls {
+        display: flex;
+        gap: 12px;
+        align-items: end;
+        flex-wrap: wrap;
+        margin: 18px 0;
+      }
+      .controls label {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .controls input {
+        min-width: 250px;
+      }
+      .controls .search {
+        flex: 1;
+      }
+      .controls .search input {
+        width: 100%;
+      }
+      .explorer {
+        display: grid;
+        grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.5fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .results {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        max-height: 75vh;
+        overflow: auto;
+        background: var(--surface);
+      }
+      .result {
+        display: block;
+        text-align: left;
+        width: 100%;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        background: none;
+        padding: 13px 15px;
+      }
+      .result strong {
+        display: block;
+        font-size: 14px;
+        word-break: break-word;
+      }
+      .result .small {
+        display: block;
+        margin: 4px 0;
+      }
+      .result.selected {
+        background: #203c37;
+        box-shadow: inset 3px 0 var(--accent);
+      }
+      .detail {
+        min-width: 0;
+      }
+      .detail h2 {
+        overflow-wrap: anywhere;
+      }
+      .detail pre {
+        max-height: 450px;
+        overflow: auto;
+        background: #080e12;
+        border: 1px solid var(--line);
+        padding: 15px;
+        border-radius: 6px;
+        font:
+          12px/1.65 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .detail .source {
+        white-space: pre;
+        overflow-wrap: normal;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .table-scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 8px;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .link-button {
+        border: 0;
+        padding: 0;
+        color: var(--blue);
+        background: none;
+        text-align: left;
+      }
+      .link-button:hover {
+        text-decoration: underline;
+        background: none;
+      }
+      .method-summary {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .doc {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+        color: #c5d5dd;
+      }
+      .foot {
+        border-top: 1px solid var(--line);
+        margin-top: 35px;
+        padding-top: 15px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .empty {
+        padding: 25px;
+        color: var(--muted);
+      }
+      .statusline {
+        min-height: 28px;
+        color: var(--accent);
+      }
+      .category-note {
+        margin: 12px 0 22px;
+        max-width: none;
+      }
+      .notice-list li {
+        margin-bottom: 10px;
+      }
+      code {
+        font:
+          13px ui-monospace,
+          monospace;
+        color: #cbe8de;
+        overflow-wrap: anywhere;
+      }
+      li {
+        margin: 6px 0;
+      }
+      .spaced {
+        margin-top: 30px;
+      }
+      @media (max-width: 960px) {
+        .explorer,
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+        .results {
+          max-height: 360px;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        header {
+          padding: 28px 16px 15px;
+        }
+        .shell {
+          padding: 0 16px 50px;
+        }
+        .two {
+          grid-template-columns: 1fr;
+        }
+        .panel {
+          padding: 15px;
+        }
+        .controls {
+          display: block;
+        }
+        .controls label {
+          margin: 10px 0;
+        }
+        .controls input {
+          min-width: 0;
+        }
+        .topnav button {
+          flex: 1 1 40%;
+        }
+        table {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="eyebrow">Vowen / source catalog review / 06 Nov 2026</div>
+      <h1>Useful enough to paste.<br />Tested enough to trust.</h1>
+      <p class="lead">
+        A portability and usefulness audit of the copied utility library, module
+        replacements, and Rolldown templates. A broad utility collection is
+        valuable. Keep useful helpers discoverable, and assess readiness
+        separately from usefulness.
+      </p>
+      <p class="small">
+        Grounded in the local source and executed checks, with
+        <a href="https://rolldown.rs/reference/Interface.Plugin"
+          >Rolldown’s plugin contract</a
+        >
+        and
+        <a href="https://rolldown.rs/in-depth/dead-code-elimination"
+          >dead-code elimination model</a
+        >
+        as build references.
+      </p>
+      <nav class="topnav" role="tablist" aria-label="Audit sections">
+        <button
+          role="tab"
+          id="tab-overview"
+          aria-controls="overview"
+          aria-selected="true"
+          data-view="overview"
+        >
+          Read the review</button
+        ><button
+          role="tab"
+          id="tab-catalog"
+          aria-controls="catalog"
+          aria-selected="false"
+          data-view="catalog"
+        >
+          Methods & categories</button
+        ><button
+          role="tab"
+          id="tab-plugins"
+          aria-controls="plugins"
+          aria-selected="false"
+          data-view="plugins"
+        >
+          Rolldown plugins</button
+        ><button
+          role="tab"
+          id="tab-findings"
+          aria-controls="findings"
+          aria-selected="false"
+          data-view="findings"
+        >
+          Findings</button
+        ><button
+          role="tab"
+          id="tab-testing"
+          aria-controls="testing"
+          aria-selected="false"
+          data-view="testing"
+        >
+          Test evidence
+        </button>
+      </nav>
+    </header>
+    <main class="shell">
+      <noscript
+        >This report needs JavaScript for the catalogue explorer. The review
+        below remains readable. Detailed data is in
+        docs/audit/catalog-audit.json.</noscript
+      >
+      <section id="overview" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="metrics" id="metrics"></div>
+        <div class="callout">
+          <b>Do not confuse “copied” with “approved.”</b> Every currently
+          selectable utility received an isolated import check, and every
+          catalogued replacement received a real bundle check. Behavior suites
+          cover a smaller part of the collection. The report exposes that gap
+          instead of putting a blanket “tested” label on thousands of methods.
+        </div>
+        <div class="summary-grid">
+          <article>
+            <h2>The recommendation</h2>
+            <p>
+              Make Vowen a searchable shelf of small, explicit recipes. A
+              contribution should receive the code and tests it needs, with a
+              clear runtime contract. Shared helpers for arrays, strings,
+              iterators, promises, paths, files and subprocesses are core to
+              this workflow. Keep their behavior and dependency costs visible.
+            </p>
+            <p>
+              Keep the complete source copy as a reference archive. Retain
+              direct caches, TTL API caches and DLX tooling as adaptation
+              priorities. Specialized does not mean disposable. Separate the
+              decision to keep a utility from whether it is ready to paste
+              today.
+            </p>
+            <p>
+              The current catalog mixes four products: reusable functions,
+              compatibility wrappers, application policy, and entire subsystems.
+              Treating them all as equivalent utilities makes discovery harder
+              and hides their maintenance cost.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>What I would do first</h3>
+            <ol class="notice-list">
+              <li>
+                <b>Hold the confirmed defects:</b> imported chunk sizing,
+                debounce cancellation, and the template guarded-define
+                transform.
+              </li>
+              <li>
+                <b>Promote the tested build primitives:</b> exact aliases,
+                unreachable assertions, pinned source overrides, output budgets,
+                and build reports.
+              </li>
+              <li>
+                <b>Make tests travel with snippets.</b> Require a consumer
+                fixture, not just a test against the catalog’s original path.
+              </li>
+              <li>
+                <b>Prefer the receiving project’s native APIs.</b> Do not copy a
+                wrapper and seven helpers for <code>[...new Set(values)]</code>.
+              </li>
+              <li>
+                <b>Add Linux and Windows evidence</b> before calling filesystem,
+                shell, process, or launcher recipes cross-platform.
+              </li>
+            </ol>
+          </article>
+        </div>
+        <details open>
+          <summary>
+            1. The product boundary: a snippet shelf, not another dependency
+            platform
+          </summary>
+          <p>
+            The unit of reuse should be a recipe with a concrete job: parse a
+            boolean environment value, split mixed line endings, build one hook
+            dispatcher, enforce a bundle budget, or replace one dependency
+            during a build. Each recipe needs a signature, expected inputs and
+            outputs, runtime requirements, side effects, failure behavior, copy
+            instructions, and tests. A name and a successful import are not
+            enough.
+          </p>
+          <p>
+            The archive remains useful for research and specialized
+            contributions. It does not need to become the public default
+            surface. “Retain in archive” means keep the implementation
+            searchable and available on demand. It is not a deletion
+            recommendation, and it does not imply the utility is unused. It is a
+            usefulness judgment for Vowen’s contribution workflow, not a claim
+            that the code has no value in its original application.
+          </p>
+          <p>
+            Use four clear shelves: <b>functions</b> for insertion into an
+            existing file; <b>modules</b> for a helper plus its actual
+            dependencies; <b>configurations</b> for reviewed policy and build
+            settings; and <b>specialized recipes</b> for Git, network, signing,
+            native runtime, or provider integration. A user should know which
+            shelf they are taking from before copying anything.
+          </p>
+        </details>
+        <details>
+          <summary>2. The strongest utility candidates</summary>
+          <p>
+            Pure string and environment helpers offer the best early return.
+            Mixed newline splitting, BOM handling, precise quote trimming,
+            boolean vocabulary, and careful error normalization can prevent
+            recurring mistakes without bringing in a runtime framework. Their
+            value lies in an explicit edge-case contract, not in hiding a
+            built-in behind a new name.
+          </p>
+          <p>
+            Path helpers are also valuable, but their portability claim must be
+            narrower. Normalizing a Windows path string on macOS is not the same
+            as executing Windows filesystem or process behavior. Keep
+            drive-relative paths, UNC roots, URL encoding, case folding, and
+            separators separate in the tests. A single “normalize” name can
+            conceal several incompatible intentions.
+          </p>
+          <p>
+            Small asynchronous utilities can be useful, but cancellation makes
+            them much harder than their size suggests. The debouncer’s
+            pending-promise defect is a good example: its main happy path works,
+            while one superseded caller can wait forever. Require tests for
+            every state transition rather than only the returned value from the
+            last request.
+          </p>
+        </details>
+        <details>
+          <summary>3. What is less useful for ordinary contributions</summary>
+          <p>
+            <b>Built-in and primordial wrappers:</b> direct
+            <code>node:</code> imports and native language operations are
+            clearer in most repository scripts. Captured intrinsics can be
+            justified for adversarial inputs or tamper-sensitive code, but that
+            is a specific requirement. The copied
+            <code>arrays/unique</code> implementation reaches seven supporting
+            modules to produce a result a Set expression can produce directly.
+          </p>
+          <p>
+            <b>Logging, spinners, themes and terminal plumbing:</b> these are
+            coherent application infrastructure, not good default snippets. They
+            bring timers, streams, TTY detection and sometimes snapshot-hostile
+            initialization. Use the receiving project’s logger or inject a tiny
+            interface. Keep noninteractive hooks independent of presentation
+            code.
+          </p>
+          <p>
+            <b>Native and ecosystem internals:</b> Smol bindings, executable/VFS
+            helpers, package-manager adapters, registry clients and tool
+            installers should stay specialized. A helper may import on stock
+            Node while its useful function still requires a custom native
+            binding. A package adapter still has a dependency even when its
+            wrapper was copied into the repository.
+          </p>
+          <p>
+            <b>Provider and AI policy:</b> agent detection is a small portable
+            concern; routing, billing, provider credentials, pricing, roles and
+            release governance are policy. Their assumptions change quickly.
+            Keep them in explicit adapters with freshness and credential
+            boundaries rather than presenting them as generic utilities.
+          </p>
+        </details>
+        <details>
+          <summary>4. What the Rolldown templates taught us</summary>
+          <p>
+            The templates contain useful experience: separating snapshot-safe
+            dispatch, avoiding eager native handles, checking nested CommonJS
+            factories, using engine ranges to eliminate impossible branches, and
+            making emitted bundles easier to inspect. The ideas are reusable;
+            several implementations are still tied to vowen paths, logger
+            contracts, package-store layouts or exact generated source shapes.
+          </p>
+          <p>
+            The new plugin shelf promotes small operations whose contracts are
+            easy to test independently. Exact aliases cannot capture neighboring
+            package names. Unreachable-module assertions fail if a stub survives
+            tree shaking. Source overrides require the Vowen source digest.
+            Output policies check emitted JavaScript budgets and named imports.
+            Build reports record what was rendered.
+          </p>
+          <p>
+            The legacy empty-stub plugin is not promoted. A regex match followed
+            by <code>module.exports = {}</code> can silently remove a side
+            effect or required export. The guarded-define plugin is also held:
+            its helper confuses a computed identifier property with a literal
+            property. The snapshot text rewrite and engine-range folding need
+            dedicated suites before they become copy-ready.
+          </p>
+          <p>
+            Let Rolldown perform normal reachability analysis. Do not globally
+            set <code>moduleSideEffects: false</code> to make the bundle
+            smaller. An explicit unreachable assertion is a claim the build must
+            verify, not permission to erase arbitrary behavior.
+          </p>
+        </details>
+        <details>
+          <summary>5. Portability has several independent dimensions</summary>
+          <p>
+            <b>Runtime:</b> record Node minimums, browser availability, native
+            bindings, experimental APIs and snapshot constraints. “JavaScript”
+            does not imply “works in every JavaScript runtime.”
+          </p>
+          <p>
+            <b>Operating system:</b> separate path parsing from filesystem
+            behavior, executable lookup, signals, shell quoting and native
+            launchers. This audit used macOS arm64 and Node 26.12.0; it did not
+            execute Linux or Windows workloads.
+          </p>
+          <p>
+            <b>Repository:</b> a snippet must not assume a legacy alias,
+            company-specific directory, specific package manager, preconfigured
+            global home, or shared repository roster. Dependencies should be
+            visible in the preview and copied only when selected.
+          </p>
+          <p>
+            <b>Build:</b> source transformations, CommonJS/ESM interop, source
+            maps, conditional exports and side-effect declarations all affect
+            correctness. A successful bundle proves that imports resolved and
+            code emitted; it does not prove replacement API compatibility.
+          </p>
+          <p>
+            <b>Maintenance:</b> copied source is now the receiving repository’s
+            responsibility. Keep origin, tests, changes and known limitations
+            nearby. Offer a reviewable update, never a silent overwrite.
+          </p>
+        </details>
+        <details>
+          <summary>
+            6. The current conversion and codemod machinery needs another
+            quality gate
+          </summary>
+          <p>
+            The conversion script uses a regular expression to replace literal
+            built-in <code>require(...)</code> text. That pattern does not
+            distinguish executable code from comments or string contents.
+            Parsing after replacement catches invalid syntax, but cannot prove a
+            valid string retained its intended value. Move this conversion to
+            syntax-tree positions and add original-versus-converted parity
+            fixtures.
+          </p>
+          <p>
+            The function snippets are produced by erasing TypeScript and
+            removing exports from import-free modules. That does not prove there
+            are no global assumptions, declaration conflicts, shared state, or
+            behavior defects. It also discards type-guard and overload
+            information. Keep separate typed and untyped forms, include a list
+            of inserted bindings, and test the actual resulting consumer file.
+          </p>
+          <p>
+            Marker insertion is a useful first interface because it is explicit
+            and reviewable. It should eventually validate the target’s syntax,
+            show all inserted declarations, reject collisions, and copy the
+            corresponding behavior test. It should not pretend to be a semantic
+            import-rewriting codemod.
+          </p>
+        </details>
+        <details>
+          <summary>
+            7. Testing policy: make “copy-ready” a narrow, auditable label
+          </summary>
+          <p>
+            A promoted function should pass input/output tests, edge cases,
+            failure cases, and a consumer insertion fixture. An asynchronous
+            helper needs cancellation and cleanup assertions. A
+            filesystem/process recipe needs isolated resources and real platform
+            runs. A build plugin needs both unit tests and a real Rolldown
+            build, including a negative test proving it refuses an invalid
+            assumption.
+          </p>
+          <p>
+            The test layers in this report are separate: syntax, dependency
+            closure, isolated imports, real bundles, behavior suites, and
+            platform/runtime compatibility. A lower layer does not imply a
+            higher layer. In particular, this audit does <b>not</b> meet the end
+            state of a behavior test for every method. The explorer shows the
+            missing evidence, and those entries should not be promoted merely
+            because they imported successfully.
+          </p>
+          <p>
+            At the time of this audit snapshot, 55 copied behavior suites ran
+            against generated Vowen modules and reported 997 passing tests.
+            Another 170 prepared test files were not included; 470 additional
+            files still needed dependency or side-effect review. Treat these
+            historical counts as a snapshot, not current test status.
+          </p>
+          <p>
+            Do not install a new dependency just to run the audit. The provided
+            runners accept existing Rolldown and Vitest locations. In CI, pin
+            those tools explicitly and make a missing audit tool a failure
+            rather than quietly skipping required checks.
+          </p>
+        </details>
+        <details>
+          <summary>8. A practical promotion order</summary>
+          <ol>
+            <li>
+              <b>Start with small, well-specified primitives:</b> line
+              splitting, environment booleans, simple error conversion, exact
+              aliases, build budgets, and build evidence.
+            </li>
+            <li>
+              <b>Fix or hold confirmed defects:</b> strict chunk size
+              validation; settled cancellation promises; correct computed-member
+              and scope analysis in define transforms.
+            </li>
+            <li>
+              <b>Move wrappers behind a “prefer native” filter:</b> keep them
+              searchable, but show the native alternative before offering a
+              dependency graph.
+            </li>
+            <li>
+              <b>Port tests with the useful domain helpers:</b> paths first,
+              then Git/process/filesystem recipes with fixture repositories and
+              temporary directories.
+            </li>
+            <li>
+              <b>Keep high-risk subsystems coherent:</b> cryptographic
+              verification, extraction, secrets, OCI and release tooling need
+              complete policies and negative tests, not cherry-picked happy
+              paths.
+            </li>
+            <li>
+              <b>Measure real consumers:</b> bundle size, startup time, behavior
+              and maintenance cost. Do not optimize for the number of entries in
+              the catalog.
+            </li>
+          </ol>
+          <p>
+            This is a review and promotion plan, not a proposal to delete the
+            copied library. The raw archive remains intact.
+          </p>
+        </details>
+        <details open>
+          <summary>
+            9. Second review: configurable caches and DLX are worth keeping
+          </summary>
+          <p>
+            <b>Revised verdict:</b> retain and adapt direct content-addressed
+            caching, persistent TTL caching, request coalescing and DLX. API
+            requests are a concrete reason to reuse these tools. A snippet
+            library can include an explicit package-runner recipe without
+            becoming a package manager itself.
+          </p>
+          <p>
+            <b>Source evidence:</b> <code>cache/ttl/store.mts</code> provides
+            <code>createTtlCache</code>, a bounded memory layer, persistent
+            storage, namespacing and concurrent
+            <code>getOrFetch</code> deduplication. Its persistent calls reach
+            <code>cacache/read.mts</code> and <code>write.mts</code>, which use
+            a shared company root. <code>cacache/shared.mts</code> also requires
+            a backend; changing a path does not make it dependency-free.
+            <code>safeGet</code> catches every error, so an adapter review must
+            distinguish an ordinary miss from disk corruption or denied access.
+          </p>
+          <p>
+            <b>Proposed storage contract, not implemented:</b> accept a
+            caller-owned storage context with <code>cacheDir</code>,
+            <code>dlxDir</code> and a backend. Resolve explicit options first,
+            then Vowen configuration, then defaults under
+            <code>~/.vowen/cache/</code> and <code>~/.vowen/dlx/</code>. Allow
+            independent absolute directory overrides. Resolve relative paths
+            against a documented project root, not a changing process cwd. No
+            import-time directory creation or global environment mutation. Two
+            instances with different roots must remain isolated.
+          </p>
+          <p>
+            <b>DLX needs end-to-end propagation:</b>
+            <code>installRoot</code> and a custom manifest path already exist,
+            but package enumeration, cache paths, executable detection,
+            directory creation and the package-manager cache still use shared
+            defaults. Thread the same context through all of them. Preserve
+            locked versions, integrity checks, executable selection and
+            cancellation. Separate the provider firewall adapter from the
+            generic runner; renaming an endpoint would not remove the
+            dependency.
+          </p>
+          <p>
+            <b>Tests needed before promotion:</b> temporary-directory isolation;
+            equal keys in different roots; TTL boundary and fake-clock expiry;
+            concurrent success and rejection cleanup; memory eviction;
+            persistence after restart; corrupt entries and denied access; atomic
+            writes; cleanup constrained to the selected root; Windows drive, UNC
+            and space-containing paths; DLX cache hit/miss and offline behavior
+            with local fixtures. Existing import and bundle checks do not
+            establish these behaviors.
+          </p>
+        </details>
+        <details open>
+          <summary>10. Active → archived → removed</summary>
+          <p>
+            The catalog now has a versioned lifecycle manifest. Archived entries
+            retain their IDs and remain available on explicit selection; nothing
+            has been deleted. Use
+            <code>vowen catalog --status archived</code> or
+            <code>--status all</code> to discover them. Known defects are held
+            individually. Core arrays, strings, iterator helpers, promises,
+            paths, filesystem and subprocess tooling remain useful categories.
+          </p>
+          <p>
+            The local Vowen MCP searches both active and archived entries,
+            including reference-only source. Usage lives under
+            <code>~/.vowen/state/mcp/</code> (or a caller-selected private
+            root). Suggestions, inspections, previews and confirmed copies are
+            separate events. Confirmed copies can suggest restoration;
+            inactivity can suggest archiving. Missing history means unknown. No
+            automatic move or deletion runs. Local removed status hides
+            discovery while retaining recoverable source.
+          </p>
+          <p>
+            <a href="vowen-mcp.md">MCP tools, state and client configuration</a>
+            · <a href="../src/vowen/catalog/lifecycle.json">Catalog classifications</a>
+          </p>
+        </details>
+        <details open>
+          <summary>Vowen sources and strict coverage</summary>
+          <p>
+            Vowen supplies individual copies. Each project owns and tailors its
+            local Vowen directory; there is no shared runtime, synchronized
+            repository group or central source dependency. Inherited templates
+            requiring those roles are archived migration references.
+          </p>
+          <p>
+            The saved strict utility run reported 3,568 tests across 225 files.
+            Coverage-ignore comments were neutralized in a disposable mirror so
+            hidden executable paths remained in the denominator. These are saved
+            results and may not reflect the current checkout. See the
+            <a href="audit/combined-strict-execution-coverage/scope.json"
+              >current combined percentages and scope limits</a
+            >
+            and
+            <a
+              href="audit/combined-strict-execution-coverage/coverage-summary.json"
+              >per-file coverage</a
+            >. Source and scripts execution coverage are reported separately;
+            only source coverage is eligible for a README badge. The
+            whole-project 100% target remains unfinished.
+          </p>
+        </details>
+        <details open>
+          <summary>Quality implementation: Vowen uses its own snippets</summary>
+          <p>
+            Vowen now uses catalog helpers for bounded cleanup, snapshot
+            subprocesses, hashes, JSON and agent detection. Check hooks inline
+            the same catalog check runner used by consumers. A dogfood command
+            generates a clean consumer, checks matching lint/format settings,
+            verifies stable regeneration, and executes travelling
+            <code>.test.mts</code> regression tests.
+          </p>
+          <p>
+            The fuzzer is a test creator: 20 behavior contracts generate
+            reproducible unit tests with model-derived expected values. Copied
+            helpers and inserted function modules are tested in fresh consumer
+            contexts. This does not yet cover every method. The complete method
+            inventory marks remaining contracts explicitly; module suites are
+            not per-method coverage.
+          </p>
+          <p>
+            The shared lint baseline includes 50 built-in template rules; 144
+            custom plugin rules still need adaptation. The dogfood fixture is a
+            bounded set of core recipes, not certification of every copied
+            archive or replacement.
+            <a href="vowen-quality.md">Commands and precise scope</a> ·
+            <a href="audit/method-quality.json">Per-method backlog</a> ·
+            <a href="audit/generated-tests.xml">Generated regression results</a>
+          </p>
+        </details>
+        <details open>
+          <summary>11. Vowen naming and storage portability</summary>
+          <p>
+            Vowen-facing names, examples, environment variables, generated
+            defaults and messages should use Vowen. Preserve technical terms
+            such as WebSocket and Unix socket. Ensure the license and authorship
+            files consistently name Vowen Authors, 2026.
+          </p>
+          <p>
+            The copied archive and generated utility closure still contain
+            company-specific identifiers, directories, package imports and a
+            firewall endpoint. They are not yet branding-clean or standalone
+            Vowen recipes. Module detail panels now flag detected storage and
+            company coupling as review hints; these are conservative text
+            checks, not an exhaustive semantic scan. Before promotion, adapt
+            identifiers and callers together, inject storage and optional
+            providers, and verify emitted files and tests. Do not blindly
+            replace package specifiers or service URLs.
+          </p>
+        </details>
+        <h2 class="spaced">Category recommendations</h2>
+        <p class="small">
+          Select a category to inspect its modules, methods, tests, dependency
+          cost, and source.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Recommendation</th>
+                <th>Modules</th>
+                <th>Behavior-tested modules</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="category-table"></tbody>
+          </table>
+        </div>
+      </section>
+      <section
+        id="catalog"
+        role="tabpanel"
+        aria-labelledby="tab-catalog"
+        hidden
+      >
+        <h2>Explore the utility collection</h2>
+        <p>
+          Search an exported method, internal function, module path or
+          description. The source includes private helpers and bindings; each
+          entry labels its kind. Behavior evidence applies to a module’s suite,
+          not every method individually.
+        </p>
+        <div class="controls">
+          <label class="search"
+            >Search methods and modules<input
+              id="search"
+              type="search"
+              placeholder="splitLines, debounce, env, path…" /></label
+          ><label
+            >Category<select id="category">
+              <option value="">All categories</option>
+            </select></label
+          ><label
+            >Evidence<select id="evidence">
+              <option value="">All evidence levels</option>
+              <option>Known defect</option>
+              <option>Behavior suite passed</option>
+              <option>Import checked</option>
+              <option>Reference only</option>
+            </select></label
+          ><label
+            >Recommendation<select id="recommendation">
+              <option value="">All recommendations</option>
+              <option>Core reuse</option>
+              <option>Adapt and retain</option>
+              <option>Promote selectively</option>
+              <option>Prefer native</option>
+              <option>Specialized</option>
+              <option>Retain in archive</option>
+              <option>Hold for review</option>
+            </select></label
+          >
+        </div>
+        <p id="result-count" class="small" aria-live="polite"></p>
+        <div class="explorer">
+          <div
+            id="module-list"
+            class="results"
+            aria-label="Matching modules"
+          ></div>
+          <article id="module-detail" class="detail panel">
+            <p>Select a module to inspect its methods.</p>
+          </article>
+        </div>
+      </section>
+      <section
+        id="plugins"
+        role="tabpanel"
+        aria-labelledby="tab-plugins"
+        hidden
+      >
+        <h2>A copyable Rolldown plugin shelf</h2>
+        <p>
+          Five small plugins are promoted with actual build tests. Their catalog
+          entries copy regression tests alongside the implementation. Six
+          template implementations remain visible as references or holds.
+          “Promote” is scoped to the documented contract and tested Rolldown
+          version; consumer-specific behavior still needs its own tests.
+        </p>
+        <div class="explorer">
+          <div id="plugin-list" class="results"></div>
+          <article id="plugin-detail" class="detail panel"></article>
+        </div>
+      </section>
+      <section
+        id="findings"
+        role="tabpanel"
+        aria-labelledby="tab-findings"
+        hidden
+      >
+        <h2>Findings and actions</h2>
+        <p>
+          Confirmed defects have reproductions. Other findings identify
+          limitations visible in source or in the test scope. Severity reflects
+          the consequence of copying the code without understanding that
+          limitation.
+        </p>
+        <div id="finding-list"></div>
+      </section>
+      <section
+        id="testing"
+        role="tabpanel"
+        aria-labelledby="tab-testing"
+        hidden
+      >
+        <h2>What the tests actually establish</h2>
+        <div id="test-metrics" class="metrics"></div>
+        <div class="callout good">
+          The counts below come from saved results, not estimates. A
+          known-defect characterization test can pass while the implementation
+          remains unsuitable for promotion.
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Executed evidence</th>
+                <th>What it does not establish</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Source parsing</td>
+                <td id="parse-evidence"></td>
+                <td>Behavior, complete dependencies or security.</td>
+              </tr>
+              <tr>
+                <td>Utility imports</td>
+                <td>
+                  386 selectable utilities imported in separate Node processes,
+                  with repository read access and no granted
+                  write/network/child-process/native-addon permissions.
+                </td>
+                <td>
+                  Exported functions were not invoked; deferred native paths may
+                  still be unusable.
+                </td>
+              </tr>
+              <tr>
+                <td>Package replacement builds</td>
+                <td>
+                  131 catalogued replacements bundled with Rolldown, forcing the
+                  export surface into the fixture.
+                </td>
+                <td>
+                  Compatibility with every consumer version or supported
+                  runtime.
+                </td>
+              </tr>
+              <tr>
+                <td>Utility behavior</td>
+                <td>
+                  3,568 utility tests across 225 files, plus separately reported
+                  supplemental suites.
+                </td>
+                <td>
+                  Per-method coverage of the rest of the archive or branch
+                  coverage percentages.
+                </td>
+              </tr>
+              <tr>
+                <td>Vowen regression and audit checks</td>
+                <td>
+                  <span id="local-test-count"></span> checks: CLI/ownership,
+                  native snapshot parity, plugins, agent detection, MCP, quality
+                  generation, insertion and safe deletion.
+                </td>
+                <td>Production behavior of consumer-specific overrides.</td>
+              </tr>
+              <tr>
+                <td>Portability</td>
+                <td>macOS arm64, Node 26.12.0; local Rolldown 1.2.13.</td>
+                <td>
+                  Execution on Windows, Linux, browsers or custom native
+                  runtimes.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <details open>
+          <summary>Reproduce the checks</summary>
+          <pre
+            class="panel"
+          ><code>VOWEN_ROLLDOWN_MODULE=/path/to/rolldown/dist/index.mjs node --test test/vowen/*.test.mts
+VOWEN_ROLLDOWN_MODULE=/path/to/rolldown/dist/index.mjs node scripts/audit/catalog/check.mts
+VOWEN_VITEST_DIR=/path/to/vitest node scripts/audit/run-pasta.mts
+VOWEN_ROLLDOWN_MODULE=/path/to/rolldown/dist/index.mjs node scripts/audit/gen-data.mts</code></pre>
+          <p>
+            These commands use existing tool installations. They do not download
+            dependencies. The complete prepared test set is not automatically
+            safe to execute without reviewing side effects and fixture
+            dependencies.
+          </p>
+        </details>
+        <h3>Saved evidence and primary references</h3>
+        <ul id="evidence-links"></ul>
+        <details>
+          <summary>Replacement build results</summary>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Replacement</th>
+                  <th>Build check</th>
+                  <th>Emitted JS bytes</th>
+                </tr>
+              </thead>
+              <tbody id="replacement-table"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <div
+        class="statusline"
+        id="copy-status"
+        role="status"
+        aria-live="polite"
+      ></div>
+      <footer class="foot">
+        Prepared from Vowen’s local archive and build templates. Raw source is
+        preserved. No external publishing, repository settings changes, or
+        global hook activation occurred. Browse the evidence before copying a
+        specialized implementation.
+      </footer>
+    </main>
+    <script src="audit/catalog-audit-data.js"></script>
+    <script>
+      'use strict'
+      const D = window.VOWEN_AUDIT
+      const $ = id => document.getElementById(id)
+      const esc = s =>
+        String(s ?? '').replace(
+          /[&<>"']/g,
+          c =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#39;',
+            })[c],
+        )
+      const num = n => n.toLocaleString()
+      const badge = s =>
+        `<span class="badge ${/passed|Promote|pass$/.test(s) ? 'good' : /defect|Hold|high/.test(s) ? 'bad' : 'warn'}">${esc(s)}</span>`
+      const sourceLink = (file, label = 'Open source') =>
+        `<a href="../${file.split('/').map(encodeURIComponent).join('/')}" target="_blank" rel="noopener">${esc(label)}</a>`
+      const metric = (n, label) =>
+        `<div class="metric"><b>${num(n)}</b><span>${esc(label)}</span></div>`
+      function view(id) {
+        document
+          .querySelectorAll('[role=tabpanel]')
+          .forEach(e => (e.hidden = e.id !== id))
+        document
+          .querySelectorAll('[data-view]')
+          .forEach(e =>
+            e.setAttribute('aria-selected', String(e.dataset.view === id)),
+          )
+      }
+      document
+        .querySelectorAll('[data-view]')
+        .forEach(b => b.addEventListener('click', () => view(b.dataset.view)))
+      $('metrics').innerHTML =
+        metric(D.scope.rawFiles, 'files preserved in the source archive') +
+        metric(D.scope.functions, 'functions and methods indexed') +
+        metric(D.scope.categories, 'categories reviewed') +
+        metric(D.scope.behaviorTests, 'utility behavior tests passed')
+      $('category-table').innerHTML = D.categories
+        .map(
+          c =>
+            `<tr><td><button class="link-button" data-category="${esc(c.name)}">${esc(c.name)}</button></td><td>${badge(c.recommendation)}</td><td>${c.modules}</td><td>${c.behaviorModules}</td><td>${esc(c.rationale)}</td></tr>`,
+        )
+        .join('')
+      $('category-table').addEventListener('click', e => {
+        const b = e.target.closest('[data-category]')
+        if (b) {
+          $('category').value = b.dataset.category
+          $('search').value = ''
+          $('evidence').value = ''
+          $('recommendation').value = ''
+          view('catalog')
+          filter()
+        }
+      })
+      $('category').innerHTML += D.categories
+        .map(c => `<option>${esc(c.name)}</option>`)
+        .join('')
+      let selected,
+        shown = [],
+        limit = 100
+      const searchText = new Map(
+        D.modules.map(m => [
+          m.id,
+          (
+            m.id +
+            ' ' +
+            m.summary +
+            ' ' +
+            m.methods.map(f => f.name).join(' ')
+          ).toLowerCase(),
+        ]),
+      )
+      function filter() {
+        const q = $('search').value.toLowerCase().trim(),
+          category = $('category').value,
+          evidence = $('evidence').value,
+          recommendation = $('recommendation').value
+        shown = D.modules.filter(
+          m =>
+            (!q || searchText.get(m.id).includes(q)) &&
+            (!category || m.category === category) &&
+            (!evidence || m.testState === evidence) &&
+            (!recommendation || m.recommendation === recommendation),
+        )
+        limit = 100
+        renderList()
+        if (!shown.some(m => m.id === selected)) {
+          if (shown.length) selectModule(shown[0].id, false)
+          else
+            $('module-detail').innerHTML =
+              '<p>No matching modules. Try clearing a filter.</p>'
+        }
+      }
+      function renderList() {
+        $('result-count').textContent =
+          `${shown.length} modules match; ${shown.reduce((n, m) => n + m.methods.length, 0)} indexed symbols. Showing ${Math.min(limit, shown.length)} modules.`
+        $('module-list').innerHTML =
+          shown
+            .slice(0, limit)
+            .map(
+              m =>
+                `<button class="result ${m.id === selected ? 'selected' : ''}" data-module="${esc(m.id)}"><strong>${esc(m.id)}</strong><span class="small">${m.methods.length} symbols · ${m.converted ? m.dependencies.length + ' supporting modules' : 'dependency closure not computed'}</span>${badge(m.testState)}</button>`,
+            )
+            .join('') +
+          (shown.length > limit
+            ? '<button class="result" data-more="true">Show 100 more modules</button>'
+            : '')
+      }
+      $('module-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-module]')
+        if (b) selectModule(b.dataset.module)
+        else if (e.target.closest('[data-more]')) {
+          limit += 100
+          renderList()
+        }
+      })
+      function selectModule(id, hash = true) {
+        const m = D.modules.find(m => m.id === id)
+        if (!m) return
+        selected = id
+        renderList()
+        if (hash)
+          history.replaceState(null, '', '#module=' + encodeURIComponent(id))
+        const tests = m.tests.reduce((n, s) => n + s.tests, 0)
+        $('module-detail').innerHTML =
+          `<div class="eyebrow">${esc(m.category)} / module review</div><h2>${esc(m.id)}</h2><div>${badge(m.lifecycle)} ${badge(m.recommendation)} ${badge(m.testState)}</div><p>${esc(m.summary)}</p><p class="category-note">${esc(m.rationale)}</p>${m.adaptation ? `<div class="callout good"><b>Vowen-owned adaptation:</b> ${esc(m.adaptation.reason)} ${sourceLink('catalog/' + m.adaptation.source, 'Adapted source')}<p>The method excerpts below preserve the source excerpt. Use the adapted module for copying.</p></div>` : ''}${m.storageCoupling ? '<div class="callout">Storage adaptation needed: company-specific roots detected. Require caller-selected paths throughout the dependency closure.</div>' : ''}${m.brandCoupling ? '<div class="callout">Service-specific assumptions need adaptation before promotion. Keep credentials and provider endpoints behind explicit consumer configuration.</div>' : ''}<div class="two"><p><b>${m.converted ? m.dependencies.length : 'Unresolved'}</b> supporting modules<br><span class="small">${num(m.bytes)} Vowen source bytes · ${m.lines} lines</span></p><p><b>${tests}</b> tests in linked behavior suites<br><span class="small">${m.tests.length ? 'Module-level evidence; not per-method coverage.' : 'No executed behavior suite linked.'}</span></p></div>${m.findings.map(id => `<div class="callout">${esc(D.findings.find(f => f.id === id).title)}. See Findings before copying.</div>`).join('')}<div class="actions">${sourceLink(m.file, 'Vowen source')}${m.converted ? sourceLink(m.converted, 'Converted module') : ''}</div>${m.snippetCommand ? `<pre><code>${esc(m.snippetCommand)}</code></pre><button data-copy-command="true">Copy preview command</button>` : '<p class="small">Reference source only; not exposed as a generated utility.</p>'}<details><summary>Dependencies and portability</summary><p>Imports are listed as source evidence. Node or external imports imply runtime requirements; no imports does not prove purity.</p><ul>${m.imports.map(x => `<li><code>${esc(x.source)}</code>${x.typeOnly ? ' (type only)' : ''}</li>`).join('') || '<li>No static imports.</li>'}</ul><p><b>Generated dependency closure</b></p><p class="small">${m.dependencies.map(esc).join(', ') || 'No supporting generated modules.'}</p></details><details><summary>Test evidence and limitations</summary><p>Syntax: ${esc(m.parse.status)}. Import smoke: ${esc(m.importCheck?.status || 'not executed')}. The import check never calls exported methods.</p><ul>${m.tests.map(t => `<li>${sourceLink(t.file, t.file)} — ${t.tests} tests, ${esc(t.status)}</li>`).join('') || '<li>No linked executed behavior suite. This module is not behavior-certified.</li>'}</ul></details><h3>Methods and symbols (${m.methods.length})</h3><p class="small">The source below is the typed Vowen implementation where available. A function may depend on other bindings in its module. Private helpers and re-exports are labeled; copying one alone may not work.</p>${m.functionSnippet ? '<details><summary>Standalone function-module snippet</summary><p>This includes the shared bindings from the generated function module. Review behavior evidence before insertion.</p><pre class="source">' + esc(m.functionSnippet) + '</pre><button data-copy-function-module="true">Copy function-module snippet</button></details>' : ''}${m.methods.map((f, i) => `<details id="method-${i}"><summary class="method-summary">${esc(f.name)} <span class="badge">${esc(f.kind)} · ${f.exported ? 'exported' : 'internal'}</span></summary><p class="small">Vowen source line ${f.line}. ${m.tests.length ? 'A module suite exists; individual symbol coverage is not measured.' : 'No executed behavior evidence mapped to this symbol.'}</p>${f.signature ? `<pre>${esc(f.signature)}</pre>` : ''}${f.documentation ? `<div class="doc">${esc(f.documentation)}</div>` : ''}<pre class="source">${esc(f.code)}</pre>${f.truncated ? '<p class="small">Excerpt truncated; open the Vowen source for the full implementation.</p>' : ''}<button data-copy-method="${i}">Copy ${f.truncated ? 'excerpt' : 'source'}</button></details>`).join('') || '<p class="small">No indexed runtime functions or exported bindings; inspect the source directly.</p>'}`
+        const query = $('search').value.toLowerCase().trim()
+        if (query)
+          m.methods.forEach((f, i) => {
+            if (f.name.toLowerCase().includes(query))
+              $('method-' + i).open = true
+          })
+      }
+      async function copy(text) {
+        try {
+          await navigator.clipboard.writeText(text)
+          $('copy-status').textContent = 'Copied to clipboard.'
+        } catch {
+          $('copy-status').textContent =
+            'Clipboard access is unavailable. Select and copy the displayed source.'
+        }
+      }
+      $('module-detail').addEventListener('click', e => {
+        const m = D.modules.find(m => m.id === selected)
+        const b = e.target.closest('[data-copy-method]')
+        if (b) copy(m.methods[Number(b.dataset.copyMethod)].code)
+        if (e.target.closest('[data-copy-command]')) copy(m.snippetCommand)
+        if (e.target.closest('[data-copy-function-module]'))
+          copy(m.functionSnippet)
+      })
+      for (const id of ['search', 'category', 'evidence', 'recommendation'])
+        $(id).addEventListener(id === 'search' ? 'input' : 'change', filter)
+      let selectedPlugin
+      function plugin(id) {
+        const p = D.plugins.find(p => p.id === id)
+        selectedPlugin = id
+        $('plugin-list').innerHTML = D.plugins
+          .map(
+            x =>
+              `<button class="result ${x.id === id ? 'selected' : ''}" data-plugin="${esc(x.id)}"><strong>${esc(x.id)}</strong>${badge(x.status)}<span class="small">${esc(x.summary)}</span></button>`,
+          )
+          .join('')
+        $('plugin-detail').innerHTML =
+          `<div class="eyebrow">Rolldown / ${esc(p.status)}</div><h2>${esc(p.id)}</h2><p>${esc(p.summary)}</p><p>${esc(p.rationale)}</p>${p.command ? `<pre>${esc(p.command)}</pre><button id="copy-plugin-command">Copy preview command</button>` : '<div class="callout">Reference only: this implementation is not in the promoted plugin catalog.</div>'}<div class="actions">${sourceLink(p.file)}${p.test ? sourceLink(p.test, 'Tests') : ''}</div><details open><summary>Implementation</summary><pre class="source">${esc(p.code)}</pre>${p.status === 'Promote' ? '<button id="copy-plugin-source">Copy plugin source</button>' : ''}</details>`
+      }
+      $('plugin-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-plugin]')
+        if (b) plugin(b.dataset.plugin)
+      })
+      $('plugin-detail').addEventListener('click', e => {
+        const p = D.plugins.find(p => p.id === selectedPlugin)
+        if (e.target.id === 'copy-plugin-source') copy(p.code)
+        if (e.target.id === 'copy-plugin-command') copy(p.command)
+      })
+      plugin('unreachable')
+      $('finding-list').innerHTML = D.findings
+        .map(
+          f =>
+            `<article class="panel"><div>${badge(f.severity)} <span class="small">${esc(f.module)}</span></div><h3>${esc(f.title)}</h3><p>${esc(f.evidence)}</p><details open><summary>Recommended action and evidence</summary><p>${esc(f.recommendation)}</p>${f.test ? sourceLink(f.test, 'Reproduction test') : '<p class="small">Source inspection or execution-scope finding; not presented as a reproduced runtime failure.</p>'}</details></article>`,
+        )
+        .join('')
+      $('test-metrics').innerHTML =
+        metric(D.scope.importPass, 'restricted utility imports passed') +
+        metric(D.scope.replacementPass, 'replacement bundle checks passed') +
+        metric(D.scope.behaviorTests, 'utility behavior tests passed') +
+        metric(D.scope.nodeTests, 'Vowen and plugin checks passed')
+      $('local-test-count').textContent = D.scope.nodeTests
+      $('parse-evidence').textContent =
+        `${D.modules.filter(m => m.parse.status === 'pass').length}/${D.modules.length} runtime source modules parsed. Declaration-only files are excluded.`
+      $('evidence-links').innerHTML = D.sources
+        .map(
+          s =>
+            `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`,
+        )
+        .join('')
+      $('replacement-table').innerHTML = D.replacements
+        .map(
+          r =>
+            `<tr><td>${esc(r.id)}</td><td>${badge(r.status)}</td><td>${r.bytes ? num(r.bytes) : esc(r.error || '')}</td></tr>`,
+        )
+        .join('')
+      filter()
+      if (location.hash.startsWith('#module=')) {
+        const id = decodeURIComponent(location.hash.slice(8))
+        view('catalog')
+        selectModule(id, false)
+      }
+    </script>
+  </body>
+</html>

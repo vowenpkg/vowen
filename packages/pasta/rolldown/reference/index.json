@@ -1,0 +1,32 @@
+[
+  {
+    "file": "packages/pasta/rolldown/reference/bundle-stub.mts",
+    "source": ".config/rolldown/bundle/stub.mts",
+    "status": "reference-only"
+  },
+  {
+    "file": "packages/pasta/rolldown/reference/bundle-regions.mts",
+    "source": ".config/rolldown/bundle/regions.mts",
+    "status": "reference-only"
+  },
+  {
+    "file": "packages/pasta/rolldown/reference/lib-snapshot-fix.mts",
+    "source": ".config/rolldown/lib-snapshot-fix.mts",
+    "status": "reference-only"
+  },
+  {
+    "file": "packages/pasta/rolldown/reference/define-guarded.mts",
+    "source": "template/base/conditional/bundles-vendored-deps/.config/vowen/rolldown/define-guarded.mts",
+    "status": "reference-only"
+  },
+  {
+    "file": "packages/pasta/rolldown/reference/factory-collision.mts",
+    "source": "template/base/conditional/bundles-vendored-deps/.config/vowen/rolldown/factory-collision.mts",
+    "status": "reference-only"
+  },
+  {
+    "file": "packages/pasta/rolldown/reference/engine-gate-fold.mts",
+    "source": "template/base/conditional/bundles-vendored-deps/.config/vowen/rolldown/engine-gate-fold.mts",
+    "status": "reference-only"
+  }
+]

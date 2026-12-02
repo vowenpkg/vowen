@@ -1,0 +1,59 @@
+// MIT licensed. See LICENSE in the generated library.
+
+/**
+ * @file Temporary directory environment variable getters. Different platforms
+ *   use different environment variables for temp directories.
+ */
+
+import { getEnvValue } from './rewire.mts'
+
+/**
+ * TEMP environment variable. Windows temporary directory path.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getTemp } from '@vowen/utilities/env/temp-dir'
+ *
+ *   const temp = getTemp()
+ *   // e.g. 'C:\\Windows\\Temp' or undefined
+ *   ```
+ *
+ * @returns The Windows temp directory path, or `undefined` if not set
+ */
+export function getTemp() {
+  return getEnvValue('TEMP')
+}
+
+/**
+ * TMP environment variable. Alternative temporary directory path.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getTmp } from '@vowen/utilities/env/temp-dir'
+ *
+ *   const tmp = getTmp()
+ *   // e.g. '/tmp' or undefined
+ *   ```
+ *
+ * @returns The alternative temp directory path, or `undefined` if not set
+ */
+export function getTmp() {
+  return getEnvValue('TMP')
+}
+
+/**
+ * TMPDIR environment variable. Unix/macOS temporary directory path.
+ *
+ * @example
+ *   ;```typescript
+ *   import { getTmpdir } from '@vowen/utilities/env/temp-dir'
+ *
+ *   const tmpdir = getTmpdir()
+ *   // e.g. '/tmp' or undefined
+ *   ```
+ *
+ * @returns The Unix/macOS temp directory path, or `undefined` if not set
+ */
+export function getTmpdir() {
+  return getEnvValue('TMPDIR')
+}

@@ -1,0 +1,99 @@
+{
+  "context": {
+    "mode": "organization",
+    "organizationSlug": "example-team",
+    "policyScope": "organization-default",
+    "policyRevision": 12
+  },
+  "results": [
+    {
+      "index": 0,
+      "inputPurl": "pkg:npm/example-package@1.2.3",
+      "resolvedPurls": ["pkg:npm/example-package@1.2.3"],
+      "status": "complete",
+      "action": "allow",
+      "reasons": [],
+      "coverage": {
+        "scope": "published-artifacts",
+        "complete": true,
+        "artifactCount": 1,
+        "evaluatedArtifactCount": 1,
+        "reason": null
+      },
+      "freshness": {
+        "evaluatedAt": "2026-10-10T12:00:00.000Z",
+        "analysisAt": null,
+        "source": "artifact-state",
+        "state": "current"
+      },
+      "artifacts": [
+        {
+          "reference": "123456789",
+          "purl": "pkg:npm/example-package@1.2.3",
+          "state": "complete",
+          "scores": {
+            "supplyChain": 0.95,
+            "quality": 0.91,
+            "maintenance": 0.94,
+            "vulnerability": 1,
+            "license": 1,
+            "overall": 0.96
+          },
+          "alerts": [],
+          "detailUrl": "https://example.invalid/npm/package/example-package/overview/1.2.3"
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "index": 1,
+      "inputPurl": "pkg:pypi/example-package@1.2.3",
+      "resolvedPurls": [
+        "pkg:pypi/example-package@1.2.3?artifact_id=example-package-1.2.3-py3-none-any.whl",
+        "pkg:pypi/example-package@1.2.3?artifact_id=example-package-1.2.3.tar.gz"
+      ],
+      "status": "pending",
+      "action": "indeterminate",
+      "reasons": [{ "code": "analysis_pending" }],
+      "coverage": {
+        "scope": "published-artifacts",
+        "complete": false,
+        "artifactCount": 2,
+        "evaluatedArtifactCount": 1,
+        "reason": "analysis_incomplete"
+      },
+      "freshness": {
+        "evaluatedAt": "2026-10-10T12:00:00.000Z",
+        "analysisAt": null,
+        "source": "artifact-state",
+        "state": "unknown"
+      },
+      "artifacts": [
+        {
+          "reference": "234567890",
+          "purl": "pkg:pypi/example-package@1.2.3?artifact_id=example-package-1.2.3-py3-none-any.whl",
+          "state": "complete",
+          "scores": {
+            "supplyChain": 0.93,
+            "quality": 0.89,
+            "maintenance": 0.92,
+            "vulnerability": 1,
+            "license": 1,
+            "overall": 0.94
+          },
+          "alerts": [],
+          "detailUrl": "https://example.invalid/pypi/package/example-package/overview/1.2.3?artifactId=example-package-1.2.3-py3-none-any.whl"
+        },
+        {
+          "reference": "345678901",
+          "purl": "pkg:pypi/example-package@1.2.3?artifact_id=example-package-1.2.3.tar.gz",
+          "state": "pending",
+          "scores": null,
+          "alerts": [],
+          "detailUrl": "https://example.invalid/pypi/package/example-package/overview/1.2.3?artifactId=example-package-1.2.3.tar.gz"
+        }
+      ],
+      "alerts": []
+    }
+  ]
+}

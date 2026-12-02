@@ -1,0 +1,28 @@
+{
+  "name": "@vowen/ship",
+  "version": "0.1.0",
+  "description": "Vowen release and publishing presets for GitHub Releases, npm, Cargo, Homebrew, and Go",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/ship"
+  },
+  "files": [
+    "github",
+    "index.mts",
+    "presets.mts",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.mts",
+    "./presets": "./presets.mts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

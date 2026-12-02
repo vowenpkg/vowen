@@ -1,0 +1,88 @@
+# Opt-in GitHub Code Quality line coverage upload. Requires the Vowen
+# coverage/accumulate files, .config/coverage.json, check, and test:integration.
+# Tests run without elevated permissions; a separate job uploads the report.
+name: 'Code coverage upload'
+run-name: 'Code coverage upload'
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: Generate cumulative coverage
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Set up and install
+        uses: ./.github/actions/vowen/setup-and-install
+        with:
+          checkout: 'false'
+
+      - name: Run Vowen cumulative coverage
+        shell: bash
+        env:
+          COVERAGE_RUN: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          node .config/coverage/collect.mts --run="$COVERAGE_RUN" --suite=all -- bash -e -o pipefail -c 'pnpm run check && pnpm run test:integration'
+          node --input-type=module <<'JS'
+          import {writeFileSync} from 'node:fs';
+          const run = process.env.COVERAGE_RUN;
+          const receipt = `.cache/coverage/linux-x64/${run}/all/1/receipt.json`;
+          writeFileSync('.cache/coverage/ci-plan.json', JSON.stringify({receipts:[receipt], expected:[`${run}/all/1`]}));
+          JS
+          node .config/coverage/gate.mts .cache/coverage/ci-plan.json
+
+      - name: Convert cumulative Istanbul coverage to Cobertura
+        run: node .vowen/scripts/cover/istanbul-to-cobertura.mts .cache/coverage/linux-x64/combined/coverage-final.json .cache/vowen/coverage/cobertura.xml
+
+      - name: Preserve Cobertura report
+        uses: ./.github/actions/vowen/upload-artifact
+        with:
+          name: github-code-coverage
+          path: .cache/vowen/coverage/cobertura.xml
+
+  upload:
+    name: Upload coverage to GitHub Code Quality
+    needs: coverage
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      code-quality: write
+      pull-requests: read
+    steps:
+      - name: Check out workflow helpers
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Download Cobertura report
+        uses: ./.github/actions/vowen/download-artifact
+        with:
+          name: github-code-coverage
+          path: .cache/vowen/coverage-upload
+
+      - name: Upload line coverage
+        uses: actions/upload-code-coverage@2b21a77928be8d5168c2b9581a67f2adbebacc52 # v1
+        with:
+          file: .cache/vowen/coverage-upload/cobertura.xml
+          language: TypeScript
+          label: code-coverage/vowen-cumulative

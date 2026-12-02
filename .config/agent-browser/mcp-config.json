@@ -1,0 +1,7 @@
+{
+  "actionPolicy": ".config/agent-browser/read-only-policy.json",
+  "contentBoundaries": true,
+  "initScripts": [".config/agent-browser/agent-banner.js"],
+  "maxOutput": 50000,
+  "idleTimeout": "30m"
+}

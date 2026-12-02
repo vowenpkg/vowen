@@ -1,0 +1,36 @@
+{
+  "name": "@vowen/ai",
+  "version": "0.1.0",
+  "description": "Vowen AI presets, coding-agent hooks, skills, and plugin helpers",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vowenpkg/vowen.git",
+    "directory": "packages/ai"
+  },
+  "files": [
+    "catalog",
+    "hooks.mts",
+    "index.mts",
+    "presets.mts",
+    "skills.mts",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.mts",
+    "./hooks": "./hooks.mts",
+    "./presets": "./presets.mts",
+    "./skills": "./skills.mts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@vowen/claude-security-plugin": "workspace:*",
+    "@vowen/opencode-security-plugin": "workspace:*"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}
